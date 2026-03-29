@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table";
 import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Plus } from "lucide-react";
+import { Plus, Download } from "lucide-react";
 import type { Invoice } from "@/types";
 
 export default async function InvoicesPage() {
@@ -33,13 +33,23 @@ export default async function InvoicesPage() {
             {invoices.length} {invoices.length === 1 ? "invoice" : "invoices"}
           </p>
         </div>
-        <Button
-          className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
-          render={<Link href="/invoices/new" />}
-        >
-          <Plus className="size-4" data-icon="inline-start" />
-          New Invoice
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            render={<a href="/api/export?type=invoices" download />}
+          >
+            <Download className="size-3.5" data-icon="inline-start" />
+            Export CSV
+          </Button>
+          <Button
+            className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            render={<Link href="/invoices/new" />}
+          >
+            <Plus className="size-4" data-icon="inline-start" />
+            New Invoice
+          </Button>
+        </div>
       </div>
 
       {invoices.length === 0 ? (

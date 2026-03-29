@@ -1,8 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { startOfWeek, endOfWeek } from "date-fns";
+import { Button } from "@/components/ui/button";
 import { TimerWidget } from "@/components/time/timer-widget";
 import { TimeEntryForm } from "@/components/time/time-entry-form";
 import { WeeklyView } from "@/components/time/weekly-view";
+import { Download } from "lucide-react";
 import type { Project, TimeEntry } from "@/types";
 
 export default async function TimePage() {
@@ -44,7 +46,17 @@ export default async function TimePage() {
             Track time across your projects
           </p>
         </div>
-        <TimeEntryForm projects={projects} />
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            render={<a href="/api/export?type=time" download />}
+          >
+            <Download className="size-3.5" data-icon="inline-start" />
+            Export CSV
+          </Button>
+          <TimeEntryForm projects={projects} />
+        </div>
       </div>
 
       <TimerWidget projects={projects} initialRunning={runningEntry} />
