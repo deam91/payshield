@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -57,7 +58,12 @@ export function TaskCard({
         />
 
         {/* Title */}
-        <span className="flex-1 font-medium">{task.title}</span>
+        <Link
+          href={`/tasks?project=${task.project_id}`}
+          className="flex-1 font-medium text-foreground hover:text-primary transition-colors"
+        >
+          {task.title}
+        </Link>
 
         {/* Due date */}
         {task.due_date && (

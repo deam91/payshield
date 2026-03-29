@@ -275,7 +275,9 @@ export default async function ProjectHubPage({
                     <td className="px-6 py-3 text-right font-mono text-foreground">
                       {entry.duration_minutes
                         ? formatDuration(entry.duration_minutes)
-                        : "running..."}
+                        : entry.is_running
+                          ? "running..."
+                          : "0m"}
                     </td>
                     <td className="px-6 py-3">
                       {entry.is_billable ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +36,7 @@ export function TimerWidget({
   projects: Project[];
   initialRunning: TimeEntry | null;
 }) {
+  const router = useRouter();
   const supabase = createClient();
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     projects[0]?.id ?? ""
@@ -134,7 +136,8 @@ export function TimerWidget({
 
     setRunningEntry(null);
     localStorage.removeItem(TIMER_STORAGE_KEY);
-  }, [runningEntry, supabase]);
+    router.refresh();
+  }, [runningEntry, supabase, router]);
 
   const runningProject = projects.find(
     (p) => p.id === runningEntry?.projectId

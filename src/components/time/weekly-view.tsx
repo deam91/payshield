@@ -96,7 +96,9 @@ export function WeeklyView({
                           <span className="tabular-nums text-muted-foreground">
                             {entry.duration_minutes
                               ? formatDuration(entry.duration_minutes)
-                              : "running..."}
+                              : entry.is_running
+                                ? "running..."
+                                : "0m"}
                           </span>
                         </div>
                       );
