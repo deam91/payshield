@@ -1,0 +1,96 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
+import { formatCurrency, formatDate } from "@/lib/utils";
+import { Plus } from "lucide-react";
+import type { Invoice } from "@/types";
+
+export default async function InvoicesPage() {
+  const supabase = await createClient();
+
+  const { data } = await supabase
+    .from("invoices")
+    .select("*, client:clients(*)")
+    .order("created_at", { ascending: false });
+
+  const invoices = (data ?? []) as Invoice[];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Invoices</h1>
+          <p className="text-sm text-muted-foreground">
+            {invoices.length} {invoices.length === 1 ? "invoice" : "invoices"}
+          </p>
+        </div>
+        <Button
+          className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+          render={<Link href="/invoices/new" />}
+        >
+          <Plus className="size-4" data-icon="inline-start" />
+          New Invoice
+        </Button>
+      </div>
+
+      {invoices.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
+          <p className="text-sm text-muted-foreground">
+            No invoices yet. Create your first invoice to get started.
+          </p>
+        </div>
+      ) : (
+        <div className="rounded-xl border bg-white">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Invoice</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Due Date</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {invoices.map((invoice) => (
+                <TableRow key={invoice.id}>
+                  <TableCell>
+                    <Link
+                      href={`/invoices/${invoice.id}`}
+                      className="font-medium text-[#4C6FFF] hover:underline"
+                    >
+                      {invoice.invoice_number}
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    {invoice.client?.name ?? (
+                      <span className="text-muted-foreground">--</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <InvoiceStatusBadge status={invoice.status} />
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatDate(invoice.due_date)}
+                  </TableCell>
+                  <TableCell className="text-right font-medium">
+                    {formatCurrency(invoice.amount, invoice.currency)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}
