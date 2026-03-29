@@ -1,0 +1,21 @@
+import {
+  LayoutDashboard,
+  FileText,
+  Users,
+  ScrollText,
+  Clock,
+  CheckSquare,
+  Receipt,
+  Settings,
+} from "lucide-react";
+
+export const navItems = [
+  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Invoices", href: "/invoices", icon: FileText },
+  { label: "Clients", href: "/clients", icon: Users },
+  { label: "Contracts", href: "/contracts", icon: ScrollText },
+  { label: "Time", href: "/time", icon: Clock },
+  { label: "Tasks", href: "/tasks", icon: CheckSquare },
+  { label: "Expenses", href: "/expenses", icon: Receipt },
+  { label: "Settings", href: "/settings", icon: Settings },
+] as const;
