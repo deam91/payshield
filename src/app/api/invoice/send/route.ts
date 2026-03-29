@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/sendgrid";
+import { createReminderSchedule } from "@/lib/reminders";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { Invoice, Client, Profile } from "@/types";
 
@@ -90,6 +91,24 @@ export async function POST(request: Request) {
 
     if (updateError) {
       return NextResponse.json({ error: updateError.message }, { status: 500 });
+    }
+
+    // Create reminder stages based on user's subscription tier
+    const tier = typedProfile?.subscription_tier ?? "free";
+    const reminderStages = createReminderSchedule(typed.due_date, tier);
+
+    if (reminderStages.length > 0) {
+      await supabase.from("reminder_stages").insert(
+        reminderStages.map((stage) => ({
+          invoice_id: invoiceId,
+          stage: stage.stage,
+          stage_number: stage.stage_number,
+          scheduled_for: stage.scheduled_for,
+          channel: stage.channel,
+          is_paused: false,
+          is_skipped: false,
+        }))
+      );
     }
 
     return NextResponse.json({ success: true });
