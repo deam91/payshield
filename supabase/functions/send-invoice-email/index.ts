@@ -1,0 +1,74 @@
+import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+serve(async (req) => {
+  const { record, old_record } = await req.json();
+
+  // Only process when status changes to 'sent'
+  if (record.status !== "sent" || old_record?.status === "sent") {
+    return new Response("No action needed", { status: 200 });
+  }
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  );
+
+  // Fetch client and profile
+  const { data: invoice } = await supabase
+    .from("invoices")
+    .select("*, client:clients(*)")
+    .eq("id", record.id)
+    .single();
+
+  if (!invoice?.client?.email) {
+    return new Response("No client email", { status: 200 });
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("business_name, display_name")
+    .eq("id", invoice.user_id)
+    .single();
+
+  const senderName =
+    profile?.business_name || profile?.display_name || "A freelancer";
+  const amount = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: invoice.currency,
+  }).format(invoice.amount);
+  const dueDate = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(invoice.due_date));
+
+  const payButton = invoice.stripe_payment_link
+    ? `<p style="margin-top:20px"><a href="${invoice.stripe_payment_link}" style="background:#4C6FFF;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block">Pay ${amount}</a></p>`
+    : "";
+
+  // Send via Resend
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from:
+        Deno.env.get("RESEND_FROM_EMAIL") ||
+        "PayShield <noreply@payshield.app>",
+      to: invoice.client.email,
+      subject: `Invoice ${invoice.invoice_number} from ${senderName}`,
+      html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto"><h2>Invoice ${invoice.invoice_number}</h2><p>Hi ${invoice.client.name},</p><p>${senderName} has sent you an invoice for <strong>${amount}</strong>, due on <strong>${dueDate}</strong>.</p>${payButton}<hr style="margin:24px 0;border:none;border-top:1px solid #eee"><p style="color:#999;font-size:12px">Sent via PayShield</p><img src="${Deno.env.get("APP_URL") || "https://payshield.app"}/api/invoice/track?id=${record.id}" width="1" height="1" alt="" style="display:none" /></div>`,
+    }),
+  });
+
+  if (!res.ok) {
+    const error = await res.text();
+    console.error("Resend error:", error);
+    return new Response(`Email failed: ${error}`, { status: 500 });
+  }
+
+  return new Response("Email sent", { status: 200 });
+});

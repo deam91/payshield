@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { sendEmail } from "@/lib/sendgrid";
+import { sendEmail } from "@/lib/resend";
 import { getReminderEmailHtml, STAGE_CONFIG } from "@/lib/reminders";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { Invoice, Client, Profile, ReminderStageRecord } from "@/types";
@@ -98,16 +98,6 @@ export async function POST(request: Request) {
           continue;
         }
 
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", typed.user_id)
-          .single();
-
-        const typedProfile = profile as Profile | null;
-        const fromEmail =
-          typedProfile?.email ?? "noreply@payshield.app";
-
         const stageConfig =
           STAGE_CONFIG[
             reminder.stage_number as keyof typeof STAGE_CONFIG
@@ -129,7 +119,6 @@ export async function POST(request: Request) {
 
         await sendEmail({
           to: client.email,
-          from: fromEmail,
           subject,
           html,
         });

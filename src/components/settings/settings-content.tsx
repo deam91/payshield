@@ -1,0 +1,231 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import {
+  CreditCard,
+  Link as LinkIcon,
+  Pen,
+  Check,
+  Zap,
+  FileSignature,
+} from "lucide-react";
+import type { Profile } from "@/types";
+
+interface SettingsContentProps {
+  profile: Profile;
+}
+
+export function SettingsContent({ profile }: SettingsContentProps) {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [displayName, setDisplayName] = useState(profile.display_name ?? "");
+  const [businessName, setBusinessName] = useState(
+    profile.business_name ?? ""
+  );
+  const [connectingStripe, setConnectingStripe] = useState(false);
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await fetch("/api/settings/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          display_name: displayName,
+          business_name: businessName,
+        }),
+      });
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleConnectStripe() {
+    setConnectingStripe(true);
+    try {
+      const res = await fetch("/api/stripe/connect", {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } finally {
+      setConnectingStripe(false);
+    }
+  }
+
+  function handleConnectDocuSign() {
+    const clientId = process.env.NEXT_PUBLIC_DOCUSIGN_CLIENT_ID ?? "";
+    const redirectUri = `${window.location.origin}/api/auth/docusign/callback`;
+    const url = `https://account-d.docusign.com/oauth/auth?response_type=code&scope=signature&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+    window.location.href = url;
+  }
+
+  function handleConnectDropboxSign() {
+    const clientId = process.env.NEXT_PUBLIC_DROPBOX_SIGN_CLIENT_ID ?? "";
+    const redirectUri = `${window.location.origin}/api/auth/dropbox-sign/callback`;
+    const url = `https://app.hellosign.com/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}`;
+    window.location.href = url;
+  }
+
+  const hasStripeConnected = !!profile.stripe_account_id;
+  const hasSigningProvider = !!profile.signing_provider;
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage your account, integrations, and subscription.
+        </p>
+      </div>
+
+      {/* Profile Section */}
+      <section className="rounded-xl border bg-white p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <Pen className="size-4 text-[#4C6FFF]" />
+          <h2 className="text-lg font-semibold">Profile</h2>
+        </div>
+        <form onSubmit={handleSaveProfile} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="displayName">Display Name</Label>
+            <Input
+              id="displayName"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              placeholder="Your name"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="businessName">Business Name</Label>
+            <Input
+              id="businessName"
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+              placeholder="Your business name"
+            />
+          </div>
+          <Button
+            type="submit"
+            className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Save Changes"}
+          </Button>
+        </form>
+      </section>
+
+      {/* Stripe Connect Section */}
+      <section className="rounded-xl border bg-white p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <CreditCard className="size-4 text-[#4C6FFF]" />
+          <h2 className="text-lg font-semibold">Stripe Connect</h2>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Connect your Stripe account to accept payments directly on invoices.
+        </p>
+        {hasStripeConnected ? (
+          <div className="flex items-center gap-2">
+            <Check className="size-4 text-green-600" />
+            <span className="text-sm font-medium text-green-600">
+              Stripe connected
+            </span>
+            <Badge variant="secondary" className="ml-2">
+              {profile.stripe_account_id}
+            </Badge>
+          </div>
+        ) : (
+          <Button
+            onClick={handleConnectStripe}
+            disabled={connectingStripe}
+            variant="outline"
+          >
+            <LinkIcon className="size-4" data-icon="inline-start" />
+            {connectingStripe ? "Connecting..." : "Connect Stripe Account"}
+          </Button>
+        )}
+      </section>
+
+      {/* Subscription Section */}
+      <section className="rounded-xl border bg-white p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <Zap className="size-4 text-[#4C6FFF]" />
+          <h2 className="text-lg font-semibold">Subscription</h2>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground">Current plan:</span>
+          <Badge
+            className={
+              profile.subscription_tier === "pro"
+                ? "bg-[#4C6FFF] text-white hover:bg-[#4C6FFF]"
+                : ""
+            }
+          >
+            {profile.subscription_tier === "pro" ? "Pro" : "Free"}
+          </Badge>
+        </div>
+        {profile.subscription_tier === "free" ? (
+          <Button
+            className="mt-4 bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            onClick={() => router.push("/upgrade")}
+          >
+            <Zap className="size-4" data-icon="inline-start" />
+            Upgrade to Pro
+          </Button>
+        ) : (
+          <p className="mt-4 text-sm text-muted-foreground">
+            Manage your subscription in the{" "}
+            <a
+              href="https://billing.stripe.com/p/login/test"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#4C6FFF] hover:underline"
+            >
+              Stripe Customer Portal
+            </a>
+            .
+          </p>
+        )}
+      </section>
+
+      {/* Signing Providers Section */}
+      <section className="rounded-xl border bg-white p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <FileSignature className="size-4 text-[#4C6FFF]" />
+          <h2 className="text-lg font-semibold">E-Signature Provider</h2>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Connect a signing provider to enable e-signatures on contracts.
+        </p>
+        {hasSigningProvider ? (
+          <div className="flex items-center gap-2">
+            <Check className="size-4 text-green-600" />
+            <span className="text-sm font-medium text-green-600">
+              {profile.signing_provider === "docusign"
+                ? "DocuSign"
+                : "Dropbox Sign"}{" "}
+              connected
+            </span>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            <Button variant="outline" onClick={handleConnectDocuSign}>
+              Connect DocuSign
+            </Button>
+            <Button variant="outline" onClick={handleConnectDropboxSign}>
+              Connect Dropbox Sign
+            </Button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

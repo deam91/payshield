@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { sendEmail } from "@/lib/sendgrid";
 import { createReminderSchedule } from "@/lib/reminders";
-import { formatCurrency, formatDate } from "@/lib/utils";
-import type { Invoice, Client, Profile } from "@/types";
+import type { Invoice, Profile } from "@/types";
 
 export async function POST(request: Request) {
   try {
@@ -39,51 +37,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invoice has no client" }, { status: 400 });
     }
 
-    const client = typed.client as Client;
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single();
-
-    const typedProfile = profile as Profile | null;
-    const fromEmail = typedProfile?.email ?? user.email ?? "noreply@payshield.app";
-    const businessName = typedProfile?.business_name ?? "PayShield";
-
-    const html = `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #1a1a1a;">Invoice ${typed.invoice_number}</h2>
-        <p>Hi ${client.name},</p>
-        <p>${businessName} has sent you an invoice for <strong>${formatCurrency(typed.amount, typed.currency)}</strong>.</p>
-        <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-          <tr>
-            <td style="padding: 8px 0; color: #666;">Invoice Number</td>
-            <td style="padding: 8px 0; text-align: right; font-weight: 600;">${typed.invoice_number}</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px 0; color: #666;">Amount Due</td>
-            <td style="padding: 8px 0; text-align: right; font-weight: 600;">${formatCurrency(typed.amount, typed.currency)}</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px 0; color: #666;">Due Date</td>
-            <td style="padding: 8px 0; text-align: right; font-weight: 600;">${formatDate(typed.due_date)}</td>
-          </tr>
-        </table>
-        ${typed.notes ? `<p style="color: #666; font-size: 14px;">Note: ${typed.notes}</p>` : ""}
-        <p style="color: #666; font-size: 14px;">If you have any questions, please reply to this email.</p>
-        <p style="margin-top: 24px; color: #999; font-size: 12px;">Sent via ${businessName}</p>
-      </div>
-    `;
-
-    await sendEmail({
-      to: client.email,
-      from: fromEmail,
-      subject: `Invoice ${typed.invoice_number} from ${businessName} - ${formatCurrency(typed.amount, typed.currency)}`,
-      html,
-      text: `Invoice ${typed.invoice_number} for ${formatCurrency(typed.amount, typed.currency)} due ${formatDate(typed.due_date)}.`,
-    });
-
+    // Update status to "sent" — the DB trigger handles sending the email via Edge Function
     const { error: updateError } = await supabase
       .from("invoices")
       .update({ status: "sent" })
@@ -94,6 +48,13 @@ export async function POST(request: Request) {
     }
 
     // Create reminder stages based on user's subscription tier
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    const typedProfile = profile as Profile | null;
     const tier = typedProfile?.subscription_tier ?? "free";
     const reminderStages = createReminderSchedule(typed.due_date, tier);
 

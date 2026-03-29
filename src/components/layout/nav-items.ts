@@ -7,6 +7,7 @@ import {
   CheckSquare,
   Receipt,
   Settings,
+  Zap,
 } from "lucide-react";
 
 export const navItems = [
@@ -18,4 +19,5 @@ export const navItems = [
   { label: "Tasks", href: "/tasks", icon: CheckSquare },
   { label: "Expenses", href: "/expenses", icon: Receipt },
   { label: "Settings", href: "/settings", icon: Settings },
+  { label: "Upgrade", href: "/upgrade", icon: Zap },
 ] as const;
