@@ -102,6 +102,8 @@ export interface Project {
   name: string;
   description: string | null;
   hourly_rate: number | null;
+  rate_type: "hourly" | "fixed";
+  budget: number | null;
   status: "active" | "completed" | "archived";
   created_at: string;
   client?: Client;

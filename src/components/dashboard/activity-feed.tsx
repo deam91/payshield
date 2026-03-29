@@ -1,15 +1,8 @@
 import Link from "next/link";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Send,
   Eye,
   CheckCircle,
-  Activity,
 } from "lucide-react";
 import type { Invoice } from "@/types";
 
@@ -38,10 +31,9 @@ function getRelativeTime(dateStr: string): string {
 interface ActivityItem {
   id: string;
   icon: typeof Send;
-  iconColor: string;
+  dotColor: string;
   description: string;
-  invoiceId: string;
-  invoiceNumber: string;
+  highlight?: { text: string; href: string };
   time: string;
 }
 
@@ -53,10 +45,12 @@ function deriveActivities(invoices: Invoice[]): ActivityItem[] {
       items.push({
         id: `${inv.id}-paid`,
         icon: CheckCircle,
-        iconColor: "text-green-500",
-        description: `Invoice ${inv.invoice_number} was paid`,
-        invoiceId: inv.id,
-        invoiceNumber: inv.invoice_number,
+        dotColor: "bg-tertiary",
+        description: `Payment received from ${inv.client?.name ?? "client"}`,
+        highlight: {
+          text: inv.invoice_number,
+          href: `/invoices/${inv.id}`,
+        },
         time: inv.paid_date,
       });
     }
@@ -65,31 +59,34 @@ function deriveActivities(invoices: Invoice[]): ActivityItem[] {
       items.push({
         id: `${inv.id}-viewed`,
         icon: Eye,
-        iconColor: "text-purple-500",
-        description: `Invoice ${inv.invoice_number} was viewed`,
-        invoiceId: inv.id,
-        invoiceNumber: inv.invoice_number,
+        dotColor: "bg-muted-foreground",
+        description: `viewed Invoice`,
+        highlight: {
+          text: inv.invoice_number,
+          href: `/invoices/${inv.id}`,
+        },
         time: inv.last_viewed_at ?? inv.first_viewed_at,
       });
     }
 
-    if (
-      inv.status !== "draft" &&
-      inv.created_at
-    ) {
+    if (inv.status !== "draft" && inv.created_at) {
       items.push({
         id: `${inv.id}-sent`,
         icon: Send,
-        iconColor: "text-blue-500",
-        description: `Invoice ${inv.invoice_number} was sent`,
-        invoiceId: inv.id,
-        invoiceNumber: inv.invoice_number,
+        dotColor: "bg-primary",
+        description: `Invoice sent to ${inv.client?.name ?? "client"}`,
+        highlight: {
+          text: inv.invoice_number,
+          href: `/invoices/${inv.id}`,
+        },
         time: inv.created_at,
       });
     }
   }
 
-  items.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
+  items.sort(
+    (a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()
+  );
 
   return items.slice(0, 10);
 }
@@ -98,50 +95,46 @@ export function ActivityFeed({ invoices }: ActivityFeedProps) {
   const activities = deriveActivities(invoices);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Activity className="size-4 text-muted-foreground" />
-          Recent Activity
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div className="space-y-4">
+      <h2 className="text-xl font-semibold tracking-tight">Recent Activity</h2>
+      <div className="bg-card p-6 rounded-xl relative overflow-hidden">
         {activities.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No recent activity. Send an invoice to get started.
           </p>
         ) : (
-          <div className="space-y-3">
-            {activities.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.id} className="flex items-start gap-3">
-                  <div className="mt-0.5">
-                    <Icon className={`size-4 ${item.iconColor}`} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm">
-                      <Link
-                        href={`/invoices/${item.invoiceId}`}
-                        className="font-medium text-[#4C6FFF] hover:underline"
-                      >
-                        {item.invoiceNumber}
-                      </Link>{" "}
-                      {item.description.replace(
-                        `Invoice ${item.invoiceNumber} `,
-                        ""
-                      )}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {getRelativeTime(item.time)}
-                    </p>
-                  </div>
+          <div className="relative pl-6 space-y-8 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-surface-highest">
+            {activities.map((item) => (
+              <div key={item.id} className="relative">
+                <span
+                  className={`absolute -left-[1.875rem] top-1.5 h-3 w-3 rounded-full ${item.dotColor} border-2 border-card`}
+                />
+                <div className="space-y-1">
+                  <p className="text-sm text-foreground">
+                    {item.highlight ? (
+                      <>
+                        {item.description.split(item.highlight.text)[0]}
+                        <Link
+                          href={item.highlight.href}
+                          className="text-primary font-medium"
+                        >
+                          {item.highlight.text}
+                        </Link>
+                        {item.description.split(item.highlight.text)[1]}
+                      </>
+                    ) : (
+                      item.description
+                    )}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                    {getRelativeTime(item.time)}
+                  </p>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

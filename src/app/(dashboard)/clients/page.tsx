@@ -25,7 +25,7 @@ export default async function ClientsPage() {
         </div>
         <Link
           href="/clients/new"
-          className="inline-flex items-center gap-2 rounded-md bg-[#4C6FFF] px-4 py-2 text-sm font-medium text-white hover:bg-[#4C6FFF]/90 transition-colors"
+          className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-container/90 transition-colors"
         >
           <Plus className="size-4" />
           Add Client

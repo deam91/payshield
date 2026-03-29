@@ -21,9 +21,9 @@ const statusVariants: Record<string, "secondary" | "default" | "outline"> = {
   done: "outline",
 };
 const priorityColors: Record<string, string> = {
-  high: "bg-red-500",
-  medium: "bg-yellow-500",
-  low: "bg-green-500",
+  high: "bg-destructive",
+  medium: "bg-amber-500",
+  low: "bg-tertiary",
 };
 
 export function TaskCard({

@@ -49,7 +49,7 @@ export default async function ExpensesPage() {
             Export CSV
           </Button>
           <Button
-            className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            className="bg-primary-container hover:bg-primary-container/90"
             render={<Link href="/expenses/new" />}
           >
             <Plus className="size-4" data-icon="inline-start" />

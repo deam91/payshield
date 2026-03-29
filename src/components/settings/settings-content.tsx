@@ -89,9 +89,9 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       </div>
 
       {/* Profile Section */}
-      <section className="rounded-xl border bg-white p-6">
+      <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Pen className="size-4 text-[#4C6FFF]" />
+          <Pen className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Profile</h2>
         </div>
         <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -115,7 +115,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
           </div>
           <Button
             type="submit"
-            className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
             disabled={saving}
           >
             {saving ? "Saving..." : "Save Changes"}
@@ -124,9 +124,9 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       </section>
 
       {/* Stripe Connect Section */}
-      <section className="rounded-xl border bg-white p-6">
+      <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <CreditCard className="size-4 text-[#4C6FFF]" />
+          <CreditCard className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Stripe Connect</h2>
         </div>
         <p className="mb-4 text-sm text-muted-foreground">
@@ -134,8 +134,8 @@ export function SettingsContent({ profile }: SettingsContentProps) {
         </p>
         {hasStripeConnected ? (
           <div className="flex items-center gap-2">
-            <Check className="size-4 text-green-600" />
-            <span className="text-sm font-medium text-green-600">
+            <Check className="size-4 text-tertiary" />
+            <span className="text-sm font-medium text-tertiary">
               Stripe connected
             </span>
             <Badge variant="secondary" className="ml-2">
@@ -155,9 +155,9 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       </section>
 
       {/* Subscription Section */}
-      <section className="rounded-xl border bg-white p-6">
+      <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Zap className="size-4 text-[#4C6FFF]" />
+          <Zap className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Subscription</h2>
         </div>
         <div className="flex items-center gap-3">
@@ -165,7 +165,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
           <Badge
             className={
               profile.subscription_tier === "pro"
-                ? "bg-[#4C6FFF] text-white hover:bg-[#4C6FFF]"
+                ? "bg-primary-container text-primary-foreground hover:bg-primary-container"
                 : ""
             }
           >
@@ -174,7 +174,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
         </div>
         {profile.subscription_tier === "free" ? (
           <Button
-            className="mt-4 bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            className="mt-4 bg-primary-container text-primary-foreground hover:bg-primary-container/90"
             onClick={() => router.push("/upgrade")}
           >
             <Zap className="size-4" data-icon="inline-start" />
@@ -187,7 +187,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
               href="https://billing.stripe.com/p/login/test"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#4C6FFF] hover:underline"
+              className="text-primary hover:underline"
             >
               Stripe Customer Portal
             </a>
@@ -197,9 +197,9 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       </section>
 
       {/* Signing Providers Section */}
-      <section className="rounded-xl border bg-white p-6">
+      <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <FileSignature className="size-4 text-[#4C6FFF]" />
+          <FileSignature className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">E-Signature Provider</h2>
         </div>
         <p className="mb-4 text-sm text-muted-foreground">
@@ -207,8 +207,8 @@ export function SettingsContent({ profile }: SettingsContentProps) {
         </p>
         {hasSigningProvider ? (
           <div className="flex items-center gap-2">
-            <Check className="size-4 text-green-600" />
-            <span className="text-sm font-medium text-green-600">
+            <Check className="size-4 text-tertiary" />
+            <span className="text-sm font-medium text-tertiary">
               {profile.signing_provider === "docusign"
                 ? "DocuSign"
                 : "Dropbox Sign"}{" "}

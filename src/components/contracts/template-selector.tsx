@@ -30,17 +30,17 @@ export function TemplateSelector({ selected, onChange }: TemplateSelectorProps) 
             type="button"
             onClick={() => onChange(template.id)}
             className={cn(
-              "flex flex-col gap-2 rounded-xl border p-4 text-left transition-all hover:border-[#4C6FFF]/50 hover:shadow-sm",
+              "flex flex-col gap-2 rounded-xl border p-4 text-left transition-all hover:border-primary/50 hover:shadow-sm",
               isSelected
-                ? "border-[#4C6FFF] bg-[#4C6FFF]/5 ring-2 ring-[#4C6FFF]/20"
-                : "border-border bg-white"
+                ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                : "border-border bg-card"
             )}
           >
             <div className="flex items-center gap-2">
               <Icon
                 className={cn(
                   "size-4",
-                  isSelected ? "text-[#4C6FFF]" : "text-muted-foreground"
+                  isSelected ? "text-primary" : "text-muted-foreground"
                 )}
               />
               <span className="text-sm font-medium">{template.name}</span>

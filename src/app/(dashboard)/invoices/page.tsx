@@ -43,7 +43,7 @@ export default async function InvoicesPage() {
             Export CSV
           </Button>
           <Button
-            className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            className="bg-primary-container hover:bg-primary-container/90"
             render={<Link href="/invoices/new" />}
           >
             <Plus className="size-4" data-icon="inline-start" />
@@ -59,7 +59,7 @@ export default async function InvoicesPage() {
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border bg-white">
+        <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -76,7 +76,7 @@ export default async function InvoicesPage() {
                   <TableCell>
                     <Link
                       href={`/invoices/${invoice.id}`}
-                      className="font-medium text-[#4C6FFF] hover:underline"
+                      className="font-medium text-primary hover:underline"
                     >
                       {invoice.invoice_number}
                     </Link>

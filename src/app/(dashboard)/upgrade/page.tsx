@@ -73,7 +73,7 @@ export default function UpgradePage() {
           onClick={() => setInterval("monthly")}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
             interval === "monthly"
-              ? "bg-[#4C6FFF] text-white"
+              ? "bg-primary-container text-primary-foreground"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -83,7 +83,7 @@ export default function UpgradePage() {
           onClick={() => setInterval("yearly")}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
             interval === "yearly"
-              ? "bg-[#4C6FFF] text-white"
+              ? "bg-primary-container text-primary-foreground"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -99,7 +99,7 @@ export default function UpgradePage() {
       {/* Plans comparison */}
       <div className="grid gap-6 md:grid-cols-2">
         {/* Free tier */}
-        <div className="rounded-xl border bg-white p-6">
+        <div className="rounded-xl border bg-card p-6">
           <h2 className="text-lg font-semibold">Free</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Get started with the essentials
@@ -121,9 +121,9 @@ export default function UpgradePage() {
         </div>
 
         {/* Pro tier */}
-        <div className="relative rounded-xl border-2 border-[#4C6FFF] bg-white p-6">
+        <div className="relative rounded-xl border-2 border-primary bg-card p-6">
           <div className="absolute -top-3 left-4">
-            <Badge className="bg-[#4C6FFF] text-white hover:bg-[#4C6FFF]">
+            <Badge className="bg-primary-container text-primary-foreground hover:bg-primary-container">
               Recommended
             </Badge>
           </div>
@@ -138,7 +138,7 @@ export default function UpgradePage() {
             </span>
           </p>
           <Button
-            className="mt-6 w-full bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            className="mt-6 w-full bg-primary-container hover:bg-primary-container/90"
             onClick={handleUpgrade}
             disabled={loading}
           >
@@ -148,7 +148,7 @@ export default function UpgradePage() {
           <ul className="mt-6 space-y-3">
             {PRO_FEATURES.map((feature) => (
               <li key={feature} className="flex items-start gap-2 text-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-[#4C6FFF]" />
+                <Check className="mt-0.5 size-4 shrink-0 text-primary" />
                 {feature}
               </li>
             ))}

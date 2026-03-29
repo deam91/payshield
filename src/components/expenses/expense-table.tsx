@@ -70,7 +70,7 @@ export function ExpenseTable({ expenses }: { expenses: Expense[] }) {
                   href={expense.receipt_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#4C6FFF] hover:underline"
+                  className="inline-flex items-center gap-1 text-primary hover:underline"
                 >
                   View <ExternalLink className="size-3" />
                 </a>

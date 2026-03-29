@@ -50,14 +50,14 @@ export function WeeklyView({
             <Card
               key={date.toISOString()}
               size="sm"
-              className={isToday ? "ring-2 ring-[#4C6FFF]/30" : ""}
+              className={isToday ? "ring-2 ring-primary/30" : ""}
             >
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   <span>
                     {format(date, "EEEE, MMM d")}
                     {isToday && (
-                      <span className="ml-2 text-xs text-[#4C6FFF]">
+                      <span className="ml-2 text-xs text-primary">
                         Today
                       </span>
                     )}

@@ -15,13 +15,13 @@ const categoryLabels: Record<ExpenseCategory, string> = {
 };
 
 const categoryColors: Record<ExpenseCategory, string> = {
-  software: "bg-blue-500",
-  travel: "bg-purple-500",
-  equipment: "bg-orange-500",
-  office: "bg-green-500",
+  software: "bg-primary",
+  travel: "bg-secondary",
+  equipment: "bg-amber-500",
+  office: "bg-tertiary",
   marketing: "bg-pink-500",
-  meals: "bg-yellow-500",
-  other: "bg-gray-400",
+  meals: "bg-amber-400",
+  other: "bg-outline",
 };
 
 export function CategoryChart({ expenses }: { expenses: Expense[] }) {

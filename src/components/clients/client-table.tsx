@@ -25,7 +25,7 @@ export function ClientTable({ clients }: ClientTableProps) {
   }
 
   return (
-    <div className="rounded-xl border bg-white">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -41,7 +41,7 @@ export function ClientTable({ clients }: ClientTableProps) {
               <TableCell>
                 <Link
                   href={`/clients/${client.id}`}
-                  className="font-medium text-[#4C6FFF] hover:underline"
+                  className="font-medium text-primary hover:underline"
                 >
                   {client.name}
                 </Link>

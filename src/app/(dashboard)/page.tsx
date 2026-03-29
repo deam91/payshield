@@ -114,7 +114,7 @@ export default async function DashboardPage() {
             Log Expense
           </Button>
           <Button
-            className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
             size="sm"
             render={<Link href="/invoices/new" />}
           >
@@ -127,12 +127,15 @@ export default async function DashboardPage() {
       <StatCards
         outstanding={outstanding}
         overdue={overdue}
+        overdueCount={overdueInvoices.length}
         paidThisMonth={paidThisMonth}
         hoursThisWeek={hoursThisWeek}
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <OverdueList invoices={overdueWithStages} />
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <OverdueList invoices={overdueWithStages} />
+        </div>
         <ActivityFeed invoices={invoices} />
       </div>
     </div>

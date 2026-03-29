@@ -35,7 +35,7 @@ export default async function ContractsPage() {
           </p>
         </div>
         <Button
-          className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+          className="bg-primary-container hover:bg-primary-container/90"
           render={<Link href="/contracts/new" />}
         >
           <Plus className="size-4" data-icon="inline-start" />
@@ -50,7 +50,7 @@ export default async function ContractsPage() {
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border bg-white">
+        <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -67,7 +67,7 @@ export default async function ContractsPage() {
                   <TableCell>
                     <Link
                       href={`/contracts/${contract.id}`}
-                      className="font-medium text-[#4C6FFF] hover:underline"
+                      className="font-medium text-primary hover:underline"
                     >
                       {contract.title}
                     </Link>

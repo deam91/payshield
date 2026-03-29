@@ -10,15 +10,20 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-white md:flex">
-      {/* Logo */}
-      <div className="flex h-16 items-center gap-2 border-b px-6">
-        <Shield className="size-6 text-[#4C6FFF]" />
-        <span className="text-lg font-semibold tracking-tight">PayShield</span>
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-background md:flex antialiased text-sm font-medium tracking-tight">
+      <div className="px-6 py-6">
+        <div className="flex items-center gap-2">
+          <Shield className="size-6 text-primary" />
+          <span className="text-xl font-bold tracking-tight text-foreground">
+            PayShield
+          </span>
+        </div>
+        <span className="mt-1 block text-[10px] text-primary/60 font-medium tracking-[0.2em] uppercase pl-8">
+          The Sovereign Ledger
+        </span>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 space-y-1 px-3 py-4">
+      <nav className="flex-1 space-y-1 px-3 py-2">
         {navItems.map((item) => {
           const isActive =
             item.href === "/"
@@ -30,10 +35,10 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-[#4C6FFF]/10 text-[#4C6FFF]"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-card text-primary shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
               )}
             >
               <item.icon className="size-4" />
@@ -42,6 +47,21 @@ export function Sidebar() {
           );
         })}
       </nav>
+
+      <div className="mt-auto p-4 mx-3 mb-3 bg-card rounded-xl">
+        <p className="text-[10px] text-muted-foreground uppercase tracking-widest mb-2">
+          Usage
+        </p>
+        <div className="h-1.5 w-full bg-surface-highest rounded-full overflow-hidden">
+          <div className="h-full bg-primary w-3/4" />
+        </div>
+        <Link
+          href="/upgrade"
+          className="mt-4 block w-full py-2 bg-primary text-primary-foreground font-bold rounded-lg text-xs text-center hover:opacity-90 transition-opacity"
+        >
+          Upgrade to Pro
+        </Link>
+      </div>
     </aside>
   );
 }

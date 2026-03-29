@@ -148,7 +148,7 @@ export function TimerWidget({
             <p className="text-xs text-muted-foreground">Tracking time for</p>
             <p className="font-medium">{runningProject?.name ?? "Project"}</p>
           </div>
-          <span className="font-mono text-2xl tabular-nums text-[#4C6FFF]">
+          <span className="font-mono text-2xl tabular-nums text-primary">
             {formatElapsed(elapsed)}
           </span>
           <Button
@@ -180,7 +180,7 @@ export function TimerWidget({
             </Select>
           </div>
           <Button
-            className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+            className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
             size="sm"
             onClick={handleStart}
             disabled={!selectedProjectId}

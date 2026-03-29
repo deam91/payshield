@@ -151,7 +151,7 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
           <DialogFooter>
             <Button
               type="submit"
-              className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+              className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
               disabled={saving || !projectId}
             >
               {saving ? "Saving..." : "Save Entry"}

@@ -223,7 +223,7 @@ export function ContractForm({ clients }: ContractFormProps) {
               <Button
                 disabled={!templateId}
                 onClick={() => setStep(2)}
-                className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+                className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
               >
                 Continue
                 <ArrowRight className="size-4" data-icon="inline-end" />
@@ -295,7 +295,7 @@ export function ContractForm({ clients }: ContractFormProps) {
                 <Button
                   onClick={handleSubmit}
                   disabled={isPending || !title}
-                  className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+                  className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
                 >
                   {isPending && (
                     <Loader2
@@ -319,7 +319,7 @@ export function ContractForm({ clients }: ContractFormProps) {
                 <CardTitle>Preview</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="prose prose-sm max-w-none whitespace-pre-wrap rounded-lg border bg-gray-50 p-6 dark:bg-gray-900">
+                <div className="prose prose-sm max-w-none whitespace-pre-wrap rounded-lg border bg-muted p-6">
                   {renderedPreview}
                 </div>
               </CardContent>

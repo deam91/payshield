@@ -18,23 +18,23 @@ function getStageStatus(stage: ReminderStageRecord) {
 
 const STATUS_STYLES = {
   scheduled: {
-    dot: "bg-gray-300",
-    text: "text-gray-500",
+    dot: "bg-outline-variant",
+    text: "text-muted-foreground",
     label: "Scheduled",
   },
   sent: {
-    dot: "bg-green-500",
-    text: "text-green-700",
+    dot: "bg-tertiary",
+    text: "text-tertiary",
     label: "Sent",
   },
   paused: {
     dot: "bg-amber-400",
-    text: "text-amber-700",
+    text: "text-amber-400",
     label: "Paused",
   },
   skipped: {
-    dot: "bg-gray-200",
-    text: "text-gray-400",
+    dot: "bg-muted",
+    text: "text-muted-foreground/60",
     label: "Skipped",
   },
 };
@@ -88,10 +88,10 @@ export function ReminderTimeline({ stages }: ReminderTimelineProps) {
                 <span
                   className={cn(
                     "text-xs font-medium px-1.5 py-0.5 rounded",
-                    status === "sent" && "bg-green-100 text-green-700",
-                    status === "paused" && "bg-amber-100 text-amber-700",
-                    status === "skipped" && "bg-gray-100 text-gray-400",
-                    status === "scheduled" && "bg-gray-100 text-gray-500"
+                    status === "sent" && "bg-tertiary/20 text-tertiary",
+                    status === "paused" && "bg-amber-500/20 text-amber-400",
+                    status === "skipped" && "bg-muted text-muted-foreground/60",
+                    status === "scheduled" && "bg-muted text-muted-foreground"
                   )}
                 >
                   {styles.label}

@@ -104,15 +104,15 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFBFC] px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-lg space-y-6">
         {/* Step indicator */}
         <div className="flex items-center justify-center gap-2">
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
               step === 1
-                ? "bg-[#4C6FFF] text-white"
-                : "bg-[#4C6FFF]/20 text-[#4C6FFF]"
+                ? "bg-primary-container text-primary-foreground"
+                : "bg-primary/20 text-primary"
             }`}
           >
             1
@@ -121,7 +121,7 @@ export default function OnboardingPage() {
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
               step === 2
-                ? "bg-[#4C6FFF] text-white"
+                ? "bg-primary-container text-primary-foreground"
                 : "bg-muted text-muted-foreground"
             }`}
           >
@@ -166,7 +166,7 @@ export default function OnboardingPage() {
               </div>
 
               <Button
-                className="w-full bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+                className="w-full bg-primary-container hover:bg-primary-container/90"
                 size="lg"
                 disabled={!tosAccepted || loading}
                 onClick={handleAcceptTos}
@@ -211,7 +211,7 @@ export default function OnboardingPage() {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+                  className="w-full bg-primary-container hover:bg-primary-container/90"
                   size="lg"
                   disabled={loading}
                 >

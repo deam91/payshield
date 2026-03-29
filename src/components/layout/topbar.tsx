@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Search, Bell, HelpCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
 
@@ -32,24 +33,37 @@ export async function Topbar() {
   }
 
   const businessName = profile?.business_name || "My Business";
-  const isFree = profile?.subscription_tier === "free";
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-white px-6">
-      <div className="text-sm font-medium text-foreground">{businessName}</div>
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between px-8 bg-background/80 backdrop-blur-md">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          {businessName}
+        </h1>
+      </div>
 
-      <div className="flex items-center gap-3">
-        {isFree && (
-          <Link
-            href="/upgrade"
-            className="inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium text-white bg-[#4C6FFF] hover:bg-[#4C6FFF]/90 transition-colors"
-          >
-            Upgrade to Pro
-          </Link>
-        )}
+      <div className="flex items-center gap-6">
+        <div className="relative">
+          <span className="absolute inset-y-0 left-3 flex items-center text-muted-foreground">
+            <Search className="size-4" />
+          </span>
+          <input
+            type="text"
+            placeholder="Search ledger..."
+            className="bg-surface-highest border-none rounded-full py-1.5 pl-10 pr-4 text-sm w-64 focus:ring-2 focus:ring-primary/40 transition-all"
+          />
+        </div>
 
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-xs font-medium">
-          {profile ? getInitials(profile) : "?"}
+        <div className="flex items-center gap-4 text-muted-foreground">
+          <button className="hover:text-foreground transition-colors">
+            <Bell className="size-5" />
+          </button>
+          <button className="hover:text-foreground transition-colors">
+            <HelpCircle className="size-5" />
+          </button>
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-medium ring-2 ring-primary/20">
+            {profile ? getInitials(profile) : "?"}
+          </div>
         </div>
       </div>
     </header>

@@ -1,11 +1,13 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { startOfWeek, endOfWeek } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { TimerWidget } from "@/components/time/timer-widget";
 import { TimeEntryForm } from "@/components/time/time-entry-form";
 import { WeeklyView } from "@/components/time/weekly-view";
-import { Download } from "lucide-react";
-import type { Project, TimeEntry } from "@/types";
+import { ProjectQuickCreate } from "@/components/projects/project-quick-create";
+import { Download, FolderKanban } from "lucide-react";
+import type { Project, TimeEntry, Client, Profile } from "@/types";
 
 export default async function TimePage() {
   const supabase = await createClient();
@@ -13,29 +15,43 @@ export default async function TimePage() {
   const weekStart = startOfWeek(now, { weekStartsOn: 1 });
   const weekEnd = endOfWeek(now, { weekStartsOn: 1 });
 
-  const [projectsRes, entriesRes, runningRes] = await Promise.all([
-    supabase
-      .from("projects")
-      .select("*")
-      .eq("status", "active")
-      .order("name"),
-    supabase
-      .from("time_entries")
-      .select("*")
-      .gte("start_time", weekStart.toISOString())
-      .lte("start_time", weekEnd.toISOString())
-      .order("start_time", { ascending: false }),
-    supabase
-      .from("time_entries")
-      .select("*")
-      .eq("is_running", true)
-      .limit(1)
-      .maybeSingle(),
-  ]);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const [projectsRes, entriesRes, runningRes, clientsRes, profileRes] =
+    await Promise.all([
+      supabase
+        .from("projects")
+        .select("*")
+        .eq("status", "active")
+        .order("name"),
+      supabase
+        .from("time_entries")
+        .select("*")
+        .gte("start_time", weekStart.toISOString())
+        .lte("start_time", weekEnd.toISOString())
+        .order("start_time", { ascending: false }),
+      supabase
+        .from("time_entries")
+        .select("*")
+        .eq("is_running", true)
+        .limit(1)
+        .maybeSingle(),
+      supabase.from("clients").select("id, name").order("name"),
+      supabase
+        .from("profiles")
+        .select("subscription_tier")
+        .eq("id", user!.id)
+        .single(),
+    ]);
 
   const projects = (projectsRes.data ?? []) as Project[];
   const entries = (entriesRes.data ?? []) as TimeEntry[];
   const runningEntry = (runningRes.data as TimeEntry) ?? null;
+  const clients = (clientsRes.data ?? []) as Client[];
+  const profile = profileRes.data as Pick<Profile, "subscription_tier"> | null;
+  const tier = profile?.subscription_tier ?? "free";
 
   return (
     <div className="space-y-6">
@@ -47,6 +63,11 @@ export default async function TimePage() {
           </p>
         </div>
         <div className="flex gap-2">
+          <ProjectQuickCreate
+            clients={clients}
+            tier={tier}
+            projectCount={projects.length}
+          />
           <Button
             variant="outline"
             size="sm"
@@ -59,9 +80,25 @@ export default async function TimePage() {
         </div>
       </div>
 
-      <TimerWidget projects={projects} initialRunning={runningEntry} />
-
-      <WeeklyView entries={entries} projects={projects} />
+      {projects.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
+          <FolderKanban className="size-10 text-muted-foreground/40 mb-3" />
+          <p className="text-sm text-muted-foreground mb-4">
+            Create a project to start tracking time.
+          </p>
+          <Link
+            href="/projects/new"
+            className="text-sm text-primary font-medium hover:underline"
+          >
+            Go to Projects
+          </Link>
+        </div>
+      ) : (
+        <>
+          <TimerWidget projects={projects} initialRunning={runningEntry} />
+          <WeeklyView entries={entries} projects={projects} />
+        </>
+      )}
     </div>
   );
 }

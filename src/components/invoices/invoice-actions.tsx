@@ -76,7 +76,7 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
         )}
         {canMarkPaid && (
           <Button
-            className="bg-green-600 hover:bg-green-600/90 text-white"
+            className="bg-tertiary text-tertiary-foreground hover:bg-tertiary/90"
             onClick={handleMarkPaid}
             disabled={paidLoading}
           >

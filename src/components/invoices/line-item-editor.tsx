@@ -50,7 +50,7 @@ export function LineItemEditor({ items, onChange }: LineItemEditorProps) {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border bg-white">
+      <div className="rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>

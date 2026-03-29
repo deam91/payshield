@@ -74,7 +74,7 @@ export default async function InvoiceDetailPage({
               <div className="space-y-1">
                 <Link
                   href={`/clients/${typed.client.id}`}
-                  className="font-medium text-[#4C6FFF] hover:underline"
+                  className="font-medium text-primary hover:underline"
                 >
                   {typed.client.name}
                 </Link>

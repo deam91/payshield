@@ -58,7 +58,7 @@ export function SigningOptions({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button disabled className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90">
+            <Button disabled className="bg-primary-container text-primary-foreground hover:bg-primary-container/90">
               <Send className="size-4" data-icon="inline-start" />
               Send for Signing via{" "}
               {signingProvider === "docusign" ? "DocuSign" : "Dropbox Sign"}

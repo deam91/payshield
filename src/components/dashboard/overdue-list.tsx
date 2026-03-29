@@ -1,13 +1,6 @@
 import Link from "next/link";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Send } from "lucide-react";
 import { formatCurrency, daysOverdue } from "@/lib/utils";
-import { AlertTriangle } from "lucide-react";
 import type { Invoice, ReminderStage } from "@/types";
 
 interface OverdueInvoice extends Invoice {
@@ -18,76 +11,106 @@ interface OverdueListProps {
   invoices: OverdueInvoice[];
 }
 
-const stageLabels: Record<ReminderStage, string> = {
-  reminder_friendly: "Friendly",
-  reminder_firm: "Firm",
-  reminder_final: "Final",
+const stageStyles: Record<
+  ReminderStage,
+  { label: string; className: string }
+> = {
+  reminder_friendly: {
+    label: "Stage 1",
+    className: "bg-primary/20 text-primary",
+  },
+  reminder_firm: {
+    label: "Stage 2",
+    className: "bg-amber-500/20 text-amber-500",
+  },
+  reminder_final: {
+    label: "Stage 3",
+    className: "bg-destructive/20 text-destructive",
+  },
 };
 
 export function OverdueList({ invoices }: OverdueListProps) {
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="flex items-center gap-2">
-          <AlertTriangle className="size-4 text-red-500" />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-semibold tracking-tight">
           Overdue Invoices
-        </CardTitle>
+        </h2>
         <Link
           href="/invoices?status=overdue"
-          className="text-sm font-medium text-[#4C6FFF] hover:underline"
+          className="text-xs text-primary font-medium hover:underline"
         >
-          View all
+          View All
         </Link>
-      </CardHeader>
-      <CardContent>
+      </div>
+
+      <div className="bg-surface-low rounded-xl overflow-hidden shadow-2xl">
         {invoices.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="p-6 text-sm text-muted-foreground">
             No overdue invoices. You&apos;re all caught up!
           </p>
         ) : (
-          <div className="space-y-3">
-            {invoices.slice(0, 5).map((invoice) => {
-              const days = daysOverdue(invoice.due_date);
-              return (
-                <div
-                  key={invoice.id}
-                  className="flex items-center justify-between rounded-lg border p-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-surface-high text-muted-foreground text-[10px] uppercase tracking-widest">
+              <tr>
+                <th className="px-6 py-4 font-semibold">Client</th>
+                <th className="px-6 py-4 font-semibold">Invoice #</th>
+                <th className="px-6 py-4 font-semibold text-right">Amount</th>
+                <th className="px-6 py-4 font-semibold">Days Overdue</th>
+                <th className="px-6 py-4 font-semibold">Status</th>
+                <th className="px-6 py-4 font-semibold">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {invoices.slice(0, 5).map((invoice) => {
+                const days = daysOverdue(invoice.due_date);
+                const stage = invoice.reminder_stage
+                  ? stageStyles[invoice.reminder_stage]
+                  : null;
+
+                return (
+                  <tr
+                    key={invoice.id}
+                    className="hover:bg-white/5 transition-colors"
+                  >
+                    <td className="px-6 py-4 font-medium text-foreground">
+                      {invoice.client?.name ?? "No client"}
+                    </td>
+                    <td className="px-6 py-4 text-muted-foreground">
                       <Link
                         href={`/invoices/${invoice.id}`}
-                        className="font-medium text-[#4C6FFF] hover:underline"
+                        className="font-medium text-primary hover:underline"
                       >
                         {invoice.invoice_number}
                       </Link>
-                      {invoice.reminder_stage && (
-                        <Badge
-                          variant="secondary"
-                          className="border-0 bg-red-50 text-red-700 text-[10px]"
-                        >
-                          {stageLabels[invoice.reminder_stage]}
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground truncate">
-                      {invoice.client?.name ?? "No client"}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-medium">
+                    </td>
+                    <td className="px-6 py-4 text-right font-mono">
                       {formatCurrency(invoice.amount, invoice.currency)}
-                    </p>
-                    <p className="text-xs text-red-600">
-                      {days} {days === 1 ? "day" : "days"} overdue
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                    </td>
+                    <td className="px-6 py-4 text-muted-foreground">
+                      {days} {days === 1 ? "day" : "days"}
+                    </td>
+                    <td className="px-6 py-4">
+                      {stage && (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase ${stage.className}`}
+                        >
+                          {stage.label}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <button className="text-xs font-semibold text-primary hover:text-foreground transition-colors flex items-center gap-1">
+                        <Send className="size-3" /> Reminder
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

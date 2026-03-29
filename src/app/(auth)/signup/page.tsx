@@ -48,7 +48,7 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFBFC] px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-md space-y-6">
         <Card>
           <CardHeader className="text-center">
@@ -103,7 +103,7 @@ export default function SignupPage() {
               </div>
               <Button
                 type="submit"
-                className="w-full bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+                className="w-full bg-primary-container hover:bg-primary-container/90"
                 size="lg"
                 disabled={loading}
               >
@@ -115,7 +115,7 @@ export default function SignupPage() {
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-medium text-[#4C6FFF] hover:underline"
+                className="font-medium text-primary hover:underline"
               >
                 Sign in
               </Link>

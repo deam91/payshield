@@ -97,7 +97,7 @@ export default async function ContractDetailPage({
               <div className="space-y-1">
                 <Link
                   href={`/clients/${typed.client.id}`}
-                  className="font-medium text-[#4C6FFF] hover:underline"
+                  className="font-medium text-primary hover:underline"
                 >
                   {typed.client.name}
                 </Link>
@@ -165,7 +165,7 @@ export default async function ContractDetailPage({
           <CardTitle>Contract Content</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="prose prose-sm max-w-none whitespace-pre-wrap rounded-lg border bg-gray-50 p-6 dark:bg-gray-900">
+          <div className="prose prose-sm max-w-none whitespace-pre-wrap rounded-lg border bg-muted p-6">
             {typed.content_md}
           </div>
         </CardContent>

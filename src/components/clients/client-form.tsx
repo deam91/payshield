@@ -139,7 +139,7 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
       </div>
 
       <div className="flex items-center gap-3 pt-2">
-        <Button type="submit" disabled={loading} className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90">
+        <Button type="submit" disabled={loading} className="bg-primary-container text-primary-foreground hover:bg-primary-container/90">
           {loading ? (isEdit ? "Saving..." : "Adding...") : (isEdit ? "Save Changes" : "Add Client")}
         </Button>
         {!onSuccess && (
