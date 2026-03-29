@@ -1,0 +1,160 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Plus } from "lucide-react";
+import type { Project } from "@/types";
+
+export function TimeEntryForm({ projects }: { projects: Project[] }) {
+  const supabase = createClient();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
+  const [description, setDescription] = useState("");
+  const [hours, setHours] = useState("");
+  const [minutes, setMinutes] = useState("");
+  const [billable, setBillable] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!projectId) return;
+
+    const h = parseInt(hours || "0", 10);
+    const m = parseInt(minutes || "0", 10);
+    const totalMinutes = h * 60 + m;
+    if (totalMinutes <= 0) return;
+
+    setSaving(true);
+
+    const endTime = new Date();
+    const startTime = new Date(endTime.getTime() - totalMinutes * 60000);
+
+    await supabase.from("time_entries").insert({
+      project_id: projectId,
+      description: description || null,
+      start_time: startTime.toISOString(),
+      end_time: endTime.toISOString(),
+      duration_minutes: totalMinutes,
+      is_running: false,
+      is_billable: billable,
+    });
+
+    setSaving(false);
+    setOpen(false);
+    setDescription("");
+    setHours("");
+    setMinutes("");
+    router.refresh();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        render={
+          <Button variant="outline" size="sm">
+            <Plus className="size-3.5" data-icon="inline-start" />
+            Log Time
+          </Button>
+        }
+      />
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Log Time Entry</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="te-project">Project</Label>
+            <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
+              <SelectTrigger className="w-full" id="te-project">
+                <SelectValue placeholder="Select project" />
+              </SelectTrigger>
+              <SelectContent>
+                {projects.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="te-desc">Description</Label>
+            <Input
+              id="te-desc"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="What did you work on?"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="te-hours">Hours</Label>
+              <Input
+                id="te-hours"
+                type="number"
+                min="0"
+                value={hours}
+                onChange={(e) => setHours(e.target.value)}
+                placeholder="0"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="te-mins">Minutes</Label>
+              <Input
+                id="te-mins"
+                type="number"
+                min="0"
+                max="59"
+                value={minutes}
+                onChange={(e) => setMinutes(e.target.value)}
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="te-billable"
+              checked={billable}
+              onCheckedChange={(val) => setBillable(val === true)}
+            />
+            <Label htmlFor="te-billable">Billable</Label>
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="submit"
+              className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
+              disabled={saving || !projectId}
+            >
+              {saving ? "Saving..." : "Save Entry"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
