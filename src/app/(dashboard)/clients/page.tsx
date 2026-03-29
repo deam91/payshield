@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Button } from "@/components/ui/button";
 import { ClientTable } from "@/components/clients/client-table";
 import { Plus } from "lucide-react";
 import type { Client } from "@/types";
@@ -24,10 +23,13 @@ export default async function ClientsPage() {
             {clients.length} {clients.length === 1 ? "client" : "clients"}
           </p>
         </div>
-        <Button className="bg-[#4C6FFF] hover:bg-[#4C6FFF]/90" render={<Link href="/clients/new" />}>
-          <Plus className="size-4" data-icon="inline-start" />
+        <Link
+          href="/clients/new"
+          className="inline-flex items-center gap-2 rounded-md bg-[#4C6FFF] px-4 py-2 text-sm font-medium text-white hover:bg-[#4C6FFF]/90 transition-colors"
+        >
+          <Plus className="size-4" />
           Add Client
-        </Button>
+        </Link>
       </div>
 
       <ClientTable clients={clients} />

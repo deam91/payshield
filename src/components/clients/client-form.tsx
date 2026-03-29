@@ -48,9 +48,15 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
         return;
       }
     } else {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        setError("Not authenticated");
+        setLoading(false);
+        return;
+      }
       const { error: insertError } = await supabase
         .from("clients")
-        .insert(values);
+        .insert({ ...values, user_id: user.id });
 
       if (insertError) {
         setError(insertError.message);

@@ -77,7 +77,11 @@ export function ExpenseForm({
       }
     }
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
     await supabase.from("expenses").insert({
+      user_id: user.id,
       amount: parsedAmount,
       category,
       description: description.trim(),

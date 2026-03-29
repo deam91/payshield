@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invoice has no client" }, { status: 400 });
     }
 
-    // Update status to "sent" — the DB trigger handles sending the email via Edge Function
+    // Update status to "sent" — the DB trigger (pg_net) calls the Edge Function to send email
     const { error: updateError } = await supabase
       .from("invoices")
       .update({ status: "sent" })

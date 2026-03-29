@@ -41,7 +41,10 @@ export function TaskList({
     if (!title || !projectId) return;
 
     setAdding(true);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
     await supabase.from("tasks").insert({
+      user_id: user.id,
       project_id: projectId,
       title,
       status: "todo",
@@ -54,8 +57,11 @@ export function TaskList({
 
   const handleStartTimer = useCallback(
     async (projId: string) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
       const now = new Date().toISOString();
       await supabase.from("time_entries").insert({
+        user_id: user.id,
         project_id: projId,
         start_time: now,
         is_running: true,

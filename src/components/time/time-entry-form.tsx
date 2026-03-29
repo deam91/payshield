@@ -47,10 +47,14 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
 
     setSaving(true);
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
     const endTime = new Date();
     const startTime = new Date(endTime.getTime() - totalMinutes * 60000);
 
     await supabase.from("time_entries").insert({
+      user_id: user.id,
       project_id: projectId,
       description: description || null,
       start_time: startTime.toISOString(),

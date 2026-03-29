@@ -57,9 +57,17 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
       return;
     }
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      setError("Not authenticated");
+      setLoading(false);
+      return;
+    }
+
     const { data, error: insertError } = await supabase
       .from("invoices")
       .insert({
+        user_id: user.id,
         client_id: clientId,
         invoice_number: invoiceNumber,
         status: "draft",

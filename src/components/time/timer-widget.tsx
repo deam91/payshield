@@ -89,10 +89,13 @@ export function TimerWidget({
 
   const handleStart = useCallback(async () => {
     if (!selectedProjectId) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
     const now = new Date().toISOString();
     const { data, error } = await supabase
       .from("time_entries")
       .insert({
+        user_id: user.id,
         project_id: selectedProjectId,
         start_time: now,
         is_running: true,

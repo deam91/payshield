@@ -1,8 +1,5 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { buttonVariants } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
 import type { Profile } from "@/types";
 
 function getInitials(profile: Profile): string {
@@ -45,20 +42,15 @@ export async function Topbar() {
         {isFree && (
           <Link
             href="/upgrade"
-            className={cn(
-              buttonVariants({ size: "sm" }),
-              "bg-[#4C6FFF] hover:bg-[#4C6FFF]/90"
-            )}
+            className="inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium text-white bg-[#4C6FFF] hover:bg-[#4C6FFF]/90 transition-colors"
           >
             Upgrade to Pro
           </Link>
         )}
 
-        <Avatar size="sm">
-          <AvatarFallback>
-            {profile ? getInitials(profile) : "?"}
-          </AvatarFallback>
-        </Avatar>
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-xs font-medium">
+          {profile ? getInitials(profile) : "?"}
+        </div>
       </div>
     </header>
   );

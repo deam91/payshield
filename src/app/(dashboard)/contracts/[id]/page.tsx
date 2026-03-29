@@ -56,9 +56,9 @@ export default async function ContractDetailPage({
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon-sm" render={<Link href="/contracts" />}>
+            <Link href="/contracts" className="inline-flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
               <ArrowLeft className="size-4" />
-            </Button>
+            </Link>
             <h1 className="text-2xl font-bold tracking-tight">
               {typed.title}
             </h1>
