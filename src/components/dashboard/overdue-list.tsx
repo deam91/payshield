@@ -27,6 +27,14 @@ const stageStyles: Record<
     label: "Stage 3",
     className: "bg-destructive/20 text-destructive",
   },
+  late_fee_warning: {
+    label: "Late Fee",
+    className: "bg-orange-500/20 text-orange-500",
+  },
+  demand_letter: {
+    label: "Demand",
+    className: "bg-red-600/20 text-red-500",
+  },
 };
 
 export function OverdueList({ invoices }: OverdueListProps) {

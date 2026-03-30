@@ -93,12 +93,14 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <FileText className="size-3.5" data-icon="inline-start" />
-          Demand Letter
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <Button variant="outline" size="sm">
+            <FileText className="size-3.5" data-icon="inline-start" />
+            Demand Letter
+          </Button>
+        }
+      />
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{step === "pick" ? "Choose a Template" : "Review & Send"}</DialogTitle>

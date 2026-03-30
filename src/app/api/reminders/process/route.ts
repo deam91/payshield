@@ -98,6 +98,16 @@ export async function POST(request: Request) {
           continue;
         }
 
+        // Stage 5: Mark as sent — user creates the actual demand letter via the dialog
+        if (reminder.stage === "demand_letter") {
+          await supabase
+            .from("reminder_stages")
+            .update({ sent_at: new Date().toISOString() })
+            .eq("id", reminder.id);
+          results.push({ id: reminder.id, success: true });
+          continue;
+        }
+
         const stageConfig =
           STAGE_CONFIG[
             reminder.stage_number as keyof typeof STAGE_CONFIG
