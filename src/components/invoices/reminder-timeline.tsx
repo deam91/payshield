@@ -7,6 +7,8 @@ const STAGE_LABELS: Record<string, string> = {
   reminder_friendly: "Friendly Reminder",
   reminder_firm: "Firm Follow-up",
   reminder_final: "Final Notice",
+  late_fee_warning: "Late Fee Warning",
+  demand_letter: "Demand Letter",
 };
 
 function getStageStatus(stage: ReminderStageRecord) {

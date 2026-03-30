@@ -6,6 +6,8 @@ import { InvoiceActions } from "@/components/invoices/invoice-actions";
 import { ReminderTimeline } from "@/components/invoices/reminder-timeline";
 import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 import { InvoiceDownloadButton } from "@/components/invoices/invoice-download-button";
+import { EscalationActions } from "@/components/invoices/escalation-actions";
+import { DemandLetterDialog } from "@/components/invoices/demand-letter-dialog";
 import { ArrowLeft, Eye } from "lucide-react";
 import type { Invoice, Profile, ReminderStageRecord } from "@/types";
 
@@ -87,6 +89,9 @@ export default async function InvoiceDetailPage({
         </div>
         <div className="flex items-center gap-3">
           <InvoiceDownloadButton invoiceId={id} pdfUrl={invoice.pdf_url} />
+          {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
+            <DemandLetterDialog invoiceId={id} />
+          )}
           <InvoiceActions invoice={invoice} />
         </div>
       </div>
@@ -366,6 +371,20 @@ export default async function InvoiceDetailPage({
             </section>
           )}
 
+          {/* Escalation Override */}
+          {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
+            <section className="bg-surface-low rounded-xl p-6">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
+                Escalation
+              </h3>
+              <EscalationActions
+                invoice={invoice}
+                reminders={reminders}
+                isPro={profile?.subscription_tier === "pro"}
+              />
+            </section>
+          )}
+
           {/* Client */}
           <section className="bg-surface-low rounded-xl p-6">
             <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
@@ -405,6 +424,11 @@ export default async function InvoiceDetailPage({
               <p className="text-sm text-muted-foreground">
                 Due {formatDate(invoice.due_date)}
               </p>
+              {invoice.late_fee_amount > 0 && (
+                <p className="text-sm text-amber-400">
+                  Includes {formatCurrency(invoice.late_fee_amount, invoice.currency)} late fee
+                </p>
+              )}
               {invoice.paid_date && (
                 <p className="text-sm text-tertiary font-medium">
                   Paid on {formatDate(invoice.paid_date)}
