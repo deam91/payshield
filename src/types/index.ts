@@ -50,6 +50,7 @@ export interface Invoice {
   line_items: LineItem[];
   notes: string | null;
   stripe_payment_link: string | null;
+  pdf_url: string | null;
   view_count: number;
   first_viewed_at: string | null;
   last_viewed_at: string | null;

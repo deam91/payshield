@@ -60,11 +60,7 @@ export function getReminderEmailHtml(
   const message =
     toneMessages[tone as keyof typeof toneMessages] || toneMessages.warm;
 
-  const payButton = paymentLink
-    ? `<p style="margin-top:20px"><a href="${paymentLink}" style="background:#4C6FFF;color:white;padding:12px 24px;border-radius:6px;text-decoration:none">Pay Now &mdash; ${amount}</a></p>`
-    : "";
-
-  return `<div style="font-family:sans-serif;max-width:600px;margin:0 auto"><p>${message}</p>${payButton}<hr style="margin:24px 0;border:none;border-top:1px solid #eee"><p style="color:#999;font-size:12px">Sent via PayShield</p></div>`;
+  return `<div style="font-family:sans-serif;max-width:600px;margin:0 auto"><p>${message}</p><hr style="margin:24px 0;border:none;border-top:1px solid #eee"><p style="color:#999;font-size:12px">Sent via PayShield</p></div>`;
 }
 
 export { STAGE_CONFIG };

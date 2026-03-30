@@ -86,6 +86,13 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
       return;
     }
 
+    // Generate PDF in background
+    fetch("/api/invoice/generate-pdf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ invoiceId: data.id }),
+    }).catch(() => {});
+
     router.push(`/invoices/${data.id}`);
     router.refresh();
   }

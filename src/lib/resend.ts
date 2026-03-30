@@ -11,19 +11,29 @@ function getResend(): Resend {
 
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "PayShield <noreply@payshield.app>";
 
+interface Attachment {
+  filename: string;
+  content: Buffer;
+}
+
 interface SendEmailParams {
   to: string;
   subject: string;
   html: string;
+  attachments?: Attachment[];
 }
 
-export async function sendEmail({ to, subject, html }: SendEmailParams) {
+export async function sendEmail({ to, subject, html, attachments }: SendEmailParams) {
   const resend = getResend();
   const { error } = await resend.emails.send({
     from: FROM_EMAIL,
     to,
     subject,
     html,
+    attachments: attachments?.map((a) => ({
+      filename: a.filename,
+      content: a.content,
+    })),
   });
   if (error) throw new Error(`Resend error: ${JSON.stringify(error)}`);
 }

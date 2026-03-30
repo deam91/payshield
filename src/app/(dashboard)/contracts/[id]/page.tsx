@@ -13,7 +13,9 @@ import { ContractStatusActions } from "@/components/contracts/contract-status-ac
 import { SigningOptions } from "@/components/contracts/signing-options";
 import { formatDate } from "@/lib/utils";
 import type { Contract, Profile } from "@/types";
-import { ArrowLeft, Download } from "lucide-react";
+import { ContractSendButton } from "@/components/contracts/contract-send-button";
+import { ContractDownloadButton } from "@/components/contracts/contract-download-button";
+import { ArrowLeft } from "lucide-react";
 
 export default async function ContractDetailPage({
   params,
@@ -77,13 +79,12 @@ export default async function ContractDetailPage({
             )}
           </p>
         </div>
-        <Button
-          variant="outline"
-          render={<a href={`/api/contracts/pdf?id=${typed.id}`} download />}
-        >
-          <Download className="size-4" data-icon="inline-start" />
-          PDF
-        </Button>
+        <div className="flex items-center gap-2">
+          <ContractDownloadButton contractId={typed.id} pdfUrl={typed.pdf_url} />
+          {typed.status === "draft" && typed.client && (
+            <ContractSendButton contractId={typed.id} />
+          )}
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

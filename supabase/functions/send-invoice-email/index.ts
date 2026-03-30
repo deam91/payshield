@@ -43,25 +43,52 @@ serve(async (req) => {
     year: "numeric",
   }).format(new Date(invoice.due_date));
 
-  const payButton = invoice.stripe_payment_link
-    ? `<p style="margin-top:20px"><a href="${invoice.stripe_payment_link}" style="background:#4C6FFF;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block">Pay ${amount}</a></p>`
-    : "";
+  const payButton = "";
+
+  // Fetch PDF attachment if available
+  const attachments: Array<{ filename: string; content: string }> = [];
+  if (invoice.pdf_url) {
+    try {
+      const pdfRes = await fetch(invoice.pdf_url);
+      if (pdfRes.ok) {
+        const pdfBytes = new Uint8Array(await pdfRes.arrayBuffer());
+        // Base64 encode for Resend API
+        let binary = "";
+        for (let i = 0; i < pdfBytes.length; i++) {
+          binary += String.fromCharCode(pdfBytes[i]);
+        }
+        const pdfBase64 = btoa(binary);
+        attachments.push({
+          filename: `${invoice.invoice_number}.pdf`,
+          content: pdfBase64,
+        });
+      }
+    } catch (e) {
+      console.error("Failed to fetch PDF for attachment:", e);
+    }
+  }
 
   // Send via Resend
+  const emailBody: Record<string, unknown> = {
+    from:
+      Deno.env.get("RESEND_FROM_EMAIL") ||
+      "PayShield <noreply@payshield.app>",
+    to: invoice.client.email,
+    subject: `Invoice ${invoice.invoice_number} from ${senderName}`,
+    html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto"><h2>Invoice ${invoice.invoice_number}</h2><p>Hi ${invoice.client.name},</p><p>${senderName} has sent you an invoice for <strong>${amount}</strong>, due on <strong>${dueDate}</strong>.</p>${payButton}<hr style="margin:24px 0;border:none;border-top:1px solid #eee"><p style="color:#999;font-size:12px">Sent via PayShield</p><img src="${Deno.env.get("APP_URL") || "https://payshield.app"}/api/invoice/track?id=${record.id}" width="1" height="1" alt="" style="display:none" /></div>`,
+  };
+
+  if (attachments.length > 0) {
+    emailBody.attachments = attachments;
+  }
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      from:
-        Deno.env.get("RESEND_FROM_EMAIL") ||
-        "PayShield <noreply@payshield.app>",
-      to: invoice.client.email,
-      subject: `Invoice ${invoice.invoice_number} from ${senderName}`,
-      html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto"><h2>Invoice ${invoice.invoice_number}</h2><p>Hi ${invoice.client.name},</p><p>${senderName} has sent you an invoice for <strong>${amount}</strong>, due on <strong>${dueDate}</strong>.</p>${payButton}<hr style="margin:24px 0;border:none;border-top:1px solid #eee"><p style="color:#999;font-size:12px">Sent via PayShield</p><img src="${Deno.env.get("APP_URL") || "https://payshield.app"}/api/invoice/track?id=${record.id}" width="1" height="1" alt="" style="display:none" /></div>`,
-    }),
+    body: JSON.stringify(emailBody),
   });
 
   if (!res.ok) {

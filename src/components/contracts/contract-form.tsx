@@ -149,6 +149,13 @@ export function ContractForm({ clients }: ContractFormProps) {
         return;
       }
 
+      // Generate PDF in background
+      fetch("/api/contracts/generate-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contractId: data.id }),
+      }).catch(() => {});
+
       router.push(`/contracts/${data.id}`);
     });
   }
