@@ -141,7 +141,9 @@ export function ProjectQuickCreate({
                 onValueChange={(v) => setClientId(v ?? "")}
               >
                 <SelectTrigger className="w-full" id="qc-client">
-                  <SelectValue placeholder="No client" />
+                  <SelectValue placeholder="No client">
+                    {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">No client</SelectItem>

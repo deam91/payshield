@@ -113,6 +113,7 @@ export interface TimeEntry {
   id: string;
   user_id: string;
   project_id: string;
+  task_id: string | null;
   description: string | null;
   start_time: string;
   end_time: string | null;
@@ -121,6 +122,7 @@ export interface TimeEntry {
   is_billable: boolean;
   created_at: string;
   project?: Project;
+  task?: Task;
 }
 
 export interface Task {
@@ -133,7 +135,9 @@ export interface Task {
   priority: "low" | "medium" | "high";
   due_date: string | null;
   estimated_hours: number | null;
+  status_changed_at: string | null;
   created_at: string;
+  project?: Project;
 }
 
 export type ExpenseCategory = "software" | "travel" | "equipment" | "office" | "marketing" | "meals" | "other";

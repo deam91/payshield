@@ -130,7 +130,9 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
           <Label htmlFor="client">Client</Label>
           <Select value={clientId} onValueChange={(v) => setClientId(v ?? "")}>
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="No client" />
+              <SelectValue placeholder="No client">
+                {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="">No client</SelectItem>
@@ -154,7 +156,9 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
             }}
           >
             <SelectTrigger className="w-full">
-              <SelectValue />
+              <SelectValue>
+                {(value: string) => value === "hourly" ? "Hourly" : "Fixed Price"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="hourly">Hourly</SelectItem>

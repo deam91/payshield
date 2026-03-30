@@ -19,6 +19,7 @@ const TIMER_STORAGE_KEY = "payshield_running_timer";
 interface StoredTimer {
   entryId: string;
   projectId: string;
+  taskId: string | null;
   startTime: string;
 }
 
@@ -51,6 +52,7 @@ export function TimerWidget({
       const timer: StoredTimer = {
         entryId: initialRunning.id,
         projectId: initialRunning.project_id,
+        taskId: initialRunning.task_id ?? null,
         startTime: initialRunning.start_time,
       };
       setRunningEntry(timer);
@@ -111,6 +113,7 @@ export function TimerWidget({
     const timer: StoredTimer = {
       entryId: data.id,
       projectId: selectedProjectId,
+      taskId: null,
       startTime: now,
     };
     setRunningEntry(timer);
@@ -171,7 +174,9 @@ export function TimerWidget({
               onValueChange={(v) => setSelectedProjectId(v ?? "")}
             >
               <SelectTrigger className="w-60">
-                <SelectValue placeholder="Select project" />
+                <SelectValue placeholder="Select project">
+                  {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {projects.map((p) => (

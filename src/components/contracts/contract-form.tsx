@@ -182,7 +182,9 @@ export function ContractForm({ clients }: ContractFormProps) {
               <Label htmlFor="client">Client</Label>
               <Select value={clientId} onValueChange={handleClientChange}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a client" />
+                  <SelectValue placeholder="Select a client">
+                    {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {clients.map((client) => (

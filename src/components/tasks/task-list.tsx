@@ -87,7 +87,9 @@ export function TaskList({
           onValueChange={(v) => { if (v) setStatusFilter(v as StatusFilter); }}
         >
           <SelectTrigger className="w-40">
-            <SelectValue />
+            <SelectValue>
+              {(value: string) => ({ all: "All Status", todo: "To Do", in_progress: "In Progress", done: "Done" })[value] ?? value}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>

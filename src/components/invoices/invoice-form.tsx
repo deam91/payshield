@@ -113,7 +113,9 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
           <Label htmlFor="client">Client *</Label>
           <Select value={clientId} onValueChange={(value) => setClientId(value ?? "")}>
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select a client" />
+              <SelectValue placeholder="Select a client">
+                {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {clients.map((client) => (

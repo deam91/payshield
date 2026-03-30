@@ -28,7 +28,7 @@ export default async function TimePage() {
         .order("name"),
       supabase
         .from("time_entries")
-        .select("*")
+        .select("*, task:tasks(id, title)")
         .gte("start_time", weekStart.toISOString())
         .lte("start_time", weekEnd.toISOString())
         .order("start_time", { ascending: false }),

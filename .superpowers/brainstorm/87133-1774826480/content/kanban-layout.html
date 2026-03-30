@@ -1,0 +1,178 @@
+<h2>Kanban Board Layout for Tasks</h2>
+<p class="subtitle">How should the task board be organized? Pick a layout.</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #1B2025;">
+      <!-- 3-column Kanban mockup -->
+      <div style="display: flex; gap: 12px; min-height: 280px;">
+        <!-- Todo column -->
+        <div style="flex: 1; background: #171C21; border-radius: 12px; padding: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #C4C5D8;">To Do</span>
+            <span style="font-size: 10px; background: #30353B; color: #C4C5D8; padding: 2px 8px; border-radius: 99px;">4</span>
+          </div>
+          <div style="space-y: 8px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="background: #1B2025; border-radius: 8px; padding: 10px 12px; border-left: 3px solid #FFB4AB;">
+              <div style="font-size: 13px; color: #DEE3EA; font-weight: 500;">Fix login validation</div>
+              <div style="font-size: 10px; color: #8E90A1; margin-top: 4px;">Acme Corp &middot; High</div>
+            </div>
+            <div style="background: #1B2025; border-radius: 8px; padding: 10px 12px; border-left: 3px solid #B8C3FF;">
+              <div style="font-size: 13px; color: #DEE3EA; font-weight: 500;">Design homepage</div>
+              <div style="font-size: 10px; color: #8E90A1; margin-top: 4px;">Nebula &middot; Medium</div>
+            </div>
+            <div style="background: #1B2025; border-radius: 8px; padding: 10px 12px; border-left: 3px solid #62DD96;">
+              <div style="font-size: 13px; color: #DEE3EA; font-weight: 500;">Update docs</div>
+              <div style="font-size: 10px; color: #8E90A1; margin-top: 4px;">Internal &middot; Low</div>
+            </div>
+          </div>
+        </div>
+        <!-- In Progress column -->
+        <div style="flex: 1; background: #171C21; border-radius: 12px; padding: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #B8C3FF;">In Progress</span>
+            <span style="font-size: 10px; background: #30353B; color: #C4C5D8; padding: 2px 8px; border-radius: 99px;">2</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="background: #1B2025; border-radius: 8px; padding: 10px 12px; border-left: 3px solid #FFB4AB;">
+              <div style="font-size: 13px; color: #DEE3EA; font-weight: 500;">API integration</div>
+              <div style="font-size: 10px; color: #8E90A1; margin-top: 4px;">Acme Corp &middot; High</div>
+            </div>
+            <div style="background: #1B2025; border-radius: 8px; padding: 10px 12px; border-left: 3px solid #B8C3FF;">
+              <div style="font-size: 13px; color: #DEE3EA; font-weight: 500;">User dashboard</div>
+              <div style="font-size: 10px; color: #8E90A1; margin-top: 4px;">Nebula &middot; Medium</div>
+            </div>
+          </div>
+        </div>
+        <!-- Done column -->
+        <div style="flex: 1; background: #171C21; border-radius: 12px; padding: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #62DD96;">Done</span>
+            <span style="font-size: 10px; background: #30353B; color: #C4C5D8; padding: 2px 8px; border-radius: 99px;">3</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="background: #1B2025; border-radius: 8px; padding: 10px 12px; opacity: 0.6;">
+              <div style="font-size: 13px; color: #DEE3EA; font-weight: 500; text-decoration: line-through;">Setup CI/CD</div>
+              <div style="font-size: 10px; color: #8E90A1; margin-top: 4px;">Internal &middot; Medium</div>
+            </div>
+            <div style="background: #1B2025; border-radius: 8px; padding: 10px 12px; opacity: 0.6;">
+              <div style="font-size: 13px; color: #DEE3EA; font-weight: 500; text-decoration: line-through;">Auth flow</div>
+              <div style="font-size: 10px; color: #8E90A1; margin-top: 4px;">Acme Corp &middot; High</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A: Classic Kanban (3 columns)</h3>
+      <p>Three fixed columns: To Do, In Progress, Done. Cards show priority (left border color), project, and title. Drag-and-drop between columns. Click card to open detail. GitHub Projects style.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #1B2025;">
+      <!-- Grouped list with status sections -->
+      <div style="min-height: 280px;">
+        <!-- Status header: To Do -->
+        <div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 8px;">
+          <div style="width: 8px; height: 8px; border-radius: 99px; background: #C4C5D8;"></div>
+          <span style="font-size: 12px; font-weight: 600; color: #C4C5D8;">To Do</span>
+          <span style="font-size: 10px; color: #8E90A1;">4</span>
+          <div style="flex:1;"></div>
+          <span style="font-size: 10px; color: #8E90A1; cursor: pointer;">+ Add</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #171C21; border-radius: 8px;">
+            <span style="width: 6px; height: 6px; border-radius: 99px; background: #FFB4AB;"></span>
+            <span style="font-size: 13px; color: #DEE3EA; flex: 1;">Fix login validation</span>
+            <span style="font-size: 10px; color: #8E90A1;">Acme Corp</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #171C21; border-radius: 8px;">
+            <span style="width: 6px; height: 6px; border-radius: 99px; background: #B8C3FF;"></span>
+            <span style="font-size: 13px; color: #DEE3EA; flex: 1;">Design homepage</span>
+            <span style="font-size: 10px; color: #8E90A1;">Nebula</span>
+          </div>
+        </div>
+
+        <!-- Status header: In Progress -->
+        <div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 8px;">
+          <div style="width: 8px; height: 8px; border-radius: 99px; background: #B8C3FF;"></div>
+          <span style="font-size: 12px; font-weight: 600; color: #B8C3FF;">In Progress</span>
+          <span style="font-size: 10px; color: #8E90A1;">2</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #171C21; border-radius: 8px;">
+            <span style="width: 6px; height: 6px; border-radius: 99px; background: #FFB4AB;"></span>
+            <span style="font-size: 13px; color: #DEE3EA; flex: 1;">API integration</span>
+            <span style="font-size: 10px; color: #8E90A1;">Acme Corp</span>
+          </div>
+        </div>
+
+        <!-- Status header: Done -->
+        <div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 8px;">
+          <div style="width: 8px; height: 8px; border-radius: 99px; background: #62DD96;"></div>
+          <span style="font-size: 12px; font-weight: 600; color: #62DD96;">Done</span>
+          <span style="font-size: 10px; color: #8E90A1;">3</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #171C21; border-radius: 8px; opacity: 0.5;">
+            <span style="width: 6px; height: 6px; border-radius: 99px; background: #62DD96;"></span>
+            <span style="font-size: 13px; color: #DEE3EA; flex: 1; text-decoration: line-through;">Setup CI/CD</span>
+            <span style="font-size: 10px; color: #8E90A1;">Internal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B: Grouped List (GitHub Issues style)</h3>
+      <p>Vertical list grouped by status with collapsible sections. Compact rows with priority dot, title, project. Click row to open detail. Inline "+ Add" per section. No drag-and-drop needed.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #1B2025;">
+      <!-- Switchable: tabs for Board / List -->
+      <div style="min-height: 280px;">
+        <!-- View toggle -->
+        <div style="display: flex; gap: 4px; background: #171C21; border-radius: 8px; padding: 3px; width: fit-content; margin-bottom: 16px;">
+          <div style="padding: 4px 14px; background: #30353B; border-radius: 6px; font-size: 11px; color: #DEE3EA; font-weight: 600;">Board</div>
+          <div style="padding: 4px 14px; border-radius: 6px; font-size: 11px; color: #8E90A1;">List</div>
+        </div>
+        <!-- Shows the board view (same as option A, smaller) -->
+        <div style="display: flex; gap: 8px;">
+          <div style="flex: 1; background: #171C21; border-radius: 8px; padding: 8px;">
+            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #C4C5D8; margin-bottom: 8px;">To Do <span style="color: #8E90A1;">4</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="background: #1B2025; border-radius: 6px; padding: 8px; border-left: 2px solid #FFB4AB;">
+                <div style="font-size: 11px; color: #DEE3EA;">Fix login</div>
+              </div>
+              <div style="background: #1B2025; border-radius: 6px; padding: 8px; border-left: 2px solid #B8C3FF;">
+                <div style="font-size: 11px; color: #DEE3EA;">Design homepage</div>
+              </div>
+            </div>
+          </div>
+          <div style="flex: 1; background: #171C21; border-radius: 8px; padding: 8px;">
+            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #B8C3FF; margin-bottom: 8px;">In Progress <span style="color: #8E90A1;">2</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="background: #1B2025; border-radius: 6px; padding: 8px; border-left: 2px solid #FFB4AB;">
+                <div style="font-size: 11px; color: #DEE3EA;">API integration</div>
+              </div>
+            </div>
+          </div>
+          <div style="flex: 1; background: #171C21; border-radius: 8px; padding: 8px;">
+            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #62DD96; margin-bottom: 8px;">Done <span style="color: #8E90A1;">3</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="background: #1B2025; border-radius: 6px; padding: 8px; opacity: 0.5;">
+                <div style="font-size: 11px; color: #DEE3EA; text-decoration: line-through;">Setup CI/CD</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C: Switchable Board + List (Recommended)</h3>
+      <p>Toggle between Kanban board view and grouped list view with a tab switcher. Best of both worlds. Board for visual overview, list for quick scanning. User preference persisted.</p>
+    </div>
+  </div>
+</div>

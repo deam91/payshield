@@ -138,7 +138,9 @@ export function ExpenseForm({
               onValueChange={(v) => { if (v) setCategory(v as ExpenseCategory); }}
             >
               <SelectTrigger className="w-full" id="exp-category">
-                <SelectValue />
+                <SelectValue>
+                  {(value: string) => categories.find((c) => c.value === value)?.label ?? value}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {categories.map((c) => (
@@ -166,7 +168,9 @@ export function ExpenseForm({
               <Label htmlFor="exp-project">Project (optional)</Label>
               <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
                 <SelectTrigger className="w-full" id="exp-project">
-                  <SelectValue placeholder="None" />
+                  <SelectValue placeholder="None">
+                    {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">None</SelectItem>
@@ -182,7 +186,9 @@ export function ExpenseForm({
               <Label htmlFor="exp-client">Client (optional)</Label>
               <Select value={clientId} onValueChange={(v) => setClientId(v ?? "")}>
                 <SelectTrigger className="w-full" id="exp-client">
-                  <SelectValue placeholder="None" />
+                  <SelectValue placeholder="None">
+                    {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">None</SelectItem>

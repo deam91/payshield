@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { format, startOfWeek, addDays, isSameDay } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -82,6 +83,14 @@ export function WeeklyView({
                             <span className="font-medium">
                               {project?.name ?? "Unknown"}
                             </span>
+                            {entry.task && (
+                              <Link
+                                href={`/tasks/${entry.task.id}`}
+                                className="text-primary text-xs hover:underline"
+                              >
+                                {entry.task.title}
+                              </Link>
+                            )}
                             {entry.description && (
                               <span className="text-muted-foreground">
                                 {entry.description}

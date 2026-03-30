@@ -32,7 +32,9 @@ export function TaskProjectSelector({
   return (
     <Select value={selectedProjectId} onValueChange={handleChange}>
       <SelectTrigger className="w-64">
-        <SelectValue placeholder="Select project" />
+        <SelectValue placeholder="Select project">
+          {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {projects.map((p) => (
