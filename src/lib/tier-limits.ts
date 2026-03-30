@@ -2,7 +2,7 @@ import type { SubscriptionTier } from "@/types";
 
 const LIMITS = {
   free: { invoicesPerMonth: 3, contractsPerMonth: 1, maxProjects: 3, expensesPerMonth: 10, maxReminderStage: 1 },
-  pro: { invoicesPerMonth: Infinity, contractsPerMonth: Infinity, maxProjects: Infinity, expensesPerMonth: Infinity, maxReminderStage: 3 },
+  pro: { invoicesPerMonth: Infinity, contractsPerMonth: Infinity, maxProjects: Infinity, expensesPerMonth: Infinity, maxReminderStage: 5 },
 } as const;
 
 export function canCreateInvoice(tier: SubscriptionTier, currentCount: number): boolean {

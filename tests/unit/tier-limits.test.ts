@@ -22,6 +22,8 @@ describe("tier-limits", () => {
     it("allows only stage 1 reminders", () => {
       expect(canUseReminderStage("free", 1)).toBe(true);
       expect(canUseReminderStage("free", 2)).toBe(false);
+      expect(canUseReminderStage("free", 4)).toBe(false);
+      expect(canUseReminderStage("free", 5)).toBe(false);
     });
     it("returns only 1 reminder stage", () => {
       expect(getReminderStagesForTier("free")).toEqual([1]);
@@ -32,11 +34,14 @@ describe("tier-limits", () => {
     it("allows unlimited contracts", () => { expect(canCreateContract("pro", 999)).toBe(true); });
     it("allows unlimited projects", () => { expect(canCreateProject("pro", 999)).toBe(true); });
     it("allows unlimited expenses", () => { expect(canCreateExpense("pro", 999)).toBe(true); });
-    it("allows all 3 reminder stages", () => {
+    it("allows all 5 reminder stages", () => {
       expect(canUseReminderStage("pro", 1)).toBe(true);
       expect(canUseReminderStage("pro", 2)).toBe(true);
       expect(canUseReminderStage("pro", 3)).toBe(true);
+      expect(canUseReminderStage("pro", 4)).toBe(true);
+      expect(canUseReminderStage("pro", 5)).toBe(true);
+      expect(canUseReminderStage("pro", 6)).toBe(false);
     });
-    it("returns all 3 reminder stages", () => { expect(getReminderStagesForTier("pro")).toEqual([1, 2, 3]); });
+    it("returns all 5 reminder stages", () => { expect(getReminderStagesForTier("pro")).toEqual([1, 2, 3, 4, 5]); });
   });
 });
