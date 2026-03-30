@@ -74,29 +74,6 @@ export async function POST(request: Request) {
       break;
     }
 
-    case "payment_intent.succeeded": {
-      const paymentIntent = event.data.object as Stripe.PaymentIntent;
-      const invoiceId = paymentIntent.metadata?.invoice_id;
-
-      if (invoiceId) {
-        // Mark invoice as paid
-        await supabase
-          .from("invoices")
-          .update({
-            status: "paid",
-            paid_date: new Date().toISOString().split("T")[0],
-          })
-          .eq("id", invoiceId);
-
-        // Skip pending reminders
-        await supabase
-          .from("reminder_stages")
-          .update({ is_skipped: true })
-          .eq("invoice_id", invoiceId)
-          .is("sent_at", null);
-      }
-      break;
-    }
   }
 
   return NextResponse.json({ received: true });

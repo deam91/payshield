@@ -113,24 +113,6 @@ export function AccountContent({ profile, userEmail }: AccountContentProps) {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CreditCard className="size-4 text-muted-foreground" />
-              <span className="text-sm">Stripe Connect</span>
-            </div>
-            {profile.stripe_account_id ? (
-              <div className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-tertiary" />
-                <span className="text-xs font-medium text-tertiary">
-                  Connected
-                </span>
-              </div>
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                Not connected
-              </span>
-            )}
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
               <FileSignature className="size-4 text-muted-foreground" />
               <span className="text-sm">E-Signature</span>
             </div>

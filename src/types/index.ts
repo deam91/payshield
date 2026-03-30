@@ -7,7 +7,6 @@ export interface Profile {
   logo_url: string | null;
   email: string | null;
   default_payment_terms_days: number;
-  stripe_account_id: string | null;
   stripe_customer_id: string | null;
   signing_provider: "docusign" | "dropbox_sign" | null;
   signing_access_token: string | null;
@@ -66,7 +65,6 @@ export interface Invoice {
   late_fee_amount: number;
   late_fee_applied_at: string | null;
   supply_date: string | null;
-  stripe_payment_link: string | null;
   pdf_url: string | null;
   view_count: number;
   first_viewed_at: string | null;

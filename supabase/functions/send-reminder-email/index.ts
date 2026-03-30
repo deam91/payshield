@@ -20,8 +20,7 @@ function buildReminderHtml(
   invoiceNumber: string,
   amount: string,
   clientName: string,
-  dueDate: string,
-  paymentLink?: string
+  dueDate: string
 ): string {
   const toneMessages: Record<string, string> = {
     friendly: `<p>Hi ${clientName},</p><p>This is a friendly reminder that invoice <strong>${invoiceNumber}</strong> for <strong>${amount}</strong> is due on <strong>${dueDate}</strong>.</p><p>If you've already sent payment, please disregard this message.</p>`,
@@ -32,11 +31,8 @@ function buildReminderHtml(
   };
 
   const body = toneMessages[tone] || toneMessages.friendly;
-  const payButton = paymentLink
-    ? `<p style="margin-top:20px"><a href="${paymentLink}" style="background:#4C6FFF;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block">Pay ${amount}</a></p>`
-    : "";
 
-  return `<div style="font-family:sans-serif;max-width:600px;margin:0 auto"><h2>Payment Reminder</h2>${body}${payButton}<hr style="margin:24px 0;border:none;border-top:1px solid #eee"><p style="color:#999;font-size:12px">Sent via PayShield</p></div>`;
+  return `<div style="font-family:sans-serif;max-width:600px;margin:0 auto"><h2>Payment Reminder</h2>${body}<hr style="margin:24px 0;border:none;border-top:1px solid #eee"><p style="color:#999;font-size:12px">Sent via PayShield</p></div>`;
 }
 
 serve(async (req) => {
@@ -171,8 +167,7 @@ serve(async (req) => {
         invoice.invoice_number,
         amount,
         invoice.client.name,
-        dueDate,
-        invoice.stripe_payment_link ?? undefined
+        dueDate
       );
 
       const emailPayload = {

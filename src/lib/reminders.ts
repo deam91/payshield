@@ -60,8 +60,7 @@ export function getReminderEmailHtml(
   invoiceNumber: string,
   amount: string,
   clientName: string,
-  dueDate: string,
-  paymentLink?: string
+  dueDate: string
 ) {
   const toneMessages: Record<string, string> = {
     warm: `Hi ${clientName}, just a friendly reminder that invoice ${invoiceNumber} for ${amount} was due on ${dueDate}. If you've already sent payment, please disregard this message.`,

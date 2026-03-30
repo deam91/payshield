@@ -7,8 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
-  CreditCard,
-  Link as LinkIcon,
   Pen,
   Check,
   Zap,
@@ -37,7 +35,6 @@ export function SettingsContent({ profile }: SettingsContentProps) {
   const [country, setCountry] = useState(profile.country ?? "");
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [taxId, setTaxId] = useState(profile.tax_id ?? "");
-  const [connectingStripe, setConnectingStripe] = useState(false);
   const [lateFeeType, setLateFeeType] = useState<"flat" | "percentage">(profile.late_fee_type ?? "percentage");
   const [lateFeeValue, setLateFeeValue] = useState(String(profile.late_fee_value ?? 5));
   const [lateFeeGraceDays, setLateFeeGraceDays] = useState(String(profile.late_fee_grace_days ?? 7));
@@ -68,21 +65,6 @@ export function SettingsContent({ profile }: SettingsContentProps) {
     }
   }
 
-  async function handleConnectStripe() {
-    setConnectingStripe(true);
-    try {
-      const res = await fetch("/api/stripe/connect", {
-        method: "POST",
-      });
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      }
-    } finally {
-      setConnectingStripe(false);
-    }
-  }
-
   function handleConnectDocuSign() {
     const clientId = process.env.NEXT_PUBLIC_DOCUSIGN_CLIENT_ID ?? "";
     const redirectUri = `${window.location.origin}/api/auth/docusign/callback`;
@@ -97,7 +79,6 @@ export function SettingsContent({ profile }: SettingsContentProps) {
     window.location.href = url;
   }
 
-  const hasStripeConnected = !!profile.stripe_account_id;
   const hasSigningProvider = !!profile.signing_provider;
 
   return (
@@ -245,37 +226,6 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             </p>
           </div>
         </div>
-      </section>
-
-      {/* Stripe Connect Section */}
-      <section className="rounded-xl border bg-card p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <CreditCard className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Stripe Connect</h2>
-        </div>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Connect your Stripe account to accept payments directly on invoices.
-        </p>
-        {hasStripeConnected ? (
-          <div className="flex items-center gap-2">
-            <Check className="size-4 text-tertiary" />
-            <span className="text-sm font-medium text-tertiary">
-              Stripe connected
-            </span>
-            <Badge variant="secondary" className="ml-2">
-              {profile.stripe_account_id}
-            </Badge>
-          </div>
-        ) : (
-          <Button
-            onClick={handleConnectStripe}
-            disabled={connectingStripe}
-            variant="outline"
-          >
-            <LinkIcon className="size-4" data-icon="inline-start" />
-            {connectingStripe ? "Connecting..." : "Connect Stripe Account"}
-          </Button>
-        )}
       </section>
 
       {/* Subscription Section */}
