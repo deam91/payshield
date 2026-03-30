@@ -5,6 +5,8 @@ const STAGE_TONES: Record<number, { tone: string; subject: string }> = {
   1: { tone: "friendly", subject: "Friendly reminder: Invoice {number} is coming due" },
   2: { tone: "firm", subject: "Follow-up: Invoice {number} is past due" },
   3: { tone: "urgent", subject: "Urgent: Invoice {number} requires immediate attention" },
+  4: { tone: "warning", subject: "Late fee notice: Invoice {number}" },
+  5: { tone: "demand", subject: "Demand for payment: Invoice {number}" },
 };
 
 function buildReminderHtml(
@@ -19,6 +21,8 @@ function buildReminderHtml(
     friendly: `<p>Hi ${clientName},</p><p>This is a friendly reminder that invoice <strong>${invoiceNumber}</strong> for <strong>${amount}</strong> is due on <strong>${dueDate}</strong>.</p><p>If you've already sent payment, please disregard this message.</p>`,
     firm: `<p>Hi ${clientName},</p><p>Invoice <strong>${invoiceNumber}</strong> for <strong>${amount}</strong> was due on <strong>${dueDate}</strong> and remains unpaid.</p><p>Please arrange payment at your earliest convenience.</p>`,
     urgent: `<p>Hi ${clientName},</p><p>This is an urgent notice regarding invoice <strong>${invoiceNumber}</strong> for <strong>${amount}</strong>, which was due on <strong>${dueDate}</strong>.</p><p>Please make payment immediately to avoid further action.</p>`,
+    warning: `<p>Hi ${clientName},</p><p>Invoice <strong>${invoiceNumber}</strong> for <strong>${amount}</strong> was due on <strong>${dueDate}</strong> and remains unpaid.</p><p>A late fee will be applied if payment is not received within the grace period. Please arrange payment immediately.</p>`,
+    demand: `<p>Dear ${clientName},</p><p>A formal demand letter has been drafted regarding unpaid invoice <strong>${invoiceNumber}</strong> for <strong>${amount}</strong>, due on <strong>${dueDate}</strong>.</p><p>Please review your PayShield dashboard for details.</p>`,
   };
 
   const body = toneMessages[tone] || toneMessages.friendly;
@@ -88,6 +92,16 @@ serve(async (req) => {
         .select("business_name, display_name")
         .eq("id", invoice.user_id)
         .single();
+
+      // Stage 5 (demand_letter): mark as sent but don't email — user sends manually via dialog
+      if (reminder.stage_number === 5) {
+        await supabase
+          .from("reminder_stages")
+          .update({ sent_at: new Date().toISOString() })
+          .eq("id", reminder.id);
+        results.push({ id: reminder.id, success: true });
+        continue;
+      }
 
       const senderName = profile?.business_name || profile?.display_name || "A freelancer";
       const stageConfig = STAGE_TONES[reminder.stage_number] || STAGE_TONES[1];

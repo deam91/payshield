@@ -27,7 +27,7 @@ export async function GET(request: Request) {
       // Fetch current invoice to check first_viewed_at
       const { data: invoice } = await supabase
         .from("invoices")
-        .select("view_count, first_viewed_at")
+        .select("view_count, first_viewed_at, status")
         .eq("id", invoiceId)
         .single();
 
@@ -43,6 +43,10 @@ export async function GET(request: Request) {
         }
 
         // If invoice was "sent", move to "viewed"
+        if (invoice.status === "sent") {
+          updates.status = "viewed";
+        }
+
         await supabase
           .from("invoices")
           .update(updates)
