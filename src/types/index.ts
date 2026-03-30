@@ -12,6 +12,11 @@ export interface Profile {
   signing_provider: "docusign" | "dropbox_sign" | null;
   signing_access_token: string | null;
   signing_refresh_token: string | null;
+  address_line1: string | null;
+  address_line2: string | null;
+  country: string | null;
+  phone: string | null;
+  tax_id: string | null;
   subscription_tier: SubscriptionTier;
   tos_accepted_at: string | null;
   created_at: string;
@@ -24,6 +29,9 @@ export interface Client {
   email: string;
   company: string | null;
   phone: string | null;
+  address_line1: string | null;
+  address_line2: string | null;
+  country: string | null;
   notes: string | null;
   created_at: string;
 }
@@ -49,6 +57,10 @@ export interface Invoice {
   paid_date: string | null;
   line_items: LineItem[];
   notes: string | null;
+  tax_rate: number;
+  tax_amount: number;
+  discount_amount: number;
+  supply_date: string | null;
   stripe_payment_link: string | null;
   pdf_url: string | null;
   view_count: number;

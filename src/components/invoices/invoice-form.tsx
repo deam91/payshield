@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { LineItemEditor } from "@/components/invoices/line-item-editor";
-import { generateInvoiceNumber, calculateLineItemsTotal } from "@/lib/utils";
+import { generateInvoiceNumber, calculateLineItemsTotal, formatCurrency } from "@/lib/utils";
 import type { Client, LineItem } from "@/types";
 
 interface InvoiceFormProps {
@@ -32,8 +32,15 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
   const [lineItems, setLineItems] = useState<LineItem[]>([
     { description: "", quantity: 1, rate: 0, amount: 0 },
   ]);
+  const [taxRate, setTaxRate] = useState(0);
+  const [discountAmount, setDiscountAmount] = useState(0);
 
   const invoiceNumber = generateInvoiceNumber("INV", nextInvoiceNumber);
+
+  const subtotal = useMemo(() => calculateLineItemsTotal(lineItems), [lineItems]);
+  const taxable = Math.max(0, subtotal - discountAmount);
+  const taxAmount = taxable * (taxRate / 100);
+  const grandTotal = taxable + taxAmount;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,10 +49,10 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
 
     const formData = new FormData(e.currentTarget);
     const dueDate = formData.get("due_date") as string;
+    const supplyDate = (formData.get("supply_date") as string) || null;
     const notes = (formData.get("notes") as string) || null;
-    const total = calculateLineItemsTotal(lineItems);
 
-    if (lineItems.length === 0 || total <= 0) {
+    if (lineItems.length === 0 || subtotal <= 0) {
       setError("Please add at least one line item with a positive amount.");
       setLoading(false);
       return;
@@ -71,10 +78,14 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
         client_id: clientId,
         invoice_number: invoiceNumber,
         status: "draft",
-        amount: total,
+        amount: grandTotal,
         currency: "USD",
         due_date: dueDate,
+        supply_date: supplyDate,
         line_items: lineItems,
+        tax_rate: taxRate,
+        tax_amount: taxAmount,
+        discount_amount: discountAmount,
         notes,
       })
       .select("id")
@@ -145,11 +156,62 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
             defaultValue={defaultDueDate}
           />
         </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="supply_date">Supply/Service Date</Label>
+          <Input
+            id="supply_date"
+            name="supply_date"
+            type="date"
+          />
+        </div>
       </div>
 
       <div className="space-y-2">
         <Label>Line Items</Label>
         <LineItemEditor items={lineItems} onChange={setLineItems} />
+      </div>
+
+      {/* Tax & Discount */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="space-y-2">
+          <Label htmlFor="tax_rate">Tax Rate (%)</Label>
+          <Input
+            id="tax_rate"
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            value={taxRate || ""}
+            onChange={(e) => setTaxRate(parseFloat(e.target.value) || 0)}
+            placeholder="0"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="discount">Discount ($)</Label>
+          <Input
+            id="discount"
+            type="number"
+            min="0"
+            step="0.01"
+            value={discountAmount || ""}
+            onChange={(e) => setDiscountAmount(parseFloat(e.target.value) || 0)}
+            placeholder="0.00"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>Total</Label>
+          <div className="flex h-8 items-center rounded-lg border bg-muted px-3 text-sm font-bold">
+            {formatCurrency(grandTotal)}
+          </div>
+          {(discountAmount > 0 || taxRate > 0) && (
+            <p className="text-[10px] text-muted-foreground">
+              Subtotal {formatCurrency(subtotal)}
+              {discountAmount > 0 && ` − ${formatCurrency(discountAmount)} discount`}
+              {taxRate > 0 && ` + ${formatCurrency(taxAmount)} tax (${taxRate}%)`}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="space-y-2">

@@ -33,6 +33,9 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
       email: formData.get("email") as string,
       company: (formData.get("company") as string) || null,
       phone: (formData.get("phone") as string) || null,
+      address_line1: (formData.get("address_line1") as string) || null,
+      address_line2: (formData.get("address_line2") as string) || null,
+      country: (formData.get("country") as string) || null,
       notes: (formData.get("notes") as string) || null,
     };
 
@@ -124,6 +127,36 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
           type="tel"
           defaultValue={client?.phone ?? ""}
           placeholder="+1 (555) 000-0000"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="address_line1">Address</Label>
+        <Input
+          id="address_line1"
+          name="address_line1"
+          defaultValue={client?.address_line1 ?? ""}
+          placeholder="Street address"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="address_line2">City, State, Zip</Label>
+        <Input
+          id="address_line2"
+          name="address_line2"
+          defaultValue={client?.address_line2 ?? ""}
+          placeholder="City, State, ZIP"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="country">Country</Label>
+        <Input
+          id="country"
+          name="country"
+          defaultValue={client?.country ?? ""}
+          placeholder="Country"
         />
       </div>
 

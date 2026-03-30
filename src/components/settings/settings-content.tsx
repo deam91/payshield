@@ -27,6 +27,15 @@ export function SettingsContent({ profile }: SettingsContentProps) {
   const [businessName, setBusinessName] = useState(
     profile.business_name ?? ""
   );
+  const [addressLine1, setAddressLine1] = useState(
+    profile.address_line1 ?? ""
+  );
+  const [addressLine2, setAddressLine2] = useState(
+    profile.address_line2 ?? ""
+  );
+  const [country, setCountry] = useState(profile.country ?? "");
+  const [phone, setPhone] = useState(profile.phone ?? "");
+  const [taxId, setTaxId] = useState(profile.tax_id ?? "");
   const [connectingStripe, setConnectingStripe] = useState(false);
 
   async function handleSaveProfile(e: React.FormEvent) {
@@ -39,6 +48,11 @@ export function SettingsContent({ profile }: SettingsContentProps) {
         body: JSON.stringify({
           display_name: displayName,
           business_name: businessName,
+          address_line1: addressLine1,
+          address_line2: addressLine2,
+          country,
+          phone,
+          tax_id: taxId,
         }),
       });
       router.refresh();
@@ -111,6 +125,52 @@ export function SettingsContent({ profile }: SettingsContentProps) {
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
               placeholder="Your business name"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="addressLine1">Address</Label>
+            <Input
+              id="addressLine1"
+              value={addressLine1}
+              onChange={(e) => setAddressLine1(e.target.value)}
+              placeholder="Street address"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="addressLine2">City, State, Zip</Label>
+            <Input
+              id="addressLine2"
+              value={addressLine2}
+              onChange={(e) => setAddressLine2(e.target.value)}
+              placeholder="City, State, ZIP"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="country">Country</Label>
+            <Input
+              id="country"
+              value={country}
+              onChange={(e) => setCountry(e.target.value)}
+              placeholder="Country"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="phone">Phone</Label>
+            <Input
+              id="phone"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+1 (555) 000-0000"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="taxId">Tax/VAT ID</Label>
+            <Input
+              id="taxId"
+              value={taxId}
+              onChange={(e) => setTaxId(e.target.value)}
+              placeholder="Tax or VAT ID"
             />
           </div>
           <Button

@@ -106,7 +106,12 @@ export default async function InvoiceDetailPage({
                       {businessName}
                     </div>
                     <div className="text-sm text-gray-500 leading-relaxed">
-                      {businessEmail}
+                      {profile?.address_line1 && <>{profile.address_line1}<br/></>}
+                      {profile?.address_line2 && <>{profile.address_line2}<br/></>}
+                      {profile?.country && <>{profile.country}<br/></>}
+                      {businessEmail && <>{businessEmail}<br/></>}
+                      {profile?.phone && <>{profile.phone}<br/></>}
+                      {profile?.tax_id && <>Tax ID: {profile.tax_id}</>}
                     </div>
                   </div>
                   <div className="text-right">
@@ -119,6 +124,11 @@ export default async function InvoiceDetailPage({
                     <div className="text-sm text-gray-500">
                       Due: {formatDate(invoice.due_date)}
                     </div>
+                    {invoice.supply_date && (
+                      <div className="text-sm text-gray-500">
+                        Service: {formatDate(invoice.supply_date)}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -135,6 +145,21 @@ export default async function InvoiceDetailPage({
                       {invoice.client.company && (
                         <div className="text-gray-600">
                           {invoice.client.company}
+                        </div>
+                      )}
+                      {invoice.client.address_line1 && (
+                        <div className="text-gray-500 text-sm">
+                          {invoice.client.address_line1}
+                        </div>
+                      )}
+                      {invoice.client.address_line2 && (
+                        <div className="text-gray-500 text-sm">
+                          {invoice.client.address_line2}
+                        </div>
+                      )}
+                      {invoice.client.country && (
+                        <div className="text-gray-500 text-sm">
+                          {invoice.client.country}
                         </div>
                       )}
                       <div className="text-gray-500 text-sm">
@@ -194,12 +219,25 @@ export default async function InvoiceDetailPage({
                     <div className="flex justify-between text-sm text-gray-500">
                       <span>Subtotal</span>
                       <span className="font-mono">
-                        {formatCurrency(invoice.amount, invoice.currency)}
+                        {formatCurrency(
+                          invoice.line_items.reduce((s, i) => s + i.amount, 0),
+                          invoice.currency
+                        )}
                       </span>
                     </div>
+                    {invoice.discount_amount > 0 && (
+                      <div className="flex justify-between text-sm text-gray-500">
+                        <span>Discount</span>
+                        <span className="font-mono">
+                          -{formatCurrency(invoice.discount_amount, invoice.currency)}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex justify-between text-sm text-gray-500">
-                      <span>Tax (0%)</span>
-                      <span className="font-mono">$0.00</span>
+                      <span>Tax ({invoice.tax_rate}%)</span>
+                      <span className="font-mono">
+                        {formatCurrency(invoice.tax_amount, invoice.currency)}
+                      </span>
                     </div>
                     <div className="pt-3 border-t border-gray-100 flex justify-between font-bold text-xl">
                       <span>Total</span>

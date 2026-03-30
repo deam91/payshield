@@ -1,14 +1,14 @@
 import { jsPDF } from "jspdf";
 import type { Invoice, Profile } from "@/types";
 
-function formatCurrency(amount: number, currency = "USD"): string {
+function fmtCurrency(amount: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
   }).format(amount);
 }
 
-function formatDate(dateStr: string): string {
+function fmtDate(dateStr: string): string {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
@@ -27,10 +27,9 @@ export function generateInvoicePdf(
 
   let y = margin;
 
-  // --- Header: Business info (left) + INVOICE (right) ---
   const businessName = profile.business_name || "My Business";
-  const businessEmail = profile.email || "";
 
+  // --- Header: Business info (left) + INVOICE (right) ---
   doc.setFontSize(18);
   doc.setFont("helvetica", "bold");
   doc.text(businessName, margin, y);
@@ -43,27 +42,51 @@ export function generateInvoicePdf(
   doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(120, 120, 120);
-  if (businessEmail) {
-    doc.text(businessEmail, margin, y);
+
+  // Business address + contact
+  if (profile.address_line1) {
+    doc.text(profile.address_line1, margin, y);
+    y += 4;
+  }
+  if (profile.address_line2) {
+    doc.text(profile.address_line2, margin, y);
+    y += 4;
+  }
+  if (profile.country) {
+    doc.text(profile.country, margin, y);
+    y += 4;
+  }
+  if (profile.email) {
+    doc.text(profile.email, margin, y);
+    y += 4;
+  }
+  if (profile.phone) {
+    doc.text(profile.phone, margin, y);
+    y += 4;
+  }
+  if (profile.tax_id) {
+    doc.text(`Tax ID: ${profile.tax_id}`, margin, y);
+    y += 4;
   }
 
-  doc.text(`Issued: ${formatDate(invoice.created_at)}`, rightEdge, y, {
-    align: "right",
-  });
-  y += 5;
-  doc.text(`Due: ${formatDate(invoice.due_date)}`, rightEdge, y, {
-    align: "right",
-  });
-
-  y += 5;
+  // Right side: dates + invoice number
+  let ry = margin + 8;
+  doc.text(`Issued: ${fmtDate(invoice.created_at)}`, rightEdge, ry, { align: "right" });
+  ry += 5;
+  doc.text(`Due: ${fmtDate(invoice.due_date)}`, rightEdge, ry, { align: "right" });
+  if (invoice.supply_date) {
+    ry += 5;
+    doc.text(`Service Date: ${fmtDate(invoice.supply_date)}`, rightEdge, ry, { align: "right" });
+  }
+  ry += 5;
   doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
-  doc.text(invoice.invoice_number, rightEdge, y, { align: "right" });
+  doc.text(invoice.invoice_number, rightEdge, ry, { align: "right" });
 
   doc.setTextColor(0, 0, 0);
+  y = Math.max(y, ry) + 10;
 
   // --- Bill To ---
-  y += 15;
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(160, 160, 160);
@@ -84,6 +107,18 @@ export function generateInvoicePdf(
       doc.text(invoice.client.company, margin, y);
       y += 5;
     }
+    if (invoice.client.address_line1) {
+      doc.text(invoice.client.address_line1, margin, y);
+      y += 5;
+    }
+    if (invoice.client.address_line2) {
+      doc.text(invoice.client.address_line2, margin, y);
+      y += 5;
+    }
+    if (invoice.client.country) {
+      doc.text(invoice.client.country, margin, y);
+      y += 5;
+    }
     doc.text(invoice.client.email, margin, y);
     doc.setTextColor(0, 0, 0);
   } else {
@@ -96,7 +131,6 @@ export function generateInvoicePdf(
   // --- Line Items Table ---
   y += 18;
 
-  // Table header
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(160, 160, 160);
@@ -112,9 +146,8 @@ export function generateInvoicePdf(
   doc.line(margin, y, rightEdge, y);
   y += 6;
 
-  // Table rows
   for (const item of invoice.line_items) {
-    if (y > 260) {
+    if (y > 255) {
       doc.addPage();
       y = margin;
     }
@@ -128,15 +161,8 @@ export function generateInvoicePdf(
 
     doc.setFont("courier", "normal");
     doc.setFontSize(10);
-    doc.text(
-      formatCurrency(item.rate, invoice.currency),
-      margin + 125,
-      y,
-      { align: "right" }
-    );
-    doc.text(formatCurrency(item.amount, invoice.currency), rightEdge, y, {
-      align: "right",
-    });
+    doc.text(fmtCurrency(item.rate, invoice.currency), margin + 125, y, { align: "right" });
+    doc.text(fmtCurrency(item.amount, invoice.currency), rightEdge, y, { align: "right" });
 
     y += 4;
     doc.setDrawColor(245, 245, 245);
@@ -146,25 +172,41 @@ export function generateInvoicePdf(
 
   // --- Summary ---
   y += 4;
+  if (y > 240) {
+    doc.addPage();
+    y = margin;
+  }
+
   const summaryX = rightEdge - 60;
+  const subtotal = invoice.line_items.reduce((sum, item) => sum + item.amount, 0);
 
   doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(120, 120, 120);
+
+  // Subtotal
   doc.text("Subtotal", summaryX, y);
   doc.setFont("courier", "normal");
-  doc.text(
-    formatCurrency(invoice.amount, invoice.currency),
-    rightEdge,
-    y,
-    { align: "right" }
-  );
+  doc.text(fmtCurrency(subtotal, invoice.currency), rightEdge, y, { align: "right" });
 
+  // Discount
+  if (invoice.discount_amount > 0) {
+    y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.text("Discount", summaryX, y);
+    doc.setFont("courier", "normal");
+    doc.text(`-${fmtCurrency(invoice.discount_amount, invoice.currency)}`, rightEdge, y, { align: "right" });
+  }
+
+  // Tax
   y += 6;
-  doc.text("Tax (0%)", summaryX, y);
-  doc.text("$0.00", rightEdge, y, { align: "right" });
+  doc.setFont("helvetica", "normal");
+  doc.text(`Tax (${invoice.tax_rate}%)`, summaryX, y);
+  doc.setFont("courier", "normal");
+  doc.text(fmtCurrency(invoice.tax_amount, invoice.currency), rightEdge, y, { align: "right" });
   doc.setTextColor(0, 0, 0);
 
+  // Total line
   y += 4;
   doc.setDrawColor(230, 230, 230);
   doc.line(summaryX, y, rightEdge, y);
@@ -174,12 +216,7 @@ export function generateInvoicePdf(
   doc.setFont("helvetica", "bold");
   doc.text("Total", summaryX, y);
   doc.setFont("courier", "bold");
-  doc.text(
-    formatCurrency(invoice.amount, invoice.currency),
-    rightEdge,
-    y,
-    { align: "right" }
-  );
+  doc.text(fmtCurrency(invoice.amount, invoice.currency), rightEdge, y, { align: "right" });
 
   // --- Notes ---
   if (invoice.notes) {
