@@ -20,6 +20,18 @@ const STAGE_CONFIG = {
     subject: "Final reminder: Invoice {number} is 14 days overdue",
     tone: "final",
   },
+  4: {
+    name: "late_fee_warning",
+    dayOffset: 21,
+    subject: "Late fee notice: Invoice {number}",
+    tone: "warning",
+  },
+  5: {
+    name: "demand_letter",
+    dayOffset: 30,
+    subject: "Demand for payment: Invoice {number}",
+    tone: "demand",
+  },
 } as const;
 
 export function createReminderSchedule(
@@ -51,10 +63,12 @@ export function getReminderEmailHtml(
   dueDate: string,
   paymentLink?: string
 ) {
-  const toneMessages = {
+  const toneMessages: Record<string, string> = {
     warm: `Hi ${clientName}, just a friendly reminder that invoice ${invoiceNumber} for ${amount} was due on ${dueDate}. If you've already sent payment, please disregard this message.`,
     firm: `Hi ${clientName}, this is a follow-up regarding invoice ${invoiceNumber} for ${amount}, which was due on ${dueDate} and is now overdue. Please arrange payment at your earliest convenience.`,
     final: `Hi ${clientName}, this is a final reminder regarding invoice ${invoiceNumber} for ${amount}, which was due on ${dueDate}. Please arrange payment promptly to avoid any further action.`,
+    warning: `Hi ${clientName}, invoice ${invoiceNumber} for ${amount} was due on ${dueDate} and remains unpaid. A late fee will be applied if payment is not received within the grace period. Please arrange payment immediately.`,
+    demand: `Dear ${clientName}, this is to notify you that a formal demand letter has been drafted regarding unpaid invoice ${invoiceNumber} for ${amount}, due on ${dueDate}. Please review your PayShield dashboard for details.`,
   };
 
   const message =
