@@ -17,6 +17,9 @@ export interface Profile {
   country: string | null;
   phone: string | null;
   tax_id: string | null;
+  late_fee_type: "flat" | "percentage";
+  late_fee_value: number;
+  late_fee_grace_days: number;
   subscription_tier: SubscriptionTier;
   tos_accepted_at: string | null;
   created_at: string;
@@ -60,6 +63,8 @@ export interface Invoice {
   tax_rate: number;
   tax_amount: number;
   discount_amount: number;
+  late_fee_amount: number;
+  late_fee_applied_at: string | null;
   supply_date: string | null;
   stripe_payment_link: string | null;
   pdf_url: string | null;
@@ -70,7 +75,7 @@ export interface Invoice {
   client?: Client;
 }
 
-export type ReminderStage = "reminder_friendly" | "reminder_firm" | "reminder_final";
+export type ReminderStage = "reminder_friendly" | "reminder_firm" | "reminder_final" | "late_fee_warning" | "demand_letter";
 
 export interface ReminderStageRecord {
   id: string;
@@ -170,4 +175,17 @@ export interface Expense {
   created_at: string;
   project?: Project;
   client?: Client;
+}
+
+export type DemandLetterTemplate = "standard" | "firm" | "final_notice" | "contractor" | "international";
+
+export interface DemandLetter {
+  id: string;
+  invoice_id: string;
+  user_id: string;
+  template_used: DemandLetterTemplate | string;
+  content_html: string;
+  sent_via: "pdf" | "clipboard" | "email" | null;
+  sent_at: string | null;
+  created_at: string;
 }
