@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   try {
-    const { display_name, business_name } = await request.json();
+    const body = await request.json();
 
     const supabase = await createClient();
 
@@ -15,9 +15,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const allowedFields = [
+      "display_name", "business_name", "address_line1", "address_line2",
+      "country", "phone", "tax_id",
+      "late_fee_type", "late_fee_value", "late_fee_grace_days",
+    ];
+    const updateData: Record<string, unknown> = {};
+    for (const field of allowedFields) {
+      if (body[field] !== undefined) updateData[field] = body[field];
+    }
+
     const { error } = await supabase
       .from("profiles")
-      .update({ display_name, business_name })
+      .update(updateData)
       .eq("id", user.id);
 
     if (error) {

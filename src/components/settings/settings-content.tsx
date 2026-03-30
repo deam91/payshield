@@ -13,6 +13,7 @@ import {
   Check,
   Zap,
   FileSignature,
+  Receipt,
 } from "lucide-react";
 import type { Profile } from "@/types";
 
@@ -37,6 +38,9 @@ export function SettingsContent({ profile }: SettingsContentProps) {
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [taxId, setTaxId] = useState(profile.tax_id ?? "");
   const [connectingStripe, setConnectingStripe] = useState(false);
+  const [lateFeeType, setLateFeeType] = useState<"flat" | "percentage">(profile.late_fee_type ?? "percentage");
+  const [lateFeeValue, setLateFeeValue] = useState(String(profile.late_fee_value ?? 5));
+  const [lateFeeGraceDays, setLateFeeGraceDays] = useState(String(profile.late_fee_grace_days ?? 7));
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -53,6 +57,9 @@ export function SettingsContent({ profile }: SettingsContentProps) {
           country,
           phone,
           tax_id: taxId,
+          late_fee_type: lateFeeType,
+          late_fee_value: Number(lateFeeValue),
+          late_fee_grace_days: Number(lateFeeGraceDays),
         }),
       });
       router.refresh();
@@ -181,6 +188,63 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             {saving ? "Saving..." : "Save Changes"}
           </Button>
         </form>
+      </section>
+
+      {/* Late Fee Settings Section */}
+      <section className="rounded-xl border bg-card p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <Receipt className="size-4 text-primary" />
+          <h2 className="text-lg font-semibold">Late Fee Settings</h2>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Configure automatic late fees for overdue invoices. These apply when a
+          late fee warning is sent and the grace period expires.
+        </p>
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="lateFeeType">Fee Type</Label>
+              <select
+                id="lateFeeType"
+                value={lateFeeType}
+                onChange={(e) => setLateFeeType(e.target.value as "flat" | "percentage")}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              >
+                <option value="percentage">Percentage (%)</option>
+                <option value="flat">Flat Amount ($)</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="lateFeeValue">
+                {lateFeeType === "percentage" ? "Percentage" : "Amount"}
+              </Label>
+              <Input
+                id="lateFeeValue"
+                type="number"
+                min="0"
+                step={lateFeeType === "percentage" ? "0.5" : "1"}
+                value={lateFeeValue}
+                onChange={(e) => setLateFeeValue(e.target.value)}
+                placeholder={lateFeeType === "percentage" ? "5" : "25"}
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="lateFeeGraceDays">Grace Period (days)</Label>
+            <Input
+              id="lateFeeGraceDays"
+              type="number"
+              min="1"
+              max="30"
+              value={lateFeeGraceDays}
+              onChange={(e) => setLateFeeGraceDays(e.target.value)}
+              placeholder="7"
+            />
+            <p className="text-xs text-muted-foreground">
+              Days after late fee warning before the fee is applied
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Stripe Connect Section */}
