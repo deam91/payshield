@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ClientForm } from "@/components/clients/client-form";
+import { PaymentScoreBadge, SCORE_CONFIG } from "@/components/clients/payment-score-badge";
+import { getClientPaymentScores } from "@/lib/payment-scores-server";
 import { formatDate, formatCurrency } from "@/lib/utils";
 import type { Client, Invoice } from "@/types";
 
@@ -35,6 +37,9 @@ export default async function ClientDetailPage({
 
   const typedInvoices = (invoices ?? []) as Invoice[];
 
+  const scoresMap = await getClientPaymentScores(supabase, [id]);
+  const score = scoresMap.get(id) ?? { label: "no_data" as const, avg_days_to_pay: 0, on_time_rate: 0, total_invoices: 0, demand_letter_count: 0 };
+
   const statusColor: Record<string, string> = {
     draft: "secondary",
     sent: "outline",
@@ -54,6 +59,43 @@ export default async function ClientDetailPage({
           Added {formatDate(typedClient.created_at)}
         </p>
       </div>
+
+      {/* Payment Reliability */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Payment Reliability</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-3 mb-3">
+            <PaymentScoreBadge score={score.label} size="md" />
+            <span className="text-sm text-muted-foreground">
+              {SCORE_CONFIG[score.label].description}
+            </span>
+          </div>
+          {score.label !== "no_data" && (
+            <div className="space-y-1 text-sm">
+              <p>
+                <span className="text-muted-foreground">Invoices:</span>{" "}
+                <span className="font-medium">{score.total_invoices}</span>
+              </p>
+              <p>
+                <span className="text-muted-foreground">On-time rate:</span>{" "}
+                <span className="font-medium">{score.on_time_rate}%</span>
+              </p>
+              <p>
+                <span className="text-muted-foreground">Avg days to pay:</span>{" "}
+                <span className="font-medium">{score.avg_days_to_pay}</span>
+              </p>
+              {score.demand_letter_count > 0 && (
+                <p>
+                  <span className="text-muted-foreground">Demand letters:</span>{" "}
+                  <span className="font-medium text-amber-400">{score.demand_letter_count}</span>
+                </p>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Edit Form */}

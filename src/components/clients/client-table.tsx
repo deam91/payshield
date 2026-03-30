@@ -7,13 +7,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PaymentScoreBadge } from "@/components/clients/payment-score-badge";
+import type { ScoreLabel } from "@/lib/payment-scores";
 import type { Client } from "@/types";
 
 interface ClientTableProps {
   clients: Client[];
+  scores?: Map<string, { label: ScoreLabel }>;
 }
 
-export function ClientTable({ clients }: ClientTableProps) {
+export function ClientTable({ clients, scores }: ClientTableProps) {
   if (clients.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
@@ -33,6 +36,7 @@ export function ClientTable({ clients }: ClientTableProps) {
             <TableHead>Email</TableHead>
             <TableHead>Company</TableHead>
             <TableHead>Phone</TableHead>
+            <TableHead>Payment</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -52,6 +56,9 @@ export function ClientTable({ clients }: ClientTableProps) {
               </TableCell>
               <TableCell className="text-muted-foreground">
                 {client.phone ?? "—"}
+              </TableCell>
+              <TableCell>
+                <PaymentScoreBadge score={scores?.get(client.id)?.label ?? "no_data"} />
               </TableCell>
             </TableRow>
           ))}

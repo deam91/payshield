@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ClientTable } from "@/components/clients/client-table";
+import { getClientPaymentScores } from "@/lib/payment-scores-server";
 import { Plus } from "lucide-react";
 import type { Client } from "@/types";
 
@@ -13,6 +14,7 @@ export default async function ClientsPage() {
     .order("created_at", { ascending: false });
 
   const clients = (data ?? []) as Client[];
+  const scores = await getClientPaymentScores(supabase, clients.map((c) => c.id));
 
   return (
     <div className="space-y-6">
@@ -32,7 +34,7 @@ export default async function ClientsPage() {
         </Link>
       </div>
 
-      <ClientTable clients={clients} />
+      <ClientTable clients={clients} scores={scores} />
     </div>
   );
 }
