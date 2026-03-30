@@ -1,18 +1,7 @@
-import Link from "next/link";
 import { Search, Bell, HelpCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
-
-function getInitials(profile: Profile): string {
-  const name = profile.display_name || profile.business_name || profile.email;
-  if (!name) return "?";
-  return name
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
+import { UserMenu } from "./user-menu";
 
 export async function Topbar() {
   const supabase = await createClient();
@@ -61,9 +50,13 @@ export async function Topbar() {
           <button className="hover:text-foreground transition-colors">
             <HelpCircle className="size-5" />
           </button>
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-medium ring-2 ring-primary/20">
-            {profile ? getInitials(profile) : "?"}
-          </div>
+          {profile ? (
+            <UserMenu profile={profile} />
+          ) : (
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-medium ring-2 ring-primary/20">
+              ?
+            </div>
+          )}
         </div>
       </div>
     </header>
