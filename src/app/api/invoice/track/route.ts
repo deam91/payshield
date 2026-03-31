@@ -1,4 +1,5 @@
 import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { verifyTrackingToken } from "@/lib/tracking-token";
 
 // 1x1 transparent GIF as a Buffer
 const TRANSPARENT_GIF = Buffer.from(
@@ -18,8 +19,9 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const invoiceId = searchParams.get("id");
+  const token = searchParams.get("t");
 
-  if (invoiceId) {
+  if (invoiceId && token && verifyTrackingToken(invoiceId, token)) {
     try {
       const supabase = getSupabaseAdmin();
       const now = new Date().toISOString();
