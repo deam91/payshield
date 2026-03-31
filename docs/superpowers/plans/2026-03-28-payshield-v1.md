@@ -1,12 +1,21 @@
 # PayShield V1 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use
+> superpowers:subagent-driven-development (recommended) or
+> superpowers:executing-plans to implement this plan task-by-task. Steps use
+> checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a web-first freelancer business platform with invoicing, automated reminders, contracts, time tracking, tasks, and expenses — replacing AND.CO/Fiverr Workspace.
+**Goal:** Build a web-first freelancer business platform with invoicing,
+automated reminders, contracts, time tracking, tasks, and expenses — replacing
+AND.CO/Fiverr Workspace.
 
-**Architecture:** Next.js 16 App Router with Supabase backend (Postgres, Auth, Edge Functions, Storage). Stripe Connect for payment links, Stripe Billing for subscriptions. SendGrid for transactional emails with open tracking. shadcn/ui + Tailwind for UI. Server-side rendering with React Query for client state.
+**Architecture:** Next.js 16 App Router with Supabase backend (Postgres, Auth,
+Edge Functions, Storage). Stripe Connect for payment links, Stripe Billing for
+subscriptions. SendGrid for transactional emails with open tracking. shadcn/ui +
+Tailwind for UI. Server-side rendering with React Query for client state.
 
-**Tech Stack:** Next.js 16, TypeScript, Supabase, Stripe, SendGrid, shadcn/ui, Tailwind CSS, React Query, jsPDF, Playwright
+**Tech Stack:** Next.js 16, TypeScript, Supabase, Stripe, SendGrid, shadcn/ui,
+Tailwind CSS, React Query, jsPDF, Playwright
 
 **Spec:** `docs/superpowers/specs/2026-03-28-payshield-design.md`
 
@@ -155,6 +164,7 @@ payshield/
 ### Task 1: Scaffold Next.js + Supabase + shadcn/ui
 
 **Files:**
+
 - Create: `payshield/` (entire project root)
 - Create: `.env.local.example`
 - Create: `src/app/layout.tsx`
@@ -214,24 +224,26 @@ SENDGRID_FROM_EMAIL=invoices@yourdomain.com
 SENDGRID_WEBHOOK_KEY=your_webhook_verification_key
 
 # App
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3002
 ```
 
 - [ ] **Step 6: Create Supabase client helpers**
 
 Create `src/lib/supabase/client.ts`:
+
 ```typescript
 import { createBrowserClient } from "@supabase/ssr";
 
 export function createClient() {
   return createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
   );
 }
 ```
 
 Create `src/lib/supabase/server.ts`:
+
 ```typescript
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -252,15 +264,16 @@ export async function createClient() {
           );
         },
       },
-    }
+    },
   );
 }
 ```
 
 Create `src/lib/supabase/middleware.ts`:
+
 ```typescript
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -283,15 +296,14 @@ export async function updateSession(request: NextRequest) {
           );
         },
       },
-    }
+    },
   );
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAuthPage =
-    request.nextUrl.pathname.startsWith("/login") ||
+  const isAuthPage = request.nextUrl.pathname.startsWith("/login") ||
     request.nextUrl.pathname.startsWith("/signup");
 
   if (!user && !isAuthPage && request.nextUrl.pathname !== "/") {
@@ -311,6 +323,7 @@ export async function updateSession(request: NextRequest) {
 ```
 
 Create `src/middleware.ts` (project root middleware):
+
 ```typescript
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
@@ -329,6 +342,7 @@ export const config = {
 - [ ] **Step 7: Create TypeScript types**
 
 Create `src/types/index.ts`:
+
 ```typescript
 export type SubscriptionTier = "free" | "pro";
 
@@ -522,11 +536,13 @@ git commit -m "feat: scaffold Next.js + Supabase + shadcn/ui project"
 ### Task 2: Database Schema + RLS
 
 **Files:**
+
 - Create: `supabase/migrations/001_initial_schema.sql`
 
 - [ ] **Step 1: Write migration**
 
 Create `supabase/migrations/001_initial_schema.sql`:
+
 ```sql
 -- Profiles (extends Supabase auth.users)
 CREATE TABLE profiles (
@@ -766,6 +782,7 @@ git commit -m "feat: add database schema with RLS and storage buckets"
 ### Task 3: Shared Utilities + Tier Limits + Theme
 
 **Files:**
+
 - Create: `src/lib/utils.ts`
 - Create: `src/lib/tier-limits.ts`
 - Create: `src/app/layout.tsx` (update with theme)
@@ -775,13 +792,14 @@ git commit -m "feat: add database schema with RLS and storage buckets"
 - [ ] **Step 1: Write tier limits tests**
 
 Create `tests/unit/tier-limits.test.ts`:
+
 ```typescript
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  canCreateInvoice,
   canCreateContract,
-  canCreateProject,
   canCreateExpense,
+  canCreateInvoice,
+  canCreateProject,
   canUseReminderStage,
   getReminderStagesForTier,
 } from "@/lib/tier-limits";
@@ -860,6 +878,7 @@ Expected: FAIL — module not found.
 - [ ] **Step 3: Implement tier limits**
 
 Create `src/lib/tier-limits.ts`:
+
 ```typescript
 import type { SubscriptionTier } from "@/types";
 
@@ -882,35 +901,35 @@ const LIMITS = {
 
 export function canCreateInvoice(
   tier: SubscriptionTier,
-  currentCount: number
+  currentCount: number,
 ): boolean {
   return currentCount < LIMITS[tier].invoicesPerMonth;
 }
 
 export function canCreateContract(
   tier: SubscriptionTier,
-  currentCount: number
+  currentCount: number,
 ): boolean {
   return currentCount < LIMITS[tier].contractsPerMonth;
 }
 
 export function canCreateProject(
   tier: SubscriptionTier,
-  currentCount: number
+  currentCount: number,
 ): boolean {
   return currentCount < LIMITS[tier].maxProjects;
 }
 
 export function canCreateExpense(
   tier: SubscriptionTier,
-  currentCount: number
+  currentCount: number,
 ): boolean {
   return currentCount < LIMITS[tier].expensesPerMonth;
 }
 
 export function canUseReminderStage(
   tier: SubscriptionTier,
-  stageNumber: number
+  stageNumber: number,
 ): boolean {
   return stageNumber <= LIMITS[tier].maxReminderStage;
 }
@@ -922,7 +941,7 @@ export function getReminderStagesForTier(tier: SubscriptionTier): number[] {
 
 export function getLimit(
   tier: SubscriptionTier,
-  feature: keyof (typeof LIMITS)["free"]
+  feature: keyof (typeof LIMITS)["free"],
 ): number {
   return LIMITS[tier][feature];
 }
@@ -939,8 +958,9 @@ Expected: all 10 tests PASS.
 - [ ] **Step 5: Create utils**
 
 Create `src/lib/utils.ts`:
+
 ```typescript
-import { clsx, type ClassValue } from "clsx";
+import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
@@ -962,7 +982,10 @@ export function formatDate(date: string | Date): string {
   }).format(new Date(date));
 }
 
-export function generateInvoiceNumber(prefix = "INV", sequence: number): string {
+export function generateInvoiceNumber(
+  prefix = "INV",
+  sequence: number,
+): string {
   return `${prefix}-${String(sequence).padStart(4, "0")}`;
 }
 
@@ -974,7 +997,7 @@ export function daysOverdue(dueDate: string): number {
 }
 
 export function calculateLineItemsTotal(
-  lineItems: { quantity: number; rate: number }[]
+  lineItems: { quantity: number; rate: number }[],
 ): number {
   return lineItems.reduce((sum, item) => sum + item.quantity * item.rate, 0);
 }
@@ -983,6 +1006,7 @@ export function calculateLineItemsTotal(
 - [ ] **Step 6: Update root layout with theme + fonts**
 
 Update `src/app/layout.tsx`:
+
 ```tsx
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
@@ -1025,6 +1049,7 @@ git commit -m "feat: add tier limits, utils, theme setup"
 ### Task 4: Auth Pages (Login, Signup, Onboarding with ToS)
 
 **Files:**
+
 - Create: `src/app/(auth)/login/page.tsx`
 - Create: `src/app/(auth)/signup/page.tsx`
 - Create: `src/app/(auth)/onboarding/page.tsx`
@@ -1033,6 +1058,7 @@ git commit -m "feat: add tier limits, utils, theme setup"
 - [ ] **Step 1: Create disclaimer banner component**
 
 Create `src/components/disclaimers/disclaimer-banner.tsx`:
+
 ```tsx
 import { AlertTriangle } from "lucide-react";
 
@@ -1057,6 +1083,7 @@ export function DisclaimerBanner({ title, children }: DisclaimerBannerProps) {
 - [ ] **Step 2: Create login page**
 
 Create `src/app/(auth)/login/page.tsx`:
+
 ```tsx
 "use client";
 
@@ -1134,9 +1161,7 @@ export default function LoginPage() {
                 required
               />
             </div>
-            {error && (
-              <p className="text-sm text-red-600">{error}</p>
-            )}
+            {error && <p className="text-sm text-red-600">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Signing in..." : "Sign in"}
             </Button>
@@ -1184,6 +1209,7 @@ export default function LoginPage() {
 - [ ] **Step 3: Create signup page**
 
 Create `src/app/(auth)/signup/page.tsx`:
+
 ```tsx
 "use client";
 
@@ -1268,9 +1294,7 @@ export default function SignupPage() {
                 required
               />
             </div>
-            {error && (
-              <p className="text-sm text-red-600">{error}</p>
-            )}
+            {error && <p className="text-sm text-red-600">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Creating account..." : "Create account"}
             </Button>
@@ -1292,6 +1316,7 @@ export default function SignupPage() {
 - [ ] **Step 4: Create onboarding page with ToS acceptance**
 
 Create `src/app/(auth)/onboarding/page.tsx`:
+
 ```tsx
 "use client";
 
@@ -1305,13 +1330,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
 
-const TOS_TEXT = `PayShield is a productivity and business management tool. PayShield is NOT a law firm, financial advisor, or debt collection agency. All content generated by the platform — including but not limited to invoices, contracts, and reminder emails — is provided as-is for informational and convenience purposes only.
+const TOS_TEXT =
+  `PayShield is a productivity and business management tool. PayShield is NOT a law firm, financial advisor, or debt collection agency. All content generated by the platform — including but not limited to invoices, contracts, and reminder emails — is provided as-is for informational and convenience purposes only.
 
 Users are solely responsible for:
 • Reviewing, editing, and approving all content before sending
@@ -1393,9 +1419,7 @@ export default function OnboardingPage() {
               <Checkbox
                 id="tos"
                 checked={tosAccepted}
-                onCheckedChange={(checked) =>
-                  setTosAccepted(checked === true)
-                }
+                onCheckedChange={(checked) => setTosAccepted(checked === true)}
               />
               <Label htmlFor="tos" className="text-sm leading-snug">
                 I have read and agree to the Terms of Service and Liability
@@ -1450,6 +1474,7 @@ export default function OnboardingPage() {
 - [ ] **Step 5: Create auth callback route**
 
 Create `src/app/api/auth/callback/route.ts`:
+
 ```typescript
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
@@ -1482,6 +1507,7 @@ git commit -m "feat: add auth pages (login, signup, onboarding with ToS)"
 ### Task 5: Dashboard Layout (Sidebar + Topbar)
 
 **Files:**
+
 - Create: `src/app/(dashboard)/layout.tsx`
 - Create: `src/components/layout/sidebar.tsx`
 - Create: `src/components/layout/topbar.tsx`
@@ -1490,16 +1516,17 @@ git commit -m "feat: add auth pages (login, signup, onboarding with ToS)"
 - [ ] **Step 1: Define navigation items**
 
 Create `src/components/layout/nav-items.ts`:
+
 ```typescript
 import {
-  LayoutDashboard,
-  FileText,
-  Users,
-  ScrollText,
-  Clock,
   CheckSquare,
+  Clock,
+  FileText,
+  LayoutDashboard,
   Receipt,
+  ScrollText,
   Settings,
+  Users,
 } from "lucide-react";
 
 export const navItems = [
@@ -1517,6 +1544,7 @@ export const navItems = [
 - [ ] **Step 2: Create sidebar**
 
 Create `src/components/layout/sidebar.tsx`:
+
 ```tsx
 "use client";
 
@@ -1537,8 +1565,7 @@ export function Sidebar() {
       </div>
       <nav className="flex-1 px-3 py-4 space-y-1">
         {navItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
+          const isActive = pathname === item.href ||
             (item.href !== "/" && pathname.startsWith(item.href));
           return (
             <Link
@@ -1548,7 +1575,7 @@ export function Sidebar() {
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                 isActive
                   ? "bg-[#4C6FFF]/10 text-[#4C6FFF] font-medium"
-                  : "text-gray-600 hover:bg-gray-100"
+                  : "text-gray-600 hover:bg-gray-100",
               )}
             >
               <item.icon className="h-4 w-4" />
@@ -1565,6 +1592,7 @@ export function Sidebar() {
 - [ ] **Step 3: Create topbar**
 
 Create `src/components/layout/topbar.tsx`:
+
 ```tsx
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
@@ -1614,6 +1642,7 @@ export async function Topbar() {
 - [ ] **Step 4: Create dashboard layout**
 
 Create `src/app/(dashboard)/layout.tsx`:
+
 ```tsx
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -1660,6 +1689,7 @@ export default async function DashboardLayout({
 - [ ] **Step 5: Create placeholder dashboard page**
 
 Create `src/app/(dashboard)/page.tsx`:
+
 ```tsx
 export default function DashboardPage() {
   return (
@@ -1685,6 +1715,7 @@ git commit -m "feat: add dashboard layout with sidebar and topbar"
 ### Task 6: Clients CRUD
 
 **Files:**
+
 - Create: `src/app/(dashboard)/clients/page.tsx`
 - Create: `src/app/(dashboard)/clients/[id]/page.tsx`
 - Create: `src/components/clients/client-form.tsx`
@@ -1693,6 +1724,7 @@ git commit -m "feat: add dashboard layout with sidebar and topbar"
 - [ ] **Step 1: Create client form component**
 
 Create `src/components/clients/client-form.tsx`:
+
 ```tsx
 "use client";
 
@@ -1805,6 +1837,7 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
 - [ ] **Step 2: Create client table component**
 
 Create `src/components/clients/client-table.tsx`:
+
 ```tsx
 import Link from "next/link";
 import {
@@ -1866,6 +1899,7 @@ export function ClientTable({ clients }: ClientTableProps) {
 - [ ] **Step 3: Create clients list page**
 
 Create `src/app/(dashboard)/clients/page.tsx`:
+
 ```tsx
 import { createClient } from "@/lib/supabase/server";
 import { ClientTable } from "@/components/clients/client-table";
@@ -1920,6 +1954,7 @@ export default async function ClientsPage() {
 - [ ] **Step 4: Create client detail page**
 
 Create `src/app/(dashboard)/clients/[id]/page.tsx`:
+
 ```tsx
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -1968,28 +2003,29 @@ export default async function ClientDetailPage({
             <CardTitle>Invoices ({invoices?.length ?? 0})</CardTitle>
           </CardHeader>
           <CardContent>
-            {invoices && invoices.length > 0 ? (
-              <ul className="space-y-2">
-                {invoices.map((inv) => (
-                  <li
-                    key={inv.id}
-                    className="flex items-center justify-between text-sm"
-                  >
-                    <a
-                      href={`/invoices/${inv.id}`}
-                      className="text-[#4C6FFF] hover:underline"
+            {invoices && invoices.length > 0
+              ? (
+                <ul className="space-y-2">
+                  {invoices.map((inv) => (
+                    <li
+                      key={inv.id}
+                      className="flex items-center justify-between text-sm"
                     >
-                      {inv.invoice_number}
-                    </a>
-                    <span className="text-muted-foreground">
-                      ${inv.amount} — {inv.status}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">No invoices yet</p>
-            )}
+                      <a
+                        href={`/invoices/${inv.id}`}
+                        className="text-[#4C6FFF] hover:underline"
+                      >
+                        {inv.invoice_number}
+                      </a>
+                      <span className="text-muted-foreground">
+                        ${inv.amount} — {inv.status}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )
+              : <p className="text-sm text-muted-foreground">No invoices yet
+              </p>}
           </CardContent>
         </Card>
       </div>
@@ -2012,6 +2048,7 @@ git commit -m "feat: add clients CRUD (list, detail, add/edit)"
 This is the largest and most critical feature. I'll break it into sub-steps.
 
 **Files:**
+
 - Create: `src/app/(dashboard)/invoices/page.tsx`
 - Create: `src/app/(dashboard)/invoices/new/page.tsx`
 - Create: `src/app/(dashboard)/invoices/[id]/page.tsx`
@@ -2028,13 +2065,14 @@ This is the largest and most critical feature. I'll break it into sub-steps.
 - [ ] **Step 1: Write utils tests for invoice calculations**
 
 Create `tests/unit/utils.test.ts`:
+
 ```typescript
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
+  calculateLineItemsTotal,
+  daysOverdue,
   formatCurrency,
   generateInvoiceNumber,
-  daysOverdue,
-  calculateLineItemsTotal,
 } from "@/lib/utils";
 
 describe("formatCurrency", () => {
@@ -2094,6 +2132,7 @@ Expected: all tests PASS (utils already implemented in Task 3).
 - [ ] **Step 3: Create invoice status badge**
 
 Create `src/components/invoices/invoice-status-badge.tsx`:
+
 ```tsx
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -2124,12 +2163,13 @@ export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
 - [ ] **Step 4: Create line item editor**
 
 Create `src/components/invoices/line-item-editor.tsx`:
+
 ```tsx
 "use client";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import type { LineItem } from "@/types";
 import { formatCurrency } from "@/lib/utils";
 
@@ -2178,7 +2218,8 @@ export function LineItemEditor({ items, onChange }: LineItemEditorProps) {
             className="col-span-5"
             placeholder="Description"
             value={item.description}
-            onChange={(e) => updateItem(i, "description", e.target.value)}
+            onChange={(e) =>
+              updateItem(i, "description", e.target.value)}
           />
           <Input
             className="col-span-2"
@@ -2186,7 +2227,8 @@ export function LineItemEditor({ items, onChange }: LineItemEditorProps) {
             min="0"
             step="0.5"
             value={item.quantity}
-            onChange={(e) => updateItem(i, "quantity", e.target.value)}
+            onChange={(e) =>
+              updateItem(i, "quantity", e.target.value)}
           />
           <Input
             className="col-span-2"
@@ -2226,6 +2268,7 @@ export function LineItemEditor({ items, onChange }: LineItemEditorProps) {
 - [ ] **Step 5: Create invoice form**
 
 Create `src/components/invoices/invoice-form.tsx`:
+
 ```tsx
 "use client";
 
@@ -2282,7 +2325,9 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
         invoice_number: generateInvoiceNumber("INV", nextInvoiceNumber),
         amount: total,
         due_date: dueDate,
-        line_items: lineItems.filter((item) => item.description && item.amount > 0),
+        line_items: lineItems.filter((item) =>
+          item.description && item.amount > 0
+        ),
         notes: notes || null,
       })
       .select()
@@ -2360,6 +2405,7 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
 - [ ] **Step 6: Create invoice list page, new page, and detail page**
 
 Create `src/app/(dashboard)/invoices/page.tsx`:
+
 ```tsx
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -2400,50 +2446,55 @@ export default async function InvoicesPage() {
         </Button>
       </div>
 
-      {invoices && invoices.length > 0 ? (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Invoice #</TableHead>
-              <TableHead>Client</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Due Date</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {invoices.map((inv: any) => (
-              <TableRow key={inv.id}>
-                <TableCell>
-                  <Link
-                    href={`/invoices/${inv.id}`}
-                    className="font-medium text-[#4C6FFF] hover:underline"
-                  >
-                    {inv.invoice_number}
-                  </Link>
-                </TableCell>
-                <TableCell>{inv.client?.name || "—"}</TableCell>
-                <TableCell>{formatCurrency(inv.amount)}</TableCell>
-                <TableCell>{formatDate(inv.due_date)}</TableCell>
-                <TableCell>
-                  <InvoiceStatusBadge status={inv.status} />
-                </TableCell>
+      {invoices && invoices.length > 0
+        ? (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Invoice #</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Due Date</TableHead>
+                <TableHead>Status</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      ) : (
-        <div className="text-center py-12 text-muted-foreground">
-          <p>No invoices yet.</p>
-          <p className="text-sm mt-1">Create your first invoice to get started.</p>
-        </div>
-      )}
+            </TableHeader>
+            <TableBody>
+              {invoices.map((inv: any) => (
+                <TableRow key={inv.id}>
+                  <TableCell>
+                    <Link
+                      href={`/invoices/${inv.id}`}
+                      className="font-medium text-[#4C6FFF] hover:underline"
+                    >
+                      {inv.invoice_number}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{inv.client?.name || "—"}</TableCell>
+                  <TableCell>{formatCurrency(inv.amount)}</TableCell>
+                  <TableCell>{formatDate(inv.due_date)}</TableCell>
+                  <TableCell>
+                    <InvoiceStatusBadge status={inv.status} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )
+        : (
+          <div className="text-center py-12 text-muted-foreground">
+            <p>No invoices yet.</p>
+            <p className="text-sm mt-1">
+              Create your first invoice to get started.
+            </p>
+          </div>
+        )}
     </div>
   );
 }
 ```
 
 Create `src/app/(dashboard)/invoices/new/page.tsx`:
+
 ```tsx
 import { createClient } from "@/lib/supabase/server";
 import { InvoiceForm } from "@/components/invoices/invoice-form";
@@ -2473,14 +2524,15 @@ export default async function NewInvoicePage() {
 ```
 
 Create `src/app/(dashboard)/invoices/[id]/page.tsx`:
+
 ```tsx
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
-import { Send, Download, Eye } from "lucide-react";
+import { daysOverdue, formatCurrency, formatDate } from "@/lib/utils";
+import { Download, Eye, Send } from "lucide-react";
 import type { LineItem } from "@/types";
 
 export default async function InvoiceDetailPage({
@@ -2570,7 +2622,7 @@ export default async function InvoiceDetailPage({
                         {formatCurrency(item.amount)}
                       </td>
                     </tr>
-                  )
+                  ),
                 )}
               </tbody>
               <tfoot>
@@ -2629,13 +2681,11 @@ export default async function InvoiceDetailPage({
                       {r.stage.replace("reminder_", "")}
                     </span>
                     <span
-                      className={
-                        r.sent_at
-                          ? "text-green-600"
-                          : r.is_paused
-                          ? "text-amber-600"
-                          : "text-muted-foreground"
-                      }
+                      className={r.sent_at
+                        ? "text-green-600"
+                        : r.is_paused
+                        ? "text-amber-600"
+                        : "text-muted-foreground"}
                     >
                       {r.sent_at
                         ? `Sent ${formatDate(r.sent_at)}`
@@ -2658,6 +2708,7 @@ export default async function InvoiceDetailPage({
 - [ ] **Step 7: Create SendGrid helper**
 
 Create `src/lib/sendgrid.ts`:
+
 ```typescript
 const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY!;
 const FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL!;
@@ -2693,6 +2744,7 @@ export async function sendEmail({ to, subject, html }: SendEmailParams) {
 - [ ] **Step 8: Create invoice send API route**
 
 Create `src/app/api/invoice/send/route.ts`:
+
 ```typescript
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/sendgrid";
@@ -2721,9 +2773,12 @@ export async function POST(request: Request) {
     .eq("id", invoice.user_id)
     .single();
 
-  const senderName = profile?.business_name || profile?.display_name || "A freelancer";
+  const senderName = profile?.business_name || profile?.display_name ||
+    "A freelancer";
   const paymentLink = invoice.stripe_payment_link
-    ? `<p><a href="${invoice.stripe_payment_link}" style="background:#4C6FFF;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:16px;">Pay ${formatCurrency(invoice.amount)}</a></p>`
+    ? `<p><a href="${invoice.stripe_payment_link}" style="background:#4C6FFF;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:16px;">Pay ${
+      formatCurrency(invoice.amount)
+    }</a></p>`
     : "";
 
   await sendEmail({
@@ -2733,7 +2788,9 @@ export async function POST(request: Request) {
       <div style="font-family:sans-serif;max-width:600px;margin:0 auto;">
         <h2>Invoice ${invoice.invoice_number}</h2>
         <p>Hi ${invoice.client.name},</p>
-        <p>${senderName} has sent you an invoice for <strong>${formatCurrency(invoice.amount)}</strong>, due on <strong>${formatDate(invoice.due_date)}</strong>.</p>
+        <p>${senderName} has sent you an invoice for <strong>${
+      formatCurrency(invoice.amount)
+    }</strong>, due on <strong>${formatDate(invoice.due_date)}</strong>.</p>
         ${paymentLink}
         <hr style="margin:24px 0;border:none;border-top:1px solid #eee;" />
         <p style="color:#999;font-size:12px;">Sent via PayShield</p>
@@ -2759,21 +2816,35 @@ git commit -m "feat: add invoicing (create, list, detail, send via email)"
 
 ---
 
-> **Note:** Tasks 8-14 follow the same pattern. Due to the plan size, I'm summarizing them with file lists and key implementation details. Each task still follows TDD: test → implement → verify → commit.
+> **Note:** Tasks 8-14 follow the same pattern. Due to the plan size, I'm
+> summarizing them with file lists and key implementation details. Each task
+> still follows TDD: test → implement → verify → commit.
 
 ### Task 8: Automated Payment Reminders (3-Stage)
 
 **Files:**
-- Create: `src/lib/reminders.ts` — scheduling logic: given an invoice due date + tier, generate 3 reminder stages with dates
-- Create: `src/app/api/reminders/process/route.ts` — cron endpoint: query `reminder_stages` where `scheduled_for <= now() AND sent_at IS NULL AND is_paused = false AND is_skipped = false`, send email via SendGrid, update `sent_at`
-- Create: `src/components/invoices/reminder-timeline.tsx` — visual timeline showing 3 stages with status (scheduled/sent/paused)
-- Create: `tests/unit/reminders.test.ts` — test scheduling logic: correct dates, tier gating (free = stage 1 only)
-- Modify: `src/app/(dashboard)/invoices/[id]/page.tsx` — add reminder controls (pause/skip per stage)
+
+- Create: `src/lib/reminders.ts` — scheduling logic: given an invoice due date +
+  tier, generate 3 reminder stages with dates
+- Create: `src/app/api/reminders/process/route.ts` — cron endpoint: query
+  `reminder_stages` where
+  `scheduled_for <= now() AND sent_at IS NULL AND is_paused = false AND is_skipped = false`,
+  send email via SendGrid, update `sent_at`
+- Create: `src/components/invoices/reminder-timeline.tsx` — visual timeline
+  showing 3 stages with status (scheduled/sent/paused)
+- Create: `tests/unit/reminders.test.ts` — test scheduling logic: correct dates,
+  tier gating (free = stage 1 only)
+- Modify: `src/app/(dashboard)/invoices/[id]/page.tsx` — add reminder controls
+  (pause/skip per stage)
 - Modify: invoice send route — auto-create reminder stages when invoice is sent
 
 **Key logic in `src/lib/reminders.ts`:**
+
 ```typescript
-export function createReminderSchedule(dueDate: string, tier: SubscriptionTier) {
+export function createReminderSchedule(
+  dueDate: string,
+  tier: SubscriptionTier,
+) {
   const due = new Date(dueDate);
   const stages = getReminderStagesForTier(tier);
   const offsets = { 1: 1, 2: 7, 3: 14 }; // days after due date
@@ -2786,13 +2857,15 @@ export function createReminderSchedule(dueDate: string, tier: SubscriptionTier) 
   return stages.map((num) => ({
     stage: stageNames[num as keyof typeof stageNames],
     stage_number: num,
-    scheduled_for: addDays(due, offsets[num as keyof typeof offsets]).toISOString(),
+    scheduled_for: addDays(due, offsets[num as keyof typeof offsets])
+      .toISOString(),
     channel: "email",
   }));
 }
 ```
 
-- [ ] Steps: Write test → implement scheduling → implement cron route → add UI timeline → commit
+- [ ] Steps: Write test → implement scheduling → implement cron route → add UI
+      timeline → commit
 
 ```bash
 git commit -m "feat: add 3-stage automated payment reminders"
@@ -2803,15 +2876,19 @@ git commit -m "feat: add 3-stage automated payment reminders"
 ### Task 9: Contracts (Generate + Track + External Signing)
 
 **Files:**
+
 - Create: `src/app/(dashboard)/contracts/page.tsx`
 - Create: `src/app/(dashboard)/contracts/new/page.tsx`
 - Create: `src/app/(dashboard)/contracts/[id]/page.tsx`
 - Create: `src/components/contracts/contract-form.tsx`
 - Create: `src/components/contracts/template-selector.tsx`
-- Create: `src/components/contracts/signing-options.tsx` — shows DocuSign/Dropbox Sign button if connected, free signing links if not
-- Create: `src/lib/contracts/templates.ts` — 5 template definitions with variable placeholders
+- Create: `src/components/contracts/signing-options.tsx` — shows
+  DocuSign/Dropbox Sign button if connected, free signing links if not
+- Create: `src/lib/contracts/templates.ts` — 5 template definitions with
+  variable placeholders
 - Create: `src/lib/pdf/contract-pdf.ts` — generate contract PDF from markdown
-- Create: `public/templates/freelance-service.md` — Freelance Service Agreement template
+- Create: `public/templates/freelance-service.md` — Freelance Service Agreement
+  template
 - Create: `public/templates/project-based.md` — Project-Based Contract template
 - Create: `public/templates/retainer.md` — Retainer Agreement template
 - Create: `public/templates/nda.md` — NDA template
@@ -2819,10 +2896,14 @@ git commit -m "feat: add 3-stage automated payment reminders"
 - Create: `src/app/api/contracts/pdf/route.ts`
 
 **Key: signing-options.tsx** shows two paths:
-1. If `profile.signing_provider` is set → "Send for Signing" button (calls DocuSign/Dropbox Sign API via user's own account)
-2. If not → show links to DocuSign Free, Smallpdf, Adobe Acrobat Sign with disclaimer
 
-- [ ] Steps: Create templates → implement template selector → contract form → PDF generation → signing options → list/detail pages → commit
+1. If `profile.signing_provider` is set → "Send for Signing" button (calls
+   DocuSign/Dropbox Sign API via user's own account)
+2. If not → show links to DocuSign Free, Smallpdf, Adobe Acrobat Sign with
+   disclaimer
+
+- [ ] Steps: Create templates → implement template selector → contract form →
+      PDF generation → signing options → list/detail pages → commit
 
 ```bash
 git commit -m "feat: add contracts (generate, track, external signing)"
@@ -2833,14 +2914,20 @@ git commit -m "feat: add contracts (generate, track, external signing)"
 ### Task 10: Time Tracking + Timer
 
 **Files:**
+
 - Create: `src/app/(dashboard)/time/page.tsx`
-- Create: `src/components/time/timer-widget.tsx` — start/stop timer, persists in localStorage + Supabase
+- Create: `src/components/time/timer-widget.tsx` — start/stop timer, persists in
+  localStorage + Supabase
 - Create: `src/components/time/time-entry-form.tsx` — manual time entry
 - Create: `src/components/time/weekly-view.tsx` — hours by project/day
 
-**Key: timer-widget.tsx** uses `localStorage` to persist the running timer across page navigation. On start: create `time_entry` with `is_running=true`. On stop: update `end_time` and `duration_minutes`. Timer displayed in topbar when running.
+**Key: timer-widget.tsx** uses `localStorage` to persist the running timer
+across page navigation. On start: create `time_entry` with `is_running=true`. On
+stop: update `end_time` and `duration_minutes`. Timer displayed in topbar when
+running.
 
-- [ ] Steps: Timer widget → manual entry form → weekly view → integrate into topbar → commit
+- [ ] Steps: Timer widget → manual entry form → weekly view → integrate into
+      topbar → commit
 
 ```bash
 git commit -m "feat: add time tracking with browser timer"
@@ -2851,13 +2938,17 @@ git commit -m "feat: add time tracking with browser timer"
 ### Task 11: Tasks
 
 **Files:**
+
 - Create: `src/app/(dashboard)/tasks/page.tsx`
 - Create: `src/components/tasks/task-list.tsx`
 - Create: `src/components/tasks/task-card.tsx`
 
-Simple per-project task list. No complex PM. Status toggle, priority, due date. "Start Timer" button on each task creates a time entry linked to the task's project.
+Simple per-project task list. No complex PM. Status toggle, priority, due date.
+"Start Timer" button on each task creates a time entry linked to the task's
+project.
 
-- [ ] Steps: Task card → task list → tasks page with project filter → start timer from task → commit
+- [ ] Steps: Task card → task list → tasks page with project filter → start
+      timer from task → commit
 
 ```bash
 git commit -m "feat: add task management (per-project, simple list)"
@@ -2868,15 +2959,19 @@ git commit -m "feat: add task management (per-project, simple list)"
 ### Task 12: Expenses
 
 **Files:**
+
 - Create: `src/app/(dashboard)/expenses/page.tsx`
 - Create: `src/app/(dashboard)/expenses/new/page.tsx`
 - Create: `src/components/expenses/expense-form.tsx`
 - Create: `src/components/expenses/expense-table.tsx`
 - Create: `src/components/expenses/category-chart.tsx`
 
-Receipt upload via Supabase Storage. Billable toggle. CSV export. Monthly category breakdown with simple bar chart (can use a lightweight chart or pure CSS bars).
+Receipt upload via Supabase Storage. Billable toggle. CSV export. Monthly
+category breakdown with simple bar chart (can use a lightweight chart or pure
+CSS bars).
 
-- [ ] Steps: Expense form with receipt upload → expense table → category chart → CSV export → commit
+- [ ] Steps: Expense form with receipt upload → expense table → category chart →
+      CSV export → commit
 
 ```bash
 git commit -m "feat: add expense tracking with receipt uploads"
@@ -2889,6 +2984,7 @@ git commit -m "feat: add expense tracking with receipt uploads"
 ### Task 13: Stripe Connect (Payment Links) + Stripe Billing (Subscriptions)
 
 **Files:**
+
 - Create: `src/lib/stripe.ts`
 - Create: `src/app/api/invoice/payment-link/route.ts`
 - Create: `src/app/api/webhooks/stripe/route.ts`
@@ -2896,10 +2992,15 @@ git commit -m "feat: add expense tracking with receipt uploads"
 - Create: `src/app/(dashboard)/settings/page.tsx`
 
 Two Stripe integrations:
-1. **Stripe Connect:** User connects their Stripe account in Settings → when creating invoice, "Add Payment Link" button calls API to create a Stripe payment link → embedded in invoice email
-2. **Stripe Billing:** Upgrade page shows Pro plan → creates Stripe Checkout session → webhook updates `subscription_tier`
 
-- [ ] Steps: Stripe client → Connect OAuth in settings → payment link API → billing checkout → webhook handler → upgrade page → commit
+1. **Stripe Connect:** User connects their Stripe account in Settings → when
+   creating invoice, "Add Payment Link" button calls API to create a Stripe
+   payment link → embedded in invoice email
+2. **Stripe Billing:** Upgrade page shows Pro plan → creates Stripe Checkout
+   session → webhook updates `subscription_tier`
+
+- [ ] Steps: Stripe client → Connect OAuth in settings → payment link API →
+      billing checkout → webhook handler → upgrade page → commit
 
 ```bash
 git commit -m "feat: add Stripe Connect (payment links) and Billing (subscriptions)"
@@ -2910,9 +3011,12 @@ git commit -m "feat: add Stripe Connect (payment links) and Billing (subscriptio
 ### Task 14: SendGrid Webhooks (Invoice View Tracking)
 
 **Files:**
+
 - Create: `src/app/api/webhooks/sendgrid/route.ts`
 
-SendGrid Event Webhook fires when client opens invoice email. Parse the event, match to invoice, update `view_count`, `first_viewed_at`, `last_viewed_at`. Optional: browser notification to freelancer.
+SendGrid Event Webhook fires when client opens invoice email. Parse the event,
+match to invoice, update `view_count`, `first_viewed_at`, `last_viewed_at`.
+Optional: browser notification to freelancer.
 
 - [ ] Steps: Webhook route → parse events → update invoice → commit
 
@@ -2925,14 +3029,18 @@ git commit -m "feat: add SendGrid webhook for invoice view tracking"
 ### Task 15: DocuSign/Dropbox Sign OAuth + Webhooks
 
 **Files:**
+
 - Create: `src/app/api/auth/docusign/callback/route.ts`
 - Create: `src/app/api/auth/dropbox-sign/callback/route.ts`
 - Create: `src/app/api/webhooks/docusign/route.ts`
 - Create: `src/app/api/webhooks/dropbox-sign/route.ts`
 
-OAuth flow: User clicks "Connect DocuSign" in Settings → redirects to DocuSign OAuth → callback saves tokens to `profiles`. Webhook: when contract is signed, update `contracts.status`.
+OAuth flow: User clicks "Connect DocuSign" in Settings → redirects to DocuSign
+OAuth → callback saves tokens to `profiles`. Webhook: when contract is signed,
+update `contracts.status`.
 
-- [ ] Steps: OAuth callbacks → save tokens → webhook handlers → update contract status → commit
+- [ ] Steps: OAuth callbacks → save tokens → webhook handlers → update contract
+      status → commit
 
 ```bash
 git commit -m "feat: add DocuSign/Dropbox Sign OAuth and signing webhooks"
@@ -2945,14 +3053,17 @@ git commit -m "feat: add DocuSign/Dropbox Sign OAuth and signing webhooks"
 ### Task 16: Dashboard Home Page
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/page.tsx`
 - Create: `src/components/dashboard/stat-cards.tsx`
 - Create: `src/components/dashboard/overdue-list.tsx`
 - Create: `src/components/dashboard/activity-feed.tsx`
 
-4 stat cards (Outstanding, Overdue, Paid This Month, Hours This Week). Overdue invoices list with reminder status. Recent activity feed. Quick action buttons.
+4 stat cards (Outstanding, Overdue, Paid This Month, Hours This Week). Overdue
+invoices list with reminder status. Recent activity feed. Quick action buttons.
 
-- [ ] Steps: Stat cards with Supabase queries → overdue list → activity feed → quick actions → commit
+- [ ] Steps: Stat cards with Supabase queries → overdue list → activity feed →
+      quick actions → commit
 
 ```bash
 git commit -m "feat: add dashboard home with stats, overdue list, activity feed"
@@ -2963,11 +3074,14 @@ git commit -m "feat: add dashboard home with stats, overdue list, activity feed"
 ### Task 17: Data Export (CSV + PDF)
 
 **Files:**
+
 - Create: `src/app/api/export/route.ts`
 
-Export all data as CSV (invoices, time entries, expenses). Per-invoice PDF download already done in Task 7. This adds bulk export.
+Export all data as CSV (invoices, time entries, expenses). Per-invoice PDF
+download already done in Task 7. This adds bulk export.
 
-- [ ] Steps: CSV generation for each entity → download handler → add export buttons to pages → commit
+- [ ] Steps: CSV generation for each entity → download handler → add export
+      buttons to pages → commit
 
 ```bash
 git commit -m "feat: add CSV data export for invoices, time, expenses"
@@ -2978,6 +3092,7 @@ git commit -m "feat: add CSV data export for invoices, time, expenses"
 ### Task 18: E2E Tests + Final Polish
 
 **Files:**
+
 - Create: `tests/e2e/auth.spec.ts`
 - Create: `tests/e2e/invoice-flow.spec.ts`
 - Create: `tests/e2e/time-to-invoice.spec.ts`
@@ -2993,7 +3108,7 @@ npx playwright install
 
 ```typescript
 // tests/e2e/auth.spec.ts
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("signup → onboarding → dashboard", async ({ page }) => {
   await page.goto("/signup");
@@ -3023,7 +3138,7 @@ test("signup → onboarding → dashboard", async ({ page }) => {
 
 ```typescript
 // tests/e2e/invoice-flow.spec.ts
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("create invoice → view → send", async ({ page }) => {
   // Assumes authenticated user
@@ -3064,17 +3179,18 @@ git commit -m "test: add E2E tests for auth and invoice flows"
 
 ## Summary
 
-| Phase | Tasks | What Gets Built |
-|-------|-------|----------------|
-| 1. Foundation | 1-3 | Project scaffold, database, types, tier limits, utils |
-| 2. Auth & Layout | 4-5 | Login, signup, onboarding (ToS), sidebar, topbar |
-| 3. Core Features | 6-12 | Clients, invoices, reminders, contracts, time, tasks, expenses |
-| 4. Integrations | 13-15 | Stripe (payments + billing), SendGrid webhooks, DocuSign/Dropbox Sign |
-| 5. Polish | 16-18 | Dashboard home, data export, E2E tests |
+| Phase            | Tasks | What Gets Built                                                       |
+| ---------------- | ----- | --------------------------------------------------------------------- |
+| 1. Foundation    | 1-3   | Project scaffold, database, types, tier limits, utils                 |
+| 2. Auth & Layout | 4-5   | Login, signup, onboarding (ToS), sidebar, topbar                      |
+| 3. Core Features | 6-12  | Clients, invoices, reminders, contracts, time, tasks, expenses        |
+| 4. Integrations  | 13-15 | Stripe (payments + billing), SendGrid webhooks, DocuSign/Dropbox Sign |
+| 5. Polish        | 16-18 | Dashboard home, data export, E2E tests                                |
 
 **Total: 18 tasks. Estimated: 5-7 weeks for a solo dev with Claude Code.**
 
 After each phase, the app is usable:
+
 - After Phase 2: Can sign up and see the dashboard
 - After Phase 3: Can manage clients, create invoices, track time, expenses
 - After Phase 4: Can accept payments and get signing integration

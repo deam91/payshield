@@ -8,6 +8,7 @@ import { WeeklyView } from "@/components/time/weekly-view";
 import { ProjectQuickCreate } from "@/components/projects/project-quick-create";
 import { Download, FolderKanban } from "lucide-react";
 import type { Project, TimeEntry, Client, Profile } from "@/types";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function TimePage() {
   const supabase = await createClient();
@@ -55,6 +56,7 @@ export default async function TimePage() {
 
   return (
     <div className="space-y-6">
+      <RealtimeRefresher tables={["time_entries"]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Time Tracking</h1>

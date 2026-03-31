@@ -13,6 +13,7 @@ import { ContractStatusBadge } from "@/components/contracts/contract-status-badg
 import { formatDate } from "@/lib/utils";
 import { Plus } from "lucide-react";
 import type { Contract } from "@/types";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function ContractsPage() {
   const supabase = await createClient();
@@ -26,6 +27,7 @@ export default async function ContractsPage() {
 
   return (
     <div className="space-y-6">
+      <RealtimeRefresher tables={["contracts"]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Contracts</h1>

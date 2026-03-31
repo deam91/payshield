@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createNotification } from "@/lib/notifications";
 
 export async function POST(request: Request) {
   try {
@@ -58,6 +59,15 @@ export async function POST(request: Request) {
       // Non-critical: log but don't fail the request
       console.error("Failed to skip reminders:", reminderError.message);
     }
+
+    await createNotification(supabase, {
+      userId: user.id,
+      type: "invoice_paid",
+      title: "Invoice marked as paid",
+      message: `Invoice ${invoiceId} has been marked as paid`,
+      resourceType: "invoice",
+      resourceId: invoiceId,
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {

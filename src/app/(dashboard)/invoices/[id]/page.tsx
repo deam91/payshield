@@ -9,7 +9,9 @@ import { InvoiceDownloadButton } from "@/components/invoices/invoice-download-bu
 import { EscalationActions } from "@/components/invoices/escalation-actions";
 import { DemandLetterDialog } from "@/components/invoices/demand-letter-dialog";
 import { ArrowLeft, Eye } from "lucide-react";
+import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button";
 import type { Invoice, Profile, ReminderStageRecord } from "@/types";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 function getRelativeTime(dateStr: string): string {
   const now = new Date();
@@ -66,6 +68,7 @@ export default async function InvoiceDetailPage({
 
   return (
     <div className="space-y-8">
+      <RealtimeRefresher tables={["invoices", "reminder_stages"]} />
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
@@ -435,6 +438,18 @@ export default async function InvoiceDetailPage({
                 </p>
               )}
             </div>
+            {invoice.status === "overdue" &&
+              !invoice.late_fee_applied_at &&
+              profile &&
+              profile.late_fee_value > 0 && (
+                <ApplyLateFeeButton
+                  invoiceId={invoice.id}
+                  invoiceAmount={invoice.amount}
+                  lateFeeType={profile.late_fee_type ?? "percentage"}
+                  lateFeeValue={profile.late_fee_value}
+                  currency={invoice.currency}
+                />
+              )}
           </section>
 
           {/* Tracking */}

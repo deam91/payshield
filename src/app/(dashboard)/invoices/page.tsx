@@ -13,6 +13,7 @@ import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { Plus, Download } from "lucide-react";
 import type { Invoice } from "@/types";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function InvoicesPage() {
   const supabase = await createClient();
@@ -26,6 +27,7 @@ export default async function InvoicesPage() {
 
   return (
     <div className="space-y-6">
+      <RealtimeRefresher tables={["invoices"]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Invoices</h1>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/resend";
+import { createNotification } from "@/lib/notifications";
 import { getReminderEmailHtml, STAGE_CONFIG } from "@/lib/reminders";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { Invoice, Client, Profile, ReminderStageRecord } from "@/types";
@@ -88,6 +89,15 @@ export async function POST(request: Request) {
       .from("reminder_stages")
       .update({ sent_at: new Date().toISOString() })
       .eq("id", reminder.id);
+
+    await createNotification(supabase, {
+      userId: user.id,
+      type: "reminder_sent",
+      title: `Reminder sent for Invoice ${invoice.invoice_number}`,
+      message: `Stage ${reminder.stage_number} reminder sent to ${client.name}`,
+      resourceType: "invoice",
+      resourceId: invoiceId,
+    });
 
     return NextResponse.json({ success: true, stage_number: reminder.stage_number, stage_name: reminder.stage });
   } catch (err) {

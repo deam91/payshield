@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { TasksPageClient } from "@/components/tasks/tasks-page-client";
 import type { Project, Task } from "@/types";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function TasksPage() {
   const supabase = await createClient();
@@ -16,5 +17,10 @@ export default async function TasksPage() {
   const tasks = (tasksRes.data ?? []) as Task[];
   const projects = (projectsRes.data ?? []) as Project[];
 
-  return <TasksPageClient tasks={tasks} projects={projects} />;
+  return (
+    <div>
+      <RealtimeRefresher tables={["tasks"]} />
+      <TasksPageClient tasks={tasks} projects={projects} />
+    </div>
+  );
 }

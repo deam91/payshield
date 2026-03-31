@@ -7,6 +7,7 @@ import { OverdueList } from "@/components/dashboard/overdue-list";
 import { ActivityFeed } from "@/components/dashboard/activity-feed";
 import { Plus, Play, Receipt } from "lucide-react";
 import type { Invoice, TimeEntry, ReminderStage } from "@/types";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -116,6 +117,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <RealtimeRefresher tables={["invoices", "time_entries", "reminder_stages"]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>

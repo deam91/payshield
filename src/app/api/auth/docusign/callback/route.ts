@@ -22,8 +22,6 @@ export async function GET(request: Request) {
     }
 
     // Exchange authorization code for tokens
-    // In production, replace this with a real DocuSign OAuth token exchange:
-    // POST https://account-d.docusign.com/oauth/token
     const tokenResponse = await fetch(
       "https://account-d.docusign.com/oauth/token",
       {

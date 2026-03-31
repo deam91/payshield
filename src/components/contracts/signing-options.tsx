@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,7 +11,8 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
-import { ExternalLink, Send } from "lucide-react";
+import { ExternalLink, Upload, Loader2, Clock, Check } from "lucide-react";
+import { toast } from "sonner";
 
 const externalSigningLinks = [
   {
@@ -32,13 +35,81 @@ const externalSigningLinks = [
 interface SigningOptionsProps {
   signingProvider: "docusign" | "dropbox_sign" | null;
   contractId: string;
+  contractStatus?: string;
+  hasPdf?: boolean;
+  clientName?: string;
 }
 
 export function SigningOptions({
   signingProvider,
   contractId,
+  contractStatus,
+  hasPdf,
+  clientName,
 }: SigningOptionsProps) {
+  const router = useRouter();
+  const [uploading, setUploading] = useState(false);
+  const [markingDone, setMarkingDone] = useState(false);
   const pdfUrl = `/api/contracts/pdf?id=${contractId}`;
+
+  const isSigningPending = contractStatus === "signing_pending";
+  const isSigned = contractStatus === "signed_by_both" || contractStatus === "signed_by_client";
+
+  async function handleUploadToDocuSign() {
+    if (!confirm("Upload this contract to your DocuSign account? You'll be able to add signers and send it from DocuSign.")) {
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const res = await fetch("/api/contracts/send-for-signing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contractId }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || "Failed to upload to DocuSign");
+      }
+      const data = await res.json();
+      toast.success("Contract uploaded to DocuSign — opening DocuSign...");
+      router.refresh();
+
+      // Open DocuSign in a new tab so user can add signers and send
+      if (data.docusignUrl) {
+        window.open(data.docusignUrl, "_blank");
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload to DocuSign");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleMarkAsSigned() {
+    if (!confirm("Mark this contract as signed? This means all parties have signed.")) {
+      return;
+    }
+
+    setMarkingDone(true);
+    try {
+      const res = await fetch("/api/contracts/send-for-signing", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contractId, action: "mark_signed" }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || "Failed to update status");
+      }
+      toast.success("Contract marked as signed");
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update status");
+    } finally {
+      setMarkingDone(false);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -52,18 +123,67 @@ export function SigningOptions({
       {signingProvider && (
         <Card size="sm">
           <CardHeader>
-            <CardTitle>Integrated Signing</CardTitle>
+            <CardTitle>
+              {signingProvider === "docusign" ? "DocuSign" : "Dropbox Sign"}
+            </CardTitle>
             <CardDescription>
-              Send for signing via your connected provider.
+              {isSigned
+                ? "This contract has been signed."
+                : isSigningPending
+                  ? "This contract was uploaded to DocuSign."
+                  : "Upload to your DocuSign account, then send it from there."}
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button disabled className="bg-primary-container text-primary-foreground hover:bg-primary-container/90">
-              <Send className="size-4" data-icon="inline-start" />
-              Send for Signing via{" "}
-              {signingProvider === "docusign" ? "DocuSign" : "Dropbox Sign"}
-              <span className="ml-1 text-xs opacity-70">(Coming in V2)</span>
-            </Button>
+          <CardContent className="space-y-3">
+            {isSigned ? (
+              <div className="flex items-center gap-2 text-sm text-tertiary">
+                <Check className="size-4" />
+                <span className="font-medium">Signed by all parties</span>
+              </div>
+            ) : isSigningPending ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Clock className="size-4 text-primary" />
+                  <span>
+                    Uploaded to DocuSign — open DocuSign to add signers and send to {clientName || "your client"}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleMarkAsSigned}
+                    disabled={markingDone}
+                  >
+                    <Check className="size-3.5" data-icon="inline-start" />
+                    {markingDone ? "Updating..." : "Mark as Signed"}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <Button
+                  className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+                  onClick={handleUploadToDocuSign}
+                  disabled={uploading || !hasPdf}
+                >
+                  {uploading ? (
+                    <Loader2 className="size-4 animate-spin" data-icon="inline-start" />
+                  ) : (
+                    <Upload className="size-4" data-icon="inline-start" />
+                  )}
+                  {uploading ? "Uploading..." : "Upload to DocuSign"}
+                </Button>
+                {!hasPdf && (
+                  <p className="text-xs text-muted-foreground">
+                    Generate a PDF first to enable signing.
+                  </p>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  The contract will be uploaded as a draft. You can add signers, review, and send it from your DocuSign account.
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
       )}

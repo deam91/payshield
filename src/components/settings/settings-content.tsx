@@ -13,6 +13,7 @@ import {
   FileSignature,
   Receipt,
 } from "lucide-react";
+import { toast } from "sonner";
 import type { Profile } from "@/types";
 
 interface SettingsContentProps {
@@ -38,12 +39,34 @@ export function SettingsContent({ profile }: SettingsContentProps) {
   const [lateFeeType, setLateFeeType] = useState<"flat" | "percentage">(profile.late_fee_type ?? "percentage");
   const [lateFeeValue, setLateFeeValue] = useState(String(profile.late_fee_value ?? 5));
   const [lateFeeGraceDays, setLateFeeGraceDays] = useState(String(profile.late_fee_grace_days ?? 7));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  function validateLateFeeFields(): boolean {
+    const newErrors: Record<string, string> = {};
+    const graceDays = Number(lateFeeGraceDays);
+    const feeValue = Number(lateFeeValue);
+
+    if (!Number.isInteger(graceDays) || graceDays < 1 || graceDays > 90) {
+      newErrors.lateFeeGraceDays = "Grace days must be a whole number between 1 and 90";
+    }
+    if (isNaN(feeValue) || feeValue < 0) {
+      newErrors.lateFeeValue = "Fee value must be non-negative";
+    }
+    if (lateFeeType === "percentage" && feeValue > 100) {
+      newErrors.lateFeeValue = "Percentage cannot exceed 100%";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
+    if (!validateLateFeeFields()) return;
+
     setSaving(true);
     try {
-      await fetch("/api/settings/profile", {
+      const res = await fetch("/api/settings/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -59,7 +82,14 @@ export function SettingsContent({ profile }: SettingsContentProps) {
           late_fee_grace_days: Number(lateFeeGraceDays),
         }),
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error || "Failed to save settings");
+      }
+      toast.success("Settings saved");
       router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save settings");
     } finally {
       setSaving(false);
     }
@@ -203,11 +233,15 @@ export function SettingsContent({ profile }: SettingsContentProps) {
                 id="lateFeeValue"
                 type="number"
                 min="0"
+                max={lateFeeType === "percentage" ? "100" : undefined}
                 step={lateFeeType === "percentage" ? "0.5" : "1"}
                 value={lateFeeValue}
-                onChange={(e) => setLateFeeValue(e.target.value)}
+                onChange={(e) => { setLateFeeValue(e.target.value); setErrors((prev) => { const { lateFeeValue: _, ...rest } = prev; return rest; }); }}
                 placeholder={lateFeeType === "percentage" ? "5" : "25"}
               />
+              {errors.lateFeeValue && (
+                <p className="text-xs text-destructive">{errors.lateFeeValue}</p>
+              )}
             </div>
           </div>
           <div className="space-y-2">
@@ -216,14 +250,18 @@ export function SettingsContent({ profile }: SettingsContentProps) {
               id="lateFeeGraceDays"
               type="number"
               min="1"
-              max="30"
+              max="90"
               value={lateFeeGraceDays}
-              onChange={(e) => setLateFeeGraceDays(e.target.value)}
+              onChange={(e) => { setLateFeeGraceDays(e.target.value); setErrors((prev) => { const { lateFeeGraceDays: _, ...rest } = prev; return rest; }); }}
               placeholder="7"
             />
-            <p className="text-xs text-muted-foreground">
-              Days after late fee warning before the fee is applied
-            </p>
+            {errors.lateFeeGraceDays ? (
+              <p className="text-xs text-destructive">{errors.lateFeeGraceDays}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Days after late fee warning before the fee is applied
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -259,9 +297,14 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             className="mt-4"
             variant="outline"
             onClick={async () => {
-              const res = await fetch("/api/stripe/portal", { method: "POST" });
-              const data = await res.json();
-              if (data.url) window.location.href = data.url;
+              try {
+                const res = await fetch("/api/stripe/portal", { method: "POST" });
+                if (!res.ok) throw new Error("Failed to open billing portal");
+                const data = await res.json();
+                if (data.url) window.location.href = data.url;
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Failed to open billing portal");
+              }
             }}
           >
             Manage Subscription
@@ -279,23 +322,40 @@ export function SettingsContent({ profile }: SettingsContentProps) {
           Connect a signing provider to enable e-signatures on contracts.
         </p>
         {hasSigningProvider ? (
-          <div className="flex items-center gap-2">
-            <Check className="size-4 text-tertiary" />
-            <span className="text-sm font-medium text-tertiary">
-              {profile.signing_provider === "docusign"
-                ? "DocuSign"
-                : "Dropbox Sign"}{" "}
-              connected
-            </span>
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Check className="size-4 text-tertiary" />
+              <span className="text-sm font-medium text-tertiary">
+                {profile.signing_provider === "docusign"
+                  ? "DocuSign"
+                  : "Dropbox Sign"}{" "}
+                connected
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              You can now send contracts for signing from any contract detail page.
+            </p>
           </div>
         ) : (
-          <div className="flex flex-wrap gap-3">
-            <Button variant="outline" onClick={handleConnectDocuSign}>
-              Connect DocuSign
-            </Button>
-            <Button variant="outline" onClick={handleConnectDropboxSign}>
-              Connect Dropbox Sign
-            </Button>
+          <div className="space-y-4">
+            <div className="rounded-lg border border-dashed border-border p-4 space-y-3">
+              <p className="text-sm font-medium">How to connect DocuSign:</p>
+              <ol className="text-xs text-muted-foreground space-y-2 list-decimal list-inside">
+                <li>Click <strong>Connect DocuSign</strong> below — you&apos;ll be redirected to DocuSign</li>
+                <li>Sign in with your DocuSign account and authorize PayShield</li>
+                <li>You&apos;ll be redirected back here once connected</li>
+                <li>Open any contract → click <strong>Upload to DocuSign</strong> → add signers and send from DocuSign</li>
+                <li>Once signed, click <strong>Mark as Signed</strong> in PayShield to update the status</li>
+              </ol>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" onClick={handleConnectDocuSign}>
+                Connect DocuSign
+              </Button>
+              <Button variant="outline" onClick={handleConnectDropboxSign}>
+                Connect Dropbox Sign
+              </Button>
+            </div>
           </div>
         )}
       </section>

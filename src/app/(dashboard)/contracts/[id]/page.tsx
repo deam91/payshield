@@ -16,6 +16,7 @@ import type { Contract, Profile } from "@/types";
 import { ContractSendButton } from "@/components/contracts/contract-send-button";
 import { ContractDownloadButton } from "@/components/contracts/contract-download-button";
 import { ArrowLeft } from "lucide-react";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function ContractDetailPage({
   params,
@@ -55,6 +56,7 @@ export default async function ContractDetailPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <RealtimeRefresher tables={["contracts"]} />
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-3">
@@ -119,6 +121,12 @@ export default async function ContractDetailPage({
           </CardHeader>
           <CardContent>
             <div className="space-y-1 text-sm">
+              {typed.status === "signing_pending" && (
+                <p>
+                  <span className="text-muted-foreground">Sent for signing:</span>{" "}
+                  <span className="text-primary">Awaiting signature</span>
+                </p>
+              )}
               {typed.sent_at && (
                 <p>
                   <span className="text-muted-foreground">Sent:</span>{" "}
@@ -190,6 +198,9 @@ export default async function ContractDetailPage({
       <SigningOptions
         signingProvider={signingProvider}
         contractId={typed.id}
+        contractStatus={typed.status}
+        hasPdf={!!typed.pdf_url}
+        clientName={typed.client?.name}
       />
     </div>
   );

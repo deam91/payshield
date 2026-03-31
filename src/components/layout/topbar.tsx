@@ -1,7 +1,10 @@
-import { Search, Bell, HelpCircle } from "lucide-react";
+import Link from "next/link";
+import { HelpCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
 import { UserMenu } from "./user-menu";
+import { CommandSearch } from "./command-search";
+import { NotificationDropdown } from "./notification-dropdown";
 
 export async function Topbar() {
   const supabase = await createClient();
@@ -32,24 +35,13 @@ export async function Topbar() {
       </div>
 
       <div className="flex items-center gap-6">
-        <div className="relative">
-          <span className="absolute inset-y-0 left-3 flex items-center text-muted-foreground">
-            <Search className="size-4" />
-          </span>
-          <input
-            type="text"
-            placeholder="Search ledger..."
-            className="bg-surface-highest border-none rounded-full py-1.5 pl-10 pr-4 text-sm w-64 focus:ring-2 focus:ring-primary/40 transition-all"
-          />
-        </div>
+        <CommandSearch />
 
         <div className="flex items-center gap-4 text-muted-foreground">
-          <button className="hover:text-foreground transition-colors">
-            <Bell className="size-5" />
-          </button>
-          <button className="hover:text-foreground transition-colors">
+          <NotificationDropdown userId={user?.id ?? ""} />
+          <Link href="/help" className="hover:text-foreground transition-colors">
             <HelpCircle className="size-5" />
-          </button>
+          </Link>
           {profile ? (
             <UserMenu profile={profile} />
           ) : (

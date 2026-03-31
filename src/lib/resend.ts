@@ -1,15 +1,16 @@
 import { Resend } from "resend";
+import { env } from "@/lib/env";
 
 let _resend: Resend | null = null;
 
 function getResend(): Resend {
   if (!_resend) {
-    _resend = new Resend(process.env.RESEND_API_KEY);
+    _resend = new Resend(env.RESEND_API_KEY);
   }
   return _resend;
 }
 
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "PayShield <noreply@payshield.app>";
+const FROM_EMAIL = env.RESEND_FROM_EMAIL || "PayShield <noreply@payshield.app>";
 
 interface Attachment {
   filename: string;

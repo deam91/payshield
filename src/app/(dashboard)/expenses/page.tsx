@@ -7,6 +7,7 @@ import { CategoryChart } from "@/components/expenses/category-chart";
 import { Plus, Download } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { Expense } from "@/types";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function ExpensesPage() {
   const supabase = await createClient();
@@ -31,6 +32,7 @@ export default async function ExpensesPage() {
 
   return (
     <div className="space-y-6">
+      <RealtimeRefresher tables={["expenses"]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Expenses</h1>

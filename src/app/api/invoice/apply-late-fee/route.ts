@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { calculateLateFee } from "@/lib/late-fees";
+import { createNotification } from "@/lib/notifications";
 import type { Invoice, Profile } from "@/types";
 
 export async function POST(request: Request) {
@@ -45,6 +46,15 @@ export async function POST(request: Request) {
       .eq("id", invoiceId);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    await createNotification(supabase, {
+      userId: user.id,
+      type: "late_fee_applied",
+      title: `Late fee applied to Invoice ${invoice.invoice_number ?? invoiceId}`,
+      message: `A late fee of ${lateFee} has been applied`,
+      resourceType: "invoice",
+      resourceId: invoiceId,
+    });
 
     return NextResponse.json({ success: true, late_fee: lateFee });
   } catch (err) {

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { createNotification } from "@/lib/notifications";
 
 function getSupabaseAdmin() {
   return createAdminClient(
@@ -8,12 +10,36 @@ function getSupabaseAdmin() {
   );
 }
 
+function verifyDocuSignSignature(
+  rawBody: string,
+  signature: string | null
+): boolean {
+  const secret = process.env.DOCUSIGN_WEBHOOK_SECRET;
+  if (!secret || !signature) return false;
+  const computed = createHmac("sha256", secret).update(rawBody).digest("base64");
+  try {
+    return timingSafeEqual(
+      Buffer.from(computed),
+      Buffer.from(signature)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const rawBody = await request.text();
+    const signature = request.headers.get("X-DocuSign-Signature-1");
 
-    // DocuSign Connect webhook sends events with this structure
-    // In production, verify the HMAC signature from DocuSign
+    if (process.env.DOCUSIGN_WEBHOOK_SECRET) {
+      if (!verifyDocuSignSignature(rawBody, signature)) {
+        return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+      }
+    }
+
+    const body = JSON.parse(rawBody);
+
     const event = body?.event;
     const envelopeId = body?.data?.envelopeId ?? body?.envelopeId;
 
@@ -32,7 +58,7 @@ export async function POST(request: Request) {
       // Find the contract by signing envelope ID
       const { data: contract } = await supabase
         .from("contracts")
-        .select("id, status, client_signed_at, user_signed_at")
+        .select("id, status, client_signed_at, user_signed_at, user_id, title")
         .eq("signing_envelope_id", envelopeId)
         .single();
 
@@ -52,6 +78,15 @@ export async function POST(request: Request) {
           .from("contracts")
           .update(updates)
           .eq("id", contract.id);
+
+        await createNotification(supabase, {
+          userId: contract.user_id,
+          type: "contract_signed",
+          title: "Contract signed via DocuSign",
+          message: `"${contract.title}" has been fully signed`,
+          resourceType: "contract",
+          resourceId: contract.id,
+        });
       }
     }
 

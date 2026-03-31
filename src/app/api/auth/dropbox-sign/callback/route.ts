@@ -22,8 +22,6 @@ export async function GET(request: Request) {
     }
 
     // Exchange authorization code for tokens
-    // In production, replace with real Dropbox Sign OAuth token exchange:
-    // POST https://app.hellosign.com/oauth/token
     const tokenResponse = await fetch(
       "https://app.hellosign.com/oauth/token",
       {

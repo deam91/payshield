@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { createNotification } from "@/lib/notifications";
 
 function getSupabaseAdmin() {
   return createAdminClient(
@@ -8,12 +10,29 @@ function getSupabaseAdmin() {
   );
 }
 
+function verifyDropboxSignEvent(event: Record<string, unknown>): boolean {
+  const apiKey = process.env.DROPBOX_SIGN_API_KEY;
+  if (!apiKey) return false;
+  const eventHash = event?.event_hash as string | undefined;
+  if (!eventHash) return false;
+  const { event_hash: _, ...eventWithoutHash } = event;
+  const computed = createHmac("sha256", apiKey)
+    .update(JSON.stringify(eventWithoutHash))
+    .digest("hex");
+  try {
+    return timingSafeEqual(
+      Buffer.from(computed),
+      Buffer.from(eventHash)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    // Dropbox Sign (HelloSign) webhooks send events with this structure
-    // In production, verify the event hash using your API key
     const event = body?.event;
     const eventType = event?.event_type;
     const signatureRequestId =
@@ -22,6 +41,12 @@ export async function POST(request: Request) {
     if (!signatureRequestId) {
       // Dropbox Sign sends a callback test event; respond with "Hello API Event Received"
       return new Response("Hello API Event Received", { status: 200 });
+    }
+
+    if (process.env.DROPBOX_SIGN_API_KEY && event) {
+      if (!verifyDropboxSignEvent(event)) {
+        return NextResponse.json({ error: "Invalid event hash" }, { status: 401 });
+      }
     }
 
     const supabase = getSupabaseAdmin();
@@ -34,7 +59,7 @@ export async function POST(request: Request) {
 
       const { data: contract } = await supabase
         .from("contracts")
-        .select("id, status, client_signed_at, user_signed_at")
+        .select("id, status, client_signed_at, user_signed_at, user_id, title")
         .eq("signing_envelope_id", signatureRequestId)
         .single();
 
@@ -65,6 +90,15 @@ export async function POST(request: Request) {
             .from("contracts")
             .update(updates)
             .eq("id", contract.id);
+
+          await createNotification(supabase, {
+            userId: contract.user_id,
+            type: "contract_signed",
+            title: "Contract signed via Dropbox Sign",
+            message: `"${contract.title}" — ${eventType === "signature_request_all_signed" ? "fully signed" : "client signed"}`,
+            resourceType: "contract",
+            resourceId: contract.id,
+          });
         }
       }
     }

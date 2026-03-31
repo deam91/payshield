@@ -1,5 +1,6 @@
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { verifyTrackingToken } from "@/lib/tracking-token";
+import { createNotification } from "@/lib/notifications";
 
 // 1x1 transparent GIF as a Buffer
 const TRANSPARENT_GIF = Buffer.from(
@@ -34,13 +35,14 @@ export async function GET(request: Request) {
         .single();
 
       if (invoice) {
+        const isFirstView = !invoice.first_viewed_at;
         const updates: Record<string, unknown> = {
           view_count: (invoice.view_count ?? 0) + 1,
           last_viewed_at: now,
         };
 
         // Set first_viewed_at only on first view
-        if (!invoice.first_viewed_at) {
+        if (isFirstView) {
           updates.first_viewed_at = now;
         }
 
@@ -53,6 +55,25 @@ export async function GET(request: Request) {
           .from("invoices")
           .update(updates)
           .eq("id", invoiceId);
+
+        // Notify on first view
+        if (isFirstView) {
+          const { data: inv } = await supabase
+            .from("invoices")
+            .select("user_id, invoice_number")
+            .eq("id", invoiceId)
+            .single();
+          if (inv) {
+            await createNotification(supabase, {
+              userId: inv.user_id,
+              type: "invoice_viewed",
+              title: `Client viewed Invoice ${inv.invoice_number}`,
+              message: "Your invoice was opened for the first time",
+              resourceType: "invoice",
+              resourceId: invoiceId,
+            });
+          }
+        }
       }
     } catch {
       // Tracking failure should not break the pixel

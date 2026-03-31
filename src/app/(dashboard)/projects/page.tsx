@@ -4,6 +4,7 @@ import { ProjectCard } from "@/components/projects/project-card";
 import { Plus, FolderKanban } from "lucide-react";
 import type { Project, Task, TimeEntry, Profile } from "@/types";
 import { canCreateProject } from "@/lib/tier-limits";
+import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function ProjectsPage({
   searchParams,
@@ -72,6 +73,7 @@ export default async function ProjectsPage({
 
   return (
     <div className="space-y-6">
+      <RealtimeRefresher tables={["tasks", "time_entries"]} />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Projects</h1>
