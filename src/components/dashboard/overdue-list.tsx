@@ -1,11 +1,21 @@
 import Link from "next/link";
-import { formatCurrency, daysOverdue } from "@/lib/utils";
+import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 import { SendReminderButton } from "@/components/dashboard/send-reminder-button";
 import type { Invoice, ReminderStage } from "@/types";
 
 interface OverdueInvoice extends Invoice {
   reminder_stage?: ReminderStage | null;
+  next_stage?: ReminderStage | null;
+  next_stage_scheduled?: string | null;
 }
+
+const stageNames: Record<ReminderStage, string> = {
+  reminder_friendly: "Friendly Reminder",
+  reminder_firm: "Firm Follow-up",
+  reminder_final: "Final Notice",
+  late_fee_warning: "Late Fee Warning",
+  demand_letter: "Demand Letter",
+};
 
 interface OverdueListProps {
   invoices: OverdueInvoice[];
@@ -99,13 +109,23 @@ export function OverdueList({ invoices }: OverdueListProps) {
                       {days} {days === 1 ? "day" : "days"}
                     </td>
                     <td className="px-6 py-4">
-                      {stage && (
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase ${stage.className}`}
-                        >
-                          {stage.label}
-                        </span>
-                      )}
+                      <div className="space-y-1">
+                        {stage && (
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase ${stage.className}`}
+                          >
+                            {stage.label}
+                          </span>
+                        )}
+                        {invoice.next_stage && (
+                          <div className="text-[10px] text-muted-foreground">
+                            Next: {stageNames[invoice.next_stage]}
+                            {invoice.next_stage_scheduled && (
+                              <> — {formatDate(invoice.next_stage_scheduled)}</>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       <SendReminderButton invoiceId={invoice.id} />

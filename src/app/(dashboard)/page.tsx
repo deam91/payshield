@@ -13,7 +13,7 @@ export default async function DashboardPage() {
   const now = new Date();
 
   // Fetch data in parallel
-  const [invoicesRes, overdueRes, timeRes, remindersRes] = await Promise.all([
+  const [invoicesRes, overdueRes, timeRes, remindersRes, pendingRemindersRes] = await Promise.all([
     // All non-draft invoices for stats + activity
     supabase
       .from("invoices")
@@ -36,12 +36,21 @@ export default async function DashboardPage() {
       .gte("start_time", startOfWeek(now, { weekStartsOn: 1 }).toISOString())
       .lte("start_time", endOfWeek(now, { weekStartsOn: 1 }).toISOString()),
 
-    // Latest reminder stages for overdue invoices
+    // Latest reminder stages for overdue invoices (sent)
     supabase
       .from("reminder_stages")
       .select("invoice_id, stage")
       .not("sent_at", "is", null)
       .order("stage_number", { ascending: false }),
+
+    // Next pending reminder stages (unsent)
+    supabase
+      .from("reminder_stages")
+      .select("invoice_id, stage, scheduled_for")
+      .is("sent_at", null)
+      .eq("is_paused", false)
+      .eq("is_skipped", false)
+      .order("stage_number", { ascending: true }),
   ]);
 
   const invoices = (invoicesRes.data ?? []) as Invoice[];
@@ -51,12 +60,25 @@ export default async function DashboardPage() {
     invoice_id: string;
     stage: ReminderStage;
   }[];
+  const pendingStages = (pendingRemindersRes.data ?? []) as {
+    invoice_id: string;
+    stage: ReminderStage;
+    scheduled_for: string;
+  }[];
 
-  // Build a map of invoice_id -> latest reminder stage
+  // Build a map of invoice_id -> latest sent reminder stage
   const reminderMap = new Map<string, ReminderStage>();
   for (const r of reminderStages) {
     if (!reminderMap.has(r.invoice_id)) {
       reminderMap.set(r.invoice_id, r.stage);
+    }
+  }
+
+  // Build a map of invoice_id -> next pending stage
+  const nextStageMap = new Map<string, { stage: ReminderStage; scheduled_for: string }>();
+  for (const r of pendingStages) {
+    if (!nextStageMap.has(r.invoice_id)) {
+      nextStageMap.set(r.invoice_id, { stage: r.stage, scheduled_for: r.scheduled_for });
     }
   }
 
@@ -82,10 +104,15 @@ export default async function DashboardPage() {
     timeEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0) / 60;
 
   // Attach reminder stages to overdue invoices
-  const overdueWithStages = overdueInvoices.map((inv) => ({
-    ...inv,
-    reminder_stage: reminderMap.get(inv.id) ?? null,
-  }));
+  const overdueWithStages = overdueInvoices.map((inv) => {
+    const next = nextStageMap.get(inv.id);
+    return {
+      ...inv,
+      reminder_stage: reminderMap.get(inv.id) ?? null,
+      next_stage: next?.stage ?? null,
+      next_stage_scheduled: next?.scheduled_for ?? null,
+    };
+  });
 
   return (
     <div className="space-y-6">
