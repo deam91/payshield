@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Send } from "lucide-react";
 import { formatCurrency, daysOverdue } from "@/lib/utils";
+import { SendReminderButton } from "@/components/dashboard/send-reminder-button";
 import type { Invoice, ReminderStage } from "@/types";
 
 interface OverdueInvoice extends Invoice {
@@ -108,9 +108,7 @@ export function OverdueList({ invoices }: OverdueListProps) {
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <button className="text-xs font-semibold text-primary hover:text-foreground transition-colors flex items-center gap-1">
-                        <Send className="size-3" /> Reminder
-                      </button>
+                      <SendReminderButton invoiceId={invoice.id} />
                     </td>
                   </tr>
                 );
