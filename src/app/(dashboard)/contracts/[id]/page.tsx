@@ -201,6 +201,7 @@ export default async function ContractDetailPage({
         contractStatus={typed.status}
         hasPdf={!!typed.pdf_url}
         clientName={typed.client?.name}
+        envelopeId={typed.signing_envelope_id}
       />
     </div>
   );

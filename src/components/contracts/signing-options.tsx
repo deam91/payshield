@@ -38,6 +38,7 @@ interface SigningOptionsProps {
   contractStatus?: string;
   hasPdf?: boolean;
   clientName?: string;
+  envelopeId?: string | null;
 }
 
 export function SigningOptions({
@@ -46,6 +47,7 @@ export function SigningOptions({
   contractStatus,
   hasPdf,
   clientName,
+  envelopeId,
 }: SigningOptionsProps) {
   const router = useRouter();
   const [uploading, setUploading] = useState(false);
@@ -149,6 +151,21 @@ export function SigningOptions({
                   </span>
                 </div>
                 <div className="flex gap-2">
+                  {envelopeId && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const appBase = (process.env.NEXT_PUBLIC_DOCUSIGN_BASE_URL ?? "").includes("demo")
+                          ? "https://appdemo.docusign.com"
+                          : "https://app.docusign.com";
+                        window.open(`${appBase}/documents/details/${envelopeId}`, "_blank");
+                      }}
+                    >
+                      <ExternalLink className="size-3.5" data-icon="inline-start" />
+                      Open in DocuSign
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     size="sm"
