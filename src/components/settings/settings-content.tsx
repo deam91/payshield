@@ -255,18 +255,17 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             Upgrade to Pro
           </Button>
         ) : (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Manage your subscription in the{" "}
-            <a
-              href="https://billing.stripe.com/p/login/test"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              Stripe Customer Portal
-            </a>
-            .
-          </p>
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={async () => {
+              const res = await fetch("/api/stripe/portal", { method: "POST" });
+              const data = await res.json();
+              if (data.url) window.location.href = data.url;
+            }}
+          >
+            Manage Subscription
+          </Button>
         )}
       </section>
 
