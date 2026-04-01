@@ -323,6 +323,37 @@ export async function fetchTaskTimeEntries(
   return (data ?? []) as TimeEntry[];
 }
 
+/** Total duration of all time entries for a project. */
+export async function fetchProjectTotalTime(
+  supabase: SupabaseClient,
+  projectId: string
+): Promise<Pick<TimeEntry, "duration_minutes">[]> {
+  const { data, error } = await supabase
+    .from("time_entries")
+    .select("duration_minutes")
+    .eq("project_id", projectId);
+  if (error) throw error;
+  return (data ?? []) as Pick<TimeEntry, "duration_minutes">[];
+}
+
+/** Time entries for a project within the current ISO week (Mon–Sun). */
+export async function fetchProjectWeeklyTime(
+  supabase: SupabaseClient,
+  projectId: string,
+  weekStart: string
+): Promise<Pick<TimeEntry, "duration_minutes">[]> {
+  const start = new Date(weekStart);
+  const end = endOfWeek(start, { weekStartsOn: 1 });
+  const { data, error } = await supabase
+    .from("time_entries")
+    .select("duration_minutes")
+    .eq("project_id", projectId)
+    .gte("start_time", start.toISOString())
+    .lte("start_time", end.toISOString());
+  if (error) throw error;
+  return (data ?? []) as Pick<TimeEntry, "duration_minutes">[];
+}
+
 /** Minimal time entry summary (project_id, duration_minutes) for all entries. Used by projects page. */
 export async function fetchAllTimeEntriesSummary(
   supabase: SupabaseClient

@@ -2,7 +2,15 @@
 
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { queryKeys } from "@/lib/query";
+import {
+  fetchTaskDetail,
+  fetchTaskTimeEntries,
+  fetchProjectNames,
+} from "@/lib/supabase/queries";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,16 +23,28 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PlayIcon } from "@heroicons/react/24/outline";
-import type { Task, Project } from "@/types";
 
 interface TaskDetailClientProps {
-  task: Task;
-  projects: Project[];
+  id: string;
+  userId: string;
 }
 
-export function TaskDetailClient({ task, projects }: TaskDetailClientProps) {
-  const router = useRouter();
+export function TaskDetailClient({ id, userId }: TaskDetailClientProps) {
   const supabase = createClient();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const { data: task } = useQuery({
+    queryKey: queryKeys.tasks.detail(id),
+    queryFn: () => fetchTaskDetail(supabase, id),
+  });
+
+  const { data: projects = [] } = useQuery({
+    queryKey: queryKeys.projects.list("all"),
+    queryFn: () => fetchProjectNames(supabase),
+  });
+
+  useRealtimeInvalidation(["tasks", "time_entries"]);
 
   const save = useCallback(
     async (field: string, value: unknown) => {
@@ -32,21 +52,18 @@ export function TaskDetailClient({ task, projects }: TaskDetailClientProps) {
       if (field === "status") {
         updates.status_changed_at = new Date().toISOString();
       }
-      await supabase.from("tasks").update(updates).eq("id", task.id);
-      router.refresh();
+      await supabase.from("tasks").update(updates).eq("id", id);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tasks.detail(id) });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
     },
-    [task.id, supabase, router]
+    [id, supabase, queryClient]
   );
 
   async function handleStartTimer() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
+    if (!task) return;
     const now = new Date().toISOString();
     await supabase.from("time_entries").insert({
-      user_id: user.id,
+      user_id: userId,
       project_id: task.project_id,
       task_id: task.id,
       start_time: now,
@@ -63,6 +80,8 @@ export function TaskDetailClient({ task, projects }: TaskDetailClientProps) {
     localStorage.setItem("payshield_running_timer", JSON.stringify(timer));
     router.push("/time");
   }
+
+  if (!task) return null;
 
   return (
     <div className="bg-card rounded-xl p-6 space-y-4">
