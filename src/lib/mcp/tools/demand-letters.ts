@@ -4,6 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRequestContext } from "../context";
 import { toolError, toolResult } from "../errors";
 import { fillTemplate } from "@/lib/demand-letters/templates";
+import { generateDemandLetterPdf } from "@/lib/demand-letters/pdf";
+import { sendEmail } from "@/lib/resend";
 import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 import type { Invoice, Profile, Client } from "@/types";
 
@@ -25,6 +27,10 @@ const demandLettersCreateSchema = z.object({
 });
 
 const demandLettersGetPdfSchema = z.object({
+  id: z.string().describe("Demand letter ID"),
+});
+
+const demandLettersSendEmailSchema = z.object({
   id: z.string().describe("Demand letter ID"),
 });
 
@@ -116,6 +122,52 @@ export async function handleDemandLettersGetPdf(
   });
 }
 
+export async function handleDemandLettersSendEmail(
+  supabase: SupabaseClient,
+  params: z.infer<typeof demandLettersSendEmailSchema>,
+) {
+  const { data: letter, error: letterError } = await supabase
+    .from("demand_letters")
+    .select("*, invoice:invoices(invoice_number, client:clients(email, name))")
+    .eq("id", params.id)
+    .single();
+
+  if (letterError || !letter) return toolError("not_found", "Demand letter not found");
+
+  const invoice = letter.invoice as { invoice_number: string; client: { email: string; name: string } | null } | null;
+  const clientEmail = invoice?.client?.email;
+
+  if (!clientEmail) return toolError("validation_error", "Invoice has no client email");
+
+  const pdfBuffer = Buffer.from(generateDemandLetterPdf(letter.content_html));
+
+  try {
+    await sendEmail({
+      to: clientEmail,
+      subject: `Demand for Payment — Invoice ${invoice?.invoice_number}`,
+      html: letter.content_html,
+      attachments: [
+        {
+          filename: `demand-letter-${invoice?.invoice_number}.pdf`,
+          content: pdfBuffer,
+        },
+      ],
+    });
+  } catch (err) {
+    return toolError("provider_error", err instanceof Error ? err.message : "Failed to send email");
+  }
+
+  const { data, error } = await supabase
+    .from("demand_letters")
+    .update({ sent_via: "email", sent_at: new Date().toISOString() })
+    .eq("id", params.id)
+    .select()
+    .single();
+
+  if (error) return toolError("provider_error", error.message);
+  return toolResult({ ...data, sent_to: clientEmail });
+}
+
 // --- Registration ---
 
 export function registerDemandLetterTools(server: McpServer) {
@@ -142,5 +194,14 @@ export function registerDemandLetterTools(server: McpServer) {
   }, async (params) => {
     const { supabase } = getRequestContext();
     return handleDemandLettersGetPdf(supabase, params);
+  });
+
+  server.registerTool("demand_letters_send_email", {
+    description:
+      "Send a demand letter via email with a PDF attachment to the client. Generates the PDF from the letter's HTML content and sends via Resend. Use demand_letters_create first to generate the letter, then this tool to send it.",
+    inputSchema: demandLettersSendEmailSchema,
+  }, async (params) => {
+    const { supabase } = getRequestContext();
+    return handleDemandLettersSendEmail(supabase, params);
   });
 }

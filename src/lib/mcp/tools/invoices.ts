@@ -5,7 +5,10 @@ import { getRequestContext } from "../context";
 import { tierLimitError, toolError, toolResult } from "../errors";
 import { canCreateInvoice, getLimit } from "@/lib/tier-limits";
 import { calculateLateFee } from "@/lib/late-fees";
-import type { Profile } from "@/types";
+import { createReminderSchedule } from "@/lib/reminders";
+import { generateInvoicePdf } from "@/lib/pdf/invoice-pdf";
+import { storePdf } from "@/lib/pdf/storage";
+import type { Invoice, Profile } from "@/types";
 
 // --- Schemas ---
 
@@ -150,7 +153,18 @@ export async function handleInvoicesCreate(
     .single();
 
   if (error) return toolError("provider_error", error.message);
-  return toolResult(data);
+
+  // Generate and store PDF immediately — mirrors frontend behaviour so the
+  // Edge Function can attach it when the invoice is sent via email.
+  try {
+    const pdfBuffer = generateInvoicePdf(data as Invoice, profile);
+    const pdfUrl = await storePdf(supabase, profile.id, "invoices", data.id, pdfBuffer);
+    await supabase.from("invoices").update({ pdf_url: pdfUrl }).eq("id", data.id);
+    return toolResult({ ...data, pdf_url: pdfUrl });
+  } catch {
+    // PDF generation failure is non-fatal — invoice is created, PDF can be regenerated
+    return toolResult(data);
+  }
 }
 
 export async function handleInvoicesUpdate(
@@ -208,6 +222,7 @@ export async function handleInvoicesDelete(
 
 export async function handleInvoicesSend(
   supabase: SupabaseClient,
+  profile: Profile,
   params: z.infer<typeof invoicesSendSchema>,
 ) {
   const { data: invoice, error: fetchError } = await supabase
@@ -232,6 +247,22 @@ export async function handleInvoicesSend(
   const { error } = await supabase.from("invoices").update({ status: "sent" })
     .eq("id", params.id);
   if (error) return toolError("provider_error", error.message);
+
+  // Create reminder stages — mirrors frontend API route behaviour
+  const reminderStages = createReminderSchedule(invoice.due_date, profile.subscription_tier);
+  if (reminderStages.length > 0) {
+    await supabase.from("reminder_stages").insert(
+      reminderStages.map((stage) => ({
+        invoice_id: params.id,
+        stage: stage.stage,
+        stage_number: stage.stage_number,
+        scheduled_for: stage.scheduled_for,
+        channel: stage.channel,
+        is_paused: false,
+        is_skipped: false,
+      })),
+    );
+  }
 
   return toolResult({ sent: true, id: params.id, status: "sent" });
 }
@@ -407,11 +438,11 @@ export function registerInvoiceTools(server: McpServer) {
   });
 
   server.registerTool("invoices_send", {
-    description: "Send invoice via email to client (moves status to sent)",
+    description: "Send invoice via email to client (moves status to sent) and creates reminder stages based on subscription tier",
     inputSchema: invoicesSendSchema,
   }, async (params) => {
-    const { supabase } = getRequestContext();
-    return handleInvoicesSend(supabase, params);
+    const { supabase, profile } = getRequestContext();
+    return handleInvoicesSend(supabase, profile, params);
   });
 
   server.registerTool("invoices_mark_paid", {

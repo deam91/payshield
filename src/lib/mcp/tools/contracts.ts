@@ -4,7 +4,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRequestContext } from "../context";
 import { tierLimitError, toolError, toolResult } from "../errors";
 import { canCreateContract, getLimit } from "@/lib/tier-limits";
-import type { Profile } from "@/types";
+import { sendEmail } from "@/lib/resend";
+import { generateContractPdf } from "@/lib/pdf/contract-pdf";
+import { storePdf } from "@/lib/pdf/storage";
+import type { Profile, Contract, Client } from "@/types";
 
 // --- Schemas ---
 
@@ -96,7 +99,18 @@ export async function handleContractsCreate(
     .single();
 
   if (error) return toolError("provider_error", error.message);
-  return toolResult(data);
+
+  // Generate and store PDF immediately — mirrors frontend behaviour so contracts_send
+  // can attach it to the email without hitting the "PDF not generated yet" error.
+  try {
+    const pdfBuffer = generateContractPdf(data as Contract);
+    const pdfUrl = await storePdf(supabase, profile.id, "contracts", data.id, pdfBuffer);
+    await supabase.from("contracts").update({ pdf_url: pdfUrl }).eq("id", data.id);
+    return toolResult({ ...data, pdf_url: pdfUrl });
+  } catch {
+    // Non-fatal — contract is created, PDF can be regenerated via the UI
+    return toolResult(data);
+  }
 }
 
 export async function handleContractsUpdate(
@@ -140,14 +154,62 @@ export async function handleContractsDelete(
 
 export async function handleContractsSend(
   supabase: SupabaseClient,
+  profile: Profile,
   params: z.infer<typeof contractsSendSchema>,
 ) {
-  const { data: contract } = await supabase.from("contracts").select(
-    "status, client_id",
-  ).eq("id", params.id).single();
+  const { data: contract } = await supabase
+    .from("contracts")
+    .select("*, client:clients(*)")
+    .eq("id", params.id)
+    .single();
+
   if (!contract) return toolError("not_found", "Contract not found");
-  if (!contract.client_id) {
+
+  const typed = contract as Contract & { client: Client | null };
+
+  if (!typed.client) {
     return toolError("validation_error", "Contract has no client assigned");
+  }
+  if (!typed.pdf_url) {
+    return toolError(
+      "validation_error",
+      "PDF not generated yet. Generate the PDF from the frontend before sending.",
+    );
+  }
+
+  // Fetch PDF from storage and send email — mirrors frontend API route behaviour
+  let pdfBuffer: Buffer;
+  try {
+    const pdfResponse = await fetch(typed.pdf_url);
+    pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
+  } catch {
+    return toolError("provider_error", "Failed to fetch contract PDF from storage");
+  }
+
+  const businessName = profile.business_name ?? "My Business";
+  const safeName = typed.title
+    .replace(/[^a-zA-Z0-9-_ ]/g, "")
+    .replace(/\s+/g, "-")
+    .toLowerCase();
+
+  try {
+    await sendEmail({
+      to: typed.client.email,
+      subject: `Contract: ${typed.title} from ${businessName}`,
+      html: `
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #1a1a1a;">Contract from ${businessName}</h2>
+          <p>Hi ${typed.client.name},</p>
+          <p>Please review the attached contract: <strong>${typed.title}</strong></p>
+          <p>If you have any questions, feel free to reach out.</p>
+          <br/>
+          <p>Best regards,<br/>${businessName}</p>
+        </div>
+      `,
+      attachments: [{ filename: `${safeName}.pdf`, content: pdfBuffer }],
+    });
+  } catch (err) {
+    return toolError("provider_error", err instanceof Error ? err.message : "Failed to send email");
   }
 
   const { data, error } = await supabase
@@ -245,11 +307,11 @@ export function registerContractTools(server: McpServer) {
   });
 
   server.registerTool("contracts_send", {
-    description: "Send contract for manual signing via email",
+    description: "Send contract via email with PDF attachment to the client. Contract must have a generated PDF (pdf_url). Updates status to sent.",
     inputSchema: contractsSendSchema,
   }, async (params) => {
-    const { supabase } = getRequestContext();
-    return handleContractsSend(supabase, params);
+    const { supabase, profile } = getRequestContext();
+    return handleContractsSend(supabase, profile, params);
   });
 
   server.registerTool("contracts_send_for_signing", {
