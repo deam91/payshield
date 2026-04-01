@@ -115,20 +115,30 @@ export async function handleExportCsv(
   supabase: SupabaseClient,
   params: z.infer<typeof exportCsvSchema>,
 ) {
-  const queries: Record<string, ReturnType<SupabaseClient["from"]>> = {
-    invoices: supabase.from("invoices").select(
-      "invoice_number, status, amount, currency, due_date, paid_date, created_at, client:clients(name)",
-    ).order("created_at", { ascending: false }),
-    expenses: supabase.from("expenses").select(
-      "date, description, category, amount, currency, is_billable",
-    ).order("date", { ascending: false }),
-    time: supabase.from("time_entries").select(
-      "start_time, end_time, duration_minutes, is_billable, description, project:projects(name)",
-    ).order("start_time", { ascending: false }),
-  };
+  let data: unknown[] | null = null;
+  let error: unknown = null;
 
-  const { data, error } = await queries[params.type];
-  if (error) return toolError("provider_error", error.message);
+  if (params.type === "invoices") {
+    const result = await supabase.from("invoices").select(
+      "invoice_number, status, amount, currency, due_date, paid_date, created_at, client:clients(name)",
+    ).order("created_at", { ascending: false });
+    data = result.data;
+    error = result.error;
+  } else if (params.type === "expenses") {
+    const result = await supabase.from("expenses").select(
+      "date, description, category, amount, currency, is_billable",
+    ).order("date", { ascending: false });
+    data = result.data;
+    error = result.error;
+  } else {
+    const result = await supabase.from("time_entries").select(
+      "start_time, end_time, duration_minutes, is_billable, description, project:projects(name)",
+    ).order("start_time", { ascending: false });
+    data = result.data;
+    error = result.error;
+  }
+
+  if (error) return toolError("provider_error", (error as any).message);
   return toolResult({ type: params.type, count: data?.length ?? 0, data });
 }
 

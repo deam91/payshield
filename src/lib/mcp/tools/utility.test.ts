@@ -87,7 +87,7 @@ describe("notifications_list", () => {
       invoices: { data: [], error: null },
       reminder_stages: { data: [], error: null },
     });
-    const result = await handleNotificationsList(supabase as any, {});
+    const result = await handleNotificationsList(supabase as any, { limit: 20 });
     expect(result.isError).toBeUndefined();
     const parsed = JSON.parse(result.content[0].text);
     expect(parsed.overdue_invoices).toHaveLength(0);

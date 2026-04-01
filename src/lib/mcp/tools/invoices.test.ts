@@ -81,6 +81,9 @@ describe("invoices_create", () => {
         rate: 150,
         amount: 1500,
       }],
+      tax_rate: 0,
+      discount_amount: 0,
+      currency: "USD",
     });
     expect(result.isError).toBeUndefined();
   });

@@ -44,6 +44,8 @@ describe("expenses_create", () => {
       category: "software",
       description: "Figma subscription",
       date: "2026-01-15",
+      currency: "USD",
+      is_billable: false,
     });
     expect(result.isError).toBeUndefined();
   });

@@ -42,6 +42,8 @@ describe("tasks_create", () => {
     const result = await handleTasksCreate(supabase as any, {
       project_id: "proj-1",
       title: "Build landing page",
+      status: "todo",
+      priority: "medium",
     });
     expect(result.isError).toBeUndefined();
   });
