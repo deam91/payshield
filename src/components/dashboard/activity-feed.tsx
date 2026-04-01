@@ -1,10 +1,15 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   PaperAirplaneIcon,
   EyeIcon,
   CheckCircleIcon,
 } from "@heroicons/react/24/outline";
+import { staggerContainer, noMotion, noMotionContainer, duration, easing } from "@/lib/motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { Invoice } from "@/types";
 
 interface ActivityFeedProps {
@@ -94,6 +99,7 @@ function deriveActivities(invoices: Invoice[]): ActivityItem[] {
 
 export function ActivityFeed({ invoices }: ActivityFeedProps) {
   const activities = deriveActivities(invoices);
+  const { prefersReduced } = useReducedMotion();
 
   return (
     <div className="space-y-4">
@@ -104,9 +110,24 @@ export function ActivityFeed({ invoices }: ActivityFeedProps) {
             No recent activity. Send an invoice to get started.
           </p>
         ) : (
-          <div className="relative pl-6 space-y-8 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-surface-highest">
+          <motion.div
+            className="relative pl-6 space-y-8 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[2px] before:bg-surface-highest"
+            initial="hidden"
+            animate="visible"
+            variants={prefersReduced ? noMotionContainer : {
+              hidden: { opacity: 0 },
+              visible: { opacity: 1, transition: { staggerChildren: duration.stagger } },
+            }}
+          >
             {activities.map((item) => (
-              <div key={item.id} className="relative">
+              <motion.div
+                key={item.id}
+                className="relative"
+                variants={prefersReduced ? noMotion : {
+                  hidden: { opacity: 0, x: -16 },
+                  visible: { opacity: 1, x: 0, transition: { duration: duration.normal, ease: easing.smooth } },
+                }}
+              >
                 <span
                   className={`absolute -left-[1.875rem] top-1.5 h-3 w-3 rounded-full ${item.dotColor} border-2 border-card`}
                 />
@@ -131,9 +152,9 @@ export function ActivityFeed({ invoices }: ActivityFeedProps) {
                     {getRelativeTime(item.time)}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
       </div>
     </div>

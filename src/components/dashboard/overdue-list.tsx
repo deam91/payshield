@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 import { SendReminderButton } from "@/components/dashboard/send-reminder-button";
+import { listItem, staggerContainer, noMotion, noMotionContainer } from "@/lib/motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { Invoice, ReminderStage } from "@/types";
 
 interface OverdueInvoice extends Invoice {
@@ -48,6 +53,8 @@ const stageStyles: Record<
 };
 
 export function OverdueList({ invoices }: OverdueListProps) {
+  const { prefersReduced } = useReducedMotion();
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -79,7 +86,12 @@ export function OverdueList({ invoices }: OverdueListProps) {
                 <th className="px-6 py-4 font-semibold">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <motion.tbody
+              className="divide-y divide-white/5"
+              initial="hidden"
+              animate="visible"
+              variants={prefersReduced ? noMotionContainer : staggerContainer}
+            >
               {invoices.slice(0, 5).map((invoice) => {
                 const days = daysOverdue(invoice.due_date);
                 const stage = invoice.reminder_stage
@@ -87,9 +99,10 @@ export function OverdueList({ invoices }: OverdueListProps) {
                   : null;
 
                 return (
-                  <tr
+                  <motion.tr
                     key={invoice.id}
                     className="hover:bg-white/5 transition-colors"
+                    variants={prefersReduced ? noMotion : listItem}
                   >
                     <td className="px-6 py-4 font-medium text-foreground">
                       {invoice.client?.name ?? "No client"}
@@ -130,10 +143,10 @@ export function OverdueList({ invoices }: OverdueListProps) {
                     <td className="px-6 py-4">
                       <SendReminderButton invoiceId={invoice.id} />
                     </td>
-                  </tr>
+                  </motion.tr>
                 );
               })}
-            </tbody>
+            </motion.tbody>
           </table>
         )}
       </div>

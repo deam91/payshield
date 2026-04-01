@@ -1,3 +1,5 @@
+"use client";
+
 import { formatCurrency } from "@/lib/utils";
 import {
   CurrencyDollarIcon,
@@ -6,6 +8,7 @@ import {
   ClockIcon,
   ArrowTrendingUpIcon,
 } from "@heroicons/react/24/outline";
+import { StaggerList, StaggerItem, CountUp } from "@/components/ui/motion";
 
 interface StatCardsProps {
   outstanding: number;
@@ -65,12 +68,6 @@ export function StatCards({
 }: StatCardsProps) {
   const values = { outstanding, overdue, paidThisMonth, hoursThisWeek };
 
-  function formatValue(key: string, value: number) {
-    return key === "hoursThisWeek"
-      ? `${value.toFixed(1)}h`
-      : formatCurrency(value, currency);
-  }
-
   function getSubtext(key: string) {
     switch (key) {
       case "outstanding":
@@ -93,41 +90,47 @@ export function StatCards({
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <StaggerList className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => {
         const Icon = stat.icon;
         const value = values[stat.key];
         const subtext = getSubtext(stat.key);
 
         return (
-          <div
-            key={stat.key}
-            className={`bg-card p-6 rounded-xl border-l-4 ${stat.accent}`}
-          >
-            <div className="flex justify-between items-start mb-4">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                {stat.label}
+          <StaggerItem key={stat.key}>
+            <div
+              className={`bg-card p-6 rounded-xl border-l-4 ${stat.accent} hover:-translate-y-0.5 hover:shadow-lg`}
+              style={{ transition: "transform 0.2s ease, box-shadow 0.2s ease" }}
+            >
+              <div className="flex justify-between items-start mb-4">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+                  {stat.label}
+                </p>
+                {stat.showPing && overdue > 0 ? (
+                  <div className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive" />
+                  </div>
+                ) : (
+                  <Icon className={`size-5 ${stat.valueColor}`} />
+                )}
+              </div>
+              <p className={`text-3xl font-bold tracking-tight ${stat.valueColor}`}>
+                <CountUp
+                  to={value}
+                  duration={0.5}
+                  format={stat.key === "hoursThisWeek" ? (v: number) => `${v.toFixed(1)}h` : (v: number) => formatCurrency(v, currency)}
+                />
               </p>
-              {stat.showPing && overdue > 0 ? (
-                <div className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive" />
-                </div>
-              ) : (
-                <Icon className={`size-5 ${stat.valueColor}`} />
+              {subtext && (
+                <p className={`text-[10px] mt-2 ${stat.key === "overdue" ? "text-destructive/80 font-medium" : "text-muted-foreground"}`}>
+                  {subtext}
+                </p>
               )}
             </div>
-            <p className={`text-3xl font-bold tracking-tight ${stat.valueColor}`}>
-              {formatValue(stat.key, value)}
-            </p>
-            {subtext && (
-              <p className={`text-[10px] mt-2 ${stat.key === "overdue" ? "text-destructive/80 font-medium" : "text-muted-foreground"}`}>
-                {subtext}
-              </p>
-            )}
-          </div>
+          </StaggerItem>
         );
       })}
-    </div>
+    </StaggerList>
   );
 }
