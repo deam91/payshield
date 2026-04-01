@@ -1,0 +1,486 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type {
+  Invoice,
+  Client,
+  Contract,
+  Project,
+  Task,
+  TimeEntry,
+  Expense,
+  Profile,
+  ReminderStageRecord,
+  ReminderStage,
+} from "@/types";
+import { startOfWeek, endOfWeek } from "date-fns";
+import { getClientPaymentScores } from "@/lib/payment-scores-server";
+import type { PaymentScore } from "@/lib/payment-scores";
+
+// ---------------------------------------------------------------------------
+// Invoices
+// ---------------------------------------------------------------------------
+
+/** All non-draft invoices with client join. Used by dashboard stat cards & activity feed. */
+export async function fetchInvoicesWithClients(
+  supabase: SupabaseClient
+): Promise<Invoice[]> {
+  const { data, error } = await supabase
+    .from("invoices")
+    .select("*, client:clients(*)")
+    .neq("status", "draft")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Invoice[];
+}
+
+/** Top N overdue invoices with client join, ordered by due_date ASC. */
+export async function fetchOverdueInvoices(
+  supabase: SupabaseClient,
+  limit = 5
+): Promise<Invoice[]> {
+  const { data, error } = await supabase
+    .from("invoices")
+    .select("*, client:clients(*)")
+    .eq("status", "overdue")
+    .order("due_date", { ascending: true })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as Invoice[];
+}
+
+/** Single invoice with client join. */
+export async function fetchInvoiceDetail(
+  supabase: SupabaseClient,
+  id: string
+): Promise<Invoice> {
+  const { data, error } = await supabase
+    .from("invoices")
+    .select("*, client:clients(*)")
+    .eq("id", id)
+    .single();
+  if (error) throw error;
+  return data as Invoice;
+}
+
+/** All invoices for a specific client, ordered newest first. */
+export async function fetchClientInvoices(
+  supabase: SupabaseClient,
+  clientId: string
+): Promise<Invoice[]> {
+  const { data, error } = await supabase
+    .from("invoices")
+    .select("*")
+    .eq("client_id", clientId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Invoice[];
+}
+
+// ---------------------------------------------------------------------------
+// Clients
+// ---------------------------------------------------------------------------
+
+/** All clients ordered newest first. */
+export async function fetchClients(supabase: SupabaseClient): Promise<Client[]> {
+  const { data, error } = await supabase
+    .from("clients")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Client[];
+}
+
+/** Single client by id. */
+export async function fetchClientDetail(
+  supabase: SupabaseClient,
+  id: string
+): Promise<Client> {
+  const { data, error } = await supabase
+    .from("clients")
+    .select("*")
+    .eq("id", id)
+    .single();
+  if (error) throw error;
+  return data as Client;
+}
+
+/** Payment scores map for given client ids. */
+export async function fetchPaymentScores(
+  supabase: SupabaseClient,
+  clientIds: string[]
+): Promise<Map<string, PaymentScore>> {
+  return getClientPaymentScores(supabase, clientIds);
+}
+
+// ---------------------------------------------------------------------------
+// Contracts
+// ---------------------------------------------------------------------------
+
+/** All contracts with client join, ordered newest first. */
+export async function fetchContractsWithClients(
+  supabase: SupabaseClient
+): Promise<Contract[]> {
+  const { data, error } = await supabase
+    .from("contracts")
+    .select("*, client:clients(*)")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Contract[];
+}
+
+/** Single contract with client join. */
+export async function fetchContractDetail(
+  supabase: SupabaseClient,
+  id: string
+): Promise<Contract> {
+  const { data, error } = await supabase
+    .from("contracts")
+    .select("*, client:clients(*)")
+    .eq("id", id)
+    .single();
+  if (error) throw error;
+  return data as Contract;
+}
+
+// ---------------------------------------------------------------------------
+// Projects
+// ---------------------------------------------------------------------------
+
+/** Projects with client join, optionally filtered by status. "all" returns every project. */
+export async function fetchProjects(
+  supabase: SupabaseClient,
+  status?: string
+): Promise<Project[]> {
+  const query = supabase
+    .from("projects")
+    .select("*, client:clients(*)")
+    .order("created_at", { ascending: false });
+
+  const { data, error } =
+    status && status !== "all" ? await query.eq("status", status) : await query;
+
+  if (error) throw error;
+  return (data ?? []) as Project[];
+}
+
+/** Single project with client join. */
+export async function fetchProjectDetail(
+  supabase: SupabaseClient,
+  id: string
+): Promise<Project> {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*, client:clients(*)")
+    .eq("id", id)
+    .single();
+  if (error) throw error;
+  return data as Project;
+}
+
+/** Total project count across all statuses (for tier limit checks). */
+export async function fetchProjectCount(supabase: SupabaseClient): Promise<number> {
+  const { count, error } = await supabase
+    .from("projects")
+    .select("id", { count: "exact", head: true });
+  if (error) throw error;
+  return count ?? 0;
+}
+
+// ---------------------------------------------------------------------------
+// Tasks
+// ---------------------------------------------------------------------------
+
+/** All tasks with project join (id, name), ordered newest first. */
+export async function fetchTasksWithProjects(
+  supabase: SupabaseClient
+): Promise<Task[]> {
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("*, project:projects(id, name)")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Task[];
+}
+
+/** Single task with project join (id, name, hourly_rate). */
+export async function fetchTaskDetail(
+  supabase: SupabaseClient,
+  id: string
+): Promise<Task> {
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("*, project:projects(id, name, hourly_rate)")
+    .eq("id", id)
+    .single();
+  if (error) throw error;
+  return data as Task;
+}
+
+/** All tasks for a specific project, ordered newest first. */
+export async function fetchProjectTasks(
+  supabase: SupabaseClient,
+  projectId: string
+): Promise<Task[]> {
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("*")
+    .eq("project_id", projectId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Task[];
+}
+
+/** Minimal task summary (id, project_id, status) for all tasks. Used by projects page aggregation. */
+export async function fetchAllTasksSummary(
+  supabase: SupabaseClient
+): Promise<Pick<Task, "id" | "project_id" | "status">[]> {
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("id, project_id, status");
+  if (error) throw error;
+  return (data ?? []) as Pick<Task, "id" | "project_id" | "status">[];
+}
+
+// ---------------------------------------------------------------------------
+// Time Entries
+// ---------------------------------------------------------------------------
+
+/** Time entries for the current ISO week (Mon–Sun), simple fields only. */
+export async function fetchWeeklyTimeEntries(
+  supabase: SupabaseClient,
+  weekStart: string
+): Promise<TimeEntry[]> {
+  const start = new Date(weekStart);
+  const end = endOfWeek(start, { weekStartsOn: 1 });
+  const { data, error } = await supabase
+    .from("time_entries")
+    .select("*")
+    .gte("start_time", start.toISOString())
+    .lte("start_time", end.toISOString());
+  if (error) throw error;
+  return (data ?? []) as TimeEntry[];
+}
+
+/** Time entries for the current ISO week including task join (id, title). Used by time page. */
+export async function fetchWeeklyTimeEntriesWithTasks(
+  supabase: SupabaseClient,
+  weekStart: string
+): Promise<TimeEntry[]> {
+  const start = new Date(weekStart);
+  const end = endOfWeek(start, { weekStartsOn: 1 });
+  const { data, error } = await supabase
+    .from("time_entries")
+    .select("*, task:tasks(id, title)")
+    .gte("start_time", start.toISOString())
+    .lte("start_time", end.toISOString())
+    .order("start_time", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as TimeEntry[];
+}
+
+/** Currently running time entry, if any. */
+export async function fetchRunningTimeEntry(
+  supabase: SupabaseClient
+): Promise<TimeEntry | null> {
+  const { data, error } = await supabase
+    .from("time_entries")
+    .select("*")
+    .eq("is_running", true)
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as TimeEntry) ?? null;
+}
+
+/** Recent time entries for a project (ordered newest first, limited). */
+export async function fetchProjectTimeEntries(
+  supabase: SupabaseClient,
+  projectId: string,
+  limit = 10
+): Promise<TimeEntry[]> {
+  const { data, error } = await supabase
+    .from("time_entries")
+    .select("*")
+    .eq("project_id", projectId)
+    .order("start_time", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as TimeEntry[];
+}
+
+/** Time entries for a specific task (ordered newest first, limited). */
+export async function fetchTaskTimeEntries(
+  supabase: SupabaseClient,
+  taskId: string,
+  limit = 20
+): Promise<TimeEntry[]> {
+  const { data, error } = await supabase
+    .from("time_entries")
+    .select("*")
+    .eq("task_id", taskId)
+    .order("start_time", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as TimeEntry[];
+}
+
+/** Minimal time entry summary (project_id, duration_minutes) for all entries. Used by projects page. */
+export async function fetchAllTimeEntriesSummary(
+  supabase: SupabaseClient
+): Promise<Pick<TimeEntry, "project_id" | "duration_minutes">[]> {
+  const { data, error } = await supabase
+    .from("time_entries")
+    .select("project_id, duration_minutes");
+  if (error) throw error;
+  return (data ?? []) as Pick<TimeEntry, "project_id" | "duration_minutes">[];
+}
+
+// ---------------------------------------------------------------------------
+// Reminder Stages
+// ---------------------------------------------------------------------------
+
+/** All sent reminder stages (sent_at not null), ordered by stage_number DESC. */
+export async function fetchSentReminderStages(
+  supabase: SupabaseClient
+): Promise<{ invoice_id: string; stage: ReminderStage }[]> {
+  const { data, error } = await supabase
+    .from("reminder_stages")
+    .select("invoice_id, stage")
+    .not("sent_at", "is", null)
+    .order("stage_number", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as { invoice_id: string; stage: ReminderStage }[];
+}
+
+/** All pending (unsent, not paused, not skipped) reminder stages, ordered by stage_number ASC. */
+export async function fetchPendingReminderStages(
+  supabase: SupabaseClient
+): Promise<{ invoice_id: string; stage: ReminderStage; scheduled_for: string }[]> {
+  const { data, error } = await supabase
+    .from("reminder_stages")
+    .select("invoice_id, stage, scheduled_for")
+    .is("sent_at", null)
+    .eq("is_paused", false)
+    .eq("is_skipped", false)
+    .order("stage_number", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as {
+    invoice_id: string;
+    stage: ReminderStage;
+    scheduled_for: string;
+  }[];
+}
+
+/** All reminder stages for a specific invoice, ordered by stage_number ASC. */
+export async function fetchInvoiceReminderStages(
+  supabase: SupabaseClient,
+  invoiceId: string
+): Promise<ReminderStageRecord[]> {
+  const { data, error } = await supabase
+    .from("reminder_stages")
+    .select("*")
+    .eq("invoice_id", invoiceId)
+    .order("stage_number");
+  if (error) throw error;
+  return (data ?? []) as ReminderStageRecord[];
+}
+
+// ---------------------------------------------------------------------------
+// Expenses
+// ---------------------------------------------------------------------------
+
+/** All expenses ordered by date DESC. */
+export async function fetchExpenses(supabase: SupabaseClient): Promise<Expense[]> {
+  const { data, error } = await supabase
+    .from("expenses")
+    .select("*")
+    .order("date", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Expense[];
+}
+
+/** Recent expenses for a project (ordered by date DESC, limited). */
+export async function fetchProjectExpenses(
+  supabase: SupabaseClient,
+  projectId: string,
+  limit = 10
+): Promise<Expense[]> {
+  const { data, error } = await supabase
+    .from("expenses")
+    .select("*")
+    .eq("project_id", projectId)
+    .order("date", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as Expense[];
+}
+
+// ---------------------------------------------------------------------------
+// Profile
+// ---------------------------------------------------------------------------
+
+/** Current user's profile by user id. */
+export async function fetchCurrentProfile(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", userId)
+    .single();
+  if (error) throw error;
+  return data as Profile | null;
+}
+
+// ---------------------------------------------------------------------------
+// Convenience queries used by specific pages
+// ---------------------------------------------------------------------------
+
+/** Active projects ordered by name. Used by time page and timer widget. */
+export async function fetchActiveProjects(
+  supabase: SupabaseClient
+): Promise<Project[]> {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("status", "active")
+    .order("name");
+  if (error) throw error;
+  return (data ?? []) as Project[];
+}
+
+/** All projects ordered by name. Used by tasks page. */
+export async function fetchAllProjects(
+  supabase: SupabaseClient
+): Promise<Project[]> {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*")
+    .order("name");
+  if (error) throw error;
+  return (data ?? []) as Project[];
+}
+
+/** All client names (id, name) ordered by name. Used by time page quick-create. */
+export async function fetchAllClientNames(
+  supabase: SupabaseClient
+): Promise<Pick<Client, "id" | "name">[]> {
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, name")
+    .order("name");
+  if (error) throw error;
+  return (data ?? []) as Pick<Client, "id" | "name">[];
+}
+
+/** All project names (id, name) ordered by name. Used by task detail page. */
+export async function fetchProjectNames(
+  supabase: SupabaseClient
+): Promise<Pick<Project, "id" | "name">[]> {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name")
+    .order("name");
+  if (error) throw error;
+  return (data ?? []) as Pick<Project, "id" | "name">[];
+}
