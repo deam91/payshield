@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { BellIcon } from "@heroicons/react/24/outline";
 import {
@@ -10,6 +10,9 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { motion, AnimatePresence } from "framer-motion";
+import { spring as springConfig, noMotion, noMotionContainer, duration, easing } from "@/lib/motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 interface Notification {
   id: string;
@@ -46,6 +49,9 @@ export function NotificationDropdown({ userId }: { userId: string }) {
   const router = useRouter();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [open, setOpen] = useState(false);
+  const { prefersReduced } = useReducedMotion();
+  const [bellKey, setBellKey] = useState(0);
+  const prevCountRef = useRef(0);
 
   useEffect(() => {
     if (!userId) return;
@@ -92,6 +98,13 @@ export function NotificationDropdown({ userId }: { userId: string }) {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  useEffect(() => {
+    if (unreadCount > prevCountRef.current) {
+      setBellKey((k) => k + 1);
+    }
+    prevCountRef.current = unreadCount;
+  }, [unreadCount]);
+
   async function markAllRead() {
     try {
       await fetch("/api/notifications", {
@@ -128,12 +141,28 @@ export function NotificationDropdown({ userId }: { userId: string }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className="relative hover:text-foreground transition-colors">
-        <BellIcon className="size-5" />
-        {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-            {unreadCount > 9 ? "9+" : unreadCount}
-          </span>
-        )}
+        <motion.div
+          key={bellKey}
+          animate={prefersReduced ? {} : {
+            rotate: [0, -12, 12, -6, 6, 0],
+          }}
+          transition={{ duration: 0.4, ease: "easeInOut" }}
+        >
+          <BellIcon className="size-5" />
+        </motion.div>
+        <AnimatePresence>
+          {unreadCount > 0 && (
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              transition={springConfig.default}
+              className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground"
+            >
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </motion.span>
+          )}
+        </AnimatePresence>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
@@ -144,15 +173,27 @@ export function NotificationDropdown({ userId }: { userId: string }) {
             </Button>
           )}
         </div>
-        <div className="max-h-80 overflow-y-auto">
+        <motion.div
+          className="max-h-80 overflow-y-auto"
+          initial="hidden"
+          animate="visible"
+          variants={prefersReduced ? noMotionContainer : {
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.04 } },
+          }}
+        >
           {notifications.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
               No notifications yet
             </p>
           ) : (
             notifications.map((n) => (
-              <button
+              <motion.button
                 key={n.id}
+                variants={prefersReduced ? noMotion : {
+                  hidden: { opacity: 0, x: -16 },
+                  visible: { opacity: 1, x: 0, transition: { duration: duration.normal, ease: easing.smooth } },
+                }}
                 onClick={() => handleClick(n)}
                 className={`w-full text-left px-4 py-3 hover:bg-muted transition-colors border-b border-border/50 last:border-0 ${
                   !n.read ? "bg-primary/5" : ""
@@ -170,10 +211,10 @@ export function NotificationDropdown({ userId }: { userId: string }) {
                     </p>
                   </div>
                 </div>
-              </button>
+              </motion.button>
             ))
           )}
-        </div>
+        </motion.div>
       </PopoverContent>
     </Popover>
   );
