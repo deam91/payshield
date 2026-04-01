@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HelpCircle } from "lucide-react";
+import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
 import { UserMenu } from "./user-menu";
@@ -40,7 +40,7 @@ export async function Topbar() {
         <div className="flex items-center gap-4 text-muted-foreground">
           <NotificationDropdown userId={user?.id ?? ""} />
           <Link href="/help" className="hover:text-foreground transition-colors">
-            <HelpCircle className="size-5" />
+            <QuestionMarkCircleIcon className="size-5" />
           </Link>
           {profile ? (
             <UserMenu profile={profile} />

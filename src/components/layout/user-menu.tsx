@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { User, Settings, LogOut } from "lucide-react";
+import { UserIcon, Cog6ToothIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
 import type { Profile } from "@/types";
 
 interface UserMenuProps {
@@ -99,7 +99,7 @@ export function UserMenu({ profile }: UserMenuProps) {
               onClick={() => setOpen(false)}
               className="flex items-center gap-3 px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
             >
-              <User className="size-4" />
+              <UserIcon className="size-4" />
               Account
             </Link>
             <Link
@@ -107,7 +107,7 @@ export function UserMenu({ profile }: UserMenuProps) {
               onClick={() => setOpen(false)}
               className="flex items-center gap-3 px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
             >
-              <Settings className="size-4" />
+              <Cog6ToothIcon className="size-4" />
               Settings
             </Link>
           </div>
@@ -119,7 +119,7 @@ export function UserMenu({ profile }: UserMenuProps) {
               disabled={signingOut}
               className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <LogOut className="size-4" />
+              <ArrowRightStartOnRectangleIcon className="size-4" />
               {signingOut ? "Signing out..." : "Sign out"}
             </button>
           </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Shield } from "lucide-react";
+import { ShieldCheckIcon } from "@heroicons/react/24/solid";
 import { cn } from "@/lib/utils";
 import { navItems } from "./nav-items";
 
@@ -13,7 +13,7 @@ export function Sidebar() {
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-background md:flex antialiased text-sm font-medium tracking-tight">
       <div className="px-6 py-6">
         <div className="flex items-center gap-2">
-          <Shield className="size-6 text-primary" />
+          <ShieldCheckIcon className="size-6 text-primary" />
           <span className="text-xl font-bold tracking-tight text-foreground">
             PayShield
           </span>
@@ -41,7 +41,11 @@ export function Sidebar() {
                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
               )}
             >
-              <item.icon className="size-4" />
+              {isActive ? (
+                <item.activeIcon className="size-4" />
+              ) : (
+                <item.icon className="size-4" />
+              )}
               {item.label}
             </Link>
           );

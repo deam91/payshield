@@ -11,13 +11,13 @@ import {
   CommandEmpty,
 } from "@/components/ui/command";
 import {
-  Receipt,
-  Users,
-  FileSignature,
-  FolderKanban,
-  CheckSquare,
-  CreditCard,
-} from "lucide-react";
+  ReceiptPercentIcon,
+  UserGroupIcon,
+  DocumentTextIcon,
+  RectangleGroupIcon,
+  ClipboardDocumentCheckIcon,
+  CreditCardIcon,
+} from "@heroicons/react/24/outline";
 
 interface SearchResult {
   category: string;
@@ -28,12 +28,12 @@ interface SearchResult {
 }
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
-  Invoices: Receipt,
-  Clients: Users,
-  Contracts: FileSignature,
-  Projects: FolderKanban,
-  Tasks: CheckSquare,
-  Expenses: CreditCard,
+  Invoices: ReceiptPercentIcon,
+  Clients: UserGroupIcon,
+  Contracts: DocumentTextIcon,
+  Projects: RectangleGroupIcon,
+  Tasks: ClipboardDocumentCheckIcon,
+  Expenses: CreditCardIcon,
 };
 
 export function CommandSearch() {
@@ -125,7 +125,7 @@ export function CommandSearch() {
                 : "No results found."}
           </CommandEmpty>
           {Object.entries(grouped).map(([category, items]) => {
-            const Icon = CATEGORY_ICONS[category] ?? Receipt;
+            const Icon = CATEGORY_ICONS[category] ?? ReceiptPercentIcon;
             return (
               <CommandGroup key={category} heading={category}>
                 {items.map((item) => (

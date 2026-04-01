@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Bell } from "lucide-react";
+import { BellIcon } from "@heroicons/react/24/outline";
 import {
   Popover,
   PopoverContent,
@@ -128,7 +128,7 @@ export function NotificationDropdown({ userId }: { userId: string }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger className="relative hover:text-foreground transition-colors">
-        <Bell className="size-5" />
+        <BellIcon className="size-5" />
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
             {unreadCount > 9 ? "9+" : unreadCount}
