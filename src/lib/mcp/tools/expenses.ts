@@ -118,6 +118,7 @@ export async function handleExpensesCreate(
   const { data, error } = await supabase
     .from("expenses")
     .insert({
+      user_id: profile.id,
       amount: params.amount,
       category: params.category,
       description: params.description,

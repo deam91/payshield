@@ -134,6 +134,7 @@ export async function handleInvoicesCreate(
   const { data, error } = await supabase
     .from("invoices")
     .insert({
+      user_id: profile.id,
       client_id: params.client_id,
       invoice_number: invoiceNumber,
       status: "draft",

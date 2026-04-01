@@ -1,6 +1,7 @@
-import { z } from "zod/v4";
+import type { Profile } from "@/types";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod/v4";
 import { getRequestContext } from "../context";
 import { toolError, toolResult } from "../errors";
 
@@ -280,11 +281,13 @@ export async function handleProfitabilityReport(
 
 export async function handleNewProjectSetup(
   supabase: SupabaseClient,
+  profile: Profile,
   params: z.infer<typeof newProjectSetupSchema>,
 ) {
   const { data: project, error: projectError } = await supabase
     .from("projects")
     .insert({
+      user_id: profile.id,
       name: params.project_name,
       client_id: params.client_id,
       hourly_rate: params.hourly_rate ?? null,
@@ -301,6 +304,7 @@ export async function handleNewProjectSetup(
     const { data: c, error: contractError } = await supabase
       .from("contracts")
       .insert({
+        user_id: profile.id,
         title: `${params.project_name} — ${
           params.contract_template.replace(/_/g, " ")
         }`,
@@ -480,8 +484,8 @@ export function registerWorkflowTools(server: McpServer) {
       "Creates project + optionally a draft contract from template — one call",
     inputSchema: newProjectSetupSchema,
   }, async (params) => {
-    const { supabase } = getRequestContext();
-    return handleNewProjectSetup(supabase, params);
+    const { supabase, profile } = getRequestContext();
+    return handleNewProjectSetup(supabase, profile, params);
   });
 
   server.registerTool("workflow_invoice_from_time", {

@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRequestContext } from "../context";
 import { toolError, toolResult } from "../errors";
+import type { Profile } from "@/types";
 
 // --- Schemas ---
 
@@ -43,6 +44,7 @@ export async function handleDemandLettersList(
 
 export async function handleDemandLettersCreate(
   supabase: SupabaseClient,
+  profile: Profile,
   params: z.infer<typeof demandLettersCreateSchema>,
 ) {
   const { data: invoice } = await supabase
@@ -56,6 +58,7 @@ export async function handleDemandLettersCreate(
   const { data, error } = await supabase
     .from("demand_letters")
     .insert({
+      user_id: profile.id,
       invoice_id: params.invoice_id,
       template_used: params.template ?? "standard",
       content_html:
@@ -102,8 +105,8 @@ export function registerDemandLetterTools(server: McpServer) {
       "Generate a demand letter from a template (standard, firm, final_notice, contractor, international)",
     inputSchema: demandLettersCreateSchema,
   }, async (params) => {
-    const { supabase } = getRequestContext();
-    return handleDemandLettersCreate(supabase, params);
+    const { supabase, profile } = getRequestContext();
+    return handleDemandLettersCreate(supabase, profile, params);
   });
 
   server.registerTool("demand_letters_get_pdf", {

@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRequestContext } from "../context";
 import { toolError, toolResult } from "../errors";
+import type { Profile } from "@/types";
 
 // --- Schemas ---
 
@@ -71,11 +72,13 @@ export async function handleTasksGet(
 
 export async function handleTasksCreate(
   supabase: SupabaseClient,
+  profile: Profile,
   params: z.infer<typeof tasksCreateSchema>,
 ) {
   const { data, error } = await supabase
     .from("tasks")
     .insert({
+      user_id: profile.id,
       project_id: params.project_id,
       title: params.title,
       description: params.description ?? null,
@@ -120,6 +123,7 @@ export async function handleTasksDelete(
 
 export async function handleTasksStartTimer(
   supabase: SupabaseClient,
+  profile: Profile,
   params: z.infer<typeof tasksStartTimerSchema>,
 ) {
   const { data: task, error: taskError } = await supabase
@@ -154,6 +158,7 @@ export async function handleTasksStartTimer(
   const { data, error } = await supabase
     .from("time_entries")
     .insert({
+      user_id: profile.id,
       project_id: task.project_id,
       task_id: task.id,
       start_time: new Date().toISOString(),
@@ -191,8 +196,8 @@ export function registerTaskTools(server: McpServer) {
       "Create a task (title, project, priority, due date, estimated hours)",
     inputSchema: tasksCreateSchema,
   }, async (params) => {
-    const { supabase } = getRequestContext();
-    return handleTasksCreate(supabase, params);
+    const { supabase, profile } = getRequestContext();
+    return handleTasksCreate(supabase, profile, params);
   });
 
   server.registerTool("tasks_update", {
@@ -216,7 +221,7 @@ export function registerTaskTools(server: McpServer) {
       "Start the timer from a task (links to time tracking, stops any running timer)",
     inputSchema: tasksStartTimerSchema,
   }, async (params) => {
-    const { supabase } = getRequestContext();
-    return handleTasksStartTimer(supabase, params);
+    const { supabase, profile } = getRequestContext();
+    return handleTasksStartTimer(supabase, profile, params);
   });
 }

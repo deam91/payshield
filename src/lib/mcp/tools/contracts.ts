@@ -91,7 +91,7 @@ export async function handleContractsCreate(
 
   const { data, error } = await supabase
     .from("contracts")
-    .insert({ ...params, status: "draft" })
+    .insert({ ...params, user_id: profile.id, status: "draft" })
     .select()
     .single();
 

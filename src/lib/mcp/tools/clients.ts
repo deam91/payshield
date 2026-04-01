@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRequestContext } from "../context";
 import { toolResult, toolError } from "../errors";
+import type { Profile } from "@/types";
 
 // --- Schemas ---
 
@@ -76,11 +77,12 @@ export async function handleClientsGet(
 
 export async function handleClientsCreate(
   supabase: SupabaseClient,
+  profile: Profile,
   params: z.infer<typeof clientsCreateSchema>
 ) {
   const { data, error } = await supabase
     .from("clients")
-    .insert(params)
+    .insert({ ...params, user_id: profile.id })
     .select()
     .single();
   if (error) return toolError("provider_error", error.message);
@@ -171,8 +173,8 @@ export function registerClientTools(server: McpServer) {
     description: "Create a new client",
     inputSchema: clientsCreateSchema,
   }, async (params) => {
-    const { supabase } = getRequestContext();
-    return handleClientsCreate(supabase, params);
+    const { supabase, profile } = getRequestContext();
+    return handleClientsCreate(supabase, profile, params);
   });
 
   server.registerTool("clients_update", {

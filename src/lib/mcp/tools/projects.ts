@@ -111,6 +111,7 @@ export async function handleProjectsCreate(
   const { data, error } = await supabase
     .from("projects")
     .insert({
+      user_id: profile.id,
       name: params.name,
       client_id: params.client_id ?? null,
       description: params.description ?? null,

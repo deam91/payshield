@@ -74,6 +74,7 @@ export async function handleTimeGet(
 
 export async function handleTimeCreate(
   supabase: SupabaseClient,
+  profile: Profile,
   params: z.infer<typeof timeCreateSchema>,
 ) {
   const start = new Date(params.start_time);
@@ -85,6 +86,7 @@ export async function handleTimeCreate(
   const { data, error } = await supabase
     .from("time_entries")
     .insert({
+      user_id: profile.id,
       project_id: params.project_id,
       task_id: params.task_id ?? null,
       description: params.description ?? null,
@@ -179,6 +181,7 @@ export async function handleTimeStartTimer(
   const { data, error } = await supabase
     .from("time_entries")
     .insert({
+      user_id: profile.id,
       project_id: params.project_id,
       task_id: params.task_id ?? null,
       description: params.description ?? null,
@@ -249,8 +252,8 @@ export function registerTimeTools(server: McpServer) {
     description: "Log a manual time entry",
     inputSchema: timeCreateSchema,
   }, async (params) => {
-    const { supabase } = getRequestContext();
-    return handleTimeCreate(supabase, params);
+    const { supabase, profile } = getRequestContext();
+    return handleTimeCreate(supabase, profile, params);
   });
 
   server.registerTool("time_update", {
