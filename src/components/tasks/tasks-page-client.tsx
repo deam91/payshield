@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -52,6 +52,18 @@ export function TasksPageClient({ tasks, projects }: TasksPageClientProps) {
       return true;
     });
   }, [tasks, filters]);
+
+  const handleTaskMove = useCallback(
+    async (taskId: string, newStatus: string) => {
+      const supabase = createClient();
+      await supabase
+        .from("tasks")
+        .update({ status: newStatus })
+        .eq("id", taskId);
+      router.refresh();
+    },
+    [router]
+  );
 
   function handleTaskClick(task: Task) {
     setSelectedTask(task);
@@ -152,7 +164,11 @@ export function TasksPageClient({ tasks, projects }: TasksPageClientProps) {
 
       {/* Board or List view */}
       {view === "board" ? (
-        <TaskBoard tasks={filteredTasks} onTaskClick={handleTaskClick} />
+        <TaskBoard
+          tasks={filteredTasks}
+          onTaskClick={handleTaskClick}
+          onTaskMove={handleTaskMove}
+        />
       ) : (
         <TaskGroupedList tasks={filteredTasks} onTaskClick={handleTaskClick} />
       )}
