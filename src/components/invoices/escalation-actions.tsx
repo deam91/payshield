@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { ExclamationTriangleIcon, DocumentTextIcon, ForwardIcon } from "@heroicons/react/24/outline";
 import type { Invoice, ReminderStageRecord } from "@/types";
@@ -13,7 +14,7 @@ interface EscalationActionsProps {
 }
 
 export function EscalationActions({ invoice, reminders, isPro }: EscalationActionsProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState<number | null>(null);
 
   if (invoice.status === "paid" || invoice.status === "cancelled" || invoice.status === "draft") return null;
@@ -29,7 +30,10 @@ export function EscalationActions({ invoice, reminders, isPro }: EscalationActio
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ invoiceId: invoice.id, stageNumber }),
       });
-      if (res.ok) router.refresh();
+      if (res.ok) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+        queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
+      }
     } finally {
       setLoading(null);
     }

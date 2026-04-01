@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { PaperAirplaneIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
@@ -10,7 +11,7 @@ interface ContractSendButtonProps {
 }
 
 export function ContractSendButton({ contractId }: ContractSendButtonProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +31,7 @@ export function ContractSendButton({ contractId }: ContractSendButtonProps) {
         throw new Error(data.error ?? "Failed to send contract");
       }
 
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
     } finally {

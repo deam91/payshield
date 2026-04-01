@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -49,7 +50,7 @@ export function SigningOptions({
   clientName,
   envelopeId,
 }: SigningOptionsProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
   const [markingDone, setMarkingDone] = useState(false);
   const pdfUrl = `/api/contracts/pdf?id=${contractId}`;
@@ -75,7 +76,7 @@ export function SigningOptions({
       }
       const data = await res.json();
       toast.success("Contract uploaded to DocuSign — opening DocuSign...");
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
 
       // Open DocuSign in a new tab so user can add signers and send
       if (data.docusignUrl) {
@@ -105,7 +106,7 @@ export function SigningOptions({
         throw new Error(data?.error || "Failed to update status");
       }
       toast.success("Contract marked as signed");
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to update status");
     } finally {

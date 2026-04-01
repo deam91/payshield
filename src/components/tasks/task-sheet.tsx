@@ -3,6 +3,8 @@
 import { useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import {
   Sheet,
@@ -39,6 +41,7 @@ export function TaskSheet({
   onOpenChange,
 }: TaskSheetProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const supabase = createClient();
   const [deleting, setDeleting] = useState(false);
 
@@ -50,9 +53,9 @@ export function TaskSheet({
         updates.status_changed_at = new Date().toISOString();
       }
       await supabase.from("tasks").update(updates).eq("id", task.id);
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
     },
-    [task, supabase, router]
+    [task, supabase, queryClient]
   );
 
   async function handleDelete() {
@@ -61,7 +64,7 @@ export function TaskSheet({
     await supabase.from("tasks").delete().eq("id", task.id);
     setDeleting(false);
     onOpenChange(false);
-    router.refresh();
+    queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
   }
 
   async function handleStartTimer() {

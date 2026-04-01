@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { PaperAirplaneIcon, CheckIcon, ArrowPathIcon, ExclamationCircleIcon } from "@heroicons/react/24/outline";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -10,7 +11,7 @@ interface SendReminderButtonProps {
 }
 
 export function SendReminderButton({ invoiceId }: SendReminderButtonProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
   async function handleClick() {
@@ -26,7 +27,8 @@ export function SendReminderButton({ invoiceId }: SendReminderButtonProps) {
         setStatus("success");
         setTimeout(() => {
           setStatus("idle");
-          router.refresh();
+          queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+          queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
         }, 1500);
       } else {
         setStatus("error");

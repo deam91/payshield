@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +36,7 @@ export function TaskCard({
   onStartTimer?: (projectId: string) => void;
 }) {
   const supabase = createClient();
-  const router = useRouter();
+  const queryClient = useQueryClient();
 
   async function cycleStatus() {
     const currentIndex = statusOrder.indexOf(task.status);
@@ -45,7 +46,7 @@ export function TaskCard({
       .from("tasks")
       .update({ status: nextStatus })
       .eq("id", task.id);
-    router.refresh();
+    queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
   }
 
   return (

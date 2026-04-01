@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +27,7 @@ interface InvoiceFormProps {
 
 export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,8 +107,8 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
       body: JSON.stringify({ invoiceId: data.id }),
     }).catch(() => {});
 
+    queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
     router.push(`/invoices/${data.id}`);
-    router.refresh();
   }
 
   // Default due date: 30 days from now

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { ArrowDownTrayIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
 interface InvoiceDownloadButtonProps {
@@ -13,7 +14,7 @@ export function InvoiceDownloadButton({
   invoiceId,
   pdfUrl,
 }: InvoiceDownloadButtonProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [generating, setGenerating] = useState(false);
 
   async function handleClick() {
@@ -36,7 +37,7 @@ export function InvoiceDownloadButton({
       const data = await res.json();
       if (data.pdf_url) {
         window.open(data.pdf_url, "_blank");
-        router.refresh();
+        queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
       }
     } catch {
       // Silently fail — user can retry

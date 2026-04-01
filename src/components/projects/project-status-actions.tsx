@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CheckCircleIcon, ArrowUturnLeftIcon, ArchiveBoxIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
@@ -12,7 +13,7 @@ interface ProjectStatusActionsProps {
 }
 
 export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const supabase = createClient();
   const [isPending, startTransition] = useTransition();
 
@@ -22,7 +23,7 @@ export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
         .from("projects")
         .update({ status: newStatus })
         .eq("id", project.id);
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.projects.all });
     });
   }
 

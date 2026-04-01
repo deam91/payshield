@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DEMAND_LETTER_TEMPLATES } from "@/lib/demand-letters/templates";
@@ -14,7 +15,7 @@ interface DemandLetterDialogProps {
 type Step = "pick" | "edit";
 
 export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("pick");
   const [loading, setLoading] = useState(false);
@@ -49,7 +50,11 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
         body: JSON.stringify({ invoiceId, contentHtml, action: "send_email" }),
       });
       setSent(true);
-      setTimeout(() => { setOpen(false); router.refresh(); }, 1500);
+      setTimeout(() => {
+        setOpen(false);
+        queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+        queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
+      }, 1500);
     } finally {
       setLoading(false);
     }
@@ -70,7 +75,8 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
       a.download = "demand-letter.pdf";
       a.click();
       URL.revokeObjectURL(url);
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
     } finally {
       setLoading(false);
     }

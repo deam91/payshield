@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { calculateLateFee } from "@/lib/late-fees";
@@ -22,7 +23,7 @@ export function ApplyLateFeeButton({
   lateFeeValue,
   currency,
 }: ApplyLateFeeButtonProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
 
   const previewFee = calculateLateFee(invoiceAmount, lateFeeType, lateFeeValue);
@@ -47,7 +48,7 @@ export function ApplyLateFeeButton({
         throw new Error(data?.error || "Failed to apply late fee");
       }
       toast.success(`Late fee of ${formatted} applied`);
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to apply late fee");
     } finally {
