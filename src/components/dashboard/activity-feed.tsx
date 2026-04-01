@@ -1,9 +1,10 @@
+import React from "react";
 import Link from "next/link";
 import {
-  Send,
-  Eye,
-  CheckCircle,
-} from "lucide-react";
+  PaperAirplaneIcon,
+  EyeIcon,
+  CheckCircleIcon,
+} from "@heroicons/react/24/outline";
 import type { Invoice } from "@/types";
 
 interface ActivityFeedProps {
@@ -30,7 +31,7 @@ function getRelativeTime(dateStr: string): string {
 
 interface ActivityItem {
   id: string;
-  icon: typeof Send;
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   dotColor: string;
   description: string;
   highlight?: { text: string; href: string };
@@ -44,7 +45,7 @@ function deriveActivities(invoices: Invoice[]): ActivityItem[] {
     if (inv.status === "paid" && inv.paid_date) {
       items.push({
         id: `${inv.id}-paid`,
-        icon: CheckCircle,
+        icon: CheckCircleIcon,
         dotColor: "bg-tertiary",
         description: `Payment received from ${inv.client?.name ?? "client"}`,
         highlight: {
@@ -58,7 +59,7 @@ function deriveActivities(invoices: Invoice[]): ActivityItem[] {
     if (inv.first_viewed_at) {
       items.push({
         id: `${inv.id}-viewed`,
-        icon: Eye,
+        icon: EyeIcon,
         dotColor: "bg-muted-foreground",
         description: `viewed Invoice`,
         highlight: {
@@ -72,7 +73,7 @@ function deriveActivities(invoices: Invoice[]): ActivityItem[] {
     if (inv.status !== "draft" && inv.created_at) {
       items.push({
         id: `${inv.id}-sent`,
-        icon: Send,
+        icon: PaperAirplaneIcon,
         dotColor: "bg-primary",
         description: `Invoice sent to ${inv.client?.name ?? "client"}`,
         highlight: {

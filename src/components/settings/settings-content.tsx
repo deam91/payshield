@@ -7,12 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
-  Pen,
-  Check,
-  Zap,
-  FileSignature,
-  Receipt,
-} from "lucide-react";
+  PencilIcon,
+  CheckIcon,
+  BoltIcon,
+  DocumentTextIcon,
+  ReceiptPercentIcon,
+} from "@heroicons/react/24/outline";
 import { toast } from "sonner";
 import type { Profile } from "@/types";
 
@@ -123,7 +123,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       {/* Profile Section */}
       <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Pen className="size-4 text-primary" />
+          <PencilIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Profile</h2>
         </div>
         <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -204,7 +204,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       {/* Late Fee Settings Section */}
       <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Receipt className="size-4 text-primary" />
+          <ReceiptPercentIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Late Fee Settings</h2>
         </div>
         <p className="mb-4 text-sm text-muted-foreground">
@@ -269,7 +269,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       {/* Subscription Section */}
       <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Zap className="size-4 text-primary" />
+          <BoltIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Subscription</h2>
         </div>
         <div className="flex items-center gap-3">
@@ -289,7 +289,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             className="mt-4 bg-primary-container text-primary-foreground hover:bg-primary-container/90"
             onClick={() => router.push("/upgrade")}
           >
-            <Zap className="size-4" data-icon="inline-start" />
+            <BoltIcon className="size-4" data-icon="inline-start" />
             Upgrade to Pro
           </Button>
         ) : (
@@ -315,7 +315,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       {/* Signing Providers Section */}
       <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <FileSignature className="size-4 text-primary" />
+          <DocumentTextIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">E-Signature Provider</h2>
         </div>
         <p className="mb-4 text-sm text-muted-foreground">
@@ -324,7 +324,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
         {hasSigningProvider ? (
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Check className="size-4 text-tertiary" />
+              <CheckIcon className="size-4 text-tertiary" />
               <span className="text-sm font-medium text-tertiary">
                 {profile.signing_provider === "docusign"
                   ? "DocuSign"

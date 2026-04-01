@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Check, Loader2 } from "lucide-react";
+import { PaperAirplaneIcon, CheckIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
 interface SendReminderButtonProps {
   invoiceId: string;
@@ -43,10 +43,10 @@ export function SendReminderButton({ invoiceId }: SendReminderButtonProps) {
       disabled={status === "loading" || status === "success"}
       className="text-xs font-semibold text-primary hover:text-foreground transition-colors flex items-center gap-1 disabled:opacity-50"
     >
-      {status === "loading" && <><Loader2 className="size-3 animate-spin" /> Sending...</>}
-      {status === "success" && <><Check className="size-3 text-tertiary" /> Sent</>}
-      {status === "error" && <><Send className="size-3 text-destructive" /> Failed</>}
-      {status === "idle" && <><Send className="size-3" /> Reminder</>}
+      {status === "loading" && <><ArrowPathIcon className="size-3 animate-spin" /> Sending...</>}
+      {status === "success" && <><CheckIcon className="size-3 text-tertiary" /> Sent</>}
+      {status === "error" && <><PaperAirplaneIcon className="size-3 text-destructive" /> Failed</>}
+      {status === "idle" && <><PaperAirplaneIcon className="size-3" /> Reminder</>}
     </button>
   );
 }

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, RotateCcw, Archive, Loader2 } from "lucide-react";
+import { CheckCircleIcon, ArrowUturnLeftIcon, ArchiveBoxIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import type { Project } from "@/types";
 
 interface ProjectStatusActionsProps {
@@ -37,9 +37,9 @@ export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
             disabled={isPending}
           >
             {isPending ? (
-              <Loader2 className="size-3.5 animate-spin" data-icon="inline-start" />
+              <ArrowPathIcon className="size-3.5 animate-spin" data-icon="inline-start" />
             ) : (
-              <CheckCircle className="size-3.5" data-icon="inline-start" />
+              <CheckCircleIcon className="size-3.5" data-icon="inline-start" />
             )}
             Mark Complete
           </Button>
@@ -49,7 +49,7 @@ export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
             onClick={() => updateStatus("archived")}
             disabled={isPending}
           >
-            <Archive className="size-3.5" data-icon="inline-start" />
+            <ArchiveBoxIcon className="size-3.5" data-icon="inline-start" />
             Archive
           </Button>
         </>
@@ -63,9 +63,9 @@ export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
             disabled={isPending}
           >
             {isPending ? (
-              <Loader2 className="size-3.5 animate-spin" data-icon="inline-start" />
+              <ArrowPathIcon className="size-3.5 animate-spin" data-icon="inline-start" />
             ) : (
-              <RotateCcw className="size-3.5" data-icon="inline-start" />
+              <ArrowUturnLeftIcon className="size-3.5" data-icon="inline-start" />
             )}
             Reactivate
           </Button>
@@ -75,7 +75,7 @@ export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
             onClick={() => updateStatus("archived")}
             disabled={isPending}
           >
-            <Archive className="size-3.5" data-icon="inline-start" />
+            <ArchiveBoxIcon className="size-3.5" data-icon="inline-start" />
             Archive
           </Button>
         </>
@@ -88,9 +88,9 @@ export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
           disabled={isPending}
         >
           {isPending ? (
-            <Loader2 className="size-3.5 animate-spin" data-icon="inline-start" />
+            <ArrowPathIcon className="size-3.5 animate-spin" data-icon="inline-start" />
           ) : (
-            <RotateCcw className="size-3.5" data-icon="inline-start" />
+            <ArrowUturnLeftIcon className="size-3.5" data-icon="inline-start" />
           )}
           Reactivate
         </Button>

@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@heroicons/react/24/outline";
 import { canCreateProject } from "@/lib/tier-limits";
 import type { Client, SubscriptionTier } from "@/types";
 
@@ -93,7 +93,7 @@ export function ProjectQuickCreate({
       <DialogTrigger
         render={
           <Button variant={triggerVariant} size={triggerSize} disabled={!canCreate}>
-            <Plus className="size-3.5" data-icon="inline-start" />
+            <PlusIcon className="size-3.5" data-icon="inline-start" />
             {triggerLabel}
           </Button>
         }

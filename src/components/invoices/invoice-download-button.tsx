@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Loader2 } from "lucide-react";
+import { ArrowDownTrayIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
 interface InvoiceDownloadButtonProps {
   invoiceId: string;
@@ -52,9 +52,9 @@ export function InvoiceDownloadButton({
       className="px-4 py-2 rounded-xl bg-surface-highest text-foreground text-sm font-semibold hover:bg-accent transition-all flex items-center gap-2 disabled:opacity-50"
     >
       {generating ? (
-        <Loader2 className="size-4 animate-spin" />
+        <ArrowPathIcon className="size-4 animate-spin" />
       ) : (
-        <Download className="size-4" />
+        <ArrowDownTrayIcon className="size-4" />
       )}
       {generating ? "Generating..." : "Download PDF"}
     </button>

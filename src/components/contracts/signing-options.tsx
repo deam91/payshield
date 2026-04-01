@@ -11,7 +11,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
-import { ExternalLink, Upload, Loader2, Clock, Check } from "lucide-react";
+import { ArrowTopRightOnSquareIcon, ArrowUpTrayIcon, ArrowPathIcon, ClockIcon, CheckIcon } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
 
 const externalSigningLinks = [
@@ -139,13 +139,13 @@ export function SigningOptions({
           <CardContent className="space-y-3">
             {isSigned ? (
               <div className="flex items-center gap-2 text-sm text-tertiary">
-                <Check className="size-4" />
+                <CheckIcon className="size-4" />
                 <span className="font-medium">Signed by all parties</span>
               </div>
             ) : isSigningPending ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Clock className="size-4 text-primary" />
+                  <ClockIcon className="size-4 text-primary" />
                   <span>
                     Uploaded to DocuSign — open DocuSign to add signers and send to {clientName || "your client"}
                   </span>
@@ -162,7 +162,7 @@ export function SigningOptions({
                         window.open(`${appBase}/documents/details/${envelopeId}`, "_blank");
                       }}
                     >
-                      <ExternalLink className="size-3.5" data-icon="inline-start" />
+                      <ArrowTopRightOnSquareIcon className="size-3.5" data-icon="inline-start" />
                       Open in DocuSign
                     </Button>
                   )}
@@ -172,7 +172,7 @@ export function SigningOptions({
                     onClick={handleMarkAsSigned}
                     disabled={markingDone}
                   >
-                    <Check className="size-3.5" data-icon="inline-start" />
+                    <CheckIcon className="size-3.5" data-icon="inline-start" />
                     {markingDone ? "Updating..." : "Mark as Signed"}
                   </Button>
                 </div>
@@ -185,9 +185,9 @@ export function SigningOptions({
                   disabled={uploading || !hasPdf}
                 >
                   {uploading ? (
-                    <Loader2 className="size-4 animate-spin" data-icon="inline-start" />
+                    <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
                   ) : (
-                    <Upload className="size-4" data-icon="inline-start" />
+                    <ArrowUpTrayIcon className="size-4" data-icon="inline-start" />
                   )}
                   {uploading ? "Uploading..." : "Upload to DocuSign"}
                 </Button>
@@ -234,7 +234,7 @@ export function SigningOptions({
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 rounded-lg border p-3 text-sm transition-colors hover:bg-muted"
               >
-                <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
+                <ArrowTopRightOnSquareIcon className="size-3.5 shrink-0 text-muted-foreground" />
                 <div>
                   <span className="font-medium">{link.name}</span>
                   <span className="ml-2 text-xs text-muted-foreground">

@@ -6,7 +6,7 @@ import { TimerWidget } from "@/components/time/timer-widget";
 import { TimeEntryForm } from "@/components/time/time-entry-form";
 import { WeeklyView } from "@/components/time/weekly-view";
 import { ProjectQuickCreate } from "@/components/projects/project-quick-create";
-import { Download, FolderKanban } from "lucide-react";
+import { ArrowDownTrayIcon, RectangleGroupIcon } from "@heroicons/react/24/outline";
 import type { Project, TimeEntry, Client, Profile } from "@/types";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
 
@@ -75,7 +75,7 @@ export default async function TimePage() {
             size="sm"
             render={<a href="/api/export?type=time" download />}
           >
-            <Download className="size-3.5" data-icon="inline-start" />
+            <ArrowDownTrayIcon className="size-3.5" data-icon="inline-start" />
             Export CSV
           </Button>
           <TimeEntryForm projects={projects} />
@@ -84,7 +84,7 @@ export default async function TimePage() {
 
       {projects.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-          <FolderKanban className="size-10 text-muted-foreground/40 mb-3" />
+          <RectangleGroupIcon className="size-10 text-muted-foreground/40 mb-3" />
           <p className="text-sm text-muted-foreground mb-4">
             Create a project to start tracking time.
           </p>

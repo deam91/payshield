@@ -22,7 +22,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@heroicons/react/24/outline";
 import type { Project } from "@/types";
 
 export function TimeEntryForm({ projects }: { projects: Project[] }) {
@@ -77,7 +77,7 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
       <DialogTrigger
         render={
           <Button variant="outline" size="sm">
-            <Plus className="size-3.5" data-icon="inline-start" />
+            <PlusIcon className="size-3.5" data-icon="inline-start" />
             Log Time
           </Button>
         }

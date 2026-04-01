@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DEMAND_LETTER_TEMPLATES } from "@/lib/demand-letters/templates";
-import { FileText, Download, Mail, Copy, Check } from "lucide-react";
+import { DocumentTextIcon, ArrowDownTrayIcon, EnvelopeIcon, DocumentDuplicateIcon, CheckIcon } from "@heroicons/react/24/outline";
 
 interface DemandLetterDialogProps {
   invoiceId: string;
@@ -96,7 +96,7 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
       <DialogTrigger
         render={
           <Button variant="outline" size="sm">
-            <FileText className="size-3.5" data-icon="inline-start" />
+            <DocumentTextIcon className="size-3.5" data-icon="inline-start" />
             Demand Letter
           </Button>
         }
@@ -126,7 +126,7 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
           <div className="space-y-4">
             {sent ? (
               <div className="flex items-center justify-center gap-2 py-8 text-tertiary">
-                <Check className="size-5" />
+                <CheckIcon className="size-5" />
                 <span className="font-medium">Demand letter sent</span>
               </div>
             ) : (
@@ -140,15 +140,15 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
                 />
                 <div className="flex flex-wrap gap-2">
                   <Button onClick={handleSendEmail} disabled={loading} className="bg-primary-container text-primary-foreground hover:bg-primary-container/90">
-                    <Mail className="size-3.5" data-icon="inline-start" />
+                    <EnvelopeIcon className="size-3.5" data-icon="inline-start" />
                     {loading ? "Sending..." : "Send via Email"}
                   </Button>
                   <Button variant="outline" onClick={handleDownloadPdf} disabled={loading}>
-                    <Download className="size-3.5" data-icon="inline-start" />
+                    <ArrowDownTrayIcon className="size-3.5" data-icon="inline-start" />
                     Download PDF
                   </Button>
                   <Button variant="outline" onClick={handleCopy} disabled={loading}>
-                    {copied ? <><Check className="size-3.5" data-icon="inline-start" />Copied</> : <><Copy className="size-3.5" data-icon="inline-start" />Copy Text</>}
+                    {copied ? <><CheckIcon className="size-3.5" data-icon="inline-start" />Copied</> : <><DocumentDuplicateIcon className="size-3.5" data-icon="inline-start" />Copy Text</>}
                   </Button>
                 </div>
               </>

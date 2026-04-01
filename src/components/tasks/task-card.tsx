@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Play, Calendar } from "lucide-react";
+import { PlayIcon, CalendarIcon } from "@heroicons/react/24/outline";
 import { formatDate } from "@/lib/utils";
 import type { Task } from "@/types";
 
@@ -68,7 +68,7 @@ export function TaskCard({
         {/* Due date */}
         {task.due_date && (
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Calendar className="size-3" />
+            <CalendarIcon className="size-3" />
             {formatDate(task.due_date)}
           </span>
         )}
@@ -88,7 +88,7 @@ export function TaskCard({
             onClick={() => onStartTimer(task.project_id)}
             title="Start timer for this task"
           >
-            <Play className="size-3" />
+            <PlayIcon className="size-3" />
           </Button>
         )}
       </CardContent>

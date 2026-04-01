@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ClientTable } from "@/components/clients/client-table";
 import { getClientPaymentScores } from "@/lib/payment-scores-server";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@heroicons/react/24/outline";
 import type { Client } from "@/types";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
 
@@ -31,7 +31,7 @@ export default async function ClientsPage() {
           href="/clients/new"
           className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-container/90 transition-colors"
         >
-          <Plus className="size-4" />
+          <PlusIcon className="size-4" />
           Add Client
         </Link>
       </div>

@@ -11,7 +11,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { Play, Square } from "lucide-react";
+import { PlayIcon, StopIcon } from "@heroicons/react/24/outline";
 import type { Project, TimeEntry } from "@/types";
 
 const TIMER_STORAGE_KEY = "payshield_running_timer";
@@ -162,7 +162,7 @@ export function TimerWidget({
             size="sm"
             onClick={handleStop}
           >
-            <Square className="size-3.5" data-icon="inline-start" />
+            <StopIcon className="size-3.5" data-icon="inline-start" />
             Stop
           </Button>
         </>
@@ -193,7 +193,7 @@ export function TimerWidget({
             onClick={handleStart}
             disabled={!selectedProjectId}
           >
-            <Play className="size-3.5" data-icon="inline-start" />
+            <PlayIcon className="size-3.5" data-icon="inline-start" />
             Start Timer
           </Button>
         </>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Zap } from "lucide-react";
+import { CheckIcon, BoltIcon } from "@heroicons/react/24/outline";
 
 const FREE_FEATURES = [
   "Up to 5 clients",
@@ -113,7 +113,7 @@ export default function UpgradePage() {
           <ul className="mt-6 space-y-3">
             {FREE_FEATURES.map((feature) => (
               <li key={feature} className="flex items-start gap-2 text-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 {feature}
               </li>
             ))}
@@ -142,13 +142,13 @@ export default function UpgradePage() {
             onClick={handleUpgrade}
             disabled={loading}
           >
-            <Zap className="size-4" data-icon="inline-start" />
+            <BoltIcon className="size-4" data-icon="inline-start" />
             {loading ? "Redirecting..." : "Upgrade to Pro"}
           </Button>
           <ul className="mt-6 space-y-3">
             {PRO_FEATURES.map((feature) => (
               <li key={feature} className="flex items-start gap-2 text-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
                 {feature}
               </li>
             ))}

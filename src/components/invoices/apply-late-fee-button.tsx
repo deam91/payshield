@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { calculateLateFee } from "@/lib/late-fees";
-import { AlertTriangle } from "lucide-react";
+import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
 interface ApplyLateFeeButtonProps {
   invoiceId: string;
@@ -64,7 +64,7 @@ export function ApplyLateFeeButton({
         onClick={handleApply}
         disabled={loading}
       >
-        <AlertTriangle className="size-3.5" data-icon="inline-start" />
+        <ExclamationTriangleIcon className="size-3.5" data-icon="inline-start" />
         {loading ? "Applying..." : `Apply Late Fee (${formatted})`}
       </Button>
     </div>

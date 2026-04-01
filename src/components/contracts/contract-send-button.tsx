@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Send, Loader2 } from "lucide-react";
+import { PaperAirplaneIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
 interface ContractSendButtonProps {
   contractId: string;
@@ -46,9 +46,9 @@ export function ContractSendButton({ contractId }: ContractSendButtonProps) {
         className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
       >
         {sending ? (
-          <Loader2 className="size-4 animate-spin" data-icon="inline-start" />
+          <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
         ) : (
-          <Send className="size-4" data-icon="inline-start" />
+          <PaperAirplaneIcon className="size-4" data-icon="inline-start" />
         )}
         {sending ? "Sending..." : "Send to Client"}
       </Button>

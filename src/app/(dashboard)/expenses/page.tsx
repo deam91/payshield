@@ -4,7 +4,7 @@ import { startOfMonth, endOfMonth } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { ExpenseTable } from "@/components/expenses/expense-table";
 import { CategoryChart } from "@/components/expenses/category-chart";
-import { Plus, Download } from "lucide-react";
+import { PlusIcon, ArrowDownTrayIcon } from "@heroicons/react/24/outline";
 import { formatCurrency } from "@/lib/utils";
 import type { Expense } from "@/types";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
@@ -47,14 +47,14 @@ export default async function ExpensesPage() {
             size="sm"
             render={<a href="/api/export?type=expenses" download />}
           >
-            <Download className="size-3.5" data-icon="inline-start" />
+            <ArrowDownTrayIcon className="size-3.5" data-icon="inline-start" />
             Export CSV
           </Button>
           <Button
             className="bg-primary-container hover:bg-primary-container/90"
             render={<Link href="/expenses/new" />}
           >
-            <Plus className="size-4" data-icon="inline-start" />
+            <PlusIcon className="size-4" data-icon="inline-start" />
             Log Expense
           </Button>
         </div>

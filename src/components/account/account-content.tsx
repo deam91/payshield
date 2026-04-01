@@ -4,15 +4,15 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  User,
-  Briefcase,
-  CreditCard,
+  UserIcon,
+  BriefcaseIcon,
+  CreditCardIcon,
   LinkIcon,
-  FileSignature,
-  Zap,
-  Check,
-  Settings,
-} from "lucide-react";
+  DocumentTextIcon,
+  BoltIcon,
+  CheckIcon,
+  Cog6ToothIcon,
+} from "@heroicons/react/24/outline";
 import type { Profile } from "@/types";
 
 interface AccountContentProps {
@@ -52,7 +52,7 @@ export function AccountContent({ profile, userEmail }: AccountContentProps) {
       {/* Personal Info */}
       <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <User className="size-4 text-primary" />
+          <UserIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Personal Info</h2>
         </div>
         <div className="divide-y divide-border">
@@ -65,7 +65,7 @@ export function AccountContent({ profile, userEmail }: AccountContentProps) {
       {/* Business Info */}
       <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Briefcase className="size-4 text-primary" />
+          <BriefcaseIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Business Info</h2>
         </div>
         <div className="divide-y divide-border">
@@ -79,7 +79,7 @@ export function AccountContent({ profile, userEmail }: AccountContentProps) {
       {/* Subscription */}
       <section className="rounded-xl border bg-card p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Zap className="size-4 text-primary" />
+          <BoltIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Subscription</h2>
         </div>
         <div className="flex items-center gap-3">
@@ -97,7 +97,7 @@ export function AccountContent({ profile, userEmail }: AccountContentProps) {
         {profile.subscription_tier === "free" && (
           <Link href="/upgrade">
             <Button className="mt-4 bg-primary-container text-primary-foreground hover:bg-primary-container/90">
-              <Zap className="size-4" data-icon="inline-start" />
+              <BoltIcon className="size-4" data-icon="inline-start" />
               Upgrade to Pro
             </Button>
           </Link>
@@ -113,12 +113,12 @@ export function AccountContent({ profile, userEmail }: AccountContentProps) {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileSignature className="size-4 text-muted-foreground" />
+              <DocumentTextIcon className="size-4 text-muted-foreground" />
               <span className="text-sm">E-Signature</span>
             </div>
             {profile.signing_provider ? (
               <div className="flex items-center gap-1.5">
-                <Check className="size-3.5 text-tertiary" />
+                <CheckIcon className="size-3.5 text-tertiary" />
                 <span className="text-xs font-medium text-tertiary">
                   {profile.signing_provider === "docusign"
                     ? "DocuSign"
@@ -138,7 +138,7 @@ export function AccountContent({ profile, userEmail }: AccountContentProps) {
       <div className="flex justify-center pb-4">
         <Link href="/settings">
           <Button variant="outline" className="gap-2">
-            <Settings className="size-4" />
+            <Cog6ToothIcon className="size-4" />
             Edit in Settings
           </Button>
         </Link>

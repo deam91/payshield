@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { ExternalLink } from "lucide-react";
+import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import type { Expense } from "@/types";
 
 const categoryLabels: Record<string, string> = {
@@ -72,7 +72,7 @@ export function ExpenseTable({ expenses }: { expenses: Expense[] }) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-primary hover:underline"
                 >
-                  View <ExternalLink className="size-3" />
+                  View <ArrowTopRightOnSquareIcon className="size-3" />
                 </a>
               ) : (
                 <span className="text-muted-foreground">--</span>

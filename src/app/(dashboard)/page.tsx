@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { OverdueList } from "@/components/dashboard/overdue-list";
 import { ActivityFeed } from "@/components/dashboard/activity-feed";
-import { Plus, Play, Receipt } from "lucide-react";
+import { PlusIcon, PlayIcon, ReceiptPercentIcon } from "@heroicons/react/24/outline";
 import type { Invoice, TimeEntry, ReminderStage } from "@/types";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
 
@@ -131,7 +131,7 @@ export default async function DashboardPage() {
             size="sm"
             render={<Link href="/time" />}
           >
-            <Play className="size-3.5" data-icon="inline-start" />
+            <PlayIcon className="size-3.5" data-icon="inline-start" />
             Start Timer
           </Button>
           <Button
@@ -139,7 +139,7 @@ export default async function DashboardPage() {
             size="sm"
             render={<Link href="/expenses/new" />}
           >
-            <Receipt className="size-3.5" data-icon="inline-start" />
+            <ReceiptPercentIcon className="size-3.5" data-icon="inline-start" />
             Log Expense
           </Button>
           <Button
@@ -147,7 +147,7 @@ export default async function DashboardPage() {
             size="sm"
             render={<Link href="/invoices/new" />}
           >
-            <Plus className="size-3.5" data-icon="inline-start" />
+            <PlusIcon className="size-3.5" data-icon="inline-start" />
             New Invoice
           </Button>
         </div>

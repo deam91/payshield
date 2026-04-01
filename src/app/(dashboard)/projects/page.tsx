@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ProjectCard } from "@/components/projects/project-card";
-import { Plus, FolderKanban } from "lucide-react";
+import { PlusIcon, RectangleGroupIcon } from "@heroicons/react/24/outline";
 import type { Project, Task, TimeEntry, Profile } from "@/types";
 import { canCreateProject } from "@/lib/tier-limits";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
@@ -86,7 +86,7 @@ export default async function ProjectsPage({
             href="/projects/new"
             className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-container/90 transition-colors"
           >
-            <Plus className="size-4" />
+            <PlusIcon className="size-4" />
             New Project
           </Link>
         ) : (
@@ -118,7 +118,7 @@ export default async function ProjectsPage({
 
       {projects.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-          <FolderKanban className="size-10 text-muted-foreground/40 mb-3" />
+          <RectangleGroupIcon className="size-10 text-muted-foreground/40 mb-3" />
           <p className="text-sm text-muted-foreground mb-4">
             {statusFilter === "active"
               ? "No active projects. Create your first project to start tracking time and tasks."
@@ -129,7 +129,7 @@ export default async function ProjectsPage({
               href="/projects/new"
               className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-container/90 transition-colors"
             >
-              <Plus className="size-4" />
+              <PlusIcon className="size-4" />
               Create Project
             </Link>
           )}

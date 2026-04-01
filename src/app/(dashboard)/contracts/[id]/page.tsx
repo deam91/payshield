@@ -15,7 +15,7 @@ import { formatDate } from "@/lib/utils";
 import type { Contract, Profile } from "@/types";
 import { ContractSendButton } from "@/components/contracts/contract-send-button";
 import { ContractDownloadButton } from "@/components/contracts/contract-download-button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
 
 export default async function ContractDetailPage({
@@ -61,7 +61,7 @@ export default async function ContractDetailPage({
         <div>
           <div className="flex items-center gap-3">
             <Link href="/contracts" className="inline-flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
-              <ArrowLeft className="size-4" />
+              <ArrowLeftIcon className="size-4" />
             </Link>
             <h1 className="text-2xl font-bold tracking-tight">
               {typed.title}

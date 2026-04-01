@@ -15,7 +15,7 @@ import {
 import { TaskBoard } from "./task-board";
 import { TaskGroupedList } from "./task-grouped-list";
 import { TaskSheet } from "./task-sheet";
-import { Plus, FolderKanban } from "lucide-react";
+import { PlusIcon, RectangleGroupIcon } from "@heroicons/react/24/outline";
 import type { Project, Task } from "@/types";
 
 interface TasksPageClientProps {
@@ -96,7 +96,7 @@ export function TasksPageClient({ tasks, projects }: TasksPageClientProps) {
           </p>
         </div>
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-          <FolderKanban className="size-10 text-muted-foreground/40 mb-3" />
+          <RectangleGroupIcon className="size-10 text-muted-foreground/40 mb-3" />
           <p className="text-sm text-muted-foreground mb-4">
             Create a project first to start adding tasks.
           </p>
@@ -145,7 +145,7 @@ export function TasksPageClient({ tasks, projects }: TasksPageClientProps) {
           className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
           disabled={adding || !newTitle.trim()}
         >
-          <Plus className="size-3.5" data-icon="inline-start" />
+          <PlusIcon className="size-3.5" data-icon="inline-start" />
           Add
         </Button>
       </form>

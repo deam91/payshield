@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Play } from "lucide-react";
+import { PlayIcon } from "@heroicons/react/24/outline";
 import type { Task, Project } from "@/types";
 
 interface TaskDetailClientProps {
@@ -150,7 +150,7 @@ export function TaskDetailClient({ task, projects }: TaskDetailClientProps) {
       </div>
 
       <Button variant="outline" size="sm" onClick={handleStartTimer}>
-        <Play className="size-3.5" data-icon="inline-start" />
+        <PlayIcon className="size-3.5" data-icon="inline-start" />
         Start Timer
       </Button>
     </div>

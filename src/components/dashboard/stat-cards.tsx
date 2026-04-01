@@ -1,11 +1,11 @@
 import { formatCurrency } from "@/lib/utils";
 import {
-  DollarSign,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  TrendingUp,
-} from "lucide-react";
+  CurrencyDollarIcon,
+  ExclamationTriangleIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  ArrowTrendingUpIcon,
+} from "@heroicons/react/24/outline";
 
 interface StatCardsProps {
   outstanding: number;
@@ -22,7 +22,7 @@ const stats = [
   {
     key: "outstanding" as const,
     label: "Outstanding",
-    icon: DollarSign,
+    icon: CurrencyDollarIcon,
     accent: "border-primary",
     valueColor: "text-primary",
     showPing: false,
@@ -30,7 +30,7 @@ const stats = [
   {
     key: "overdue" as const,
     label: "Overdue",
-    icon: AlertTriangle,
+    icon: ExclamationTriangleIcon,
     accent: "border-destructive",
     valueColor: "text-destructive",
     showPing: true,
@@ -38,7 +38,7 @@ const stats = [
   {
     key: "paidThisMonth" as const,
     label: "Paid This Month",
-    icon: CheckCircle,
+    icon: CheckCircleIcon,
     accent: "border-tertiary",
     valueColor: "text-tertiary",
     showPing: false,
@@ -46,7 +46,7 @@ const stats = [
   {
     key: "hoursThisWeek" as const,
     label: "Hours This Week",
-    icon: Clock,
+    icon: ClockIcon,
     accent: "border-outline",
     valueColor: "text-foreground",
     showPing: false,
@@ -76,7 +76,7 @@ export function StatCards({
       case "outstanding":
         return (
           <span className="flex items-center gap-1">
-            <TrendingUp className="size-3" /> 12% from last month
+            <ArrowTrendingUpIcon className="size-3" /> 12% from last month
           </span>
         );
       case "overdue":

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { TaskDetailClient } from "@/components/tasks/task-detail-client";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Clock, CheckSquare, ExternalLink } from "lucide-react";
+import { ClockIcon, ClipboardDocumentCheckIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
 import type { Task, Project, TimeEntry } from "@/types";
 
 const statusStyles: Record<string, string> = {
@@ -135,7 +135,7 @@ export default async function TaskDetailPage({
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Time Logged
             </p>
-            <Clock className="size-4 text-primary" />
+            <ClockIcon className="size-4 text-primary" />
           </div>
           <p className="text-2xl font-bold tracking-tight text-primary">
             {totalMinutes > 0 ? formatDuration(totalMinutes) : "0m"}
@@ -147,7 +147,7 @@ export default async function TaskDetailPage({
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Status
             </p>
-            <CheckSquare className="size-4 text-tertiary" />
+            <ClipboardDocumentCheckIcon className="size-4 text-tertiary" />
           </div>
           <p className="text-2xl font-bold tracking-tight text-tertiary capitalize">
             {task.status.replace("_", " ")}
@@ -168,7 +168,7 @@ export default async function TaskDetailPage({
             href="/time"
             className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
           >
-            View All <ExternalLink className="size-3" />
+            View All <ArrowTopRightOnSquareIcon className="size-3" />
           </Link>
         </div>
         {timeEntries.length === 0 ? (

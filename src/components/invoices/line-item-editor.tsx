@@ -12,7 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatCurrency } from "@/lib/utils";
-import { Plus, Trash2 } from "lucide-react";
+import { PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import type { LineItem } from "@/types";
 
 interface LineItemEditorProps {
@@ -107,7 +107,7 @@ export function LineItemEditor({ items, onChange }: LineItemEditorProps) {
                       onClick={() => removeRow(index)}
                       aria-label="Remove line item"
                     >
-                      <Trash2 className="size-3.5 text-muted-foreground" />
+                      <TrashIcon className="size-3.5 text-muted-foreground" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -129,7 +129,7 @@ export function LineItemEditor({ items, onChange }: LineItemEditorProps) {
       </div>
 
       <Button type="button" variant="outline" size="sm" onClick={addRow}>
-        <Plus className="size-3.5" data-icon="inline-start" />
+        <PlusIcon className="size-3.5" data-icon="inline-start" />
         Add Line Item
       </Button>
     </div>

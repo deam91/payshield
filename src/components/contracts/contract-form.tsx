@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
 import type { Client } from "@/types";
-import { ArrowLeft, ArrowRight, Eye, Loader2 } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, EyeIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
 const variableLabels: Record<string, string> = {
   client_name: "Client Name",
@@ -235,7 +235,7 @@ export function ContractForm({ clients }: ContractFormProps) {
                 className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
               >
                 Continue
-                <ArrowRight className="size-4" data-icon="inline-end" />
+                <ArrowRightIcon className="size-4" data-icon="inline-end" />
               </Button>
             </div>
           </CardContent>
@@ -290,14 +290,14 @@ export function ContractForm({ clients }: ContractFormProps) {
 
               <div className="flex items-center gap-2 pt-2">
                 <Button variant="outline" onClick={() => setStep(1)}>
-                  <ArrowLeft className="size-4" data-icon="inline-start" />
+                  <ArrowLeftIcon className="size-4" data-icon="inline-start" />
                   Back
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => setShowPreview(!showPreview)}
                 >
-                  <Eye className="size-4" data-icon="inline-start" />
+                  <EyeIcon className="size-4" data-icon="inline-start" />
                   {showPreview ? "Hide Preview" : "Preview"}
                 </Button>
                 <div className="flex-1" />
@@ -307,7 +307,7 @@ export function ContractForm({ clients }: ContractFormProps) {
                   className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
                 >
                   {isPending && (
-                    <Loader2
+                    <ArrowPathIcon
                       className="size-4 animate-spin"
                       data-icon="inline-start"
                     />

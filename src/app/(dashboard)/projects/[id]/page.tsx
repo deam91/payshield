@@ -8,13 +8,13 @@ import { ProjectStatusActions } from "@/components/projects/project-status-actio
 import { TaskList } from "@/components/tasks/task-list";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import {
-  Clock,
-  CalendarDays,
-  CheckSquare,
-  DollarSign,
-  Pen,
-  ExternalLink,
-} from "lucide-react";
+  ClockIcon,
+  CalendarDaysIcon,
+  ClipboardDocumentCheckIcon,
+  CurrencyDollarIcon,
+  PencilIcon,
+  ArrowTopRightOnSquareIcon,
+} from "@heroicons/react/24/outline";
 import type { Project, Task, TimeEntry, Expense } from "@/types";
 
 const statusStyles: Record<string, string> = {
@@ -159,7 +159,7 @@ export default async function ProjectHubPage({
             size="sm"
             render={<Link href={`/projects/${id}/edit`} />}
           >
-            <Pen className="size-3.5" data-icon="inline-start" />
+            <PencilIcon className="size-3.5" data-icon="inline-start" />
             Edit
           </Button>
           <ProjectStatusActions project={project} />
@@ -173,7 +173,7 @@ export default async function ProjectHubPage({
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Total Hours
             </p>
-            <Clock className="size-5 text-primary" />
+            <ClockIcon className="size-5 text-primary" />
           </div>
           <p className="text-3xl font-bold tracking-tight text-primary">
             {totalHours.toFixed(1)}h
@@ -185,7 +185,7 @@ export default async function ProjectHubPage({
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Hours This Week
             </p>
-            <CalendarDays className="size-5 text-outline" />
+            <CalendarDaysIcon className="size-5 text-outline" />
           </div>
           <p className="text-3xl font-bold tracking-tight text-foreground">
             {hoursThisWeek.toFixed(1)}h
@@ -197,7 +197,7 @@ export default async function ProjectHubPage({
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Tasks Done
             </p>
-            <CheckSquare className="size-5 text-tertiary" />
+            <ClipboardDocumentCheckIcon className="size-5 text-tertiary" />
           </div>
           <p className="text-3xl font-bold tracking-tight text-tertiary">
             {tasksDone}/{tasksTotal}
@@ -209,7 +209,7 @@ export default async function ProjectHubPage({
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               {project.rate_type === "hourly" ? "Revenue" : "Budget Used"}
             </p>
-            <DollarSign className="size-5 text-primary-container" />
+            <CurrencyDollarIcon className="size-5 text-primary-container" />
           </div>
           <p className="text-3xl font-bold tracking-tight text-primary-container">
             {revenue != null
@@ -240,7 +240,7 @@ export default async function ProjectHubPage({
             href="/time"
             className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
           >
-            View All <ExternalLink className="size-3" />
+            View All <ArrowTopRightOnSquareIcon className="size-3" />
           </Link>
         </div>
         {recentTimeEntries.length === 0 ? (
@@ -304,7 +304,7 @@ export default async function ProjectHubPage({
             href="/expenses"
             className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
           >
-            View All <ExternalLink className="size-3" />
+            View All <ArrowTopRightOnSquareIcon className="size-3" />
           </Link>
         </div>
         {expenses.length === 0 ? (

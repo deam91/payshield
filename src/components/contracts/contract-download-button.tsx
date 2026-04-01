@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Download, Loader2 } from "lucide-react";
+import { ArrowDownTrayIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
 interface ContractDownloadButtonProps {
   contractId: string;
@@ -48,9 +48,9 @@ export function ContractDownloadButton({
   return (
     <Button variant="outline" onClick={handleClick} disabled={generating}>
       {generating ? (
-        <Loader2 className="size-4 animate-spin" data-icon="inline-start" />
+        <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
       ) : (
-        <Download className="size-4" data-icon="inline-start" />
+        <ArrowDownTrayIcon className="size-4" data-icon="inline-start" />
       )}
       {generating ? "Generating..." : "PDF"}
     </Button>

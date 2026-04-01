@@ -8,7 +8,7 @@ import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 import { InvoiceDownloadButton } from "@/components/invoices/invoice-download-button";
 import { EscalationActions } from "@/components/invoices/escalation-actions";
 import { DemandLetterDialog } from "@/components/invoices/demand-letter-dialog";
-import { ArrowLeft, Eye } from "lucide-react";
+import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button";
 import type { Invoice, Profile, ReminderStageRecord } from "@/types";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
@@ -74,7 +74,7 @@ export default async function InvoiceDetailPage({
         <div>
           <nav className="flex items-center gap-2 text-muted-foreground mb-3">
             <Link href="/invoices" className="hover:text-primary transition-colors flex items-center gap-1">
-              <ArrowLeft className="size-4" />
+              <ArrowLeftIcon className="size-4" />
               <span className="text-sm font-medium">Invoices</span>
             </Link>
           </nav>
@@ -319,7 +319,7 @@ export default async function InvoiceDetailPage({
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                    <Eye className="size-3" />
+                    <EyeIcon className="size-3" />
                     {invoice.last_viewed_at
                       ? `Most recent: ${getRelativeTime(invoice.last_viewed_at)}`
                       : formatDate(invoice.first_viewed_at)}

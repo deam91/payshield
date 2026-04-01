@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import type { Task } from "@/types";
 
 const priorityDots: Record<string, string> = {
@@ -44,9 +44,9 @@ export function TaskGroupedList({ tasks, onTaskClick }: TaskGroupedListProps) {
               className="flex items-center gap-2 w-full py-2 border-b border-white/5 mb-2 hover:bg-white/5 rounded-md px-2 transition-colors"
             >
               {isCollapsed ? (
-                <ChevronRight className="size-3.5 text-muted-foreground" />
+                <ChevronRightIcon className="size-3.5 text-muted-foreground" />
               ) : (
-                <ChevronDown className="size-3.5 text-muted-foreground" />
+                <ChevronDownIcon className="size-3.5 text-muted-foreground" />
               )}
               <span
                 className={`size-2 rounded-full ${group.dotColor}`}

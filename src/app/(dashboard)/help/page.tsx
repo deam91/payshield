@@ -4,7 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { HelpCircle } from "lucide-react";
+import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 
 const sections = [
   {
@@ -116,7 +116,7 @@ export default function HelpPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <div className="flex items-center gap-3">
-        <HelpCircle className="size-6 text-primary" />
+        <QuestionMarkCircleIcon className="size-6 text-primary" />
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Help Center</h1>
           <p className="text-sm text-muted-foreground">

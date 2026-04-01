@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Send, CheckCircle } from "lucide-react";
+import { PaperAirplaneIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
 import type { Invoice } from "@/types";
 
 interface InvoiceActionsProps {
@@ -70,7 +70,7 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
             onClick={handleSend}
             disabled={sendLoading}
           >
-            <Send className="size-4" data-icon="inline-start" />
+            <PaperAirplaneIcon className="size-4" data-icon="inline-start" />
             {sendLoading ? "Sending..." : "Send Invoice"}
           </Button>
         )}
@@ -80,7 +80,7 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
             onClick={handleMarkPaid}
             disabled={paidLoading}
           >
-            <CheckCircle className="size-4" data-icon="inline-start" />
+            <CheckCircleIcon className="size-4" data-icon="inline-start" />
             {paidLoading ? "Updating..." : "Mark Paid"}
           </Button>
         )}

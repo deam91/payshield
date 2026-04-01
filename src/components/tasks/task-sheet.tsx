@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Play, Trash2 } from "lucide-react";
+import { PlayIcon, TrashIcon } from "@heroicons/react/24/outline";
 import type { Task, Project } from "@/types";
 
 interface TaskSheetProps {
@@ -217,7 +217,7 @@ export function TaskSheet({
               size="sm"
               onClick={handleStartTimer}
             >
-              <Play className="size-3.5" data-icon="inline-start" />
+              <PlayIcon className="size-3.5" data-icon="inline-start" />
               Start Timer
             </Button>
             <div className="flex-1" />
@@ -227,7 +227,7 @@ export function TaskSheet({
               onClick={handleDelete}
               disabled={deleting}
             >
-              <Trash2 className="size-3.5" data-icon="inline-start" />
+              <TrashIcon className="size-3.5" data-icon="inline-start" />
               {deleting ? "Deleting..." : "Delete"}
             </Button>
           </div>

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table";
 import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Plus, Download } from "lucide-react";
+import { PlusIcon, ArrowDownTrayIcon } from "@heroicons/react/24/outline";
 import type { Invoice } from "@/types";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
 
@@ -41,14 +41,14 @@ export default async function InvoicesPage() {
             size="sm"
             render={<a href="/api/export?type=invoices" download />}
           >
-            <Download className="size-3.5" data-icon="inline-start" />
+            <ArrowDownTrayIcon className="size-3.5" data-icon="inline-start" />
             Export CSV
           </Button>
           <Button
             className="bg-primary-container hover:bg-primary-container/90"
             render={<Link href="/invoices/new" />}
           >
-            <Plus className="size-4" data-icon="inline-start" />
+            <PlusIcon className="size-4" data-icon="inline-start" />
             New Invoice
           </Button>
         </div>

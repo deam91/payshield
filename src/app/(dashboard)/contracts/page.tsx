@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table";
 import { ContractStatusBadge } from "@/components/contracts/contract-status-badge";
 import { formatDate } from "@/lib/utils";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@heroicons/react/24/outline";
 import type { Contract } from "@/types";
 import { RealtimeRefresher } from "@/components/realtime-refresher";
 
@@ -40,7 +40,7 @@ export default async function ContractsPage() {
           className="bg-primary-container hover:bg-primary-container/90"
           render={<Link href="/contracts/new" />}
         >
-          <Plus className="size-4" data-icon="inline-start" />
+          <PlusIcon className="size-4" data-icon="inline-start" />
           New Contract
         </Button>
       </div>

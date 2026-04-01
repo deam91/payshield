@@ -2,14 +2,14 @@
 
 import { cn } from "@/lib/utils";
 import { contractTemplates } from "@/lib/contracts/templates";
-import { FileText, Briefcase, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { DocumentTextIcon, BriefcaseIcon, ArrowPathIcon, ShieldCheckIcon, UserGroupIcon } from "@heroicons/react/24/outline";
 
 const templateIcons: Record<string, React.ElementType> = {
-  "freelance-service": FileText,
-  "project-based": Briefcase,
-  retainer: RefreshCw,
-  nda: ShieldCheck,
-  subcontractor: Users,
+  "freelance-service": DocumentTextIcon,
+  "project-based": BriefcaseIcon,
+  retainer: ArrowPathIcon,
+  nda: ShieldCheckIcon,
+  subcontractor: UserGroupIcon,
 };
 
 interface TemplateSelectorProps {
@@ -21,7 +21,7 @@ export function TemplateSelector({ selected, onChange }: TemplateSelectorProps) 
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {contractTemplates.map((template) => {
-        const Icon = templateIcons[template.id] ?? FileText;
+        const Icon = templateIcons[template.id] ?? DocumentTextIcon;
         const isSelected = selected === template.id;
 
         return (

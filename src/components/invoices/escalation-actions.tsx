@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, FileText, SkipForward } from "lucide-react";
+import { ExclamationTriangleIcon, DocumentTextIcon, ForwardIcon } from "@heroicons/react/24/outline";
 import type { Invoice, ReminderStageRecord } from "@/types";
 
 interface EscalationActionsProps {
@@ -36,8 +36,8 @@ export function EscalationActions({ invoice, reminders, isPro }: EscalationActio
   }
 
   const availableSkips = [
-    { stage: 4, label: "Late Fee Warning", icon: AlertTriangle },
-    { stage: 5, label: "Demand Letter", icon: FileText },
+    { stage: 4, label: "Late Fee Warning", icon: ExclamationTriangleIcon },
+    { stage: 5, label: "Demand Letter", icon: DocumentTextIcon },
   ].filter((s) => s.stage > highestSent && isPro);
 
   if (availableSkips.length === 0) return null;
@@ -46,7 +46,7 @@ export function EscalationActions({ invoice, reminders, isPro }: EscalationActio
     <div className="flex flex-wrap gap-2">
       {availableSkips.map(({ stage, label }) => (
         <Button key={stage} variant="outline" size="sm" onClick={() => handleSkipTo(stage)} disabled={loading !== null}>
-          <SkipForward className="size-3.5" data-icon="inline-start" />
+          <ForwardIcon className="size-3.5" data-icon="inline-start" />
           {loading === stage ? "Sending..." : `Skip to ${label}`}
         </Button>
       ))}

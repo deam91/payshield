@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import type { ContractStatus } from "@/types";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRightIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
 const statusFlow: Record<ContractStatus, ContractStatus | null> = {
   draft: "sent",
@@ -80,9 +80,9 @@ export function ContractStatusActions({
         className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
       >
         {isPending ? (
-          <Loader2 className="size-4 animate-spin" data-icon="inline-start" />
+          <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
         ) : (
-          <ArrowRight className="size-4" data-icon="inline-start" />
+          <ArrowRightIcon className="size-4" data-icon="inline-start" />
         )}
         {statusActionLabels[currentStatus]}
       </Button>
