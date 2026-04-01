@@ -13,7 +13,7 @@ export function createMockSupabaseQuery(response: { data: unknown; error: unknow
   }
   builder.then = (onfulfilled: (value: unknown) => unknown) =>
     Promise.resolve(response).then(onfulfilled);
-  (builder as Record<string, unknown>)[Symbol.toStringTag] = "SupabaseQueryBuilder";
+  (builder as any)[Symbol.toStringTag] = "SupabaseQueryBuilder";
   return builder;
 }
 

@@ -14,6 +14,7 @@ interface McpContent {
 }
 
 interface McpToolResult {
+  [key: string]: unknown;
   content: McpContent[];
   isError?: boolean;
 }
