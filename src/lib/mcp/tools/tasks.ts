@@ -176,7 +176,7 @@ export async function handleTasksStartTimer(
 
 export function registerTaskTools(server: McpServer) {
   server.registerTool("tasks_list", {
-    description: "List tasks with filters (project, status, priority)",
+    description: "List tasks with filters (project_id, status, priority). Use projects_list first to find the project_id if you only know the client or project name.",
     inputSchema: tasksListSchema,
   }, async (params) => {
     const { supabase } = getRequestContext();
@@ -193,7 +193,7 @@ export function registerTaskTools(server: McpServer) {
 
   server.registerTool("tasks_create", {
     description:
-      "Create a task (title, project, priority, due date, estimated hours)",
+      "Create a task. Requires project_id (NOT client_id — tasks belong to projects, not clients directly). Also accepts: title (required), description, status (todo|in_progress|done, default: todo), priority (low|medium|high, default: medium), due_date, estimated_hours.",
     inputSchema: tasksCreateSchema,
   }, async (params) => {
     const { supabase, profile } = getRequestContext();

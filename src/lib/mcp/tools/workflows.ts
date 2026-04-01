@@ -26,7 +26,10 @@ const profitabilitySchema = z.object({
 const newProjectSetupSchema = z.object({
   project_name: z.string(),
   client_id: z.string(),
+  description: z.string().optional(),
+  rate_type: z.enum(["hourly", "fixed"]).optional().default("hourly"),
   hourly_rate: z.number().optional(),
+  budget: z.number().optional(),
   contract_template: z.string().optional().describe(
     "Optional: service_agreement, project_based, retainer, nda, subcontractor",
   ),
@@ -284,14 +287,18 @@ export async function handleNewProjectSetup(
   profile: Profile,
   params: z.infer<typeof newProjectSetupSchema>,
 ) {
+  const isHourly = (params.rate_type ?? "hourly") === "hourly";
+
   const { data: project, error: projectError } = await supabase
     .from("projects")
     .insert({
       user_id: profile.id,
       name: params.project_name,
       client_id: params.client_id,
-      hourly_rate: params.hourly_rate ?? null,
-      rate_type: "hourly",
+      description: params.description ?? null,
+      rate_type: params.rate_type ?? "hourly",
+      hourly_rate: isHourly ? (params.hourly_rate ?? null) : null,
+      budget: isHourly ? null : (params.budget ?? null),
       status: "active",
     })
     .select()

@@ -3,7 +3,9 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getRequestContext } from "../context";
 import { toolError, toolResult } from "../errors";
-import type { Profile } from "@/types";
+import { fillTemplate } from "@/lib/demand-letters/templates";
+import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
+import type { Invoice, Profile, Client } from "@/types";
 
 // --- Schemas ---
 
@@ -55,14 +57,39 @@ export async function handleDemandLettersCreate(
 
   if (!invoice) return toolError("not_found", "Invoice not found");
 
+  const inv = invoice as Invoice & { client: Client | undefined };
+  const client = inv.client;
+  const overdue = daysOverdue(inv.due_date);
+
+  const variables = {
+    client_name: client?.name ?? "Client",
+    client_company: client?.company ?? "",
+    amount: formatCurrency(inv.amount - (inv.late_fee_amount ?? 0), inv.currency),
+    currency: inv.currency,
+    invoice_number: inv.invoice_number,
+    due_date: formatDate(inv.due_date),
+    days_overdue: String(overdue),
+    freelancer_name: profile.display_name ?? "Freelancer",
+    freelancer_business: profile.business_name ?? "",
+    service_description:
+      inv.line_items.map((li) => li.description).filter(Boolean).join(", ") ||
+      "Professional services",
+    late_fee_amount: inv.late_fee_amount
+      ? formatCurrency(inv.late_fee_amount, inv.currency)
+      : "",
+    total_with_fees: formatCurrency(inv.amount, inv.currency),
+    date: formatDate(new Date().toISOString()),
+  };
+
+  const contentHtml = fillTemplate(params.template ?? "standard", variables);
+
   const { data, error } = await supabase
     .from("demand_letters")
     .insert({
       user_id: profile.id,
       invoice_id: params.invoice_id,
       template_used: params.template ?? "standard",
-      content_html:
-        `<p>Demand letter for invoice ${invoice.invoice_number} — template: ${params.template}</p>`,
+      content_html: contentHtml,
     })
     .select()
     .single();

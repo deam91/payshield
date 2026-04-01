@@ -27,7 +27,9 @@ const projectsCreateSchema = z.object({
 const projectsUpdateSchema = z.object({
   id: z.string(),
   name: z.string().optional(),
+  client_id: z.string().optional(),
   description: z.string().optional(),
+  rate_type: z.enum(["hourly", "fixed"]).optional(),
   hourly_rate: z.number().optional(),
   budget: z.number().optional(),
   status: z.enum(["active", "completed", "archived"]).optional(),
@@ -108,6 +110,8 @@ export async function handleProjectsCreate(
     return tierLimitError("active projects", limit, count ?? 0);
   }
 
+  const isHourly = (params.rate_type ?? "hourly") === "hourly";
+
   const { data, error } = await supabase
     .from("projects")
     .insert({
@@ -115,9 +119,9 @@ export async function handleProjectsCreate(
       name: params.name,
       client_id: params.client_id ?? null,
       description: params.description ?? null,
-      hourly_rate: params.hourly_rate ?? null,
       rate_type: params.rate_type ?? "hourly",
-      budget: params.budget ?? null,
+      hourly_rate: isHourly ? (params.hourly_rate ?? null) : null,
+      budget: isHourly ? null : (params.budget ?? null),
       status: "active",
     })
     .select()
@@ -132,6 +136,13 @@ export async function handleProjectsUpdate(
   params: z.infer<typeof projectsUpdateSchema>,
 ) {
   const { id, ...updates } = params;
+
+  if (updates.rate_type) {
+    const isHourly = updates.rate_type === "hourly";
+    (updates as Record<string, unknown>).hourly_rate = isHourly ? (updates.hourly_rate ?? null) : null;
+    (updates as Record<string, unknown>).budget = isHourly ? null : (updates.budget ?? null);
+  }
+
   const { data, error } = await supabase
     .from("projects")
     .update(updates)
@@ -194,7 +205,7 @@ export function registerProjectTools(server: McpServer) {
   });
 
   server.registerTool("projects_create", {
-    description: "Create a project (name, client, hourly rate)",
+    description: "Create a project. rate_type: 'hourly' (provide hourly_rate, budget is ignored/null) or 'fixed' (provide budget, hourly_rate is ignored/null). Also accepts: name (required), client_id, description.",
     inputSchema: projectsCreateSchema,
   }, async (params) => {
     const { supabase, profile } = getRequestContext();

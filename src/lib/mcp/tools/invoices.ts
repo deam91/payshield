@@ -111,13 +111,11 @@ export async function handleInvoicesCreate(
     return tierLimitError("invoices per month", limit, count ?? 0);
   }
 
-  const subtotal = params.line_items.reduce(
-    (sum, item) => sum + item.amount,
-    0,
-  );
-  const taxAmount = Math.round(subtotal * (params.tax_rate ?? 0) / 100 * 100) /
-    100;
-  const amount = subtotal + taxAmount - (params.discount_amount ?? 0);
+  const subtotal = params.line_items.reduce((sum, item) => sum + item.amount, 0);
+  // Mirror frontend logic: discount applied first, then tax on the discounted amount
+  const taxable = Math.max(0, subtotal - (params.discount_amount ?? 0));
+  const taxAmount = Math.round(taxable * (params.tax_rate ?? 0) / 100 * 100) / 100;
+  const amount = taxable + taxAmount;
 
   const { data: lastInvoice } = await supabase
     .from("invoices")
@@ -169,14 +167,13 @@ export async function handleInvoicesUpdate(
   }
 
   if (updates.line_items) {
-    const subtotal = updates.line_items.reduce(
-      (sum, item) => sum + item.amount,
-      0,
-    );
+    const subtotal = updates.line_items.reduce((sum, item) => sum + item.amount, 0);
+    const discount = (updates as Record<string, unknown>).discount_amount as number ?? 0;
     const taxRate = updates.tax_rate ?? 0;
-    const taxAmount = Math.round(subtotal * taxRate / 100 * 100) / 100;
-    (updates as Record<string, unknown>).amount = subtotal + taxAmount -
-      ((updates as Record<string, unknown>).discount_amount as number ?? 0);
+    // Mirror frontend logic: discount applied first, then tax on the discounted amount
+    const taxable = Math.max(0, subtotal - discount);
+    const taxAmount = Math.round(taxable * taxRate / 100 * 100) / 100;
+    (updates as Record<string, unknown>).amount = taxable + taxAmount;
     (updates as Record<string, unknown>).tax_amount = taxAmount;
   }
 
