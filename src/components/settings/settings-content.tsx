@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createClient } from "@/lib/supabase/client";
+import { queryKeys } from "@/lib/query";
+import { fetchCurrentProfile } from "@/lib/supabase/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,37 +18,52 @@ import {
   ReceiptPercentIcon,
 } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
-import type { Profile } from "@/types";
 
 interface SettingsContentProps {
-  profile: Profile;
+  userId: string;
 }
 
-export function SettingsContent({ profile }: SettingsContentProps) {
+export function SettingsContent({ userId }: SettingsContentProps) {
+  const supabase = createClient();
   const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const { data: profile } = useQuery({
+    queryKey: queryKeys.profiles.current(),
+    queryFn: () => fetchCurrentProfile(supabase, userId),
+  });
+
   const [saving, setSaving] = useState(false);
-  const [displayName, setDisplayName] = useState(profile.display_name ?? "");
-  const [businessName, setBusinessName] = useState(
-    profile.business_name ?? ""
-  );
-  const [addressLine1, setAddressLine1] = useState(
-    profile.address_line1 ?? ""
-  );
-  const [addressLine2, setAddressLine2] = useState(
-    profile.address_line2 ?? ""
-  );
-  const [country, setCountry] = useState(profile.country ?? "");
-  const [phone, setPhone] = useState(profile.phone ?? "");
-  const [taxId, setTaxId] = useState(profile.tax_id ?? "");
-  const [lateFeeType, setLateFeeType] = useState<"flat" | "percentage">(profile.late_fee_type ?? "percentage");
-  const [lateFeeValue, setLateFeeValue] = useState(String(profile.late_fee_value ?? 5));
-  const [lateFeeGraceDays, setLateFeeGraceDays] = useState(String(profile.late_fee_grace_days ?? 7));
+  const [displayName, setDisplayName] = useState<string | undefined>();
+  const [businessName, setBusinessName] = useState<string | undefined>();
+  const [addressLine1, setAddressLine1] = useState<string | undefined>();
+  const [addressLine2, setAddressLine2] = useState<string | undefined>();
+  const [country, setCountry] = useState<string | undefined>();
+  const [phone, setPhone] = useState<string | undefined>();
+  const [taxId, setTaxId] = useState<string | undefined>();
+  const [lateFeeType, setLateFeeType] = useState<"flat" | "percentage" | undefined>();
+  const [lateFeeValue, setLateFeeValue] = useState<string | undefined>();
+  const [lateFeeGraceDays, setLateFeeGraceDays] = useState<string | undefined>();
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  if (!profile) return null;
+
+  // Use local state if set, otherwise fall back to profile values
+  const currentDisplayName = displayName ?? profile.display_name ?? "";
+  const currentBusinessName = businessName ?? profile.business_name ?? "";
+  const currentAddressLine1 = addressLine1 ?? profile.address_line1 ?? "";
+  const currentAddressLine2 = addressLine2 ?? profile.address_line2 ?? "";
+  const currentCountry = country ?? profile.country ?? "";
+  const currentPhone = phone ?? profile.phone ?? "";
+  const currentTaxId = taxId ?? profile.tax_id ?? "";
+  const currentLateFeeType = lateFeeType ?? profile.late_fee_type ?? "percentage";
+  const currentLateFeeValue = lateFeeValue ?? String(profile.late_fee_value ?? 5);
+  const currentLateFeeGraceDays = lateFeeGraceDays ?? String(profile.late_fee_grace_days ?? 7);
 
   function validateLateFeeFields(): boolean {
     const newErrors: Record<string, string> = {};
-    const graceDays = Number(lateFeeGraceDays);
-    const feeValue = Number(lateFeeValue);
+    const graceDays = Number(currentLateFeeGraceDays);
+    const feeValue = Number(currentLateFeeValue);
 
     if (!Number.isInteger(graceDays) || graceDays < 1 || graceDays > 90) {
       newErrors.lateFeeGraceDays = "Grace days must be a whole number between 1 and 90";
@@ -52,7 +71,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
     if (isNaN(feeValue) || feeValue < 0) {
       newErrors.lateFeeValue = "Fee value must be non-negative";
     }
-    if (lateFeeType === "percentage" && feeValue > 100) {
+    if (currentLateFeeType === "percentage" && feeValue > 100) {
       newErrors.lateFeeValue = "Percentage cannot exceed 100%";
     }
 
@@ -70,16 +89,16 @@ export function SettingsContent({ profile }: SettingsContentProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          display_name: displayName,
-          business_name: businessName,
-          address_line1: addressLine1,
-          address_line2: addressLine2,
-          country,
-          phone,
-          tax_id: taxId,
-          late_fee_type: lateFeeType,
-          late_fee_value: Number(lateFeeValue),
-          late_fee_grace_days: Number(lateFeeGraceDays),
+          display_name: currentDisplayName,
+          business_name: currentBusinessName,
+          address_line1: currentAddressLine1,
+          address_line2: currentAddressLine2,
+          country: currentCountry,
+          phone: currentPhone,
+          tax_id: currentTaxId,
+          late_fee_type: currentLateFeeType,
+          late_fee_value: Number(currentLateFeeValue),
+          late_fee_grace_days: Number(currentLateFeeGraceDays),
         }),
       });
       if (!res.ok) {
@@ -87,7 +106,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
         throw new Error(data?.error || "Failed to save settings");
       }
       toast.success("Settings saved");
-      router.refresh();
+      await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.all });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to save settings");
     } finally {
@@ -131,7 +150,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             <Label htmlFor="displayName">Display Name</Label>
             <Input
               id="displayName"
-              value={displayName}
+              value={currentDisplayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your name"
             />
@@ -140,7 +159,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             <Label htmlFor="businessName">Business Name</Label>
             <Input
               id="businessName"
-              value={businessName}
+              value={currentBusinessName}
               onChange={(e) => setBusinessName(e.target.value)}
               placeholder="Your business name"
             />
@@ -149,7 +168,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             <Label htmlFor="addressLine1">Address</Label>
             <Input
               id="addressLine1"
-              value={addressLine1}
+              value={currentAddressLine1}
               onChange={(e) => setAddressLine1(e.target.value)}
               placeholder="Street address"
             />
@@ -158,7 +177,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             <Label htmlFor="addressLine2">City, State, Zip</Label>
             <Input
               id="addressLine2"
-              value={addressLine2}
+              value={currentAddressLine2}
               onChange={(e) => setAddressLine2(e.target.value)}
               placeholder="City, State, ZIP"
             />
@@ -167,7 +186,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             <Label htmlFor="country">Country</Label>
             <Input
               id="country"
-              value={country}
+              value={currentCountry}
               onChange={(e) => setCountry(e.target.value)}
               placeholder="Country"
             />
@@ -177,7 +196,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             <Input
               id="phone"
               type="tel"
-              value={phone}
+              value={currentPhone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+1 (555) 000-0000"
             />
@@ -186,7 +205,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             <Label htmlFor="taxId">Tax/VAT ID</Label>
             <Input
               id="taxId"
-              value={taxId}
+              value={currentTaxId}
               onChange={(e) => setTaxId(e.target.value)}
               placeholder="Tax or VAT ID"
             />
@@ -217,7 +236,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
               <Label htmlFor="lateFeeType">Fee Type</Label>
               <select
                 id="lateFeeType"
-                value={lateFeeType}
+                value={currentLateFeeType}
                 onChange={(e) => setLateFeeType(e.target.value as "flat" | "percentage")}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
@@ -227,17 +246,20 @@ export function SettingsContent({ profile }: SettingsContentProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="lateFeeValue">
-                {lateFeeType === "percentage" ? "Percentage" : "Amount"}
+                {currentLateFeeType === "percentage" ? "Percentage" : "Amount"}
               </Label>
               <Input
                 id="lateFeeValue"
                 type="number"
                 min="0"
-                max={lateFeeType === "percentage" ? "100" : undefined}
-                step={lateFeeType === "percentage" ? "0.5" : "1"}
-                value={lateFeeValue}
-                onChange={(e) => { setLateFeeValue(e.target.value); setErrors((prev) => { const { lateFeeValue: _, ...rest } = prev; return rest; }); }}
-                placeholder={lateFeeType === "percentage" ? "5" : "25"}
+                max={currentLateFeeType === "percentage" ? "100" : undefined}
+                step={currentLateFeeType === "percentage" ? "0.5" : "1"}
+                value={currentLateFeeValue}
+                onChange={(e) => {
+                  setLateFeeValue(e.target.value);
+                  setErrors((prev) => { const { lateFeeValue: _, ...rest } = prev; return rest; });
+                }}
+                placeholder={currentLateFeeType === "percentage" ? "5" : "25"}
               />
               {errors.lateFeeValue && (
                 <p className="text-xs text-destructive">{errors.lateFeeValue}</p>
@@ -251,8 +273,11 @@ export function SettingsContent({ profile }: SettingsContentProps) {
               type="number"
               min="1"
               max="90"
-              value={lateFeeGraceDays}
-              onChange={(e) => { setLateFeeGraceDays(e.target.value); setErrors((prev) => { const { lateFeeGraceDays: _, ...rest } = prev; return rest; }); }}
+              value={currentLateFeeGraceDays}
+              onChange={(e) => {
+                setLateFeeGraceDays(e.target.value);
+                setErrors((prev) => { const { lateFeeGraceDays: _, ...rest } = prev; return rest; });
+              }}
               placeholder="7"
             />
             {errors.lateFeeGraceDays ? (
