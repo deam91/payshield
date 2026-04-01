@@ -12,11 +12,10 @@ import {
   BoltIcon,
   DocumentTextIcon,
   ReceiptPercentIcon,
-  SparklesIcon,
-  ClipboardDocumentIcon,
 } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
 import type { Profile } from "@/types";
+import { AiAssistantSection } from "./ai-assistant-section";
 
 interface SettingsContentProps {
   profile: Profile;
@@ -315,70 +314,7 @@ export function SettingsContent({ profile }: SettingsContentProps) {
       </section>
 
       {/* AI Assistant Section */}
-      <section className="rounded-xl border bg-card p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <SparklesIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">AI Assistant</h2>
-        </div>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Connect AI assistants like Claude Code or Cursor to manage your
-          PayShield account.
-        </p>
-
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="mcpUrl">MCP Server URL</Label>
-            <div className="flex gap-2">
-              <Input
-                id="mcpUrl"
-                readOnly
-                value={
-                  typeof window !== "undefined"
-                    ? `${window.location.origin}/api/mcp`
-                    : "/api/mcp"
-                }
-                className="font-mono text-xs"
-              />
-              <Button
-                variant="outline"
-                size="icon"
-                className="shrink-0"
-                onClick={() => {
-                  const mcpUrl = `${window.location.origin}/api/mcp`;
-                  const config = JSON.stringify(
-                    {
-                      mcpServers: {
-                        payshield: {
-                          url: mcpUrl,
-                        },
-                      },
-                    },
-                    null,
-                    2
-                  );
-                  navigator.clipboard.writeText(config);
-                  toast.success("MCP config copied to clipboard");
-                }}
-              >
-                <ClipboardDocumentIcon className="size-4" />
-              </Button>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-dashed border-border p-4">
-            <p className="mb-2 text-sm font-medium">Connected Apps</p>
-            <p className="text-xs text-muted-foreground">
-              Connected apps will appear here after you authorize an AI
-              assistant.
-            </p>
-          </div>
-
-          <p className="text-xs text-muted-foreground">
-            Your AI assistant will connect via OAuth. No manual token setup
-            needed.
-          </p>
-        </div>
-      </section>
+      <AiAssistantSection />
 
       {/* Signing Providers Section */}
       <section className="rounded-xl border bg-card p-6">
