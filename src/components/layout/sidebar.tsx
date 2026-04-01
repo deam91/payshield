@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { ShieldCheckIcon } from "@heroicons/react/24/solid";
 import { cn } from "@/lib/utils";
+import { duration } from "@/lib/motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { navItems } from "./nav-items";
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { prefersReduced } = useReducedMotion();
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-background md:flex antialiased text-sm font-medium tracking-tight">
@@ -30,23 +34,35 @@ export function Sidebar() {
               ? pathname === "/"
               : pathname.startsWith(item.href);
 
+          const Icon = isActive ? item.activeIcon : item.icon;
+
           return (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
+                "relative flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-card text-primary shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
+                  ? "text-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
               )}
             >
-              {isActive ? (
-                <item.activeIcon className="size-4" />
-              ) : (
-                <item.icon className="size-4" />
+              {isActive && (
+                <motion.div
+                  layoutId={prefersReduced ? undefined : "nav-indicator"}
+                  className="absolute inset-0 rounded-lg bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
+                  transition={prefersReduced ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 30 }}
+                />
               )}
-              {item.label}
+              <span className="relative z-10 flex items-center gap-3">
+                <motion.span
+                  whileHover={prefersReduced ? undefined : { scale: 1.1 }}
+                  transition={{ duration: duration.fast }}
+                >
+                  <Icon className="size-4" />
+                </motion.span>
+                {item.label}
+              </span>
             </Link>
           );
         })}

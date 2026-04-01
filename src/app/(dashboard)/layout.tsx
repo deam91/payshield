@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import type { Profile } from "@/types";
 
 export default async function DashboardLayout({
@@ -36,7 +37,7 @@ export default async function DashboardLayout({
       <Sidebar />
       <div className="md:pl-64">
         <Topbar />
-        <main className="p-6">{children}</main>
+        <main className="p-6"><DashboardShell>{children}</DashboardShell></main>
       </div>
     </div>
   );
