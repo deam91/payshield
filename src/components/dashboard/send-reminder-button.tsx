@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PaperAirplaneIcon, CheckIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import { PaperAirplaneIcon, CheckIcon, ArrowPathIcon, ExclamationCircleIcon } from "@heroicons/react/24/outline";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface SendReminderButtonProps {
   invoiceId: string;
@@ -43,10 +44,57 @@ export function SendReminderButton({ invoiceId }: SendReminderButtonProps) {
       disabled={status === "loading" || status === "success"}
       className="text-xs font-semibold text-primary hover:text-foreground transition-colors flex items-center gap-1 disabled:opacity-50"
     >
-      {status === "loading" && <><ArrowPathIcon className="size-3 animate-spin" /> Sending...</>}
-      {status === "success" && <><CheckIcon className="size-3 text-tertiary" /> Sent</>}
-      {status === "error" && <><PaperAirplaneIcon className="size-3 text-destructive" /> Failed</>}
-      {status === "idle" && <><PaperAirplaneIcon className="size-3" /> Reminder</>}
+      <AnimatePresence mode="wait">
+        {status === "loading" ? (
+          <motion.span
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="flex items-center gap-1"
+          >
+            <ArrowPathIcon className="size-3 animate-spin" />
+            Sending...
+          </motion.span>
+        ) : status === "success" ? (
+          <motion.span
+            key="success"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="flex items-center gap-1"
+          >
+            <CheckIcon className="size-3 text-tertiary" />
+            Sent
+          </motion.span>
+        ) : status === "error" ? (
+          <motion.span
+            key="error"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="flex items-center gap-1"
+          >
+            <ExclamationCircleIcon className="size-3 text-destructive" />
+            Failed
+          </motion.span>
+        ) : (
+          <motion.span
+            key="idle"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="flex items-center gap-1"
+          >
+            <PaperAirplaneIcon className="size-3" />
+            Reminder
+          </motion.span>
+        )}
+      </AnimatePresence>
     </button>
   );
 }
