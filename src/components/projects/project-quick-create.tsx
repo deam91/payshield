@@ -26,7 +26,7 @@ import { canCreateProject } from "@/lib/tier-limits";
 import type { Client, SubscriptionTier } from "@/types";
 
 interface ProjectQuickCreateProps {
-  clients: Client[];
+  clients: Pick<Client, "id" | "name">[];
   tier: SubscriptionTier;
   projectCount: number;
   triggerLabel?: string;
