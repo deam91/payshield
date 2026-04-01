@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/select";
 import { PlayIcon, StopIcon } from "@heroicons/react/24/outline";
 import type { Project, TimeEntry } from "@/types";
+import { motion, AnimatePresence } from "framer-motion";
+import { duration, easing } from "@/lib/motion";
 
 const TIMER_STORAGE_KEY = "payshield_running_timer";
 
@@ -148,56 +150,78 @@ export function TimerWidget({
 
   return (
     <div className="flex items-center gap-4 rounded-xl border bg-card p-4 ring-1 ring-foreground/10">
-      {runningEntry ? (
-        <>
-          <div className="flex-1">
-            <p className="text-xs text-muted-foreground">Tracking time for</p>
-            <p className="font-medium">{runningProject?.name ?? "Project"}</p>
-          </div>
-          <span className="font-mono text-2xl tabular-nums text-primary">
-            {formatElapsed(elapsed)}
-          </span>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={handleStop}
+      <AnimatePresence mode="wait">
+        {runningEntry ? (
+          <motion.div
+            key="running"
+            className="flex flex-1 items-center gap-4"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: duration.normal, ease: easing.smooth }}
           >
-            <StopIcon className="size-3.5" data-icon="inline-start" />
-            Stop
-          </Button>
-        </>
-      ) : (
-        <>
-          <div className="flex-1">
-            <Select
-              value={selectedProjectId}
-              onValueChange={(v) => setSelectedProjectId(v ?? "")}
+            <div className="flex-1">
+              <p className="text-xs text-muted-foreground">Tracking time for</p>
+              <p className="font-medium">{runningProject?.name ?? "Project"}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-tertiary" />
+              </span>
+              <span className="font-mono text-2xl tabular-nums text-primary">
+                {formatElapsed(elapsed)}
+              </span>
+            </div>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleStop}
             >
-              <SelectTrigger className="w-60">
-                <SelectValue placeholder="Select project">
-                  {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button
-            className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
-            size="sm"
-            onClick={handleStart}
-            disabled={!selectedProjectId}
+              <StopIcon className="size-3.5" data-icon="inline-start" />
+              Stop
+            </Button>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="idle"
+            className="flex flex-1 items-center gap-4"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: duration.normal, ease: easing.smooth }}
           >
-            <PlayIcon className="size-3.5" data-icon="inline-start" />
-            Start Timer
-          </Button>
-        </>
-      )}
+            <div className="flex-1">
+              <Select
+                value={selectedProjectId}
+                onValueChange={(v) => setSelectedProjectId(v ?? "")}
+              >
+                <SelectTrigger className="w-60">
+                  <SelectValue placeholder="Select project">
+                    {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button
+              className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+              size="sm"
+              onClick={handleStart}
+              disabled={!selectedProjectId}
+            >
+              <PlayIcon className="size-3.5" data-icon="inline-start" />
+              Start Timer
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
