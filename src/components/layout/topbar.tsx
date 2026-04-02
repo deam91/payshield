@@ -3,6 +3,7 @@ import type { Profile } from "@/types";
 import { UserMenu } from "./user-menu";
 import { CommandSearch } from "./command-search";
 import { NotificationDropdown } from "./notification-dropdown";
+import { ThemeToggle } from "./theme-toggle";
 
 export async function Topbar() {
   const supabase = await createClient();
@@ -36,6 +37,7 @@ export async function Topbar() {
         <CommandSearch />
 
         <div className="flex items-center gap-4 text-muted-foreground">
+          <ThemeToggle />
           <NotificationDropdown userId={user?.id ?? ""} />
           {profile ? (
             <UserMenu profile={profile} />
