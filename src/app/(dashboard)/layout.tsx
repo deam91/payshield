@@ -33,10 +33,10 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Sidebar profile={typedProfile} />
       <div className="md:pl-64 bg-sidebar min-h-screen">
-        <div className="mt-2 ml-2 rounded-tl-xl border-t border-l border-white bg-background min-h-[calc(100vh-0.5rem)]">
+        <div className="ml-2 mt-2 rounded-tl-xl border-t border-l border-border bg-background min-h-screen">
           <Topbar />
           <main className="p-6"><DashboardShell>{children}</DashboardShell></main>
         </div>
