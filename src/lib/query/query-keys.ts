@@ -22,6 +22,7 @@ export const queryKeys = {
     list: () => ["tasks", "list"] as const,
     detail: (id: string) => ["tasks", "detail", id] as const,
     byProject: (projectId: string) => ["tasks", "project", projectId] as const,
+    pendingCount: () => ["tasks", "pending-count"] as const,
   },
   timeEntries: {
     all: ["time_entries"] as const,

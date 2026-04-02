@@ -1,22 +1,25 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { queryKeys } from "@/lib/query";
-import { createClient } from "@/lib/supabase/client";
-import { fetchCurrentProfile } from "@/lib/supabase/queries";
+import Image from "next/image";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BoltIcon,
   CheckIcon,
   DocumentTextIcon,
   PencilIcon,
   ReceiptPercentIcon,
+  CameraIcon,
 } from "@heroicons/react/24/outline";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import { fetchCurrentProfile } from "@/lib/supabase/queries";
 import { toast } from "sonner";
 import { AiAssistantSection } from "./ai-assistant-section";
 
@@ -34,6 +37,8 @@ export function SettingsContent({ userId }: SettingsContentProps) {
     queryFn: () => fetchCurrentProfile(supabase, userId),
   });
 
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [displayName, setDisplayName] = useState<string | undefined>();
   const [businessName, setBusinessName] = useState<string | undefined>();
@@ -60,6 +65,47 @@ export function SettingsContent({ userId }: SettingsContentProps) {
   const currentLateFeeType = lateFeeType ?? profile.late_fee_type ?? "percentage";
   const currentLateFeeValue = lateFeeValue ?? String(profile.late_fee_value ?? 5);
   const currentLateFeeGraceDays = lateFeeGraceDays ?? String(profile.late_fee_grace_days ?? 7);
+
+  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setAvatarUploading(true);
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      const ext = file.name.split(".").pop();
+      const path = `${user.id}/avatar.${ext}`;
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from("avatars")
+        .getPublicUrl(uploadData.path);
+
+      const res = await fetch("/api/settings/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ logo_url: publicUrl }),
+      });
+      if (!res.ok) throw new Error("Failed to update avatar");
+
+      await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.all });
+      toast.success("Avatar updated");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload avatar");
+    } finally {
+      setAvatarUploading(false);
+      if (avatarInputRef.current) avatarInputRef.current.value = "";
+    }
+  }
 
   function validateLateFeeFields(): boolean {
     const newErrors: Record<string, string> = {};
@@ -147,6 +193,55 @@ export function SettingsContent({ userId }: SettingsContentProps) {
           <h2 className="text-lg font-semibold">Profile</h2>
         </div>
         <form onSubmit={handleSaveProfile} className="space-y-4">
+          {/* Avatar upload */}
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => !avatarUploading && avatarInputRef.current?.click()}
+              disabled={avatarUploading}
+              className="relative group size-16 rounded-full shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label="Upload avatar"
+            >
+              {profile.logo_url ? (
+                <Image
+                  src={profile.logo_url}
+                  alt="Avatar"
+                  width={64}
+                  height={64}
+                  className="rounded-full object-cover size-16"
+                />
+              ) : (
+                <div className="size-16 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xl font-semibold">
+                  {(profile.display_name ?? profile.business_name ?? "?").charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className={cn(
+                "absolute inset-0 rounded-full bg-black/50 flex items-center justify-center transition-opacity",
+                avatarUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              )}>
+                {avatarUploading ? (
+                  <div className="size-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <CameraIcon className="size-5 text-white" />
+                )}
+              </div>
+            </button>
+            <div>
+              <p className="text-sm font-medium text-foreground">Profile photo</p>
+              <p className="text-xs text-muted-foreground">
+                {profile.logo_url ? "Click to change" : "Click to upload"}
+              </p>
+            </div>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleAvatarChange}
+              disabled={avatarUploading}
+            />
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="displayName">Display Name</Label>
             <Input

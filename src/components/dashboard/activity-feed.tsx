@@ -8,7 +8,7 @@ import {
   EyeIcon,
   CheckCircleIcon,
 } from "@heroicons/react/24/outline";
-import { staggerContainer, noMotion, noMotionContainer, duration, easing } from "@/lib/motion";
+import { noMotion, noMotionContainer, duration, easing } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { Invoice } from "@/types";
 

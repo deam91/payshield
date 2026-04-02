@@ -463,6 +463,18 @@ export async function fetchCurrentProfile(
   return data as Profile | null;
 }
 
+/** Count of tasks that are not done (todo + in_progress). Used by sidebar badge. */
+export async function fetchPendingTasksCount(
+  supabase: SupabaseClient
+): Promise<number> {
+  const { count, error } = await supabase
+    .from("tasks")
+    .select("*", { count: "exact", head: true })
+    .neq("status", "done");
+  if (error) throw error;
+  return count ?? 0;
+}
+
 // ---------------------------------------------------------------------------
 // Convenience queries used by specific pages
 // ---------------------------------------------------------------------------

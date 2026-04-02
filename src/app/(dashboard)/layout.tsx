@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
-import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
+import { redirect } from "next/navigation";
 
 export default async function DashboardLayout({
   children,
@@ -34,7 +34,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar />
+      <Sidebar profile={typedProfile} />
       <div className="md:pl-64">
         <Topbar />
         <main className="p-6"><DashboardShell>{children}</DashboardShell></main>

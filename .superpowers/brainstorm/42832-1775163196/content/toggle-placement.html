@@ -1,0 +1,138 @@
+<h2>Toggle Button Placement</h2>
+<p class="subtitle">Where should the theme toggle live in the layout?</p>
+
+<style>
+  .layout-mock {
+    display: flex;
+    height: 160px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #27272a;
+    background: #09090b;
+    font-size: 9px;
+    color: #a1a1aa;
+  }
+  .mock-sidebar {
+    width: 110px;
+    background: #18181b;
+    border-right: 1px solid #27272a;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .mock-topbar {
+    height: 36px;
+    background: #09090b;
+    border-bottom: 1px solid #27272a;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 12px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .mock-content {
+    flex: 1;
+    padding: 10px;
+  }
+  .mock-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+  .mock-nav-item { padding: 3px 5px; border-radius: 4px; color: #52525b; }
+  .mock-nav-item.active { background: #27272a; color: #b8c3ff; }
+  .mock-card {
+    background: transparent;
+    border: 1px solid #27272a;
+    border-radius: 5px;
+    padding: 6px;
+    margin-bottom: 5px;
+  }
+  .highlight {
+    outline: 2px solid #b8c3ff;
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
+</style>
+
+<div class="cards" style="gap: 16px; display: flex; flex-direction: column;">
+
+  <!-- A: Sidebar bottom -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)" style="padding: 16px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+      <div class="letter">A</div>
+      <div>
+        <h3 style="margin: 0;">Sidebar — bottom nav</h3>
+        <p style="margin: 0; font-size: 12px; opacity: 0.6;">Sits with Settings and other bottom nav items. Stays out of the way.</p>
+      </div>
+    </div>
+    <div class="layout-mock">
+      <div class="mock-sidebar">
+        <div style="display:flex;align-items:center;gap:5px;padding-bottom:6px;border-bottom:1px solid #27272a;margin-bottom:3px;">
+          <div style="width:18px;height:18px;background:#27272a;border:1px solid #3f3f46;border-radius:3px;"></div>
+          <span style="color:#fafafa;font-weight:600;font-size:8px;">Kangaroo Inc.</span>
+        </div>
+        <div class="mock-nav-item active">Dashboard</div>
+        <div class="mock-nav-item">Invoices</div>
+        <div class="mock-nav-item">Clients</div>
+        <div style="flex:1;"></div>
+        <div style="border-top:1px solid #27272a;padding-top:5px;display:flex;flex-direction:column;gap:4px;">
+          <div class="mock-nav-item">Settings</div>
+          <div style="display:flex;align-items:center;gap:5px;padding:3px 5px;">
+            <div class="mock-btn highlight">🌙</div>
+            <span style="color:#fafafa;font-size:8px;">Theme</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div class="mock-topbar"><span style="color:#52525b;font-size:8px;">Dashboard</span></div>
+        <div class="mock-content">
+          <div class="mock-card"><div style="font-size:8px;color:#52525b;">Revenue</div><div style="color:#fafafa;font-weight:700;font-size:11px;">$24,500</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B: Topbar right -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)" style="padding: 16px;">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+      <div class="letter">B</div>
+      <div>
+        <h3 style="margin: 0;">Topbar — right side</h3>
+        <p style="margin: 0; font-size: 12px; opacity: 0.6;">Prominent, always visible. Lives next to user avatar or notifications.</p>
+      </div>
+    </div>
+    <div class="layout-mock">
+      <div class="mock-sidebar">
+        <div style="display:flex;align-items:center;gap:5px;padding-bottom:6px;border-bottom:1px solid #27272a;margin-bottom:3px;">
+          <div style="width:18px;height:18px;background:#27272a;border:1px solid #3f3f46;border-radius:3px;"></div>
+          <span style="color:#fafafa;font-weight:600;font-size:8px;">Kangaroo Inc.</span>
+        </div>
+        <div class="mock-nav-item active">Dashboard</div>
+        <div class="mock-nav-item">Invoices</div>
+        <div class="mock-nav-item">Clients</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div class="mock-topbar">
+          <span style="color:#52525b;font-size:8px;flex:1;">Dashboard</span>
+          <div class="mock-btn highlight">🌙</div>
+          <div style="width:22px;height:22px;border-radius:50%;background:#27272a;border:1px solid #3f3f46;display:flex;align-items:center;justify-content:center;font-size:9px;">D</div>
+        </div>
+        <div class="mock-content">
+          <div class="mock-card"><div style="font-size:8px;color:#52525b;">Revenue</div><div style="color:#fafafa;font-weight:700;font-size:11px;">$24,500</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -19,6 +19,7 @@ export async function POST(request: Request) {
       "display_name", "business_name", "address_line1", "address_line2",
       "country", "phone", "tax_id",
       "late_fee_type", "late_fee_value", "late_fee_grace_days",
+      "logo_url",
     ];
     const updateData: Record<string, unknown> = {};
     for (const field of allowedFields) {
