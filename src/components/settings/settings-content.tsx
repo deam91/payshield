@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { queryKeys } from "@/lib/query";
-import { fetchCurrentProfile } from "@/lib/supabase/queries";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import { fetchCurrentProfile } from "@/lib/supabase/queries";
 import {
-  PencilIcon,
-  CheckIcon,
   BoltIcon,
+  CheckIcon,
   DocumentTextIcon,
+  PencilIcon,
   ReceiptPercentIcon,
 } from "@heroicons/react/24/outline";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 import { AiAssistantSection } from "./ai-assistant-section";
 
