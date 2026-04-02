@@ -187,3 +187,15 @@ export interface DemandLetter {
   sent_at: string | null;
   created_at: string;
 }
+
+export interface Promotion {
+  id: string;
+  label: string;
+  label_color: "green" | "blue" | "purple";
+  title: string;
+  description: string;
+  cta_text: string;
+  cta_url: string;
+  active: boolean;
+  created_at: string;
+}

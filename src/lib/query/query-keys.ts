@@ -56,4 +56,7 @@ export const queryKeys = {
   notifications: {
     all: ["notifications"] as const,
   },
+  promotions: {
+    active: (userId: string) => ["promotions", "active", userId] as const,
+  },
 } as const;
