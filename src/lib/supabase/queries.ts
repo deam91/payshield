@@ -8,6 +8,7 @@ import type {
   TimeEntry,
   Expense,
   Profile,
+  Promotion,
   ReminderStageRecord,
   ReminderStage,
 } from "@/types";
@@ -526,4 +527,45 @@ export async function fetchProjectNames(
     .order("name");
   if (error) throw error;
   return (data ?? []) as Pick<Project, "id" | "name">[];
+}
+
+// ---------------------------------------------------------------------------
+// Promotions
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns the active promotion if the user has not dismissed it, otherwise null.
+ * Checks active=true promotion first, then checks if user already dismissed it.
+ */
+export async function fetchActivePromotion(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<Promotion | null> {
+  const { data: promotion } = await supabase
+    .from("promotions")
+    .select("*")
+    .eq("active", true)
+    .maybeSingle();
+
+  if (!promotion) return null;
+
+  const { data: dismissal } = await supabase
+    .from("promotion_dismissals")
+    .select("promotion_id")
+    .eq("user_id", userId)
+    .eq("promotion_id", promotion.id)
+    .maybeSingle();
+
+  return dismissal ? null : (promotion as Promotion);
+}
+
+/** Records that a user dismissed a promotion. Idempotent — safe to call multiple times. */
+export async function dismissPromotion(
+  supabase: SupabaseClient,
+  userId: string,
+  promotionId: string
+): Promise<void> {
+  await supabase
+    .from("promotion_dismissals")
+    .upsert({ user_id: userId, promotion_id: promotionId });
 }
