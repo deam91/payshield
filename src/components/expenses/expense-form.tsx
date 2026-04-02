@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +39,7 @@ export function ExpenseForm({
 }) {
   const supabase = createClient();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState<ExpenseCategory>("software");
@@ -94,8 +97,8 @@ export function ExpenseForm({
     });
 
     setSaving(false);
+    queryClient.invalidateQueries({ queryKey: queryKeys.expenses.all });
     router.push("/expenses");
-    router.refresh();
   }
 
   return (

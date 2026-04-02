@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +26,7 @@ interface ProjectFormProps {
 
 export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,8 +73,8 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
       if (onSuccess) {
         onSuccess(project.id);
       } else {
+        queryClient.invalidateQueries({ queryKey: queryKeys.projects.all });
         router.push(`/projects/${project.id}`);
-        router.refresh();
       }
     } else {
       const {
@@ -98,8 +101,8 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
       if (onSuccess) {
         onSuccess(data.id);
       } else {
+        queryClient.invalidateQueries({ queryKey: queryKeys.projects.all });
         router.push(`/projects/${data.id}`);
-        router.refresh();
       }
     }
 

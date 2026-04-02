@@ -1,27 +1,17 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { startOfWeek } from "date-fns";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getQueryClient, queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
-import { startOfWeek, endOfWeek } from "date-fns";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ProjectStatusActions } from "@/components/projects/project-status-actions";
-import { TaskList } from "@/components/tasks/task-list";
-import { formatCurrency, formatDate } from "@/lib/utils";
 import {
-  ClockIcon,
-  CalendarDaysIcon,
-  ClipboardDocumentCheckIcon,
-  CurrencyDollarIcon,
-  PencilIcon,
-  ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/24/outline";
-import type { Project, Task, TimeEntry, Expense } from "@/types";
-
-const statusStyles: Record<string, string> = {
-  active: "bg-tertiary/20 text-tertiary",
-  completed: "bg-muted text-muted-foreground",
-  archived: "bg-muted text-muted-foreground/60",
-};
+  fetchProjectDetail,
+  fetchProjectTasks,
+  fetchProjectTimeEntries,
+  fetchProjectWeeklyTime,
+  fetchProjectTotalTime,
+  fetchProjectExpenses,
+} from "@/lib/supabase/queries";
+import { ProjectDetailClient } from "@/components/projects/project-detail-client";
 
 export default async function ProjectHubPage({
   params,
@@ -30,327 +20,43 @@ export default async function ProjectHubPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
-  const now = new Date();
-  const weekStart = startOfWeek(now, { weekStartsOn: 1 });
-  const weekEnd = endOfWeek(now, { weekStartsOn: 1 });
+  const queryClient = getQueryClient();
 
-  const [projectRes, tasksRes, allTimeRes, weekTimeRes, expensesRes] =
-    await Promise.all([
-      supabase
-        .from("projects")
-        .select("*, client:clients(*)")
-        .eq("id", id)
-        .single(),
-      supabase
-        .from("tasks")
-        .select("*")
-        .eq("project_id", id)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("time_entries")
-        .select("*")
-        .eq("project_id", id)
-        .order("start_time", { ascending: false })
-        .limit(10),
-      supabase
-        .from("time_entries")
-        .select("duration_minutes")
-        .eq("project_id", id)
-        .gte("start_time", weekStart.toISOString())
-        .lte("start_time", weekEnd.toISOString()),
-      supabase
-        .from("expenses")
-        .select("*")
-        .eq("project_id", id)
-        .order("date", { ascending: false })
-        .limit(10),
-    ]);
+  const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 }).toISOString();
 
-  if (!projectRes.data) notFound();
+  await Promise.all([
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.projects.detail(id),
+      queryFn: () => fetchProjectDetail(supabase, id),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.tasks.byProject(id),
+      queryFn: () => fetchProjectTasks(supabase, id),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.timeEntries.byProject(id),
+      queryFn: () => fetchProjectTimeEntries(supabase, id, 10),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.timeEntries.weeklyByProject(id, weekStart),
+      queryFn: () => fetchProjectWeeklyTime(supabase, id, weekStart),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.timeEntries.totalByProject(id),
+      queryFn: () => fetchProjectTotalTime(supabase, id),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.expenses.byProject(id),
+      queryFn: () => fetchProjectExpenses(supabase, id, 10),
+    }),
+  ]);
 
-  const project = projectRes.data as Project;
-  const tasks = (tasksRes.data ?? []) as Task[];
-  const recentTimeEntries = (allTimeRes.data ?? []) as TimeEntry[];
-  const weekEntries = (weekTimeRes.data ?? []) as Pick<TimeEntry, "duration_minutes">[];
-  const expenses = (expensesRes.data ?? []) as Expense[];
-
-  // Stats
-  const totalHoursAll = recentTimeEntries.reduce(
-    (sum, e) => sum + (e.duration_minutes ?? 0),
-    0
-  ) / 60;
-
-  // We need total hours from ALL entries, not just recent 10
-  const { data: totalTimeData } = await supabase
-    .from("time_entries")
-    .select("duration_minutes")
-    .eq("project_id", id);
-  const totalHours =
-    ((totalTimeData ?? []) as Pick<TimeEntry, "duration_minutes">[]).reduce(
-      (sum, e) => sum + (e.duration_minutes ?? 0),
-      0
-    ) / 60;
-
-  const hoursThisWeek =
-    weekEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0) / 60;
-
-  const tasksDone = tasks.filter((t) => t.status === "done").length;
-  const tasksTotal = tasks.length;
-
-  const revenue =
-    project.rate_type === "hourly" && project.hourly_rate
-      ? totalHours * project.hourly_rate
-      : null;
-
-  const budgetUsed =
-    project.rate_type === "fixed" && project.budget
-      ? expenses.reduce((sum, e) => sum + e.amount, 0)
-      : null;
-
-  function formatDuration(minutes: number): string {
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    if (h === 0) return `${m}m`;
-    return m > 0 ? `${h}h ${m}m` : `${h}h`;
-  }
+  const project = queryClient.getQueryData(queryKeys.projects.detail(id));
+  if (!project) notFound();
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight">
-              {project.name}
-            </h1>
-            <Badge
-              variant="secondary"
-              className={`border-0 capitalize ${statusStyles[project.status]}`}
-            >
-              {project.status}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            {project.client && (
-              <Link
-                href={`/clients/${project.client_id}`}
-                className="text-primary hover:underline"
-              >
-                {project.client.name}
-              </Link>
-            )}
-            {project.rate_type === "hourly" && project.hourly_rate && (
-              <span>{formatCurrency(project.hourly_rate)}/hr</span>
-            )}
-            {project.rate_type === "fixed" && project.budget && (
-              <span>{formatCurrency(project.budget)} budget</span>
-            )}
-          </div>
-          {project.description && (
-            <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
-              {project.description}
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            render={<Link href={`/projects/${id}/edit`} />}
-          >
-            <PencilIcon className="size-3.5" data-icon="inline-start" />
-            Edit
-          </Button>
-          <ProjectStatusActions project={project} />
-        </div>
-      </div>
-
-      {/* Stats Row */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-card p-6 rounded-xl border-l-4 border-primary">
-          <div className="flex justify-between items-start mb-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              Total Hours
-            </p>
-            <ClockIcon className="size-5 text-primary" />
-          </div>
-          <p className="text-3xl font-bold tracking-tight text-primary">
-            {totalHours.toFixed(1)}h
-          </p>
-        </div>
-
-        <div className="bg-card p-6 rounded-xl border-l-4 border-outline">
-          <div className="flex justify-between items-start mb-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              Hours This Week
-            </p>
-            <CalendarDaysIcon className="size-5 text-outline" />
-          </div>
-          <p className="text-3xl font-bold tracking-tight text-foreground">
-            {hoursThisWeek.toFixed(1)}h
-          </p>
-        </div>
-
-        <div className="bg-card p-6 rounded-xl border-l-4 border-tertiary">
-          <div className="flex justify-between items-start mb-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              Tasks Done
-            </p>
-            <ClipboardDocumentCheckIcon className="size-5 text-tertiary" />
-          </div>
-          <p className="text-3xl font-bold tracking-tight text-tertiary">
-            {tasksDone}/{tasksTotal}
-          </p>
-        </div>
-
-        <div className="bg-card p-6 rounded-xl border-l-4 border-primary-container">
-          <div className="flex justify-between items-start mb-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              {project.rate_type === "hourly" ? "Revenue" : "Budget Used"}
-            </p>
-            <CurrencyDollarIcon className="size-5 text-primary-container" />
-          </div>
-          <p className="text-3xl font-bold tracking-tight text-primary-container">
-            {revenue != null
-              ? formatCurrency(revenue)
-              : budgetUsed != null && project.budget
-                ? `${formatCurrency(budgetUsed)} / ${formatCurrency(project.budget)}`
-                : "—"}
-          </p>
-        </div>
-      </div>
-
-      {/* Tasks Section */}
-      <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold tracking-tight">Tasks</h2>
-          <span className="text-xs text-muted-foreground">
-            {tasksTotal} {tasksTotal === 1 ? "task" : "tasks"}
-          </span>
-        </div>
-        <TaskList tasks={tasks} projectId={id} />
-      </section>
-
-      {/* Time Log Section */}
-      <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold tracking-tight">Time Log</h2>
-          <Link
-            href="/time"
-            className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
-          >
-            View All <ArrowTopRightOnSquareIcon className="size-3" />
-          </Link>
-        </div>
-        {recentTimeEntries.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">
-            No time logged yet. Start a timer from the tasks above.
-          </p>
-        ) : (
-          <div className="bg-surface-low rounded-xl overflow-hidden">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-surface-high text-muted-foreground text-[10px] uppercase tracking-widest">
-                <tr>
-                  <th className="px-6 py-3 font-semibold">Date</th>
-                  <th className="px-6 py-3 font-semibold">Description</th>
-                  <th className="px-6 py-3 font-semibold text-right">
-                    Duration
-                  </th>
-                  <th className="px-6 py-3 font-semibold">Billable</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {recentTimeEntries.map((entry) => (
-                  <tr
-                    key={entry.id}
-                    className="hover:bg-white/5 transition-colors"
-                  >
-                    <td className="px-6 py-3 text-muted-foreground">
-                      {formatDate(entry.start_time)}
-                    </td>
-                    <td className="px-6 py-3 text-foreground">
-                      {entry.description || "—"}
-                    </td>
-                    <td className="px-6 py-3 text-right font-mono text-foreground">
-                      {entry.duration_minutes
-                        ? formatDuration(entry.duration_minutes)
-                        : entry.is_running
-                          ? "running..."
-                          : "0m"}
-                    </td>
-                    <td className="px-6 py-3">
-                      {entry.is_billable ? (
-                        <Badge variant="outline" className="text-xs">
-                          $
-                        </Badge>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      {/* Expenses Section */}
-      <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold tracking-tight">Expenses</h2>
-          <Link
-            href="/expenses"
-            className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
-          >
-            View All <ArrowTopRightOnSquareIcon className="size-3" />
-          </Link>
-        </div>
-        {expenses.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">
-            No expenses linked to this project.
-          </p>
-        ) : (
-          <div className="bg-surface-low rounded-xl overflow-hidden">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-surface-high text-muted-foreground text-[10px] uppercase tracking-widest">
-                <tr>
-                  <th className="px-6 py-3 font-semibold">Date</th>
-                  <th className="px-6 py-3 font-semibold">Description</th>
-                  <th className="px-6 py-3 font-semibold">Category</th>
-                  <th className="px-6 py-3 font-semibold text-right">
-                    Amount
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {expenses.map((expense) => (
-                  <tr
-                    key={expense.id}
-                    className="hover:bg-white/5 transition-colors"
-                  >
-                    <td className="px-6 py-3 text-muted-foreground">
-                      {formatDate(expense.date)}
-                    </td>
-                    <td className="px-6 py-3 text-foreground">
-                      {expense.description}
-                    </td>
-                    <td className="px-6 py-3">
-                      <Badge variant="secondary" className="capitalize">
-                        {expense.category}
-                      </Badge>
-                    </td>
-                    <td className="px-6 py-3 text-right font-mono">
-                      {formatCurrency(expense.amount, expense.currency)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-    </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <ProjectDetailClient id={id} />
+    </HydrationBoundary>
   );
 }

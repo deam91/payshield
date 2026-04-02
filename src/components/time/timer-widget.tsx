@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,7 +40,7 @@ export function TimerWidget({
   projects: Project[];
   initialRunning: TimeEntry | null;
 }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const supabase = createClient();
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     projects[0]?.id ?? ""
@@ -141,8 +142,8 @@ export function TimerWidget({
 
     setRunningEntry(null);
     localStorage.removeItem(TIMER_STORAGE_KEY);
-    router.refresh();
-  }, [runningEntry, supabase, router]);
+    queryClient.invalidateQueries({ queryKey: queryKeys.timeEntries.all });
+  }, [runningEntry, supabase, queryClient]);
 
   const runningProject = projects.find(
     (p) => p.id === runningEntry?.projectId

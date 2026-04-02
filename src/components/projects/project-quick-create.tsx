@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +28,7 @@ import { canCreateProject } from "@/lib/tier-limits";
 import type { Client, SubscriptionTier } from "@/types";
 
 interface ProjectQuickCreateProps {
-  clients: Client[];
+  clients: Pick<Client, "id" | "name">[];
   tier: SubscriptionTier;
   projectCount: number;
   triggerLabel?: string;
@@ -43,6 +45,7 @@ export function ProjectQuickCreate({
   triggerSize = "sm",
 }: ProjectQuickCreateProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const supabase = createClient();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -85,7 +88,7 @@ export function ProjectQuickCreate({
     setOpen(false);
     setName("");
     setClientId("");
-    router.refresh();
+    queryClient.invalidateQueries({ queryKey: queryKeys.projects.all });
   }
 
   return (

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { ArrowDownTrayIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
@@ -14,7 +15,7 @@ export function ContractDownloadButton({
   contractId,
   pdfUrl,
 }: ContractDownloadButtonProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [generating, setGenerating] = useState(false);
 
   async function handleClick() {
@@ -36,7 +37,7 @@ export function ContractDownloadButton({
       const data = await res.json();
       if (data.pdf_url) {
         window.open(data.pdf_url, "_blank");
-        router.refresh();
+        queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
       }
     } catch {
       // Silently fail

@@ -1,6 +1,8 @@
-import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import type { Profile } from "@/types";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getQueryClient, queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/server";
+import { fetchCurrentProfile } from "@/lib/supabase/queries";
 import { SettingsContent } from "@/components/settings/settings-content";
 
 export default async function SettingsPage() {
@@ -10,21 +12,18 @@ export default async function SettingsPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/login");
-  }
+  if (!user) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  const queryClient = getQueryClient();
 
-  const typedProfile = profile as Profile | null;
+  await queryClient.prefetchQuery({
+    queryKey: queryKeys.profiles.current(),
+    queryFn: () => fetchCurrentProfile(supabase, user.id),
+  });
 
-  if (!typedProfile) {
-    redirect("/login");
-  }
-
-  return <SettingsContent profile={typedProfile} />;
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <SettingsContent userId={user.id} />
+    </HydrationBoundary>
+  );
 }

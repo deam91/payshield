@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { createClient } from "@/lib/supabase/client";
+import { queryKeys } from "@/lib/query";
+import { fetchCurrentProfile } from "@/lib/supabase/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,10 +17,9 @@ import {
   CheckIcon,
   Cog6ToothIcon,
 } from "@heroicons/react/24/outline";
-import type { Profile } from "@/types";
 
 interface AccountContentProps {
-  profile: Profile;
+  userId: string;
   userEmail: string | null;
 }
 
@@ -31,7 +34,16 @@ function InfoRow({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-export function AccountContent({ profile, userEmail }: AccountContentProps) {
+export function AccountContent({ userId, userEmail }: AccountContentProps) {
+  const supabase = createClient();
+
+  const { data: profile } = useQuery({
+    queryKey: queryKeys.profiles.current(),
+    queryFn: () => fetchCurrentProfile(supabase, userId),
+  });
+
+  if (!profile) return null;
+
   const fullAddress = [
     profile.address_line1,
     profile.address_line2,

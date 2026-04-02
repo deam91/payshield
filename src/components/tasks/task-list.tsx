@@ -2,6 +2,8 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { TaskCard } from "@/components/tasks/task-card";
 import { Input } from "@/components/ui/input";
@@ -26,6 +28,7 @@ export function TaskList({
 }) {
   const supabase = createClient();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [newTitle, setNewTitle] = useState("");
   const [adding, setAdding] = useState(false);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -52,7 +55,8 @@ export function TaskList({
     });
     setNewTitle("");
     setAdding(false);
-    router.refresh();
+    queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.timeEntries.all });
   }
 
   const handleStartTimer = useCallback(

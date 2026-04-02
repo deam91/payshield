@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +28,7 @@ import type { Project } from "@/types";
 
 export function TimeEntryForm({ projects }: { projects: Project[] }) {
   const supabase = createClient();
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [projectId, setProjectId] = useState(projects[0]?.id ?? "");
   const [description, setDescription] = useState("");
@@ -69,7 +70,7 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
     setDescription("");
     setHours("");
     setMinutes("");
-    router.refresh();
+    queryClient.invalidateQueries({ queryKey: queryKeys.timeEntries.all });
   }
 
   return (

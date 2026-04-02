@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { PaperAirplaneIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
 import type { Invoice } from "@/types";
@@ -11,7 +12,7 @@ interface InvoiceActionsProps {
 }
 
 export function InvoiceActions({ invoice }: InvoiceActionsProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [sendLoading, setSendLoading] = useState(false);
   const [paidLoading, setPaidLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +33,8 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
         const data = await res.json();
         throw new Error(data.error ?? "Failed to send invoice");
       }
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
     } finally {
@@ -53,7 +55,8 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
         const data = await res.json();
         throw new Error(data.error ?? "Failed to mark as paid");
       }
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
     } finally {

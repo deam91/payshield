@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import type { ContractStatus } from "@/types";
@@ -36,7 +37,7 @@ export function ContractStatusActions({
   contractId,
   currentStatus,
 }: ContractStatusActionsProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -68,7 +69,7 @@ export function ContractStatusActions({
         return;
       }
 
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
     });
   }
 

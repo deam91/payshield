@@ -2,8 +2,11 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { queryKeys } from "@/lib/query";
+import { fetchTasksWithProjects, fetchAllProjects } from "@/lib/supabase/queries";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -16,16 +19,23 @@ import { TaskBoard } from "./task-board";
 import { TaskGroupedList } from "./task-grouped-list";
 import { TaskSheet } from "./task-sheet";
 import { PlusIcon, RectangleGroupIcon } from "@heroicons/react/24/outline";
-import type { Project, Task } from "@/types";
+import type { Task } from "@/types";
 
-interface TasksPageClientProps {
-  tasks: Task[];
-  projects: Project[];
-}
-
-export function TasksPageClient({ tasks, projects }: TasksPageClientProps) {
-  const router = useRouter();
+export function TasksPageClient() {
   const supabase = createClient();
+  const queryClient = useQueryClient();
+
+  const { data: tasks = [] } = useQuery({
+    queryKey: queryKeys.tasks.list(),
+    queryFn: () => fetchTasksWithProjects(supabase),
+  });
+
+  const { data: projects = [] } = useQuery({
+    queryKey: queryKeys.projects.list("all"),
+    queryFn: () => fetchAllProjects(supabase),
+  });
+
+  useRealtimeInvalidation(["tasks"]);
 
   const [view, setView] = useState<"board" | "list">("board");
   const [filters, setFilters] = useState<TaskFiltersState>({
@@ -60,9 +70,9 @@ export function TasksPageClient({ tasks, projects }: TasksPageClientProps) {
         .from("tasks")
         .update({ status: newStatus })
         .eq("id", taskId);
-      router.refresh();
+      queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
     },
-    [router]
+    [queryClient]
   );
 
   function handleTaskClick(task: Task) {
@@ -95,7 +105,7 @@ export function TasksPageClient({ tasks, projects }: TasksPageClientProps) {
 
     setNewTitle("");
     setAdding(false);
-    router.refresh();
+    queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all });
   }
 
   if (projects.length === 0) {

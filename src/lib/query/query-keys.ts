@@ -28,6 +28,8 @@ export const queryKeys = {
     weekly: (weekStart: string) => ["time_entries", "weekly", weekStart] as const,
     running: () => ["time_entries", "running"] as const,
     byProject: (projectId: string) => ["time_entries", "project", projectId] as const,
+    weeklyByProject: (projectId: string, weekStart: string) => ["time_entries", "weekly", "project", projectId, weekStart] as const,
+    totalByProject: (projectId: string) => ["time_entries", "total", "project", projectId] as const,
     byTask: (taskId: string) => ["time_entries", "task", taskId] as const,
   },
   reminderStages: {
@@ -39,6 +41,7 @@ export const queryKeys = {
   expenses: {
     all: ["expenses"] as const,
     list: () => ["expenses", "list"] as const,
+    byProject: (projectId: string) => ["expenses", "project", projectId] as const,
   },
   contracts: {
     all: ["contracts"] as const,
