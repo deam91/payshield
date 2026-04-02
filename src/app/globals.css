@@ -96,6 +96,11 @@
   --outline: #a1a1aa;
   --outline-variant: #d4d4d8;
   --primary-container: #6d71e8;
+  --chart-1: #6d71e8;
+  --chart-2: #a1a1aa;
+  --chart-3: #71717a;
+  --chart-4: #d4d4d8;
+  --chart-5: #e4e4e7;
 }
 
 .dark {
