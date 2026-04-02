@@ -1,25 +1,27 @@
 import {
-  Squares2X2Icon,
-  DocumentTextIcon,
+  HomeIcon,
+  BanknotesIcon,
   UserGroupIcon,
+  DocumentCheckIcon,
+  BriefcaseIcon,
   ClockIcon,
-  ClipboardDocumentCheckIcon,
-  ReceiptPercentIcon,
+  CheckCircleIcon,
+  CreditCardIcon,
   Cog6ToothIcon,
-  RectangleGroupIcon,
-  QuestionMarkCircleIcon,
+  LifebuoyIcon,
 } from "@heroicons/react/24/outline";
 
 import {
-  Squares2X2Icon as Squares2x2SolidIcon,
-  DocumentTextIcon as DocumentTextSolidIcon,
+  HomeIcon as HomeSolidIcon,
+  BanknotesIcon as BanknotesSolidIcon,
   UserGroupIcon as UserGroupSolidIcon,
+  DocumentCheckIcon as DocumentCheckSolidIcon,
+  BriefcaseIcon as BriefcaseSolidIcon,
   ClockIcon as ClockSolidIcon,
-  ClipboardDocumentCheckIcon as ClipboardDocumentCheckSolidIcon,
-  ReceiptPercentIcon as ReceiptPercentSolidIcon,
+  CheckCircleIcon as CheckCircleSolidIcon,
+  CreditCardIcon as CreditCardSolidIcon,
   Cog6ToothIcon as Cog6ToothSolidIcon,
-  RectangleGroupIcon as RectangleGroupSolidIcon,
-  QuestionMarkCircleIcon as QuestionMarkCircleSolidIcon,
+  LifebuoyIcon as LifebuoySolidIcon,
 } from "@heroicons/react/24/solid";
 
 import type { ComponentType, SVGProps } from "react";
@@ -35,17 +37,17 @@ export interface NavItem {
 }
 
 export const mainNavItems: NavItem[] = [
-  { label: "Dashboard", href: "/", icon: Squares2X2Icon, activeIcon: Squares2x2SolidIcon },
-  { label: "Invoices", href: "/invoices", icon: DocumentTextIcon, activeIcon: DocumentTextSolidIcon, badge: "overdue-invoices" },
+  { label: "Dashboard", href: "/", icon: HomeIcon, activeIcon: HomeSolidIcon },
+  { label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
   { label: "Clients", href: "/clients", icon: UserGroupIcon, activeIcon: UserGroupSolidIcon },
-  { label: "Contracts", href: "/contracts", icon: DocumentTextIcon, activeIcon: DocumentTextSolidIcon },
-  { label: "Projects", href: "/projects", icon: RectangleGroupIcon, activeIcon: RectangleGroupSolidIcon },
+  { label: "Contracts", href: "/contracts", icon: DocumentCheckIcon, activeIcon: DocumentCheckSolidIcon },
+  { label: "Projects", href: "/projects", icon: BriefcaseIcon, activeIcon: BriefcaseSolidIcon },
   { label: "Time", href: "/time", icon: ClockIcon, activeIcon: ClockSolidIcon },
-  { label: "Tasks", href: "/tasks", icon: ClipboardDocumentCheckIcon, activeIcon: ClipboardDocumentCheckSolidIcon, badge: "pending-tasks" },
-  { label: "Expenses", href: "/expenses", icon: ReceiptPercentIcon, activeIcon: ReceiptPercentSolidIcon },
+  { label: "Tasks", href: "/tasks", icon: CheckCircleIcon, activeIcon: CheckCircleSolidIcon, badge: "pending-tasks" },
+  { label: "Expenses", href: "/expenses", icon: CreditCardIcon, activeIcon: CreditCardSolidIcon },
 ];
 
 export const bottomNavItems: NavItem[] = [
   { label: "Settings", href: "/settings", icon: Cog6ToothIcon, activeIcon: Cog6ToothSolidIcon },
-  { label: "Help", href: "/help", icon: QuestionMarkCircleIcon, activeIcon: QuestionMarkCircleSolidIcon },
+  { label: "Help", href: "/help", icon: LifebuoyIcon, activeIcon: LifebuoySolidIcon },
 ];

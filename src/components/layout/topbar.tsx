@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types";
-import { UserMenu } from "./user-menu";
 import { CommandSearch } from "./command-search";
 import { NotificationDropdown } from "./notification-dropdown";
 import { ThemeToggle } from "./theme-toggle";
@@ -34,18 +33,13 @@ export async function Topbar() {
       </div>
 
       <div className="flex items-center gap-6">
-        <CommandSearch />
+        <div className="w-64">
+          <CommandSearch />
+        </div>
 
         <div className="flex items-center gap-4 text-muted-foreground">
           <ThemeToggle />
           <NotificationDropdown userId={user?.id ?? ""} />
-          {profile ? (
-            <UserMenu profile={profile} />
-          ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-medium ring-2 ring-primary/20">
-              ?
-            </div>
-          )}
         </div>
       </div>
     </header>

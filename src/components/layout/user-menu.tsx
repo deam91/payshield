@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { UserIcon, Cog6ToothIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
 import type { Profile } from "@/types";
+import { ArrowRightStartOnRectangleIcon, Cog6ToothIcon, UserIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 interface UserMenuProps {
   profile: Profile;
+  trigger?: (open: boolean) => React.ReactNode;
 }
 
 function getInitials(profile: Profile): string {
@@ -21,7 +22,7 @@ function getInitials(profile: Profile): string {
     .slice(0, 2);
 }
 
-export function UserMenu({ profile }: UserMenuProps) {
+export function UserMenu({ profile, trigger }: UserMenuProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -70,28 +71,30 @@ export function UserMenu({ profile }: UserMenuProps) {
 
   return (
     <div ref={menuRef} className="relative">
-      <button
-        id="user-menu-trigger"
-        onClick={() => setOpen(!open)}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-medium ring-2 ring-primary/20 hover:ring-primary/40 transition-all cursor-pointer"
-        aria-expanded={open}
-        aria-haspopup="true"
-      >
-        {getInitials(profile)}
-      </button>
+      {trigger ? (
+        <div
+          role="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-haspopup="true"
+          className="cursor-pointer"
+        >
+          {trigger(open)}
+        </div>
+      ) : (
+        <button
+          id="user-menu-trigger"
+          onClick={() => setOpen(!open)}
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-medium ring-2 ring-primary/20 hover:ring-primary/40 transition-all cursor-pointer"
+          aria-expanded={open}
+          aria-haspopup="true"
+        >
+          {getInitials(profile)}
+        </button>
+      )}
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-xl border bg-card shadow-lg shadow-black/10 animate-in fade-in slide-in-from-top-1 duration-150 z-50">
-          {/* User info */}
-          <div className="border-b px-4 py-3">
-            <p className="text-sm font-medium text-foreground truncate">
-              {displayName}
-            </p>
-            {email && (
-              <p className="text-xs text-muted-foreground truncate">{email}</p>
-            )}
-          </div>
-
+        <div className="absolute left-0 top-full mt-2 w-64 rounded-xl border border-border bg-popover shadow-lg shadow-black/20 animate-in fade-in slide-in-from-top-1 duration-150 z-50">
           {/* Menu items */}
           <div className="py-1.5">
             <Link

@@ -95,7 +95,7 @@ export function CommandSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="relative flex items-center w-64"
+        className="relative flex items-center w-full"
       >
         <span className="absolute inset-y-0 left-3 flex items-center text-muted-foreground pointer-events-none">
           <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

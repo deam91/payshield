@@ -14,8 +14,10 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CommandSearch } from "./command-search";
 import type { BadgeKey, NavItem } from "./nav-items";
 import { bottomNavItems, mainNavItems } from "./nav-items";
+import { UserMenu } from "./user-menu";
 
 interface SidebarProps {
   profile: Profile | null;
@@ -60,7 +62,7 @@ function NavLink({
       {isActive && (
         <motion.div
           layoutId={prefersReduced ? undefined : "nav-indicator"}
-          className="absolute inset-0 rounded-lg bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
+          className="absolute inset-0 rounded-lg bg-accent"
           transition={
             prefersReduced
               ? { duration: 0 }
@@ -112,30 +114,38 @@ export function Sidebar({ profile }: SidebarProps) {
   const initial = name.charAt(0).toUpperCase();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-background md:flex antialiased text-sm font-medium tracking-tight">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar md:flex antialiased text-sm font-medium tracking-tight">
       {/* Zone 1 — Profile header */}
-      <div className="px-3 py-3 border-b border-border">
+      <div className="px-3 pt-3 pb-2">
         {profile ? (
-          <button className="w-full flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-accent transition-colors">
-            {logoUrl ? (
-              <Image
-                src={logoUrl}
-                alt={name}
-                width={32}
-                height={32}
-                className="size-8 rounded-sm object-cover shrink-0 border border-border"
-              />
-            ) : (
-              <div className="size-8 rounded-sm bg-muted border border-border text-foreground flex items-center justify-center text-sm font-bold shrink-0">
-                {initial}
+          <UserMenu
+            profile={profile}
+            trigger={(open) => (
+              <div className={cn(
+                "w-full flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors",
+                open ? "bg-accent" : "hover:bg-accent"
+              )}>
+                {logoUrl ? (
+                  <Image
+                    src={logoUrl}
+                    alt={name}
+                    width={32}
+                    height={32}
+                    className="size-8 rounded-sm object-cover shrink-0 border border-border"
+                  />
+                ) : (
+                  <div className="size-8 rounded-sm bg-muted border border-border text-foreground flex items-center justify-center text-sm font-bold shrink-0">
+                    {initial}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 text-left">
+                  <p className="text-sm font-semibold truncate text-foreground leading-tight">{name}</p>
+                  <p className="text-[10px] font-extrabold truncate leading-tight mt-0.5" style={{ color: '#7a7f8bff' }}>{email}</p>
+                </div>
+                <ChevronUpDownIcon className="size-4 text-muted-foreground shrink-0" />
               </div>
             )}
-            <div className="min-w-0 flex-1 text-left">
-              <p className="text-sm font-semibold truncate text-foreground leading-tight">{name}</p>
-              <p className="text-[10px] font-extrabold truncate leading-tight mt-0.5" style={{ color: '#7a7f8bff' }}>{email}</p>
-            </div>
-            <ChevronUpDownIcon className="size-4 text-muted-foreground shrink-0" />
-          </button>
+          />
         ) : (
           <div className="flex items-center gap-2.5 px-2 py-1.5">
             <div className="size-8 rounded-md bg-muted animate-pulse shrink-0" />
@@ -147,8 +157,16 @@ export function Sidebar({ profile }: SidebarProps) {
         )}
       </div>
 
-      {/* Zone 2 — Main nav */}
-      <nav className="flex-1 px-3 py-3 space-y-0.5">
+      {/* Zone 2 — Search */}
+      <div className="px-6 pt-10 pb-3 space-y-2">
+        <CommandSearch />
+      </div>
+
+      {/* Separator */}
+      <div className="border-t border-border mx-3" />
+
+      {/* Zone 3 — Main nav */}
+      <nav className="flex-1 px-3 py-4 space-y-3 pt-5">
         {mainNavItems.map((item) => {
           const isActive =
             item.href === "/"
@@ -166,8 +184,8 @@ export function Sidebar({ profile }: SidebarProps) {
         })}
       </nav>
 
-      {/* Zone 3 — Bottom nav */}
-      <nav className="px-3 py-3 border-t border-border space-y-0.5">
+      {/* Zone 4 — Bottom nav */}
+      <nav className="px-3 py-4 border-t border-border space-y-1">
         {bottomNavItems.map((item) => {
           const isActive = pathname.startsWith(item.href);
           return (
