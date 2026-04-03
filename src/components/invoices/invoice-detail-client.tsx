@@ -75,6 +75,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [isEditMode, setIsEditMode] = useState(false);
   const [displayPdfUrl, setDisplayPdfUrl] = useState<string | null>(null);
+  const [pdfRefreshKey, setPdfRefreshKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const initialized = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -202,7 +203,8 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
     if (res.ok) {
       const data = await res.json() as { pdf_url: string };
       const newPath = data.pdf_url;
-      setDisplayPdfUrl(`${newPath}?v=${Date.now()}`);
+      setDisplayPdfUrl(newPath);
+      setPdfRefreshKey((k) => k + 1);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       queryClient.setQueryData(queryKeys.invoices.detail(id), (old: any) =>
         old ? { ...old, pdf_url: newPath } : old
@@ -225,11 +227,12 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
     <DocumentViewerLayout
       left={
         <PdfPanel
+          key={pdfRefreshKey}
           title={`${invoice.invoice_number}.pdf`}
           pdfUrl={displayPdfUrl}
           generateEndpoint="/api/invoice/generate-pdf"
           generateBody={{ invoiceId: id }}
-          onGenerated={(url) => setDisplayPdfUrl(url)}
+          onGenerated={(url) => { setDisplayPdfUrl(url); setPdfRefreshKey((k) => k + 1); }}
         />
       }
       right={
@@ -271,11 +274,11 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
               </h3>
               {isEditMode ? (
                 <div className="flex items-center gap-2">
-                  {saveStatus === "saving" && <span className="text-xs text-muted-foreground">Saving\u2026</span>}
-                  {saveStatus === "saved" && <span className="text-xs text-muted-foreground">Saved \u2713</span>}
+                  {saveStatus === "saving" && <span className="text-xs text-muted-foreground">Saving…</span>}
+                  {saveStatus === "saved" && <span className="text-xs text-muted-foreground">Saved ✓</span>}
                   <Button variant="ghost" size="sm" onClick={handleCancel} disabled={isSaving}>Cancel</Button>
                   <Button size="sm" onClick={handleSave} disabled={isSaving}>
-                    {isSaving ? "Saving\u2026" : "Save"}
+                    {isSaving ? "Saving…" : "Save"}
                   </Button>
                 </div>
               ) : (
