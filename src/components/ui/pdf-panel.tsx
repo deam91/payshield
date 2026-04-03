@@ -114,11 +114,16 @@ export function PdfPanel({
       signal: controller.signal,
     })
       .then((r) => r.json())
-      .then((d) => setSignedUrl(d.url ?? null))
-      .catch((err) => {
-        if (err.name !== "AbortError") setSignedUrl(null)
+      .then((d) => {
+        setSignedUrl(d.url ?? null)
+        setUrlLoading(false)
       })
-      .finally(() => setUrlLoading(false))
+      .catch((err) => {
+        if (err.name !== "AbortError") {
+          setSignedUrl(null)
+          setUrlLoading(false)
+        }
+      })
     return () => controller.abort()
   }, [pdfUrl, htmlContent])
 

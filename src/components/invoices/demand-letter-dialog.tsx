@@ -38,6 +38,7 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ invoiceId, templateKey: key, action: "generate" }),
       });
+      if (!res.ok) return;
       const data = await res.json();
       if (data.content_html) {
         setContentHtml(data.content_html);
@@ -51,11 +52,12 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
   async function handleSendEmail() {
     setLoading(true);
     try {
-      await fetch("/api/invoice/demand-letter", {
+      const res = await fetch("/api/invoice/demand-letter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ invoiceId, contentHtml, action: "send_email" }),
       });
+      if (!res.ok) return;
       setSent(true);
       setTimeout(() => {
         setOpen(false);
@@ -75,13 +77,17 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ invoiceId, contentHtml, action: "download_pdf" }),
       });
+      if (!res.ok) return;
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "demand-letter.pdf";
-      a.click();
-      URL.revokeObjectURL(url);
+      try {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "demand-letter.pdf";
+        a.click();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
       queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
     } finally {

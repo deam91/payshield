@@ -1,8 +1,11 @@
+"use client"
+
+import type { ReactNode, CSSProperties } from "react"
 import { cn } from "@/lib/utils"
 
 interface DocumentViewerLayoutProps {
-  left: React.ReactNode
-  right: React.ReactNode
+  left: ReactNode
+  right: ReactNode
   className?: string
 }
 
@@ -23,7 +26,7 @@ export function DocumentViewerLayout({
         className
       )}
       style={
-        { "--pdf-w": "calc((100vh - 2.5rem) * 9 / 16)" } as React.CSSProperties
+        { "--pdf-w": "calc((100vh - 2.5rem) * 9 / 16)" } as CSSProperties
       }
     >
       {/* Left: PDF panel — portrait 9:16 */}
