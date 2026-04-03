@@ -17,7 +17,8 @@ import { EscalationActions } from "@/components/invoices/escalation-actions";
 import { DemandLetterDialog } from "@/components/invoices/demand-letter-dialog";
 import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button";
 import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
-import { PdfPanel } from "@/components/ui/pdf-panel";
+import { DocumentEditor } from "@/components/ui/document-editor";
+import { generateInvoiceHtml } from "@/lib/invoices/html-template";
 import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 
@@ -68,19 +69,33 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
     );
   }
 
+  function handleEditorSave(html: string): Promise<void> {
+    return fetch(`/api/invoices/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content_html: html }),
+    }).then(() => {
+      queryClient.setQueryData(
+        queryKeys.invoices.detail(id),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (old: any) => old ? { ...old, content_html: html } : old
+      )
+    })
+  }
+
   if (!invoice) return null;
+
+  const initialHtml = invoice.content_html ?? (profile ? generateInvoiceHtml(invoice, profile) : "");
 
   const overdueDays = daysOverdue(invoice.due_date);
 
   return (
     <DocumentViewerLayout
       left={
-        <PdfPanel
-          title={`${invoice.invoice_number}.pdf`}
-          pdfUrl={invoice.pdf_url}
-          generateEndpoint="/api/invoice/generate-pdf"
-          generateBody={{ invoiceId: id }}
-          onGenerated={handlePdfGenerated}
+        <DocumentEditor
+          initialHtml={initialHtml}
+          onSave={handleEditorSave}
+          className="h-full"
         />
       }
       right={

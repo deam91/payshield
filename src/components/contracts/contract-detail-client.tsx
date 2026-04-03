@@ -19,7 +19,17 @@ import { ContractSendButton } from "@/components/contracts/contract-send-button"
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { formatDate } from "@/lib/utils";
 import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
-import { PdfPanel } from "@/components/ui/pdf-panel";
+import { DocumentEditor } from "@/components/ui/document-editor";
+
+function mdToHtml(md: string): string {
+  return md.split("\n").map((line) => {
+    if (line.startsWith("# ")) return `<h1>${line.slice(2)}</h1>`
+    if (line.startsWith("## ")) return `<h2>${line.slice(3)}</h2>`
+    if (line.trim() === "---") return "<hr>"
+    if (line.trim() === "") return "<p></p>"
+    return `<p>${line.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`
+  }).join("")
+}
 
 interface ContractDetailClientProps {
   id: string;
@@ -50,19 +60,33 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
     );
   }
 
+  function handleEditorSave(html: string): Promise<void> {
+    return fetch(`/api/contracts/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content_html: html }),
+    }).then(() => {
+      queryClient.setQueryData(
+        queryKeys.contracts.detail(id),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (old: any) => old ? { ...old, content_html: html } : old
+      )
+    })
+  }
+
   if (!contract) return null;
+
+  const initialHtml = contract.content_html ?? mdToHtml(contract.content_md);
 
   const signingProvider = profile?.signing_provider ?? null;
 
   return (
     <DocumentViewerLayout
       left={
-        <PdfPanel
-          title={`${contract.title}.pdf`}
-          pdfUrl={contract.pdf_url}
-          generateEndpoint="/api/contracts/generate-pdf"
-          generateBody={{ contractId: id }}
-          onGenerated={handlePdfGenerated}
+        <DocumentEditor
+          initialHtml={initialHtml}
+          onSave={handleEditorSave}
+          className="h-full"
         />
       }
       right={
@@ -179,18 +203,6 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
               </CardContent>
             </Card>
           </div>
-
-          {/* Contract Content */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Contract Content</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="prose prose-sm max-w-none whitespace-pre-wrap rounded-lg border bg-muted p-6">
-                {contract.content_md}
-              </div>
-            </CardContent>
-          </Card>
 
           {/* Notes */}
           {contract.notes && (

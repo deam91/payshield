@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { PdfPanel } from "@/components/ui/pdf-panel";
+import { DocumentEditor } from "@/components/ui/document-editor";
 import { DEMAND_LETTER_TEMPLATES } from "@/lib/demand-letters/templates";
 import {
   DocumentTextIcon,
@@ -159,11 +159,11 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
               </div>
             ) : (
               <>
-                {/* Inline document preview */}
+                {/* Inline document editor */}
                 <div className="h-96 rounded-lg border overflow-hidden">
-                  <PdfPanel
-                    htmlContent={contentHtml}
-                    showToolbar={false}
+                  <DocumentEditor
+                    initialHtml={contentHtml}
+                    onSave={async (html) => setContentHtml(html)}
                   />
                 </div>
 
