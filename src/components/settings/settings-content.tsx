@@ -11,6 +11,7 @@ import {
   PencilIcon,
   ReceiptPercentIcon,
   CameraIcon,
+  SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import { createClient } from "@/lib/supabase/client";
 import { fetchCurrentProfile } from "@/lib/supabase/queries";
 import { toast } from "sonner";
 import { AiAssistantSection } from "./ai-assistant-section";
+import { MatchPreferencesForm } from "@/components/matching/match-preferences-form";
 
 interface SettingsContentProps {
   userId: string;
@@ -493,6 +495,17 @@ export function SettingsContent({ userId }: SettingsContentProps) {
             </div>
           </div>
         )}
+      </section>
+      {/* Matching Preferences Section */}
+      <section id="matching-preferences" className="rounded-xl border bg-card p-6 scroll-mt-6 lg:col-span-3">
+        <div className="mb-4 flex items-center gap-2">
+          <SparklesIcon className="size-4 text-primary" />
+          <h2 className="text-lg font-semibold">Matching Preferences</h2>
+        </div>
+        <p className="mb-6 text-sm text-muted-foreground">
+          Configure which types of projects you want to be matched with.
+        </p>
+        <MatchPreferencesForm />
       </section>
       </div>
     </div>
