@@ -146,28 +146,35 @@ export function generateInvoicePdf(
   doc.line(margin, y, rightEdge, y);
   y += 6;
 
+  const descColWidth = 88; // mm — leaves room before QTY column at margin+100
+  const lineH = 5;
+
   for (const item of invoice.line_items) {
-    if (y > 255) {
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "bold");
+    const descLines: string[] = doc.splitTextToSize(item.description || "Untitled", descColWidth);
+    const itemHeight = descLines.length * lineH + 8; // text + separator gap
+
+    if (y + itemHeight > 270) {
       doc.addPage();
       y = margin;
     }
 
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "bold");
-    doc.text(item.description || "Untitled", margin, y);
+    // Description (may wrap)
+    doc.text(descLines, margin, y);
 
+    // QTY / RATE / AMOUNT aligned to first line
     doc.setFont("helvetica", "normal");
     doc.text(String(item.quantity), margin + 100, y, { align: "right" });
 
     doc.setFont("courier", "normal");
-    doc.setFontSize(10);
     doc.text(fmtCurrency(item.rate, invoice.currency), margin + 125, y, { align: "right" });
     doc.text(fmtCurrency(item.amount, invoice.currency), rightEdge, y, { align: "right" });
 
-    y += 4;
+    y += descLines.length * lineH;
     doc.setDrawColor(245, 245, 245);
     doc.line(margin, y, rightEdge, y);
-    y += 8;
+    y += 4;
   }
 
   // --- Summary ---
