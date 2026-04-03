@@ -354,7 +354,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                   onChange={(e) => setDueDate(e.target.value)}
                 />
               ) : (
-                <p className="text-sm">{formatDate(dueDate)}</p>
+                <p className="text-sm">{dueDate ? formatDate(dueDate) : "—"}</p>
               )}
             </div>
 
