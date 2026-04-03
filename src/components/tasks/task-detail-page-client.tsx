@@ -134,7 +134,7 @@ export function TaskDetailPageClient({ id, userId }: TaskDetailPageClientProps) 
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-card p-5 rounded-xl border-l-4 border-primary">
+        <div className="bg-card p-5 rounded-xl border border-l-4 border-primary">
           <div className="flex justify-between items-start mb-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Time Logged
@@ -146,7 +146,7 @@ export function TaskDetailPageClient({ id, userId }: TaskDetailPageClientProps) 
           </p>
         </div>
 
-        <div className="bg-card p-5 rounded-xl border-l-4 border-tertiary">
+        <div className="bg-card p-5 rounded-xl border border-l-4 border-tertiary">
           <div className="flex justify-between items-start mb-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Status

@@ -145,7 +145,7 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
                   dangerouslySetInnerHTML={{ __html: contentHtml }} // safe: server-generated template content, user-only session
                 />
                 <div className="flex flex-wrap gap-2">
-                  <Button onClick={handleSendEmail} disabled={loading} className="bg-primary-container text-primary-foreground hover:bg-primary-container/90">
+                  <Button onClick={handleSendEmail} disabled={loading} className="bg-primary-container text-on-primary-container hover:bg-primary-container/90">
                     <EnvelopeIcon className="size-3.5" data-icon="inline-start" />
                     {loading ? "Sending..." : "Send via Email"}
                   </Button>

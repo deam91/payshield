@@ -186,7 +186,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
   const hasSigningProvider = !!profile.signing_provider;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
         <p className="text-sm text-muted-foreground">
@@ -194,8 +194,9 @@ export function SettingsContent({ userId }: SettingsContentProps) {
         </p>
       </div>
 
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {/* Profile Section */}
-      <section id="profile" className="rounded-xl border bg-card p-6 scroll-mt-6">
+      <section id="profile" className="rounded-xl border bg-card p-6 scroll-mt-6 lg:col-span-2">
         <div className="mb-4 flex items-center gap-2">
           <PencilIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Profile</h2>
@@ -250,73 +251,75 @@ export function SettingsContent({ userId }: SettingsContentProps) {
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="displayName">Display Name</Label>
-            <Input
-              id="displayName"
-              value={currentDisplayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Your name"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="businessName">Business Name</Label>
-            <Input
-              id="businessName"
-              value={currentBusinessName}
-              onChange={(e) => setBusinessName(e.target.value)}
-              placeholder="Your business name"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="addressLine1">Address</Label>
-            <Input
-              id="addressLine1"
-              value={currentAddressLine1}
-              onChange={(e) => setAddressLine1(e.target.value)}
-              placeholder="Street address"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="addressLine2">City, State, Zip</Label>
-            <Input
-              id="addressLine2"
-              value={currentAddressLine2}
-              onChange={(e) => setAddressLine2(e.target.value)}
-              placeholder="City, State, ZIP"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="country">Country</Label>
-            <Input
-              id="country"
-              value={currentCountry}
-              onChange={(e) => setCountry(e.target.value)}
-              placeholder="Country"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="phone">Phone</Label>
-            <Input
-              id="phone"
-              type="tel"
-              value={currentPhone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+1 (555) 000-0000"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="taxId">Tax/VAT ID</Label>
-            <Input
-              id="taxId"
-              value={currentTaxId}
-              onChange={(e) => setTaxId(e.target.value)}
-              placeholder="Tax or VAT ID"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="displayName">Display Name</Label>
+              <Input
+                id="displayName"
+                value={currentDisplayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Your name"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="businessName">Business Name</Label>
+              <Input
+                id="businessName"
+                value={currentBusinessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+                placeholder="Your business name"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="addressLine1">Address</Label>
+              <Input
+                id="addressLine1"
+                value={currentAddressLine1}
+                onChange={(e) => setAddressLine1(e.target.value)}
+                placeholder="Street address"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="addressLine2">City, State, Zip</Label>
+              <Input
+                id="addressLine2"
+                value={currentAddressLine2}
+                onChange={(e) => setAddressLine2(e.target.value)}
+                placeholder="City, State, ZIP"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="country">Country</Label>
+              <Input
+                id="country"
+                value={currentCountry}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder="Country"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone</Label>
+              <Input
+                id="phone"
+                type="tel"
+                value={currentPhone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+1 (555) 000-0000"
+              />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="taxId">Tax/VAT ID</Label>
+              <Input
+                id="taxId"
+                value={currentTaxId}
+                onChange={(e) => setTaxId(e.target.value)}
+                placeholder="Tax or VAT ID"
+              />
+            </div>
           </div>
           <Button
             type="submit"
-            className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
             disabled={saving}
           >
             {saving ? "Saving..." : "Save Changes"}
@@ -406,7 +409,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
           <Badge
             className={
               profile.subscription_tier === "pro"
-                ? "bg-primary-container text-primary-foreground hover:bg-primary-container"
+                ? "bg-primary-container text-on-primary-container hover:bg-primary-container"
                 : ""
             }
           >
@@ -415,7 +418,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
         </div>
         {profile.subscription_tier === "free" ? (
           <Button
-            className="mt-4 bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+            className="mt-4 bg-primary-container text-on-primary-container hover:bg-primary-container/90"
             onClick={() => router.push("/upgrade")}
           >
             <BoltIcon className="size-4" data-icon="inline-start" />
@@ -491,6 +494,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }

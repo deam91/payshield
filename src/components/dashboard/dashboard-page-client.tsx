@@ -141,7 +141,7 @@ export function DashboardPageClient() {
             Log Expense
           </Button>
           <Button
-            className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
             size="sm"
             render={<Link href="/invoices/new" />}
           >

@@ -9,6 +9,7 @@ import type {
   Expense,
   Profile,
   Promotion,
+  SubscriptionTier,
   ReminderStageRecord,
   ReminderStage,
 } from "@/types";
@@ -593,4 +594,59 @@ export async function dismissPromotion(
     .from("promotion_dismissals")
     .upsert({ user_id: userId, promotion_id: promotionId });
   if (error) throw error;
+}
+
+// ---------------------------------------------------------------------------
+// Usage counts (free-tier meter)
+// ---------------------------------------------------------------------------
+
+export async function fetchUserTier(
+  supabase: SupabaseClient
+): Promise<SubscriptionTier> {
+  const { data } = await supabase
+    .from("subscription_details")
+    .select("subscription_tier")
+    .single();
+  return (data?.subscription_tier as SubscriptionTier) ?? "free";
+}
+
+export interface UsageCounts {
+  invoices: number;
+  contracts: number;
+  expenses: number;
+  projects: number;
+}
+
+export async function fetchUsageCounts(
+  supabase: SupabaseClient
+): Promise<UsageCounts> {
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const monthIso = monthStart.toISOString();
+
+  const [invoices, contracts, expenses, projects] = await Promise.all([
+    supabase
+      .from("invoices")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", monthIso),
+    supabase
+      .from("contracts")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", monthIso),
+    supabase
+      .from("expenses")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", monthIso),
+    supabase
+      .from("projects")
+      .select("id", { count: "exact", head: true }),
+  ]);
+
+  return {
+    invoices: invoices.count ?? 0,
+    contracts: contracts.count ?? 0,
+    expenses: expenses.count ?? 0,
+    projects: projects.count ?? 0,
+  };
 }

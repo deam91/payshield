@@ -27,7 +27,7 @@ export function ProjectCard({
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="block bg-card rounded-xl p-6 hover:bg-accent/50 transition-colors"
+      className="block bg-card rounded-xl border p-6 hover:bg-accent/50 transition-colors"
     >
       <div className="flex items-start justify-between mb-3">
         <div className="min-w-0">

@@ -112,7 +112,7 @@ export function ProjectQuickCreate({
               plan.
             </p>
             <Button
-              className="mt-3 bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+              className="mt-3 bg-primary-container text-on-primary-container hover:bg-primary-container/90"
               size="sm"
               onClick={() => {
                 setOpen(false);
@@ -162,7 +162,7 @@ export function ProjectQuickCreate({
               <Button
                 type="submit"
                 disabled={saving || !name.trim()}
-                className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+                className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
               >
                 {saving ? "Creating..." : "Create Project"}
               </Button>

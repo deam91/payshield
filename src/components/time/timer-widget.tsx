@@ -150,7 +150,7 @@ export function TimerWidget({
   );
 
   return (
-    <div className="flex items-center gap-4 rounded-xl border bg-card p-4 ring-1 ring-foreground/10">
+    <div className="flex items-center gap-4 rounded-xl border bg-card p-4">
       <AnimatePresence mode="wait">
         {runningEntry ? (
           <motion.div
@@ -212,7 +212,7 @@ export function TimerWidget({
               </Select>
             </div>
             <Button
-              className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+              className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
               size="sm"
               onClick={handleStart}
               disabled={!selectedProjectId}

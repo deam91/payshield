@@ -164,7 +164,7 @@ export function TasksPageClient() {
         <Button
           type="submit"
           size="sm"
-          className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+          className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
           disabled={adding || !newTitle.trim()}
         >
           <PlusIcon className="size-3.5" data-icon="inline-start" />

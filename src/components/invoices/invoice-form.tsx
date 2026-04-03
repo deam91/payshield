@@ -231,7 +231,7 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
         <Button
           type="submit"
           disabled={loading}
-          className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+          className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
         >
           {loading ? "Creating..." : "Create Invoice"}
         </Button>

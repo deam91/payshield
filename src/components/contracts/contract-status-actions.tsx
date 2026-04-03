@@ -68,7 +68,7 @@ export function ContractStatusActions({
       <Button
         onClick={handleAdvance}
         disabled={isPending}
-        className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+        className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
       >
         {isPending ? (
           <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />

@@ -232,7 +232,7 @@ export function ContractForm({ clients }: ContractFormProps) {
               <Button
                 disabled={!templateId}
                 onClick={() => setStep(2)}
-                className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+                className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
               >
                 Continue
                 <ArrowRightIcon className="size-4" data-icon="inline-end" />
@@ -304,7 +304,7 @@ export function ContractForm({ clients }: ContractFormProps) {
                 <Button
                   onClick={handleSubmit}
                   disabled={isPending || !title}
-                  className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
                 >
                   {isPending && (
                     <ArrowPathIcon

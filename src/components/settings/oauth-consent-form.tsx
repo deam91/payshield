@@ -70,7 +70,7 @@ export function OAuthConsentForm({ authorizationId }: OAuthConsentFormProps) {
           {submitting === "deny" ? "Denying..." : "Deny"}
         </Button>
         <Button
-          className="flex-1 bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+          className="flex-1 bg-primary-container text-on-primary-container hover:bg-primary-container/90"
           disabled={submitting !== null}
           onClick={() => handleConsent("approve")}
         >

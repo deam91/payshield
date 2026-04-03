@@ -91,7 +91,7 @@ export function ProjectsPageClient({ userId }: ProjectsPageClientProps) {
         {canCreate ? (
           <Link
             href="/projects/new"
-            className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-container/90 transition-colors"
+            className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-on-primary-container hover:bg-primary-container/90 transition-colors"
           >
             <PlusIcon className="size-4" />
             New Project
@@ -134,7 +134,7 @@ export function ProjectsPageClient({ userId }: ProjectsPageClientProps) {
           {statusFilter === "active" && canCreate && (
             <Link
               href="/projects/new"
-              className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-container/90 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-on-primary-container hover:bg-primary-container/90 transition-colors"
             >
               <PlusIcon className="size-4" />
               Create Project

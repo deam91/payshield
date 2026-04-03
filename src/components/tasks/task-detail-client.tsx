@@ -84,7 +84,7 @@ export function TaskDetailClient({ id, userId }: TaskDetailClientProps) {
   if (!task) return null;
 
   return (
-    <div className="bg-card rounded-xl p-6 space-y-4">
+    <div className="bg-card rounded-xl border p-6 space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label className="text-xs text-muted-foreground">Status</Label>

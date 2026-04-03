@@ -159,7 +159,7 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
 
       {/* Stats Row */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-card p-6 rounded-xl border-l-4 border-primary">
+        <div className="bg-card p-6 rounded-xl border border-l-4 border-primary">
           <div className="flex justify-between items-start mb-4">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Total Hours
@@ -171,7 +171,7 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
           </p>
         </div>
 
-        <div className="bg-card p-6 rounded-xl border-l-4 border-outline">
+        <div className="bg-card p-6 rounded-xl border border-l-4 border-outline">
           <div className="flex justify-between items-start mb-4">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Hours This Week
@@ -183,7 +183,7 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
           </p>
         </div>
 
-        <div className="bg-card p-6 rounded-xl border-l-4 border-tertiary">
+        <div className="bg-card p-6 rounded-xl border border-l-4 border-tertiary">
           <div className="flex justify-between items-start mb-4">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               Tasks Done
@@ -195,7 +195,7 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
           </p>
         </div>
 
-        <div className="bg-card p-6 rounded-xl border-l-4 border-primary-container">
+        <div className="bg-card p-6 rounded-xl border border-l-4 border-primary-container">
           <div className="flex justify-between items-start mb-4">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
               {project.rate_type === "hourly" ? "Revenue" : "Budget Used"}

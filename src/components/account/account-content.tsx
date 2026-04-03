@@ -99,7 +99,7 @@ export function AccountContent({ userId, userEmail }: AccountContentProps) {
           <Badge
             className={
               profile.subscription_tier === "pro"
-                ? "bg-primary-container text-primary-foreground hover:bg-primary-container"
+                ? "bg-primary-container text-on-primary-container hover:bg-primary-container"
                 : ""
             }
           >
@@ -108,7 +108,7 @@ export function AccountContent({ userId, userEmail }: AccountContentProps) {
         </div>
         {profile.subscription_tier === "free" && (
           <Link href="/upgrade">
-            <Button className="mt-4 bg-primary-container text-primary-foreground hover:bg-primary-container/90">
+            <Button className="mt-4 bg-primary-container text-on-primary-container hover:bg-primary-container/90">
               <BoltIcon className="size-4" data-icon="inline-start" />
               Upgrade to Pro
             </Button>

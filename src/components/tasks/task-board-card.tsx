@@ -33,7 +33,7 @@ export function TaskBoardCard({
       layout={!prefersReduced}
       whileHover={!prefersReduced ? { y: -2 } : undefined}
       whileTap={!prefersReduced ? { scale: 0.98 } : undefined}
-      className={`w-full text-left bg-card rounded-lg p-3 border-l-[3px] ${
+      className={`w-full text-left bg-card rounded-lg border p-3 border-l-[3px] ${
         priorityBorders[task.priority]
       } hover:bg-accent/50 transition-colors ${
         isDragOverlay

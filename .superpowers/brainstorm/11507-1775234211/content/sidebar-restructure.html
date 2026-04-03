@@ -1,0 +1,112 @@
+<h2>Sidebar: Icon Row + Usage Meter Changes</h2>
+<p class="subtitle">Theme toggle and notification bell move from topbar to sidebar top. Usage meter adapts for Pro users.</p>
+
+<div class="split">
+  <!-- Current -->
+  <div class="mockup">
+    <div class="mockup-header">Current Sidebar</div>
+    <div class="mockup-body" style="padding: 0; background: #111; font-family: system-ui; font-size: 11px; color: #999; min-height: 480px; display: flex; flex-direction: column;">
+      <!-- Profile header -->
+      <div style="padding: 12px; border-bottom: 1px solid #222;">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px;">
+          <div style="width: 32px; height: 32px; border-radius: 4px; background: #222; border: 1px solid #333; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 13px;">D</div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="color: #fff; font-weight: 600; font-size: 12px;">Damian Diaz</div>
+            <div style="font-size: 9px; color: #666;">damian@payshield.io</div>
+          </div>
+          <div style="color: #666;">⇅</div>
+        </div>
+      </div>
+      <!-- Search -->
+      <div style="padding: 16px 20px 8px;">
+        <div style="height: 28px; background: #1a1a1f; border-radius: 6px; border: 1px solid #2a2a30; display: flex; align-items: center; padding: 0 8px; font-size: 10px; color: #555;">⌘K Search...</div>
+      </div>
+      <div style="margin: 8px 12px; border-top: 1px solid #222;"></div>
+      <!-- Nav -->
+      <div style="flex: 1; padding: 8px 12px;">
+        <div style="padding: 8px 12px; background: #1a1a1f; border-radius: 8px; color: #6d71e8; font-weight: 600; margin-bottom: 4px;">◉ Dashboard</div>
+        <div style="padding: 8px 12px; color: #666;">○ Invoices</div>
+        <div style="padding: 8px 12px; color: #666;">○ Clients</div>
+        <div style="padding: 8px 12px; color: #666;">○ Contracts</div>
+        <div style="padding: 8px 12px; color: #666;">○ Projects</div>
+        <div style="padding: 8px 12px; color: #666;">○ Expenses</div>
+      </div>
+      <!-- Usage meter (free) -->
+      <div style="padding: 0 12px 8px;">
+        <div style="background: #1a1a1f; border-radius: 12px; padding: 10px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 10px;">Invoices</span><span style="font-size: 10px; color: #fff;">2 / 3</span></div>
+          <div style="height: 3px; background: #222; border-radius: 2px; margin-bottom: 8px;"><div style="height: 3px; width: 66%; background: #6d71e8; border-radius: 2px;"></div></div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 10px;">Contracts</span><span style="font-size: 10px; color: #ef4444;">1 / 1</span></div>
+          <div style="height: 3px; background: #222; border-radius: 2px; margin-bottom: 8px;"><div style="height: 3px; width: 100%; background: #ef4444; border-radius: 2px;"></div></div>
+          <div style="height: 26px; background: rgba(109,113,232,0.1); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #6d71e8; font-size: 10px; font-weight: 600; margin-top: 6px;">⚡ Upgrade to Pro</div>
+        </div>
+      </div>
+      <!-- Bottom nav -->
+      <div style="padding: 8px 12px; border-top: 1px solid #222;">
+        <div style="padding: 8px 12px; color: #666;">○ Settings</div>
+        <div style="padding: 8px 12px; color: #666;">○ Help</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proposed -->
+  <div class="mockup">
+    <div class="mockup-header">Proposed Sidebar</div>
+    <div class="mockup-body" style="padding: 0; background: #111; font-family: system-ui; font-size: 11px; color: #999; min-height: 480px; display: flex; flex-direction: column;">
+      <!-- NEW: Icon utility row -->
+      <div style="padding: 8px 12px 0; display: flex; justify-content: flex-end; gap: 4px;">
+        <div style="width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #888; font-size: 13px; cursor: pointer;">☀</div>
+        <div style="width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #888; font-size: 13px; position: relative; cursor: pointer;">🔔<div style="position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; background: #ef4444; border-radius: 50%;"></div></div>
+      </div>
+      <!-- Profile header -->
+      <div style="padding: 4px 12px 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px;">
+          <div style="width: 32px; height: 32px; border-radius: 4px; background: #222; border: 1px solid #333; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 13px;">D</div>
+          <div style="flex: 1; min-width: 0;">
+            <div style="color: #fff; font-weight: 600; font-size: 12px;">Damian Diaz</div>
+            <div style="font-size: 9px; color: #666;">damian@payshield.io</div>
+          </div>
+          <div style="color: #666;">⇅</div>
+        </div>
+      </div>
+      <!-- Search -->
+      <div style="padding: 8px 20px 8px;">
+        <div style="height: 28px; background: #1a1a1f; border-radius: 6px; border: 1px solid #2a2a30; display: flex; align-items: center; padding: 0 8px; font-size: 10px; color: #555;">⌘K Search...</div>
+      </div>
+      <div style="margin: 4px 12px; border-top: 1px solid #222;"></div>
+      <!-- Nav -->
+      <div style="flex: 1; padding: 8px 12px;">
+        <div style="padding: 8px 12px; background: #1a1a1f; border-radius: 8px; color: #6d71e8; font-weight: 600; margin-bottom: 4px;">◉ Dashboard</div>
+        <div style="padding: 8px 12px; color: #666;">○ Invoices</div>
+        <div style="padding: 8px 12px; color: #666;">○ Clients</div>
+        <div style="padding: 8px 12px; color: #666;">○ Contracts</div>
+        <div style="padding: 8px 12px; color: #666;">○ Projects</div>
+        <div style="padding: 8px 12px; color: #666;">○ Expenses</div>
+      </div>
+      <!-- Usage meter (PRO version) -->
+      <div style="padding: 0 12px 8px;">
+        <div style="background: #1a1a1f; border-radius: 12px; padding: 10px;">
+          <div style="font-size: 9px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px;">This month</div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span style="font-size: 10px;">Invoices</span><span style="font-size: 10px; color: #fff; font-weight: 500;">12</span></div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span style="font-size: 10px;">Contracts</span><span style="font-size: 10px; color: #fff; font-weight: 500;">4</span></div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span style="font-size: 10px;">Expenses</span><span style="font-size: 10px; color: #fff; font-weight: 500;">23</span></div>
+          <div style="display: flex; justify-content: space-between;"><span style="font-size: 10px;">Projects</span><span style="font-size: 10px; color: #fff; font-weight: 500;">5</span></div>
+        </div>
+      </div>
+      <!-- Bottom nav -->
+      <div style="padding: 8px 12px; border-top: 1px solid #222;">
+        <div style="padding: 8px 12px; color: #666;">○ Settings</div>
+        <div style="padding: 8px 12px; color: #666;">○ Help</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top: 16px; padding: 16px; background: rgba(109,113,232,0.05); border: 1px solid rgba(109,113,232,0.15); border-radius: 12px;">
+  <h3 style="margin: 0 0 8px; font-size: 14px;">Key changes shown:</h3>
+  <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.8; color: #aaa;">
+    <li><strong style="color: #ddd;">Icon row</strong> — Theme toggle + notification bell, right-aligned above profile</li>
+    <li><strong style="color: #ddd;">Pro usage meter</strong> — "This month" header, counts only, no progress bars or limits</li>
+    <li><strong style="color: #ddd;">Topbar</strong> — becomes an empty thin spacer (not shown here)</li>
+  </ul>
+</div>

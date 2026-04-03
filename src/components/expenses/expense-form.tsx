@@ -242,7 +242,7 @@ export function ExpenseForm({
           <div className="flex gap-3">
             <Button
               type="submit"
-              className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+              className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
               disabled={saving}
             >
               {saving ? "Saving..." : "Save Expense"}

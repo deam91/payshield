@@ -44,7 +44,7 @@ export function ContractSendButton({ contractId }: ContractSendButtonProps) {
       <Button
         onClick={handleSend}
         disabled={sending}
-        className="bg-primary-container text-primary-foreground hover:bg-primary-container/90"
+        className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
       >
         {sending ? (
           <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />

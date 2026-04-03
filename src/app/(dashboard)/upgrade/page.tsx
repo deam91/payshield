@@ -73,7 +73,7 @@ export default function UpgradePage() {
           onClick={() => setInterval("monthly")}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
             interval === "monthly"
-              ? "bg-primary-container text-primary-foreground"
+              ? "bg-primary-container text-on-primary-container"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -83,7 +83,7 @@ export default function UpgradePage() {
           onClick={() => setInterval("yearly")}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
             interval === "yearly"
-              ? "bg-primary-container text-primary-foreground"
+              ? "bg-primary-container text-on-primary-container"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -123,7 +123,7 @@ export default function UpgradePage() {
         {/* Pro tier */}
         <div className="relative rounded-xl border-2 border-primary bg-card p-6">
           <div className="absolute -top-3 left-4">
-            <Badge className="bg-primary-container text-primary-foreground hover:bg-primary-container">
+            <Badge className="bg-primary-container text-on-primary-container hover:bg-primary-container">
               Recommended
             </Badge>
           </div>

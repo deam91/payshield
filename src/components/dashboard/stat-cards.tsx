@@ -99,7 +99,7 @@ export function StatCards({
         return (
           <StaggerItem key={stat.key}>
             <div
-              className={`bg-card p-6 rounded-xl border-l-4 ${stat.accent} hover:-translate-y-0.5 hover:shadow-lg`}
+              className={`bg-card p-6 rounded-xl border border-l-4 ${stat.accent} hover:-translate-y-0.5 hover:shadow-lg`}
               style={{ transition: "transform 0.2s ease, box-shadow 0.2s ease" }}
             >
               <div className="flex justify-between items-start mb-4">

@@ -18,7 +18,10 @@ import { CommandSearch } from "./command-search";
 import type { BadgeKey, NavItem } from "./nav-items";
 import { bottomNavItems, mainNavItems } from "./nav-items";
 import { UserMenu } from "./user-menu";
+import { NotificationDropdown } from "./notification-dropdown";
 import { PromotionCard } from "./promotion-card";
+import { ThemeToggle } from "./theme-toggle";
+import { UsageMeter } from "./usage-meter";
 
 interface SidebarProps {
   profile: Profile | null;
@@ -102,7 +105,7 @@ export function Sidebar({ profile }: SidebarProps) {
     queryFn: () => fetchPendingTasksCount(supabase),
   });
 
-  useRealtimeInvalidation(["invoices", "tasks", "promotions", "promotion_dismissals"]);
+  useRealtimeInvalidation(["invoices", "tasks", "promotions", "promotion_dismissals", "subscription_details", "contracts", "expenses", "projects"]);
 
   const queryClient = useQueryClient();
 
@@ -135,8 +138,14 @@ export function Sidebar({ profile }: SidebarProps) {
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar md:flex antialiased text-sm font-medium tracking-tight">
+      {/* Utility icons */}
+      <div className="flex justify-end gap-1 px-3 pt-3">
+        <ThemeToggle />
+        <NotificationDropdown userId={profile?.id ?? ""} />
+      </div>
+
       {/* Zone 1 — Profile header */}
-      <div className="px-3 pt-3 pb-2">
+      <div className="px-3 pt-1 pb-2">
         {profile ? (
           <UserMenu
             profile={profile}
@@ -204,7 +213,7 @@ export function Sidebar({ profile }: SidebarProps) {
         })}
       </nav>
 
-      {/* Promotion card */}
+      {/* Promotion card or usage meter */}
       <AnimatePresence>
         {promotion && (
           <div className="px-3 pb-2">
@@ -212,6 +221,11 @@ export function Sidebar({ profile }: SidebarProps) {
           </div>
         )}
       </AnimatePresence>
+      {!promotion && (
+        <div className="px-3 pb-2">
+          <UsageMeter />
+        </div>
+      )}
 
       {/* Zone 4 — Bottom nav */}
       <nav className="px-3 py-4 border-t border-border space-y-1">

@@ -104,7 +104,7 @@ export function ActivityFeed({ invoices }: ActivityFeedProps) {
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold tracking-tight">Recent Activity</h2>
-      <div className="bg-card p-6 rounded-xl relative overflow-hidden">
+      <div className="bg-card p-6 rounded-xl border relative overflow-hidden">
         {activities.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No recent activity. Send an invoice to get started.

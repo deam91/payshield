@@ -111,7 +111,7 @@ export default function OnboardingPage() {
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
               step === 1
-                ? "bg-primary-container text-primary-foreground"
+                ? "bg-primary-container text-on-primary-container"
                 : "bg-primary/20 text-primary"
             }`}
           >
@@ -121,7 +121,7 @@ export default function OnboardingPage() {
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
               step === 2
-                ? "bg-primary-container text-primary-foreground"
+                ? "bg-primary-container text-on-primary-container"
                 : "bg-muted text-muted-foreground"
             }`}
           >

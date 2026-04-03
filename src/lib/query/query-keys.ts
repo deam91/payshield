@@ -59,4 +59,8 @@ export const queryKeys = {
   promotions: {
     active: (userId: string) => ["promotions", "active", userId] as const,
   },
+  usage: {
+    tier: () => ["usage", "tier"] as const,
+    counts: () => ["usage", "counts"] as const,
+  },
 } as const;
