@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
@@ -12,15 +13,18 @@ import {
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { InvoiceActions } from "@/components/invoices/invoice-actions";
+import { LineItemEditor } from "@/components/invoices/line-item-editor";
 import { ReminderTimeline } from "@/components/invoices/reminder-timeline";
 import { EscalationActions } from "@/components/invoices/escalation-actions";
 import { DemandLetterDialog } from "@/components/invoices/demand-letter-dialog";
 import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button";
 import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
-import { DocumentEditor } from "@/components/ui/document-editor";
-import { generateInvoiceHtml } from "@/lib/invoices/html-template";
+import { PdfPanel } from "@/components/ui/pdf-panel";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
+import type { LineItem } from "@/types";
 
 interface InvoiceDetailClientProps {
   id: string;
@@ -61,34 +65,106 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
 
   useRealtimeInvalidation(["invoices", "invoice_metrics", "reminder_stages"]);
 
-  function handleEditorSave(html: string): Promise<void> {
-    return fetch(`/api/invoices/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content_html: html }),
-    }).then((res) => {
-      if (!res.ok) throw new Error("Save failed")
-      queryClient.setQueryData(
-        queryKeys.invoices.detail(id),
+  // --- Editable form state ---
+  const [lineItems, setLineItems] = useState<LineItem[]>([]);
+  const [notes, setNotes] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [taxRate, setTaxRate] = useState(0);
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const initialized = useRef(false);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Initialize form once when invoice data first arrives
+  useEffect(() => {
+    if (invoice && !initialized.current) {
+      setLineItems(invoice.line_items);
+      setNotes(invoice.notes ?? "");
+      setDueDate(invoice.due_date);
+      setTaxRate(invoice.tax_rate);
+      setDiscountAmount(invoice.discount_amount);
+      initialized.current = true;
+    }
+  }, [invoice]);
+
+  // Debounced auto-save on any form field change
+  useEffect(() => {
+    if (!initialized.current) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (savedTimer.current) clearTimeout(savedTimer.current);
+
+    // Snapshot current values into this closure
+    const snapshot = { lineItems, notes, dueDate, taxRate, discountAmount };
+
+    saveTimer.current = setTimeout(async () => {
+      setSaveStatus("saving");
+      const subtotal = snapshot.lineItems.reduce((s, i) => s + i.amount, 0);
+      const taxAmt = (subtotal * snapshot.taxRate) / 100;
+      const total = subtotal - snapshot.discountAmount + taxAmt;
+
+      const res = await fetch(`/api/invoices/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          line_items: snapshot.lineItems,
+          notes: snapshot.notes || null,
+          due_date: snapshot.dueDate,
+          tax_rate: snapshot.taxRate,
+          discount_amount: snapshot.discountAmount,
+        }),
+      });
+
+      if (res.ok) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (old: any) => old ? { ...old, content_html: html } : old
-      )
-    })
+        queryClient.setQueryData(queryKeys.invoices.detail(id), (old: any) =>
+          old
+            ? {
+                ...old,
+                line_items: snapshot.lineItems,
+                notes: snapshot.notes || null,
+                due_date: snapshot.dueDate,
+                tax_rate: snapshot.taxRate,
+                discount_amount: snapshot.discountAmount,
+                tax_amount: taxAmt,
+                amount: total,
+              }
+            : old
+        );
+        setSaveStatus("saved");
+        savedTimer.current = setTimeout(() => setSaveStatus("idle"), 2000);
+      } else {
+        setSaveStatus("idle");
+      }
+    }, 1000);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lineItems, notes, dueDate, taxRate, discountAmount]);
+
+  function handlePdfGenerated(pdfUrl: string) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    queryClient.setQueryData(queryKeys.invoices.detail(id), (old: any) =>
+      old ? { ...old, pdf_url: pdfUrl } : old
+    );
   }
 
   if (!invoice) return null;
 
-  const initialHtml = invoice.content_html ?? (profile ? generateInvoiceHtml(invoice, profile) : "");
+  // Compute derived totals from local form state for live display
+  const subtotal = lineItems.reduce((s, i) => s + i.amount, 0);
+  const taxAmt = (subtotal * taxRate) / 100;
+  const total = subtotal - discountAmount + taxAmt;
 
   const overdueDays = daysOverdue(invoice.due_date);
 
   return (
     <DocumentViewerLayout
       left={
-        <DocumentEditor
-          initialHtml={initialHtml}
-          onSave={handleEditorSave}
-          className="h-full"
+        <PdfPanel
+          title={`${invoice.invoice_number}.pdf`}
+          pdfUrl={invoice.pdf_url}
+          generateEndpoint="/api/invoice/generate-pdf"
+          generateBody={{ invoiceId: id }}
+          onGenerated={handlePdfGenerated}
         />
       }
       right={
@@ -122,13 +198,96 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             </div>
           </div>
 
+          {/* Invoice Details (editable) */}
+          <section className="bg-surface-low rounded-xl p-6 space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                Invoice Details
+              </h3>
+              <span className="text-xs text-muted-foreground">
+                {saveStatus === "saving" && "Saving\u2026"}
+                {saveStatus === "saved" && "Saved \u2713"}
+              </span>
+            </div>
+
+            <LineItemEditor items={lineItems} onChange={setLineItems} />
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium">Tax Rate (%)</label>
+                <Input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value={taxRate}
+                  onChange={(e) => setTaxRate(Number(e.target.value))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium">
+                  Discount ({invoice.currency})
+                </label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={discountAmount}
+                  onChange={(e) => setDiscountAmount(Number(e.target.value))}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Due Date</label>
+              <Input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Notes</label>
+              <Textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Payment terms, bank details, additional info…"
+                rows={3}
+              />
+            </div>
+
+            {/* Live totals */}
+            <div className="space-y-1 text-sm border-t pt-4">
+              <div className="flex justify-between text-muted-foreground">
+                <span>Subtotal</span>
+                <span>{formatCurrency(subtotal, invoice.currency)}</span>
+              </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Discount</span>
+                  <span>−{formatCurrency(discountAmount, invoice.currency)}</span>
+                </div>
+              )}
+              {taxRate > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Tax ({taxRate}%)</span>
+                  <span>{formatCurrency(taxAmt, invoice.currency)}</span>
+                </div>
+              )}
+              <div className="flex justify-between font-semibold text-base pt-1">
+                <span>Total</span>
+                <span>{formatCurrency(total, invoice.currency)}</span>
+              </div>
+            </div>
+          </section>
+
           {/* Activity Timeline */}
           <section className="bg-surface-low rounded-xl p-6">
             <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-6">
               Activity
             </h3>
             <div className="relative space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[2px] before:bg-surface-highest">
-              {/* Created */}
               <div className="relative pl-8">
                 <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-surface-highest border-4 border-surface-low" />
                 <div className="text-sm font-semibold">Created</div>
@@ -137,7 +296,6 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                 </div>
               </div>
 
-              {/* Sent */}
               {invoice.status !== "draft" && (
                 <div className="relative pl-8">
                   <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-surface-highest border-4 border-surface-low" />
@@ -150,7 +308,6 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                 </div>
               )}
 
-              {/* Viewed */}
               {invoice.first_viewed_at && (
                 <div className="relative pl-8">
                   <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-primary-container border-4 border-surface-low" />
@@ -173,7 +330,6 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                 </div>
               )}
 
-              {/* Reminder stages sent */}
               {reminders
                 .filter((r) => r.sent_at)
                 .map((r) => (
@@ -188,7 +344,6 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                   </div>
                 ))}
 
-              {/* Paid */}
               {invoice.status === "paid" && invoice.paid_date && (
                 <div className="relative pl-8">
                   <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-tertiary border-4 border-surface-low" />
@@ -203,7 +358,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             </div>
           </section>
 
-          {/* Reminders Section */}
+          {/* Reminders */}
           {reminders.length > 0 && (
             <section className="bg-surface-low rounded-xl p-6">
               <div className="flex justify-between items-center mb-6">
@@ -220,7 +375,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             </section>
           )}
 
-          {/* Escalation Override */}
+          {/* Escalation */}
           {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
             <section className="bg-surface-low rounded-xl p-6">
               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
@@ -261,33 +416,15 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             )}
           </section>
 
-          {/* Payment */}
-          <section className="bg-surface-low rounded-xl p-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-              Payment
-            </h3>
-            <div className="space-y-1">
-              <p className="text-2xl font-bold">
-                {formatCurrency(invoice.amount, invoice.currency)}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Due {formatDate(invoice.due_date)}
-              </p>
-              {invoice.late_fee_amount > 0 && (
-                <p className="text-sm text-amber-400">
-                  Includes {formatCurrency(invoice.late_fee_amount, invoice.currency)} late fee
-                </p>
-              )}
-              {invoice.paid_date && (
-                <p className="text-sm text-tertiary font-medium">
-                  Paid on {formatDate(invoice.paid_date)}
-                </p>
-              )}
-            </div>
-            {invoice.status === "overdue" &&
-              !invoice.late_fee_applied_at &&
-              profile &&
-              profile.late_fee_value > 0 && (
+          {/* Late fee */}
+          {invoice.status === "overdue" &&
+            !invoice.late_fee_applied_at &&
+            profile &&
+            profile.late_fee_value > 0 && (
+              <section className="bg-surface-low rounded-xl p-6">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
+                  Late Fee
+                </h3>
                 <ApplyLateFeeButton
                   invoiceId={invoice.id}
                   invoiceAmount={invoice.amount}
@@ -295,8 +432,8 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                   lateFeeValue={profile.late_fee_value}
                   currency={invoice.currency}
                 />
-              )}
-          </section>
+              </section>
+            )}
 
           {/* Tracking */}
           <section className="bg-surface-low rounded-xl p-6">
