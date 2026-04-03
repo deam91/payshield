@@ -18,6 +18,9 @@ export function DocumentEditor({ initialHtml, onSave, className }: DocumentEdito
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle")
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Keep onSave ref stable so the debounced callback never closes over a stale version
+  const onSaveRef = useRef(onSave)
+  useEffect(() => { onSaveRef.current = onSave }, [onSave])
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -30,16 +33,15 @@ export function DocumentEditor({ initialHtml, onSave, className }: DocumentEdito
     ],
     content: initialHtml,
     onUpdate: ({ editor: updatedEditor }) => {
-      // Clear any pending debounce
+      // Clear any pending debounce and saved-indicator timer
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
       if (savedTimerRef.current) clearTimeout(savedTimerRef.current)
 
-      setSaveStatus("saving")
-
       debounceTimer.current = setTimeout(async () => {
         const html = updatedEditor.getHTML()
+        setSaveStatus("saving")
         try {
-          await onSave(html)
+          await onSaveRef.current(html)
           setSaveStatus("saved")
           savedTimerRef.current = setTimeout(() => {
             setSaveStatus("idle")
@@ -170,7 +172,7 @@ export function DocumentEditor({ initialHtml, onSave, className }: DocumentEdito
         <button
           type="button"
           aria-label="Horizontal rule"
-          className={buttonClass(false)}
+          className={buttonClass(isActive("horizontalRule"))}
           onMouseDown={(e) => {
             e.preventDefault()
             editor?.chain().focus().setHorizontalRule().run()
