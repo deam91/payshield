@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import {
@@ -13,10 +13,11 @@ import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { InvoiceActions } from "@/components/invoices/invoice-actions";
 import { ReminderTimeline } from "@/components/invoices/reminder-timeline";
-import { InvoiceDownloadButton } from "@/components/invoices/invoice-download-button";
 import { EscalationActions } from "@/components/invoices/escalation-actions";
 import { DemandLetterDialog } from "@/components/invoices/demand-letter-dialog";
 import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button";
+import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
+import { PdfPanel } from "@/components/ui/pdf-panel";
 import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 
@@ -40,6 +41,7 @@ function getRelativeTime(dateStr: string): string {
 
 export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
   const supabase = createClient();
+  const queryClient = useQueryClient();
 
   const { data: invoice } = useQuery({
     queryKey: queryKeys.invoices.detail(id),
@@ -58,221 +60,60 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
 
   useRealtimeInvalidation(["invoices", "invoice_metrics", "reminder_stages"]);
 
+  function handlePdfGenerated(pdfUrl: string) {
+    queryClient.setQueryData(
+      queryKeys.invoices.detail(id),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (old: any) => old ? { ...old, pdf_url: pdfUrl } : old
+    );
+  }
+
   if (!invoice) return null;
 
   const overdueDays = daysOverdue(invoice.due_date);
-  const businessName = profile?.business_name || "My Business";
-  const businessEmail = profile?.email || "";
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div>
-          <nav className="flex items-center gap-2 text-muted-foreground mb-3">
-            <Link href="/invoices" className="hover:text-primary transition-colors flex items-center gap-1">
-              <ArrowLeftIcon className="size-4" />
-              <span className="text-sm font-medium">Invoices</span>
-            </Link>
-          </nav>
-          <div className="flex items-center gap-4">
-            <h1 className="text-3xl font-mono font-medium tracking-tight">
-              {invoice.invoice_number}
-            </h1>
-            <InvoiceStatusBadge status={invoice.status} />
-          </div>
-          {invoice.status === "overdue" && overdueDays > 0 && (
-            <p className="text-sm text-destructive mt-1">
-              {overdueDays} day{overdueDays === 1 ? "" : "s"} overdue
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-3">
-          <InvoiceDownloadButton invoiceId={id} pdfUrl={invoice.pdf_url} />
-          {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
-            <DemandLetterDialog invoiceId={id} />
-          )}
-          <InvoiceActions invoice={invoice} />
-        </div>
-      </div>
-
-      {/* Main Content: 8/4 Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Invoice Preview */}
-        <div className="lg:col-span-8">
-          <div className="bg-surface-low rounded-xl overflow-hidden shadow-2xl ring-1 ring-white/5">
-            {/* White paper invoice */}
-            <div className="bg-white p-12 text-[#1a1a1a] min-h-[700px] flex flex-col justify-between">
-              <div>
-                {/* Header: Business + Invoice */}
-                <div className="flex justify-between items-start mb-16">
-                  <div>
-                    <div className="text-2xl font-black tracking-tighter mb-6 text-black">
-                      {businessName}
-                    </div>
-                    <div className="text-sm text-gray-500 leading-relaxed">
-                      {profile?.address_line1 && <>{profile.address_line1}<br/></>}
-                      {profile?.address_line2 && <>{profile.address_line2}<br/></>}
-                      {profile?.country && <>{profile.country}<br/></>}
-                      {businessEmail && <>{businessEmail}<br/></>}
-                      {profile?.phone && <>{profile.phone}<br/></>}
-                      {profile?.tax_id && <>Tax ID: {profile.tax_id}</>}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-4xl font-mono font-medium mb-2">
-                      INVOICE
-                    </div>
-                    <div className="text-sm text-gray-500">
-                      Issued: {formatDate(invoice.created_at)}
-                    </div>
-                    <div className="text-sm text-gray-500">
-                      Due: {formatDate(invoice.due_date)}
-                    </div>
-                    {invoice.supply_date && (
-                      <div className="text-sm text-gray-500">
-                        Service: {formatDate(invoice.supply_date)}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Bill To */}
-                <div className="mb-16">
-                  <div className="text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-2">
-                    Bill To
-                  </div>
-                  {invoice.client ? (
-                    <>
-                      <div className="font-bold text-lg">
-                        {invoice.client.name}
-                      </div>
-                      {invoice.client.company && (
-                        <div className="text-gray-600">
-                          {invoice.client.company}
-                        </div>
-                      )}
-                      {invoice.client.address_line1 && (
-                        <div className="text-gray-500 text-sm">
-                          {invoice.client.address_line1}
-                        </div>
-                      )}
-                      {invoice.client.address_line2 && (
-                        <div className="text-gray-500 text-sm">
-                          {invoice.client.address_line2}
-                        </div>
-                      )}
-                      {invoice.client.country && (
-                        <div className="text-gray-500 text-sm">
-                          {invoice.client.country}
-                        </div>
-                      )}
-                      <div className="text-gray-500 text-sm">
-                        {invoice.client.email}
-                      </div>
-                    </>
-                  ) : (
-                    <div className="text-gray-400">No client</div>
-                  )}
-                </div>
-
-                {/* Line Items Table */}
-                <div className="mb-12">
-                  <table className="w-full text-left">
-                    <thead>
-                      <tr className="border-b-2 border-gray-100">
-                        <th className="py-4 text-[10px] uppercase tracking-widest text-gray-400 font-bold">
-                          Description
-                        </th>
-                        <th className="py-4 text-[10px] uppercase tracking-widest text-gray-400 font-bold text-right w-20">
-                          Qty
-                        </th>
-                        <th className="py-4 text-[10px] uppercase tracking-widest text-gray-400 font-bold text-right w-28">
-                          Rate
-                        </th>
-                        <th className="py-4 text-[10px] uppercase tracking-widest text-gray-400 font-bold text-right w-28">
-                          Amount
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-50">
-                      {invoice.line_items.map((item, i) => (
-                        <tr key={i}>
-                          <td className="py-6">
-                            <div className="font-bold">
-                              {item.description || "Untitled"}
-                            </div>
-                          </td>
-                          <td className="py-6 text-right text-gray-600">
-                            {item.quantity}
-                          </td>
-                          <td className="py-6 text-right font-mono text-gray-600">
-                            {formatCurrency(item.rate, invoice.currency)}
-                          </td>
-                          <td className="py-6 text-right font-mono font-medium">
-                            {formatCurrency(item.amount, invoice.currency)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Summary */}
-                <div className="flex justify-end">
-                  <div className="w-64 space-y-3">
-                    <div className="flex justify-between text-sm text-gray-500">
-                      <span>Subtotal</span>
-                      <span className="font-mono">
-                        {formatCurrency(
-                          invoice.line_items.reduce((s, i) => s + i.amount, 0),
-                          invoice.currency
-                        )}
-                      </span>
-                    </div>
-                    {invoice.discount_amount > 0 && (
-                      <div className="flex justify-between text-sm text-gray-500">
-                        <span>Discount</span>
-                        <span className="font-mono">
-                          -{formatCurrency(invoice.discount_amount, invoice.currency)}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex justify-between text-sm text-gray-500">
-                      <span>Tax ({invoice.tax_rate}%)</span>
-                      <span className="font-mono">
-                        {formatCurrency(invoice.tax_amount, invoice.currency)}
-                      </span>
-                    </div>
-                    <div className="pt-3 border-t border-gray-100 flex justify-between font-bold text-xl">
-                      <span>Total</span>
-                      <span className="font-mono">
-                        {formatCurrency(invoice.amount, invoice.currency)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+    <DocumentViewerLayout
+      left={
+        <PdfPanel
+          title={`${invoice.invoice_number}.pdf`}
+          pdfUrl={invoice.pdf_url}
+          generateEndpoint="/api/invoice/generate-pdf"
+          generateBody={{ invoiceId: id }}
+          onGenerated={handlePdfGenerated}
+        />
+      }
+      right={
+        <div className="p-6 space-y-8">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <nav className="flex items-center gap-2 text-muted-foreground mb-3">
+                <Link href="/invoices" className="hover:text-primary transition-colors flex items-center gap-1">
+                  <ArrowLeftIcon className="size-4" />
+                  <span className="text-sm font-medium">Invoices</span>
+                </Link>
+              </nav>
+              <div className="flex items-center gap-4">
+                <h1 className="text-3xl font-mono font-medium tracking-tight">
+                  {invoice.invoice_number}
+                </h1>
+                <InvoiceStatusBadge status={invoice.status} />
               </div>
-
-              {/* Footer: Notes */}
-              <div className="mt-20 pt-8 border-t border-gray-50">
-                {invoice.notes && (
-                  <>
-                    <div className="text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-2">
-                      Notes
-                    </div>
-                    <p className="text-sm text-gray-500 mb-8 whitespace-pre-wrap">
-                      {invoice.notes}
-                    </p>
-                  </>
-                )}
-              </div>
+              {invoice.status === "overdue" && overdueDays > 0 && (
+                <p className="text-sm text-destructive mt-1">
+                  {overdueDays} day{overdueDays === 1 ? "" : "s"} overdue
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
+                <DemandLetterDialog invoiceId={id} />
+              )}
+              <InvoiceActions invoice={invoice} />
             </div>
           </div>
-        </div>
 
-        {/* Right: Sidebar */}
-        <div className="lg:col-span-4 space-y-8">
           {/* Activity Timeline */}
           <section className="bg-surface-low rounded-xl p-6">
             <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-6">
@@ -477,7 +318,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             </div>
           </section>
         </div>
-      </div>
-    </div>
+      }
+    />
   );
 }
