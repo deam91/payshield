@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -51,6 +51,14 @@ export function SettingsContent({ userId }: SettingsContentProps) {
   const [lateFeeValue, setLateFeeValue] = useState<string | undefined>();
   const [lateFeeGraceDays, setLateFeeGraceDays] = useState<string | undefined>();
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash) {
+      const el = document.getElementById(hash);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [profile]);
 
   if (!profile) return null;
 
@@ -187,7 +195,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
       </div>
 
       {/* Profile Section */}
-      <section className="rounded-xl border bg-card p-6">
+      <section id="profile" className="rounded-xl border bg-card p-6 scroll-mt-6">
         <div className="mb-4 flex items-center gap-2">
           <PencilIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Profile</h2>
@@ -317,7 +325,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
       </section>
 
       {/* Late Fee Settings Section */}
-      <section className="rounded-xl border bg-card p-6">
+      <section id="late-fees" className="rounded-xl border bg-card p-6 scroll-mt-6">
         <div className="mb-4 flex items-center gap-2">
           <ReceiptPercentIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Late Fee Settings</h2>
@@ -388,7 +396,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
       </section>
 
       {/* Subscription Section */}
-      <section className="rounded-xl border bg-card p-6">
+      <section id="subscription" className="rounded-xl border bg-card p-6 scroll-mt-6">
         <div className="mb-4 flex items-center gap-2">
           <BoltIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">Subscription</h2>
@@ -437,7 +445,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
       <AiAssistantSection />
 
       {/* Signing Providers Section */}
-      <section className="rounded-xl border bg-card p-6">
+      <section id="e-signature" className="rounded-xl border bg-card p-6 scroll-mt-6">
         <div className="mb-4 flex items-center gap-2">
           <DocumentTextIcon className="size-4 text-primary" />
           <h2 className="text-lg font-semibold">E-Signature Provider</h2>

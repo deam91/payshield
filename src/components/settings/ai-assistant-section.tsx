@@ -108,7 +108,7 @@ export function AiAssistantSection() {
   }
 
   return (
-    <section className="rounded-xl border bg-card p-6">
+    <section id="ai-assistant" className="rounded-xl border bg-card p-6 scroll-mt-6">
       <div className="mb-4 flex items-center gap-2">
         <SparklesIcon className="size-4 text-primary" />
         <h2 className="text-lg font-semibold">AI Assistant</h2>
