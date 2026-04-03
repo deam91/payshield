@@ -293,18 +293,18 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                 <thead>
                   <tr className="text-left text-muted-foreground border-b">
                     <th className="pb-2 font-medium">Description</th>
-                    <th className="pb-2 font-medium text-right">Qty</th>
-                    <th className="pb-2 font-medium text-right">Rate</th>
-                    <th className="pb-2 font-medium text-right">Amount</th>
+                    <th className="pb-2 font-medium text-right pl-4 w-12">Qty</th>
+                    <th className="pb-2 font-medium text-right pl-4 w-24">Rate</th>
+                    <th className="pb-2 font-medium text-right pl-4 w-24">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   {lineItems.map((item, i) => (
                     <tr key={i} className="border-b last:border-0">
-                      <td className="py-2">{item.description}</td>
-                      <td className="py-2 text-right">{item.quantity}</td>
-                      <td className="py-2 text-right">{formatCurrency(item.rate, invoice.currency)}</td>
-                      <td className="py-2 text-right">{formatCurrency(item.amount, invoice.currency)}</td>
+                      <td className="py-2 align-top">{item.description}</td>
+                      <td className="py-2 text-right pl-4 align-top">{item.quantity}</td>
+                      <td className="py-2 text-right pl-4 align-top">{formatCurrency(item.rate, invoice.currency)}</td>
+                      <td className="py-2 text-right pl-4 align-top">{formatCurrency(item.amount, invoice.currency)}</td>
                     </tr>
                   ))}
                 </tbody>
