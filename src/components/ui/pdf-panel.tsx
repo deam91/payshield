@@ -154,7 +154,7 @@ export function PdfPanel({
   const iframeContent = htmlContent
     ? { srcdoc: htmlContent }
     : signedUrl
-    ? { src: signedUrl }
+    ? { src: `${signedUrl}#toolbar=0&navpanes=0&scrollbar=0` }
     : null
 
   const showGenerateButton = !htmlContent && !pdfUrl && !!generateEndpoint
@@ -189,17 +189,19 @@ export function PdfPanel({
         </div>
       )}
 
-      {/* Viewer area */}
-      <div className="flex-1 overflow-hidden relative">
-        <IframeOrPlaceholder
-          className="absolute inset-0 w-full h-full"
-          showGenerateButton={showGenerateButton}
-          isLoading={isLoading}
-          iframeContent={iframeContent}
-          title={title}
-          generating={generating}
-          onGenerate={handleGenerate}
-        />
+      {/* Viewer area — grey canvas with shadow around the PDF */}
+      <div className="flex-1 overflow-auto bg-[#e8e8e8] dark:bg-neutral-700 p-6">
+        <div className="h-full shadow-[0_2px_16px_rgba(0,0,0,0.18)]">
+          <IframeOrPlaceholder
+            className="w-full h-full"
+            showGenerateButton={showGenerateButton}
+            isLoading={isLoading}
+            iframeContent={iframeContent}
+            title={title}
+            generating={generating}
+            onGenerate={handleGenerate}
+          />
+        </div>
       </div>
 
       {/* Fullscreen dialog */}
@@ -219,16 +221,18 @@ export function PdfPanel({
               </button>
             )}
           </div>
-          <div className="flex-1 overflow-hidden">
-            <IframeOrPlaceholder
-              className="w-full h-full"
-              showGenerateButton={showGenerateButton}
-              isLoading={isLoading}
-              iframeContent={iframeContent}
-              title={title}
-              generating={generating}
-              onGenerate={handleGenerate}
-            />
+          <div className="flex-1 overflow-auto bg-[#e8e8e8] dark:bg-neutral-700 p-6">
+            <div className="h-full shadow-[0_2px_16px_rgba(0,0,0,0.18)]">
+              <IframeOrPlaceholder
+                className="w-full h-full"
+                showGenerateButton={showGenerateButton}
+                isLoading={isLoading}
+                iframeContent={iframeContent}
+                title={title}
+                generating={generating}
+                onGenerate={handleGenerate}
+              />
+            </div>
           </div>
         </DialogContent>
       </Dialog>
