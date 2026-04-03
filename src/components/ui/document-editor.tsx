@@ -190,7 +190,7 @@ export function DocumentEditor({ initialHtml, onSave, className }: DocumentEdito
 
       {/* Editor content area — grey canvas with centred white "paper" */}
       <div className="flex-1 overflow-y-auto bg-[#f0f0f0] dark:bg-neutral-700 p-8">
-        <div className="mx-auto max-w-[680px] min-h-full bg-white shadow-[0_2px_12px_rgba(0,0,0,0.12)] rounded-sm">
+        <div className="mx-auto max-w-[680px] min-h-full bg-white shadow-[0_2px_12px_rgba(0,0,0,0.12)] rounded-sm text-neutral-900" style={{ colorScheme: "light" }}>
           <EditorContent
             editor={editor}
             className="[&_.tiptap]:outline-none [&_.tiptap]:min-h-[calc(100vh-10rem)] [&_.tiptap]:px-12 [&_.tiptap]:pt-10 [&_.tiptap]:pb-16 [&_.tiptap]:prose [&_.tiptap]:prose-sm [&_.tiptap]:max-w-none"
