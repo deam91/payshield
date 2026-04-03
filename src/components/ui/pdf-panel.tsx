@@ -204,7 +204,7 @@ export function PdfPanel({
 
       {/* Fullscreen dialog */}
       <Dialog open={fullscreen} onOpenChange={setFullscreen}>
-        <DialogContent className="max-w-none w-[90vw] h-[90vh] p-0 flex flex-col overflow-hidden">
+        <DialogContent className="max-w-none sm:max-w-none w-[90vw] h-[90vh] p-0 flex flex-col overflow-hidden">
           <div className="flex items-center gap-2 border-b border-border px-3 py-2 shrink-0">
             <DocumentTextIcon className="size-4 shrink-0 text-muted-foreground" />
             <span className="flex-1 truncate text-sm font-medium">{title ?? "Document"}</span>
