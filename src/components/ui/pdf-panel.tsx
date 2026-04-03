@@ -155,7 +155,7 @@ export function PdfPanel({
   const iframeContent = htmlContent
     ? { srcdoc: htmlContent }
     : signedUrl
-    ? { src: `${signedUrl}#toolbar=0&navpanes=0&scrollbar=0` }
+    ? { src: `${signedUrl}#toolbar=0&navpanes=0` }
     : null
 
   const showGenerateButton = !htmlContent && !pdfUrl && !!generateEndpoint
@@ -163,7 +163,7 @@ export function PdfPanel({
   const isLoading = urlLoading || generating
 
   return (
-    <div className={cn("flex flex-col h-full bg-background", className)}>
+    <div className={cn("flex flex-col h-full bg-background rounded-tl-lg overflow-hidden", className)}>
       {showToolbar && (
         <div className="flex items-center gap-2 border-b border-border px-3 py-2 shrink-0">
           <DocumentTextIcon className="size-4 shrink-0 text-muted-foreground" />
@@ -190,9 +190,9 @@ export function PdfPanel({
         </div>
       )}
 
-      {/* Viewer area — grey canvas with shadow around the PDF */}
-      <div className="flex-1 overflow-auto bg-[#e8e8e8] dark:bg-neutral-700 p-6">
-        <div className="h-full shadow-[0_2px_16px_rgba(0,0,0,0.18)]">
+      {/* Viewer area — grey canvas, A4-proportioned white page with shadow */}
+      <div className="flex-1 overflow-auto bg-[#e8e8e8] dark:bg-neutral-600 p-6">
+        <div className="w-full aspect-[210/297] shadow-[0_2px_16px_rgba(0,0,0,0.18)]">
           <IframeOrPlaceholder
             className="w-full h-full"
             showGenerateButton={showGenerateButton}
@@ -222,8 +222,8 @@ export function PdfPanel({
               </button>
             )}
           </div>
-          <div className="flex-1 overflow-auto bg-[#e8e8e8] dark:bg-neutral-700 p-6">
-            <div className="h-full shadow-[0_2px_16px_rgba(0,0,0,0.18)]">
+          <div className="flex-1 overflow-auto bg-[#e8e8e8] dark:bg-neutral-600 p-6">
+            <div className="w-full aspect-[210/297] shadow-[0_2px_16px_rgba(0,0,0,0.18)]">
               <IframeOrPlaceholder
                 className="w-full h-full"
                 showGenerateButton={showGenerateButton}
