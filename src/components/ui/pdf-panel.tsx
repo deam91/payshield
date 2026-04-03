@@ -77,6 +77,7 @@ function IframeOrPlaceholder({
       <iframe
         {...iframeContent}
         className={cn("w-full h-full border-0", cls)}
+        style={{ colorScheme: "light" }}
         title={title ?? "Document preview"}
       />
     )
