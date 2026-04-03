@@ -301,3 +301,5 @@ CREATE TRIGGER trg_guard_reminder_stage_tier
 ALTER PUBLICATION supabase_realtime ADD TABLE subscription_details;
 ALTER PUBLICATION supabase_realtime ADD TABLE contract_workflow;
 ALTER PUBLICATION supabase_realtime ADD TABLE invoice_metrics;
+ALTER PUBLICATION supabase_realtime ADD TABLE promotions;
+ALTER PUBLICATION supabase_realtime ADD TABLE promotion_dismissals;

@@ -102,7 +102,7 @@ export function Sidebar({ profile }: SidebarProps) {
     queryFn: () => fetchPendingTasksCount(supabase),
   });
 
-  useRealtimeInvalidation(["invoices", "tasks"]);
+  useRealtimeInvalidation(["invoices", "tasks", "promotions", "promotion_dismissals"]);
 
   const queryClient = useQueryClient();
 
