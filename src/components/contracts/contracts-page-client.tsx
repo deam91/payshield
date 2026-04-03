@@ -27,7 +27,7 @@ export function ContractsPageClient() {
     queryFn: () => fetchContractsWithClients(supabase),
   });
 
-  useRealtimeInvalidation(["contracts"]);
+  useRealtimeInvalidation(["contracts", "contract_workflow"]);
 
   return (
     <div className="space-y-6">

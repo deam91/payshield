@@ -17,6 +17,29 @@ import { getClientPaymentScores } from "@/lib/payment-scores-server";
 import type { PaymentScore } from "@/lib/payment-scores";
 
 // ---------------------------------------------------------------------------
+// Flatten helpers — satellite data is joined then merged into the flat type
+// ---------------------------------------------------------------------------
+
+function flattenProfile(row: Record<string, unknown>): Profile {
+  const { subscription_details, signing_credentials, ...rest } = row;
+  const sd = (subscription_details as Record<string, unknown>) ?? {};
+  const sc = (signing_credentials as Record<string, unknown>) ?? {};
+  return { ...rest, ...sd, ...sc } as unknown as Profile;
+}
+
+function flattenInvoice(row: Record<string, unknown>): Invoice {
+  const { invoice_metrics, ...rest } = row;
+  const im = (invoice_metrics as Record<string, unknown>) ?? {};
+  return { ...rest, ...im } as unknown as Invoice;
+}
+
+function flattenContract(row: Record<string, unknown>): Contract {
+  const { contract_workflow, ...rest } = row;
+  const cw = (contract_workflow as Record<string, unknown>) ?? {};
+  return { ...rest, ...cw } as unknown as Contract;
+}
+
+// ---------------------------------------------------------------------------
 // Invoices
 // ---------------------------------------------------------------------------
 
@@ -26,11 +49,11 @@ export async function fetchInvoicesWithClients(
 ): Promise<Invoice[]> {
   const { data, error } = await supabase
     .from("invoices")
-    .select("*, client:clients(*)")
+    .select("*, client:clients(*), invoice_metrics(*)")
     .neq("status", "draft")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []) as Invoice[];
+  return (data ?? []).map((r) => flattenInvoice(r as Record<string, unknown>));
 }
 
 /** Top N overdue invoices with client join, ordered by due_date ASC. */
@@ -40,12 +63,12 @@ export async function fetchOverdueInvoices(
 ): Promise<Invoice[]> {
   const { data, error } = await supabase
     .from("invoices")
-    .select("*, client:clients(*)")
+    .select("*, client:clients(*), invoice_metrics(*)")
     .eq("status", "overdue")
     .order("due_date", { ascending: true })
     .limit(limit);
   if (error) throw error;
-  return (data ?? []) as Invoice[];
+  return (data ?? []).map((r) => flattenInvoice(r as Record<string, unknown>));
 }
 
 /** Single invoice with client join. */
@@ -55,11 +78,11 @@ export async function fetchInvoiceDetail(
 ): Promise<Invoice> {
   const { data, error } = await supabase
     .from("invoices")
-    .select("*, client:clients(*)")
+    .select("*, client:clients(*), invoice_metrics(*)")
     .eq("id", id)
     .single();
   if (error) throw error;
-  return data as Invoice;
+  return flattenInvoice(data as Record<string, unknown>);
 }
 
 /** All invoices for a specific client, ordered newest first. */
@@ -122,10 +145,10 @@ export async function fetchContractsWithClients(
 ): Promise<Contract[]> {
   const { data, error } = await supabase
     .from("contracts")
-    .select("*, client:clients(*)")
+    .select("*, client:clients(*), contract_workflow(*)")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []) as Contract[];
+  return (data ?? []).map((r) => flattenContract(r as Record<string, unknown>));
 }
 
 /** Single contract with client join. */
@@ -135,11 +158,11 @@ export async function fetchContractDetail(
 ): Promise<Contract> {
   const { data, error } = await supabase
     .from("contracts")
-    .select("*, client:clients(*)")
+    .select("*, client:clients(*), contract_workflow(*)")
     .eq("id", id)
     .single();
   if (error) throw error;
-  return data as Contract;
+  return flattenContract(data as Record<string, unknown>);
 }
 
 // ---------------------------------------------------------------------------
@@ -457,11 +480,12 @@ export async function fetchCurrentProfile(
 ): Promise<Profile | null> {
   const { data, error } = await supabase
     .from("profiles")
-    .select("*")
+    .select("*, subscription_details(*), signing_credentials(*)")
     .eq("id", userId)
     .single();
   if (error) throw error;
-  return data as Profile | null;
+  if (!data) return null;
+  return flattenProfile(data as Record<string, unknown>);
 }
 
 /** Count of tasks that are not done (todo + in_progress). Used by sidebar badge. */

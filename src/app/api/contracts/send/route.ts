@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/resend";
 import type { Contract, Profile } from "@/types";
 
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
         .from("contracts")
         .select("*, client:clients(*)")
         .eq("id", contractId)
+        .eq("user_id", user.id)
         .single(),
       supabase.from("profiles").select("*").eq("id", user.id).single(),
     ]);
@@ -60,9 +62,16 @@ export async function POST(request: Request) {
     const businessName = profile?.business_name || "My Business";
     const clientName = contract.client.name;
 
-    // Fetch PDF from storage
-    const pdfResponse = await fetch(contract.pdf_url);
-    const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
+    // Download PDF from storage (pdf_url is now a storage path)
+    const { data: pdfBlob, error: downloadErr } = await supabase.storage
+      .from("pdfs")
+      .download(contract.pdf_url);
+
+    if (downloadErr || !pdfBlob) {
+      return NextResponse.json({ error: "Failed to download PDF" }, { status: 500 });
+    }
+
+    const pdfBuffer = Buffer.from(await pdfBlob.arrayBuffer());
 
     const safeName = contract.title
       .replace(/[^a-zA-Z0-9-_ ]/g, "")
@@ -90,14 +99,15 @@ export async function POST(request: Request) {
       ],
     });
 
-    // Update status
-    await supabase
-      .from("contracts")
+    const admin = createAdminClient();
+    await admin
+      .from("contract_workflow")
       .update({
         status: "sent",
         sent_at: new Date().toISOString(),
       })
-      .eq("id", contractId);
+      .eq("contract_id", contractId)
+      .eq("user_id", user.id);
 
     return NextResponse.json({ success: true });
   } catch (err) {

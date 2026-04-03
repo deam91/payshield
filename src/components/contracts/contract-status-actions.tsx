@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import type { ContractStatus } from "@/types";
 import { ArrowRightIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
@@ -48,24 +47,15 @@ export function ContractStatusActions({
   function handleAdvance() {
     setError(null);
     startTransition(async () => {
-      const supabase = createClient();
-      const updates: Record<string, unknown> = { status: nextStatus };
+      const res = await fetch("/api/contracts/advance-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contractId }),
+      });
 
-      if (nextStatus === "sent") {
-        updates.sent_at = new Date().toISOString();
-      } else if (nextStatus === "signed_by_client") {
-        updates.client_signed_at = new Date().toISOString();
-      } else if (nextStatus === "signed_by_both") {
-        updates.user_signed_at = new Date().toISOString();
-      }
-
-      const { error: updateError } = await supabase
-        .from("contracts")
-        .update(updates)
-        .eq("id", contractId);
-
-      if (updateError) {
-        setError(updateError.message);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({ error: "Request failed" }));
+        setError(data.error ?? "Failed to update status");
         return;
       }
 

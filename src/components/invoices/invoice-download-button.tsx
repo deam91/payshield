@@ -17,9 +17,23 @@ export function InvoiceDownloadButton({
   const queryClient = useQueryClient();
   const [generating, setGenerating] = useState(false);
 
+  async function openSignedUrl(path: string) {
+    const res = await fetch(`/api/pdf/signed-url?path=${encodeURIComponent(path)}`);
+    if (!res.ok) throw new Error("Failed to get download URL");
+    const { url } = await res.json();
+    window.open(url, "_blank");
+  }
+
   async function handleClick() {
     if (pdfUrl) {
-      window.open(pdfUrl, "_blank");
+      setGenerating(true);
+      try {
+        await openSignedUrl(pdfUrl);
+      } catch {
+        // Silently fail — user can retry
+      } finally {
+        setGenerating(false);
+      }
       return;
     }
 
@@ -36,7 +50,7 @@ export function InvoiceDownloadButton({
 
       const data = await res.json();
       if (data.pdf_url) {
-        window.open(data.pdf_url, "_blank");
+        await openSignedUrl(data.pdf_url);
         queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
       }
     } catch {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { uploadToDraft } from "@/lib/esign/docusign";
 import { refreshDocuSignToken } from "@/lib/esign/refresh-token";
 import { createNotification } from "@/lib/notifications";
@@ -15,14 +16,16 @@ export async function PATCH(request: Request) {
 
     if (action === "mark_signed") {
       const now = new Date().toISOString();
-      const { error } = await supabase
-        .from("contracts")
+      const admin = createAdminClient();
+      const { error } = await admin
+        .from("contract_workflow")
         .update({
           status: "signed_by_both",
           client_signed_at: now,
           user_signed_at: now,
         })
-        .eq("id", contractId);
+        .eq("contract_id", contractId)
+        .eq("user_id", user.id);
 
       if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
@@ -58,6 +61,7 @@ export async function POST(request: Request) {
       .from("contracts")
       .select("*, client:clients(*)")
       .eq("id", contractId)
+      .eq("user_id", user.id)
       .single();
 
     if (!contract) {
@@ -74,20 +78,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Contract has no client attached" }, { status: 400 });
     }
 
-    // Load profile with signing credentials
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single();
+    // Load profile with signing credentials from satellite table
+    const [{ data: profile }, { data: signingCreds }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", user.id).single(),
+      supabase.from("signing_credentials").select("*").eq("user_id", user.id).single(),
+    ]);
 
     const typedProfile = profile as Profile | null;
 
-    if (!typedProfile?.signing_provider || typedProfile.signing_provider !== "docusign") {
+    if (!signingCreds?.signing_provider || signingCreds.signing_provider !== "docusign") {
       return NextResponse.json({ error: "DocuSign is not connected. Go to Settings to connect." }, { status: 400 });
     }
 
-    if (!typedProfile.signing_access_token || !typedProfile.signing_refresh_token) {
+    if (!signingCreds.signing_access_token || !signingCreds.signing_refresh_token) {
       return NextResponse.json({ error: "DocuSign tokens missing. Reconnect in Settings." }, { status: 400 });
     }
 
@@ -99,27 +102,22 @@ export async function POST(request: Request) {
     }
 
     // Try to refresh token proactively
-    let accessToken = typedProfile.signing_access_token;
+    let accessToken = signingCreds.signing_access_token;
     try {
       const refreshed = await refreshDocuSignToken(
         supabase,
         user.id,
-        typedProfile.signing_refresh_token
+        signingCreds.signing_refresh_token
       );
       accessToken = refreshed.accessToken;
     } catch {
       // Token might still be valid, try with existing one
     }
 
-    // Download PDF from Supabase storage
-    const pdfPath = typed.pdf_url.replace(/^.*\/storage\/v1\/object\/public\//, "");
-    const bucketAndPath = pdfPath.split("/");
-    const bucket = bucketAndPath[0];
-    const filePath = bucketAndPath.slice(1).join("/");
-
+    // Download PDF from storage (pdf_url is now a storage path)
     const { data: pdfData, error: downloadErr } = await supabase.storage
-      .from(bucket)
-      .download(filePath);
+      .from("pdfs")
+      .download(typed.pdf_url);
 
     if (downloadErr || !pdfData) {
       return NextResponse.json({ error: "Failed to download contract PDF" }, { status: 500 });
@@ -136,14 +134,16 @@ export async function POST(request: Request) {
       contractTitle: typed.title,
     });
 
-    // Update contract status
-    await supabase
-      .from("contracts")
+    // Update contract status (admin client: status and signing_envelope_id are on contract_workflow)
+    const admin = createAdminClient();
+    await admin
+      .from("contract_workflow")
       .update({
         status: "signing_pending",
         signing_envelope_id: envelopeId,
       })
-      .eq("id", contractId);
+      .eq("contract_id", contractId)
+      .eq("user_id", user.id);
 
     return NextResponse.json({ success: true, envelopeId, docusignUrl });
   } catch (err) {

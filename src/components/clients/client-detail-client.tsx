@@ -65,7 +65,7 @@ export function ClientDetailClient({ id }: ClientDetailClientProps) {
     },
   });
 
-  useRealtimeInvalidation(["clients", "invoices"]);
+  useRealtimeInvalidation(["clients", "invoices", "invoice_metrics"]);
 
   if (!client) return null;
 

@@ -25,6 +25,7 @@ export async function POST(request: Request) {
       .from("invoices")
       .select("id, status")
       .eq("id", invoiceId)
+      .eq("user_id", user.id)
       .single();
 
     if (fetchError || !invoice) {
@@ -42,7 +43,8 @@ export async function POST(request: Request) {
         status: "paid",
         paid_date: new Date().toISOString().split("T")[0],
       })
-      .eq("id", invoiceId);
+      .eq("id", invoiceId)
+      .eq("user_id", user.id);
 
     if (updateError) {
       return NextResponse.json({ error: updateError.message }, { status: 500 });

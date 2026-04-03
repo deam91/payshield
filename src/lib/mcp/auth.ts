@@ -46,13 +46,13 @@ export async function authenticateRequest(request: Request) {
     };
   }
 
-  const { data: profile, error: profileError } = await supabase
+  const { data: profileRow, error: profileError } = await supabase
     .from("profiles")
-    .select("*")
+    .select("*, subscription_details(*), signing_credentials(*)")
     .eq("id", user.id)
     .single();
 
-  if (profileError || !profile) {
+  if (profileError || !profileRow) {
     return {
       error: NextResponse.json(
         { error: "not_found", message: "User profile not found" },
@@ -61,5 +61,12 @@ export async function authenticateRequest(request: Request) {
     };
   }
 
-  return { supabase, user, profile: profile as Profile };
+  const { subscription_details, signing_credentials, ...rest } = profileRow as Record<string, unknown>;
+  const profile = {
+    ...rest,
+    ...((subscription_details as Record<string, unknown>) ?? {}),
+    ...((signing_credentials as Record<string, unknown>) ?? {}),
+  } as unknown as Profile;
+
+  return { supabase, user, profile };
 }

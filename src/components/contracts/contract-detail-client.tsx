@@ -38,7 +38,7 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
     queryFn: () => fetchCurrentProfile(supabase, userId),
   });
 
-  useRealtimeInvalidation(["contracts"]);
+  useRealtimeInvalidation(["contracts", "contract_workflow"]);
 
   if (!contract) return null;
 

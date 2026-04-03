@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ProjectForm } from "@/components/projects/project-form";
 import { canCreateProject } from "@/lib/tier-limits";
-import type { Client, Profile } from "@/types";
+import type { Client, SubscriptionTier } from "@/types";
 
 export default async function NewProjectPage() {
   const supabase = await createClient();
@@ -14,13 +14,13 @@ export default async function NewProjectPage() {
 
   const [clientsRes, profileRes, projectCountRes] = await Promise.all([
     supabase.from("clients").select("*").order("name"),
-    supabase.from("profiles").select("subscription_tier").eq("id", user!.id).single(),
+    supabase.from("subscription_details").select("subscription_tier").eq("user_id", user!.id).single(),
     supabase.from("projects").select("id", { count: "exact", head: true }),
   ]);
 
   const clients = (clientsRes.data ?? []) as Client[];
-  const profile = profileRes.data as Pick<Profile, "subscription_tier"> | null;
-  const tier = profile?.subscription_tier ?? "free";
+  const tierData = profileRes.data as { subscription_tier: string } | null;
+  const tier = (tierData?.subscription_tier ?? "free") as SubscriptionTier;
 
   if (!canCreateProject(tier, projectCountRes.count ?? 0)) {
     redirect("/upgrade");

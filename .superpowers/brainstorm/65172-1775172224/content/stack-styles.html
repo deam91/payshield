@@ -1,0 +1,79 @@
+<h2>Card Stack Style</h2>
+<p class="subtitle">How should the cards appear when there are multiple announcements? The sidebar width is 256px.</p>
+
+<div class="cards">
+
+  <!-- Option A: Peek stack -->
+  <div class="card" data-choice="peek" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 20px 16px; background: #18181b; min-height: 180px; display:flex; align-items:center; justify-content:center;">
+      <div style="position:relative; width:200px; height:130px;">
+        <!-- Card 3 (back) -->
+        <div style="position:absolute; top:12px; left:8px; right:8px; background:#2a2a2e; border-radius:12px; height:110px; box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>
+        <!-- Card 2 (middle) -->
+        <div style="position:absolute; top:6px; left:4px; right:4px; background:#232327; border-radius:12px; height:112px; box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>
+        <!-- Card 1 (front) -->
+        <div style="position:absolute; top:0; left:0; right:0; background:#1c1c20; border:1px solid rgba(255,255,255,0.1); border-radius:12px; height:115px; padding:14px; box-shadow:0 4px 16px rgba(0,0,0,0.5);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+            <span style="background:#16a34a22; color:#4ade80; font-size:10px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid #16a34a44;">New</span>
+            <span style="color:#52525b; font-size:14px;">✕</span>
+          </div>
+          <div style="font-size:12px; font-weight:600; color:#f4f4f5; margin-bottom:4px;">Partners affiliate program</div>
+          <div style="font-size:10px; color:#71717a; line-height:1.4;">Run your own affiliate program with zero overhead</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Peek stack (recommended)</h3>
+      <p>Cards offset slightly — you can see 2-3 cards peeking behind the front one. Front card is fully readable. Dismissing slides the next card forward.</p>
+    </div>
+  </div>
+
+  <!-- Option B: Scale stack -->
+  <div class="card" data-choice="scale" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 20px 16px; background: #18181b; min-height: 180px; display:flex; align-items:center; justify-content:center;">
+      <div style="position:relative; width:200px; height:140px;">
+        <!-- Card 3 (back) -->
+        <div style="position:absolute; top:16px; left:12px; right:12px; background:#2a2a2e; border-radius:12px; height:108px; transform:scale(0.88); transform-origin:top center; box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>
+        <!-- Card 2 (middle) -->
+        <div style="position:absolute; top:8px; left:6px; right:6px; background:#232327; border-radius:12px; height:112px; transform:scale(0.94); transform-origin:top center; box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>
+        <!-- Card 1 (front) -->
+        <div style="position:absolute; top:0; left:0; right:0; background:#1c1c20; border:1px solid rgba(255,255,255,0.1); border-radius:12px; height:118px; padding:14px; box-shadow:0 4px 16px rgba(0,0,0,0.5);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+            <span style="background:#16a34a22; color:#4ade80; font-size:10px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid #16a34a44;">New</span>
+            <span style="color:#52525b; font-size:14px;">✕</span>
+          </div>
+          <div style="font-size:12px; font-weight:600; color:#f4f4f5; margin-bottom:4px;">Partners affiliate program</div>
+          <div style="font-size:10px; color:#71717a; line-height:1.4;">Run your own affiliate program with zero overhead</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Scale stack</h3>
+      <p>Each card behind is slightly smaller (scaled down). Creates a strong 3D depth illusion. Very popular in modern dashboards.</p>
+    </div>
+  </div>
+
+  <!-- Option C: Flat list -->
+  <div class="card" data-choice="flat" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 20px 16px; background: #18181b; min-height: 180px; display:flex; align-items:center; justify-content:center;">
+      <div style="width:200px; display:flex; flex-direction:column; gap:6px;">
+        <div style="background:#1c1c20; border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="background:#16a34a22; color:#4ade80; font-size:10px; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid #16a34a44;">New</span>
+            <span style="color:#52525b; font-size:14px;">✕</span>
+          </div>
+          <div style="font-size:11px; font-weight:600; color:#f4f4f5;">Partners affiliate program</div>
+        </div>
+        <div style="background:#1c1c20; border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:10px; opacity:0.6;">
+          <div style="font-size:11px; font-weight:600; color:#f4f4f5;">New feature: Time tracking</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Flat list</h3>
+      <p>Cards listed vertically, no depth. Simpler, shows all at once. Less dramatic but more scannable when there are many cards.</p>
+    </div>
+  </div>
+
+</div>
+<p class="subtitle" style="margin-top:20px;">Check <strong>http://localhost:64213</strong> — click to select, then confirm in terminal.</p>

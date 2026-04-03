@@ -49,12 +49,12 @@ export async function POST(request: Request) {
       // Subscription checkout: upgrade user to pro
       if (metadata.subscription === "true" && metadata.user_id) {
         await supabase
-          .from("profiles")
+          .from("subscription_details")
           .update({
             subscription_tier: "pro",
             stripe_customer_id: session.customer as string,
           })
-          .eq("id", metadata.user_id);
+          .eq("user_id", metadata.user_id);
       }
       break;
     }
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
       // Downgrade user back to free
       await supabase
-        .from("profiles")
+        .from("subscription_details")
         .update({ subscription_tier: "free" })
         .eq("stripe_customer_id", customerId);
       break;

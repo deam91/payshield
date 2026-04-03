@@ -21,9 +21,21 @@ export async function storePdf(
 
   if (error) throw new Error(`PDF upload failed: ${error.message}`);
 
-  const {
-    data: { publicUrl },
-  } = supabase.storage.from(BUCKET).getPublicUrl(path);
+  return path;
+}
 
-  return publicUrl;
+export async function getSignedPdfUrl(
+  supabase: SupabaseClient,
+  path: string,
+  expiresIn = 3600
+): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrl(path, expiresIn);
+
+  if (error || !data?.signedUrl) {
+    throw new Error(`Failed to create signed URL: ${error?.message}`);
+  }
+
+  return data.signedUrl;
 }

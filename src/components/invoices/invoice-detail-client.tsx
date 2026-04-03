@@ -56,7 +56,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
     queryFn: () => fetchInvoiceReminderStages(supabase, id),
   });
 
-  useRealtimeInvalidation(["invoices", "reminder_stages"]);
+  useRealtimeInvalidation(["invoices", "invoice_metrics", "reminder_stages"]);
 
   if (!invoice) return null;
 

@@ -55,12 +55,21 @@ export async function POST(request: Request) {
     if (event === "envelope-completed" || body?.status === "completed") {
       const now = new Date().toISOString();
 
-      // Find the contract by signing envelope ID
-      const { data: contract } = await supabase
-        .from("contracts")
-        .select("id, status, client_signed_at, user_signed_at, user_id, title")
+      // Find the contract by signing envelope ID (now on contract_workflow)
+      const { data: workflow } = await supabase
+        .from("contract_workflow")
+        .select("contract_id, status, client_signed_at, user_signed_at, user_id")
         .eq("signing_envelope_id", envelopeId)
         .single();
+
+      // Also fetch title from contracts for the notification
+      let contractTitle = "Contract";
+      if (workflow) {
+        const { data: c } = await supabase.from("contracts").select("title").eq("id", workflow.contract_id).single();
+        contractTitle = c?.title ?? "Contract";
+      }
+
+      const contract = workflow ? { ...workflow, id: workflow.contract_id, title: contractTitle } : null;
 
       if (contract) {
         const updates: Record<string, unknown> = {};
@@ -75,9 +84,9 @@ export async function POST(request: Request) {
         updates.status = "signed_by_both";
 
         await supabase
-          .from("contracts")
+          .from("contract_workflow")
           .update(updates)
-          .eq("id", contract.id);
+          .eq("contract_id", contract.id);
 
         await createNotification(supabase, {
           userId: contract.user_id,

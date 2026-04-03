@@ -54,14 +54,15 @@ serve(async (req) => {
 
   const payButton = "";
 
-  // Fetch PDF attachment if available
+  // Fetch PDF attachment if available (pdf_url is a storage path)
   const attachments: Array<{ filename: string; content: string }> = [];
   if (invoice.pdf_url) {
     try {
-      const pdfRes = await fetch(invoice.pdf_url);
-      if (pdfRes.ok) {
-        const pdfBytes = new Uint8Array(await pdfRes.arrayBuffer());
-        // Base64 encode for Resend API
+      const { data: pdfBlob, error: dlErr } = await supabase.storage
+        .from("pdfs")
+        .download(invoice.pdf_url);
+      if (!dlErr && pdfBlob) {
+        const pdfBytes = new Uint8Array(await pdfBlob.arrayBuffer());
         let binary = "";
         for (let i = 0; i < pdfBytes.length; i++) {
           binary += String.fromCharCode(pdfBytes[i]);
@@ -73,7 +74,7 @@ serve(async (req) => {
         });
       }
     } catch (e) {
-      console.error("Failed to fetch PDF for attachment:", e);
+      console.error("Failed to download PDF for attachment:", e);
     }
   }
 

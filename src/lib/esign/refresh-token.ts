@@ -32,12 +32,12 @@ export async function refreshDocuSignToken(
   const tokens = await response.json();
 
   await supabase
-    .from("profiles")
+    .from("signing_credentials")
     .update({
       signing_access_token: tokens.access_token,
       signing_refresh_token: tokens.refresh_token,
     })
-    .eq("id", userId);
+    .eq("user_id", userId);
 
   return {
     accessToken: tokens.access_token,

@@ -54,7 +54,7 @@ export function DashboardPageClient() {
     queryFn: () => fetchPendingReminderStages(supabase),
   });
 
-  useRealtimeInvalidation(["invoices", "time_entries", "reminder_stages"]);
+  useRealtimeInvalidation(["invoices", "invoice_metrics", "time_entries", "reminder_stages"]);
 
   const { outstanding, overdue, paidThisMonth, hoursThisWeek, overdueWithStages } =
     useMemo(() => {

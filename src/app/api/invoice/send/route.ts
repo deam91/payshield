@@ -25,6 +25,7 @@ export async function POST(request: Request) {
       .from("invoices")
       .select("*, client:clients(*)")
       .eq("id", invoiceId)
+      .eq("user_id", user.id)
       .single();
 
     if (invoiceError || !invoice) {
@@ -41,7 +42,8 @@ export async function POST(request: Request) {
     const { error: updateError } = await supabase
       .from("invoices")
       .update({ status: "sent" })
-      .eq("id", invoiceId);
+      .eq("id", invoiceId)
+      .eq("user_id", user.id);
 
     if (updateError) {
       return NextResponse.json({ error: updateError.message }, { status: 500 });

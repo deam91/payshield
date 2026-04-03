@@ -55,22 +55,22 @@ export async function handleDemandLettersCreate(
   profile: Profile,
   params: z.infer<typeof demandLettersCreateSchema>,
 ) {
-  const { data: invoice } = await supabase
-    .from("invoices")
-    .select("*, client:clients(*)")
-    .eq("id", params.invoice_id)
-    .single();
+  const [{ data: invoice }, { data: metrics }] = await Promise.all([
+    supabase.from("invoices").select("*, client:clients(*)").eq("id", params.invoice_id).single(),
+    supabase.from("invoice_metrics").select("late_fee_amount").eq("invoice_id", params.invoice_id).single(),
+  ]);
 
   if (!invoice) return toolError("not_found", "Invoice not found");
 
   const inv = invoice as Invoice & { client: Client | undefined };
+  const lateFeeAmount = (metrics?.late_fee_amount as number) ?? 0;
   const client = inv.client;
   const overdue = daysOverdue(inv.due_date);
 
   const variables = {
     client_name: client?.name ?? "Client",
     client_company: client?.company ?? "",
-    amount: formatCurrency(inv.amount - (inv.late_fee_amount ?? 0), inv.currency),
+    amount: formatCurrency(inv.amount - lateFeeAmount, inv.currency),
     currency: inv.currency,
     invoice_number: inv.invoice_number,
     due_date: formatDate(inv.due_date),
@@ -80,8 +80,8 @@ export async function handleDemandLettersCreate(
     service_description:
       inv.line_items.map((li) => li.description).filter(Boolean).join(", ") ||
       "Professional services",
-    late_fee_amount: inv.late_fee_amount
-      ? formatCurrency(inv.late_fee_amount, inv.currency)
+    late_fee_amount: lateFeeAmount
+      ? formatCurrency(lateFeeAmount, inv.currency)
       : "",
     total_with_fees: formatCurrency(inv.amount, inv.currency),
     date: formatDate(new Date().toISOString()),

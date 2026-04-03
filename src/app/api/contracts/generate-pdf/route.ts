@@ -53,7 +53,8 @@ export async function POST(request: Request) {
     await supabase
       .from("contracts")
       .update({ pdf_url: pdfUrl })
-      .eq("id", contractId);
+      .eq("id", contractId)
+      .eq("user_id", user.id);
 
     return NextResponse.json({ success: true, pdf_url: pdfUrl });
   } catch (err) {

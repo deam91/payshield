@@ -23,15 +23,31 @@ export async function GET(request: Request) {
   const { data: invoices, error: invoicesErr } = await supabase
     .from("invoices")
     .select("id, amount, user_id")
-    .eq("status", "overdue")
-    .is("late_fee_applied_at", null);
+    .eq("status", "overdue");
 
   if (invoicesErr || !invoices?.length) {
     return NextResponse.json({ applied: 0, message: invoicesErr?.message ?? "No eligible invoices" });
   }
 
+  const allInvoiceIds = invoices.map((i) => i.id);
+
+  // Filter out invoices that already have late fees applied (now on invoice_metrics)
+  const { data: metricsRows } = await supabase
+    .from("invoice_metrics")
+    .select("invoice_id, late_fee_applied_at")
+    .in("invoice_id", allInvoiceIds);
+
+  const alreadyApplied = new Set(
+    (metricsRows ?? []).filter((m) => m.late_fee_applied_at).map((m) => m.invoice_id)
+  );
+  const eligibleForFee = invoices.filter((i) => !alreadyApplied.has(i.id));
+
+  if (!eligibleForFee.length) {
+    return NextResponse.json({ applied: 0, message: "No eligible invoices without late fees" });
+  }
+
   // Find invoices that have a late_fee_warning reminder sent
-  const invoiceIds = invoices.map((i) => i.id);
+  const invoiceIds = eligibleForFee.map((i) => i.id);
   const { data: warnings } = await supabase
     .from("reminder_stages")
     .select("invoice_id, sent_at")
@@ -44,7 +60,7 @@ export async function GET(request: Request) {
   }
 
   const warningMap = new Map(warnings.map((w) => [w.invoice_id, w.sent_at!]));
-  const eligibleInvoices = invoices.filter((i) => warningMap.has(i.id));
+  const eligibleInvoices = eligibleForFee.filter((i) => warningMap.has(i.id));
 
   // Get unique user IDs to load profiles
   const userIds = [...new Set(eligibleInvoices.map((i) => i.user_id))];
@@ -70,14 +86,14 @@ export async function GET(request: Request) {
     const fee = calculateLateFee(invoice.amount, profile.late_fee_type ?? "percentage", profile.late_fee_value);
     if (fee === 0) continue;
 
-    const { error } = await supabase
-      .from("invoices")
-      .update({
+    const [{ error: invErr }, { error: metErr }] = await Promise.all([
+      supabase.from("invoices").update({ amount: invoice.amount + fee }).eq("id", invoice.id),
+      supabase.from("invoice_metrics").update({
         late_fee_amount: fee,
         late_fee_applied_at: new Date().toISOString(),
-        amount: invoice.amount + fee,
-      })
-      .eq("id", invoice.id);
+      }).eq("invoice_id", invoice.id),
+    ]);
+    const error = metErr;
 
     if (!error) {
       applied++;

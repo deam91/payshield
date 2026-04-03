@@ -1,0 +1,96 @@
+<h2>Main Content Area — Border Design</h2>
+<p class="subtitle">The core problem: sidebar and body are both white in light mode. Here are 3 approaches that solve it differently.</p>
+
+<div class="cards">
+
+  <!-- Option A -->
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #f4f4f5;">
+      <div style="display:flex; height: 200px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <!-- Sidebar -->
+        <div style="width: 56px; background: #f4f4f5; display:flex; flex-direction:column; gap:6px; padding: 10px 8px; flex-shrink:0;">
+          <div style="width:32px; height:32px; background:#e4e4e7; border-radius:6px;"></div>
+          <div style="height:6px; background:#d4d4d8; border-radius:3px; margin-top:8px;"></div>
+          <div style="height:6px; background:#d4d4d8; border-radius:3px;"></div>
+          <div style="height:6px; background:#6d71e8; border-radius:3px;"></div>
+          <div style="height:6px; background:#d4d4d8; border-radius:3px;"></div>
+          <div style="height:6px; background:#d4d4d8; border-radius:3px;"></div>
+        </div>
+        <!-- Gap showing sidebar color -->
+        <div style="width: 6px; background: #f4f4f5;"></div>
+        <!-- Body with border -->
+        <div style="flex:1; background: #ffffff; border: 1px solid #e4e4e7; border-right:none; border-bottom:none; border-radius: 12px 0 0 0; padding: 10px;">
+          <div style="height:8px; background:#e4e4e7; border-radius:4px; width:60%; margin-bottom:8px;"></div>
+          <div style="height:5px; background:#f4f4f5; border-radius:3px; width:80%; margin-bottom:4px;"></div>
+          <div style="height:5px; background:#f4f4f5; border-radius:3px; width:70%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Distinct sidebar bg</h3>
+      <p>Change <code>--sidebar</code> to <code>#f4f4f5</code> in light mode (zinc-100). The gap between sidebar and body shows this color, creating clear separation. Border color stays <code>#e4e4e7</code>.</p>
+    </div>
+  </div>
+
+  <!-- Option B -->
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #f4f4f5;">
+      <div style="display:flex; height: 200px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <!-- Sidebar -->
+        <div style="width: 56px; background: #ffffff; display:flex; flex-direction:column; gap:6px; padding: 10px 8px; flex-shrink:0; border-right: 1px solid #e4e4e7;">
+          <div style="width:32px; height:32px; background:#e4e4e7; border-radius:6px;"></div>
+          <div style="height:6px; background:#d4d4d8; border-radius:3px; margin-top:8px;"></div>
+          <div style="height:6px; background:#d4d4d8; border-radius:3px;"></div>
+          <div style="height:6px; background:#6d71e8; border-radius:3px;"></div>
+          <div style="height:6px; background:#d4d4d8; border-radius:3px;"></div>
+          <div style="height:6px; background:#d4d4d8; border-radius:3px;"></div>
+        </div>
+        <!-- Body no gap, just top border -->
+        <div style="flex:1; background: #ffffff; border-top: 1.5px solid #e4e4e7; padding: 10px;">
+          <div style="height:8px; background:#e4e4e7; border-radius:4px; width:60%; margin-bottom:8px;"></div>
+          <div style="height:5px; background:#f4f4f5; border-radius:3px; width:80%; margin-bottom:4px;"></div>
+          <div style="height:5px; background:#f4f4f5; border-radius:3px; width:70%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Top border only</h3>
+      <p>No gap, no sidebar color change. Just a <code>border-t</code> on the content area using <code>border-border</code>. Minimal, flat separation. Works in both themes without any color change.</p>
+    </div>
+  </div>
+
+  <!-- Option C -->
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #f0f0f2;">
+      <div style="display:flex; height: 200px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <!-- Outer bg is a third color -->
+        <div style="display:flex; width:100%; background: #ebebed;">
+          <!-- Sidebar -->
+          <div style="width: 56px; background: #ebebed; display:flex; flex-direction:column; gap:6px; padding: 10px 8px; flex-shrink:0;">
+            <div style="width:32px; height:32px; background:#d4d4d8; border-radius:6px;"></div>
+            <div style="height:6px; background:#c4c4c8; border-radius:3px; margin-top:8px;"></div>
+            <div style="height:6px; background:#c4c4c8; border-radius:3px;"></div>
+            <div style="height:6px; background:#6d71e8; border-radius:3px;"></div>
+            <div style="height:6px; background:#c4c4c8; border-radius:3px;"></div>
+            <div style="height:6px; background:#c4c4c8; border-radius:3px;"></div>
+          </div>
+          <!-- Gap -->
+          <div style="width:6px; background:#ebebed;"></div>
+          <!-- Body -->
+          <div style="flex:1; background: #ffffff; border: 1px solid #d4d4d8; border-right:none; border-bottom:none; border-radius: 12px 0 0 0; padding: 10px; margin-top: 6px;">
+            <div style="height:8px; background:#e4e4e7; border-radius:4px; width:60%; margin-bottom:8px;"></div>
+            <div style="height:5px; background:#f4f4f5; border-radius:3px; width:80%; margin-bottom:4px;"></div>
+            <div style="height:5px; background:#f4f4f5; border-radius:3px; width:70%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Dedicated "chrome" bg</h3>
+      <p>Outer layout bg is a third color (<code>#ebebed</code> light / near-black dark) — distinct from both sidebar and content. Sidebar and body both float on this chrome. Most visual depth.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top: 24px;">Click your preferred approach, or describe what you're going for in the terminal.</p>

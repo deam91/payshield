@@ -53,14 +53,21 @@ export async function handleContractsList(
   params: z.infer<typeof contractsListSchema>,
 ) {
   let query = supabase.from("contracts").select(
-    "*, client:clients(name, email)",
+    "*, client:clients(name, email), contract_workflow(*)",
   ).order("created_at", { ascending: false });
-  if (params.status) query = query.eq("status", params.status);
   if (params.client_id) query = query.eq("client_id", params.client_id);
   if (params.template) query = query.eq("template_used", params.template);
   const { data, error } = await query;
   if (error) return toolError("provider_error", error.message);
-  return toolResult(data);
+  const flat = (data ?? []).map((r: Record<string, unknown>) => {
+    const { contract_workflow, ...rest } = r;
+    return { ...rest, ...((contract_workflow as Record<string, unknown>) ?? {}) };
+  });
+  if (params.status) {
+    const filtered = flat.filter((c) => (c as Record<string, unknown>).status === params.status);
+    return toolResult(filtered);
+  }
+  return toolResult(flat);
 }
 
 export async function handleContractsGet(
@@ -68,10 +75,12 @@ export async function handleContractsGet(
   params: z.infer<typeof contractsGetSchema>,
 ) {
   const { data, error } = await supabase.from("contracts").select(
-    "*, client:clients(*)",
+    "*, client:clients(*), contract_workflow(*)",
   ).eq("id", params.id).single();
   if (error || !data) return toolError("not_found", "Contract not found");
-  return toolResult(data);
+  const { contract_workflow, ...rest } = data as Record<string, unknown>;
+  const flat = { ...rest, ...((contract_workflow as Record<string, unknown>) ?? {}) };
+  return toolResult(flat);
 }
 
 export async function handleContractsCreate(
@@ -94,7 +103,7 @@ export async function handleContractsCreate(
 
   const { data, error } = await supabase
     .from("contracts")
-    .insert({ ...params, user_id: profile.id, status: "draft" })
+    .insert({ ...params, user_id: profile.id })
     .select()
     .single();
 
@@ -118,8 +127,8 @@ export async function handleContractsUpdate(
   params: z.infer<typeof contractsUpdateSchema>,
 ) {
   const { id, ...updates } = params;
-  const { data: existing } = await supabase.from("contracts").select("status")
-    .eq("id", id).single();
+  const { data: existing } = await supabase.from("contract_workflow").select("status")
+    .eq("contract_id", id).single();
   if (!existing) return toolError("not_found", "Contract not found");
   if (existing.status !== "draft") {
     return toolError("invalid_state", "Can only update draft contracts");
@@ -137,10 +146,10 @@ export async function handleContractsDelete(
   supabase: SupabaseClient,
   params: z.infer<typeof contractsDeleteSchema>,
 ) {
-  const { data: contract } = await supabase.from("contracts").select("status")
-    .eq("id", params.id).single();
-  if (!contract) return toolError("not_found", "Contract not found");
-  if (contract.status !== "draft") {
+  const { data: workflow } = await supabase.from("contract_workflow").select("status")
+    .eq("contract_id", params.id).single();
+  if (!workflow) return toolError("not_found", "Contract not found");
+  if (workflow.status !== "draft") {
     return toolError("invalid_state", "Can only delete draft contracts");
   }
 
@@ -177,13 +186,16 @@ export async function handleContractsSend(
     );
   }
 
-  // Fetch PDF from storage and send email — mirrors frontend API route behaviour
+  // Download PDF from storage (pdf_url is a storage path)
   let pdfBuffer: Buffer;
   try {
-    const pdfResponse = await fetch(typed.pdf_url);
-    pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer());
+    const { data: pdfBlob, error: dlErr } = await supabase.storage
+      .from("pdfs")
+      .download(typed.pdf_url);
+    if (dlErr || !pdfBlob) throw new Error(dlErr?.message ?? "Download failed");
+    pdfBuffer = Buffer.from(await pdfBlob.arrayBuffer());
   } catch {
-    return toolError("provider_error", "Failed to fetch contract PDF from storage");
+    return toolError("provider_error", "Failed to download contract PDF from storage");
   }
 
   const businessName = profile.business_name ?? "My Business";
@@ -212,15 +224,21 @@ export async function handleContractsSend(
     return toolError("provider_error", err instanceof Error ? err.message : "Failed to send email");
   }
 
-  const { data, error } = await supabase
-    .from("contracts")
+  // Use admin-level supabase for contract_workflow writes
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const admin = createAdminClient();
+  const { error: wfErr } = await admin
+    .from("contract_workflow")
     .update({ status: "sent", sent_at: new Date().toISOString() })
-    .eq("id", params.id)
-    .select()
-    .single();
+    .eq("contract_id", params.id);
 
-  if (error) return toolError("provider_error", error.message);
-  return toolResult(data);
+  if (wfErr) return toolError("provider_error", wfErr.message);
+
+  // Re-fetch the contract with workflow for the response
+  const { data: updated } = await supabase.from("contracts").select("*, contract_workflow(*)").eq("id", params.id).single();
+  if (!updated) return toolResult({ sent: true, id: params.id });
+  const { contract_workflow: cw, ...crest } = updated as Record<string, unknown>;
+  return toolResult({ ...crest, ...((cw as Record<string, unknown>) ?? {}) });
 }
 
 export async function handleContractsSendForSigning(
@@ -245,19 +263,19 @@ export async function handleContractsSendForSigning(
   ).single();
   if (!contract) return toolError("not_found", "Contract not found");
 
-  const { data, error } = await supabase
-    .from("contracts")
-    .update({
-      status: "signing_pending",
-      signing_provider: profile.signing_provider,
-    })
-    .eq("id", params.id)
-    .select()
-    .single();
+  const { createAdminClient } = await import("@/lib/supabase/admin");
+  const admin = createAdminClient();
+  const { error: wfErr } = await admin
+    .from("contract_workflow")
+    .update({ status: "signing_pending" })
+    .eq("contract_id", params.id);
 
-  if (error) return toolError("provider_error", error.message);
+  if (wfErr) return toolError("provider_error", wfErr.message);
+
+  const { data: updated } = await supabase.from("contracts").select("*, contract_workflow(*)").eq("id", params.id).single();
+  const flat = updated ? (() => { const { contract_workflow: cw, ...r } = updated as Record<string, unknown>; return { ...r, ...((cw as Record<string, unknown>) ?? {}) }; })() : {};
   return toolResult({
-    ...data,
+    ...flat,
     message: `Contract queued for ${profile.signing_provider} signing`,
   });
 }

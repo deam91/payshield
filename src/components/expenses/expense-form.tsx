@@ -18,7 +18,8 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Project, Client, ExpenseCategory } from "@/types";
+import { canCreateExpense } from "@/lib/tier-limits";
+import type { Project, Client, ExpenseCategory, SubscriptionTier } from "@/types";
 
 const categories: { value: ExpenseCategory; label: string }[] = [
   { value: "software", label: "Software" },
@@ -82,6 +83,20 @@ export function ExpenseForm({
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+
+    // Check tier limit before insert
+    const [profileRes, countRes] = await Promise.all([
+      supabase.from("subscription_details").select("subscription_tier").eq("user_id", user.id).single(),
+      supabase.from("expenses").select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte("date", new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split("T")[0]),
+    ]);
+    const tier = (profileRes.data?.subscription_tier ?? "free") as SubscriptionTier;
+    if (!canCreateExpense(tier, countRes.count ?? 0)) {
+      setSaving(false);
+      alert("You've reached your monthly expense limit. Upgrade to Pro for unlimited expenses.");
+      return;
+    }
 
     await supabase.from("expenses").insert({
       user_id: user.id,

@@ -1,0 +1,102 @@
+<h2>Chrome Background Intensity</h2>
+<p class="subtitle">How pronounced should the "frame" behind the sidebar and content body be? Showing dark mode — where the effect is most visible.</p>
+
+<div class="cards">
+
+  <!-- Option A - Subtle -->
+  <div class="card" data-choice="subtle" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #111113;">
+      <div style="display:flex; height: 200px; border-radius: 8px; overflow: hidden;">
+        <!-- Chrome bg fills everything -->
+        <div style="display:flex; width:100%; background: #111113;">
+          <!-- Sidebar -->
+          <div style="width: 60px; background: #18181b; display:flex; flex-direction:column; gap:6px; padding: 10px 8px; flex-shrink:0;">
+            <div style="width:32px; height:32px; background:#27272a; border-radius:6px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px; margin-top:8px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+            <div style="height:5px; background:#6d71e8; border-radius:3px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+          </div>
+          <!-- Gap showing chrome -->
+          <div style="width:6px; background:#111113;"></div>
+          <!-- Body -->
+          <div style="flex:1; background: #09090b; border: 1px solid #27272a; border-right:none; border-bottom:none; border-radius: 10px 0 0 0; padding: 12px; margin-top:6px;">
+            <div style="height:7px; background:#27272a; border-radius:4px; width:55%; margin-bottom:8px;"></div>
+            <div style="height:4px; background:#18181b; border-radius:3px; width:80%; margin-bottom:4px;"></div>
+            <div style="height:4px; background:#18181b; border-radius:3px; width:65%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Subtle</h3>
+      <p>Chrome <code>#111113</code> dark / <code>#f0f0f2</code> light. Just a hint darker than the sidebar — barely noticeable, very refined.</p>
+    </div>
+  </div>
+
+  <!-- Option B - Balanced -->
+  <div class="card" data-choice="balanced" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #000000;">
+      <div style="display:flex; height: 200px; border-radius: 8px; overflow: hidden;">
+        <div style="display:flex; width:100%; background: #000000;">
+          <!-- Sidebar -->
+          <div style="width: 60px; background: #18181b; display:flex; flex-direction:column; gap:6px; padding: 10px 8px; flex-shrink:0;">
+            <div style="width:32px; height:32px; background:#27272a; border-radius:6px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px; margin-top:8px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+            <div style="height:5px; background:#6d71e8; border-radius:3px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+          </div>
+          <!-- Gap showing chrome -->
+          <div style="width:6px; background:#000000;"></div>
+          <!-- Body -->
+          <div style="flex:1; background: #09090b; border: 1px solid #27272a; border-right:none; border-bottom:none; border-radius: 10px 0 0 0; padding: 12px; margin-top:6px;">
+            <div style="height:7px; background:#27272a; border-radius:4px; width:55%; margin-bottom:8px;"></div>
+            <div style="height:4px; background:#18181b; border-radius:3px; width:80%; margin-bottom:4px;"></div>
+            <div style="height:4px; background:#18181b; border-radius:3px; width:65%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Balanced (recommended)</h3>
+      <p>Chrome is pure <code>#000000</code> dark / <code>#e4e4e7</code> light (zinc-200). Clear contrast vs sidebar, content body pops, gap reads as deliberate design.</p>
+    </div>
+  </div>
+
+  <!-- Option C - Bold -->
+  <div class="card" data-choice="bold" onclick="toggleSelect(this)">
+    <div class="card-image" style="padding: 16px; background: #000000;">
+      <div style="display:flex; height: 200px; border-radius: 8px; overflow: hidden;">
+        <div style="display:flex; width:100%; background: #000000;">
+          <!-- Sidebar -->
+          <div style="width: 60px; background: #18181b; display:flex; flex-direction:column; gap:6px; padding: 10px 8px; flex-shrink:0;">
+            <div style="width:32px; height:32px; background:#27272a; border-radius:6px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px; margin-top:8px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+            <div style="height:5px; background:#6d71e8; border-radius:3px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+            <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+          </div>
+          <!-- Larger gap -->
+          <div style="width:10px; background:#000000;"></div>
+          <!-- Body with more top margin -->
+          <div style="flex:1; background: #09090b; border: 1px solid #3f3f46; border-right:none; border-bottom:none; border-radius: 14px 0 0 0; padding: 12px; margin-top:10px;">
+            <div style="height:7px; background:#27272a; border-radius:4px; width:55%; margin-bottom:8px;"></div>
+            <div style="height:4px; background:#18181b; border-radius:3px; width:80%; margin-bottom:4px;"></div>
+            <div style="height:4px; background:#18181b; border-radius:3px; width:65%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Bold</h3>
+      <p>Same chrome black, but larger gap (10px) and bigger corner radius. More dramatic floating-panel effect. Stronger visual hierarchy.</p>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top: 24px;">Pick an intensity, or describe what you're looking for.</p>

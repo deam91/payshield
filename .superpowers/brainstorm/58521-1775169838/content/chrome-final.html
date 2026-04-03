@@ -1,0 +1,101 @@
+<h2>Chrome = Sidebar color</h2>
+<p class="subtitle">The gap behind the content body is the same color as the sidebar. One question: light mode sidebar is currently white — same as the content body. Should we adjust it?</p>
+
+<div class="split">
+
+  <!-- Dark mode - works great -->
+  <div class="mockup">
+    <div class="mockup-header">Dark mode ✓ Works</div>
+    <div class="mockup-body" style="background:#09090b; padding:0; overflow:hidden; height:260px;">
+      <div style="display:flex; height:100%;">
+        <!-- Sidebar -->
+        <div style="width:72px; background:#18181b; display:flex; flex-direction:column; gap:6px; padding:12px 8px; flex-shrink:0;">
+          <div style="width:36px; height:36px; background:#27272a; border-radius:6px;"></div>
+          <div style="height:5px; background:#3f3f46; border-radius:3px; margin-top:12px;"></div>
+          <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+          <div style="height:5px; background:#6d71e8; border-radius:3px;"></div>
+          <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+          <div style="height:5px; background:#3f3f46; border-radius:3px;"></div>
+        </div>
+        <!-- Chrome = sidebar color -->
+        <div style="flex:1; background:#18181b; padding:8px 0 0 8px;">
+          <!-- Content body floats on chrome -->
+          <div style="background:#09090b; border:1px solid #27272a; border-right:none; border-bottom:none; border-radius:12px 0 0 0; height:100%; padding:16px;">
+            <div style="height:8px; background:#27272a; border-radius:4px; width:50%; margin-bottom:12px;"></div>
+            <div style="height:5px; background:#18181b; border-radius:3px; width:80%; margin-bottom:5px;"></div>
+            <div style="height:5px; background:#18181b; border-radius:3px; width:65%; margin-bottom:5px;"></div>
+            <div style="height:5px; background:#18181b; border-radius:3px; width:72%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Light mode - two options stacked -->
+  <div class="mockup">
+    <div class="mockup-header">Light mode — pick a variant</div>
+    <div class="mockup-body" style="padding:0; overflow:hidden;">
+
+      <!-- Light A: sidebar stays white, border only -->
+      <div style="padding:8px 8px 4px; background:#f8f8f8;">
+        <p style="font-size:11px; color:#71717a; margin:0 0 4px; font-weight:600;">VARIANT A — Keep sidebar white (border only)</p>
+        <div style="display:flex; height:110px; border:1px solid #e4e4e7; border-radius:6px; overflow:hidden;">
+          <div style="width:56px; background:#ffffff; display:flex; flex-direction:column; gap:5px; padding:8px 6px; flex-shrink:0; border-right:1px solid #e4e4e7;">
+            <div style="width:26px; height:26px; background:#f4f4f5; border-radius:5px;"></div>
+            <div style="height:4px; background:#e4e4e7; border-radius:3px; margin-top:6px;"></div>
+            <div style="height:4px; background:#6d71e8; border-radius:3px;"></div>
+            <div style="height:4px; background:#e4e4e7; border-radius:3px;"></div>
+          </div>
+          <!-- Chrome = white = no effect, just border -->
+          <div style="flex:1; background:#ffffff; padding:6px 0 0 6px;">
+            <div style="background:#ffffff; border:1px solid #e4e4e7; border-right:none; border-bottom:none; border-radius:8px 0 0 0; height:100%; padding:8px;">
+              <div style="height:6px; background:#e4e4e7; border-radius:3px; width:50%; margin-bottom:6px;"></div>
+              <div style="height:4px; background:#f4f4f5; border-radius:3px; width:70%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Light B: sidebar zinc-100 -->
+      <div style="padding:4px 8px 8px; background:#f8f8f8;">
+        <p style="font-size:11px; color:#71717a; margin:0 0 4px; font-weight:600;">VARIANT B — Sidebar zinc-100 (#f4f4f5), body white</p>
+        <div style="display:flex; height:110px; border:1px solid #e4e4e7; border-radius:6px; overflow:hidden;">
+          <div style="width:56px; background:#f4f4f5; display:flex; flex-direction:column; gap:5px; padding:8px 6px; flex-shrink:0;">
+            <div style="width:26px; height:26px; background:#e4e4e7; border-radius:5px;"></div>
+            <div style="height:4px; background:#d4d4d8; border-radius:3px; margin-top:6px;"></div>
+            <div style="height:4px; background:#6d71e8; border-radius:3px;"></div>
+            <div style="height:4px; background:#d4d4d8; border-radius:3px;"></div>
+          </div>
+          <!-- Chrome = zinc-100 = same as sidebar -->
+          <div style="flex:1; background:#f4f4f5; padding:6px 0 0 6px;">
+            <div style="background:#ffffff; border:1px solid #e4e4e7; border-right:none; border-bottom:none; border-radius:8px 0 0 0; height:100%; padding:8px;">
+              <div style="height:6px; background:#e4e4e7; border-radius:3px; width:50%; margin-bottom:6px;"></div>
+              <div style="height:4px; background:#f4f4f5; border-radius:3px; width:70%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:20px;">Dark mode is solved. For light mode — keep sidebar white (border is the only separator) or change sidebar to zinc-100 so the gap effect works there too?</p>
+
+<div class="options" style="margin-top:16px;">
+  <div class="option" data-choice="white" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Keep sidebar white</h3>
+      <p>Light mode has border-only separation. Simpler, no color change.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="zinc" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Sidebar → zinc-100 in light</h3>
+      <p>Change <code>--sidebar</code> light to <code>#f4f4f5</code>. Chrome effect consistent in both themes.</p>
+    </div>
+  </div>
+</div>

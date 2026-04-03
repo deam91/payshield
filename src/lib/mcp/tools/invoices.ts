@@ -71,7 +71,7 @@ export async function handleInvoicesList(
   supabase: SupabaseClient,
   params: z.infer<typeof invoicesListSchema>,
 ) {
-  let query = supabase.from("invoices").select("*, client:clients(name, email)")
+  let query = supabase.from("invoices").select("*, client:clients(name, email), invoice_metrics(*)")
     .order("created_at", { ascending: false });
   if (params.status) query = query.eq("status", params.status);
   if (params.client_id) query = query.eq("client_id", params.client_id);
@@ -79,7 +79,11 @@ export async function handleInvoicesList(
   if (params.date_to) query = query.lte("due_date", params.date_to);
   const { data, error } = await query;
   if (error) return toolError("provider_error", error.message);
-  return toolResult(data);
+  const flat = (data ?? []).map((r: Record<string, unknown>) => {
+    const { invoice_metrics, ...rest } = r;
+    return { ...rest, ...((invoice_metrics as Record<string, unknown>) ?? {}) };
+  });
+  return toolResult(flat);
 }
 
 export async function handleInvoicesGet(
@@ -87,13 +91,15 @@ export async function handleInvoicesGet(
   params: z.infer<typeof invoicesGetSchema>,
 ) {
   const [{ data: invoice, error }, { data: stages }] = await Promise.all([
-    supabase.from("invoices").select("*, client:clients(*)").eq("id", params.id)
+    supabase.from("invoices").select("*, client:clients(*), invoice_metrics(*)").eq("id", params.id)
       .single(),
     supabase.from("reminder_stages").select("*").eq("invoice_id", params.id)
       .order("stage_number"),
   ]);
   if (error || !invoice) return toolError("not_found", "Invoice not found");
-  return toolResult({ ...invoice, reminder_stages: stages ?? [] });
+  const { invoice_metrics, ...rest } = invoice as Record<string, unknown>;
+  const flat = { ...rest, ...((invoice_metrics as Record<string, unknown>) ?? {}) };
+  return toolResult({ ...flat, reminder_stages: stages ?? [] });
 }
 
 export async function handleInvoicesCreate(
@@ -349,11 +355,10 @@ export async function handleInvoicesApplyLateFee(
   profile: Profile,
   params: z.infer<typeof invoicesApplyLateFeeSchema>,
 ) {
-  const { data: invoice } = await supabase
-    .from("invoices")
-    .select("id, status, amount, late_fee_applied_at")
-    .eq("id", params.id)
-    .single();
+  const [{ data: invoice }, { data: metrics }] = await Promise.all([
+    supabase.from("invoices").select("id, status, amount").eq("id", params.id).single(),
+    supabase.from("invoice_metrics").select("late_fee_applied_at").eq("invoice_id", params.id).single(),
+  ]);
 
   if (!invoice) return toolError("not_found", "Invoice not found");
   if (invoice.status !== "overdue") {
@@ -362,7 +367,7 @@ export async function handleInvoicesApplyLateFee(
       "Can only apply late fee to overdue invoices",
     );
   }
-  if (invoice.late_fee_applied_at) {
+  if (metrics?.late_fee_applied_at) {
     return toolError("invalid_state", "Late fee already applied");
   }
 
@@ -378,19 +383,16 @@ export async function handleInvoicesApplyLateFee(
     );
   }
 
-  const { data, error } = await supabase
-    .from("invoices")
-    .update({
+  const [{ data: updatedInvoice, error: invErr }, { error: metErr }] = await Promise.all([
+    supabase.from("invoices").update({ amount: invoice.amount + fee }).eq("id", params.id).select().single(),
+    supabase.from("invoice_metrics").update({
       late_fee_amount: fee,
       late_fee_applied_at: new Date().toISOString(),
-      amount: invoice.amount + fee,
-    })
-    .eq("id", params.id)
-    .select()
-    .single();
+    }).eq("invoice_id", params.id),
+  ]);
 
-  if (error) return toolError("provider_error", error.message);
-  return toolResult(data);
+  if (invErr || metErr) return toolError("provider_error", (invErr ?? metErr)!.message);
+  return toolResult({ ...updatedInvoice, late_fee_amount: fee });
 }
 
 // --- Registration ---

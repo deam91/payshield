@@ -30,6 +30,7 @@ export async function POST(request: Request) {
         .from("invoices")
         .select("*, client:clients(*)")
         .eq("id", invoiceId)
+        .eq("user_id", user.id)
         .single(),
       supabase.from("profiles").select("*").eq("id", user.id).single(),
     ]);
@@ -57,7 +58,8 @@ export async function POST(request: Request) {
     await supabase
       .from("invoices")
       .update({ pdf_url: pdfUrl })
-      .eq("id", invoiceId);
+      .eq("id", invoiceId)
+      .eq("user_id", user.id);
 
     return NextResponse.json({ success: true, pdf_url: pdfUrl });
   } catch (err) {

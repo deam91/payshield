@@ -34,7 +34,7 @@ export async function POST(request: Request) {
 
     // Fetch invoice + client + profile
     const [invoiceRes, profileRes] = await Promise.all([
-      supabase.from("invoices").select("*, client:clients(*)").eq("id", invoiceId).single(),
+      supabase.from("invoices").select("*, client:clients(*)").eq("id", invoiceId).eq("user_id", user.id).single(),
       supabase.from("profiles").select("*").eq("id", user.id).single(),
     ]);
 

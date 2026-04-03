@@ -57,11 +57,19 @@ export async function POST(request: Request) {
     ) {
       const now = new Date().toISOString();
 
-      const { data: contract } = await supabase
-        .from("contracts")
-        .select("id, status, client_signed_at, user_signed_at, user_id, title")
+      const { data: workflow } = await supabase
+        .from("contract_workflow")
+        .select("contract_id, status, client_signed_at, user_signed_at, user_id")
         .eq("signing_envelope_id", signatureRequestId)
         .single();
+
+      let contractTitle = "Contract";
+      if (workflow) {
+        const { data: c } = await supabase.from("contracts").select("title").eq("id", workflow.contract_id).single();
+        contractTitle = c?.title ?? "Contract";
+      }
+
+      const contract = workflow ? { ...workflow, id: workflow.contract_id, title: contractTitle } : null;
 
       if (contract) {
         const updates: Record<string, unknown> = {};
@@ -87,9 +95,9 @@ export async function POST(request: Request) {
 
         if (Object.keys(updates).length > 0) {
           await supabase
-            .from("contracts")
+            .from("contract_workflow")
             .update(updates)
-            .eq("id", contract.id);
+            .eq("contract_id", contract.id);
 
           await createNotification(supabase, {
             userId: contract.user_id,

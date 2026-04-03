@@ -35,9 +35,9 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-screen">
       <Sidebar profile={typedProfile} />
-      <div className="md:pl-64 bg-sidebar min-h-screen">
-        <div className="ml-2 mt-2 rounded-tl-xl border-t border-l border-border bg-background min-h-screen">
-          <Topbar />
+      <div className="md:pl-64 bg-sidebar min-h-screen flex flex-col">
+        <Topbar />
+        <div className="ml-4 mb-0 rounded-tl-2xl border-t border-l border-white/10 dark:border-white/15 bg-background flex-1">
           <main className="p-6"><DashboardShell>{children}</DashboardShell></main>
         </div>
       </div>

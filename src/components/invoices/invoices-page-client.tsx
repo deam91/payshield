@@ -27,7 +27,7 @@ export function InvoicesPageClient() {
     queryFn: () => fetchInvoicesWithClients(supabase),
   });
 
-  useRealtimeInvalidation(["invoices"]);
+  useRealtimeInvalidation(["invoices", "invoice_metrics"]);
 
   return (
     <div className="space-y-6">

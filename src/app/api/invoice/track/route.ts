@@ -27,34 +27,30 @@ export async function GET(request: Request) {
       const supabase = getSupabaseAdmin();
       const now = new Date().toISOString();
 
-      // Fetch current invoice to check first_viewed_at
-      const { data: invoice } = await supabase
-        .from("invoices")
-        .select("view_count, first_viewed_at, status")
-        .eq("id", invoiceId)
-        .single();
+      // Fetch metrics and invoice status in parallel
+      const [{ data: metrics }, { data: invoice }] = await Promise.all([
+        supabase.from("invoice_metrics").select("view_count, first_viewed_at").eq("invoice_id", invoiceId).single(),
+        supabase.from("invoices").select("status").eq("id", invoiceId).single(),
+      ]);
 
-      if (invoice) {
-        const isFirstView = !invoice.first_viewed_at;
-        const updates: Record<string, unknown> = {
-          view_count: (invoice.view_count ?? 0) + 1,
+      if (metrics && invoice) {
+        const isFirstView = !metrics.first_viewed_at;
+        const metricsUpdates: Record<string, unknown> = {
+          view_count: (metrics.view_count ?? 0) + 1,
           last_viewed_at: now,
         };
 
-        // Set first_viewed_at only on first view
         if (isFirstView) {
-          updates.first_viewed_at = now;
+          metricsUpdates.first_viewed_at = now;
         }
+
+        // Write metrics update
+        await supabase.from("invoice_metrics").update(metricsUpdates).eq("invoice_id", invoiceId);
 
         // If invoice was "sent", move to "viewed"
         if (invoice.status === "sent") {
-          updates.status = "viewed";
+          await supabase.from("invoices").update({ status: "viewed" }).eq("id", invoiceId);
         }
-
-        await supabase
-          .from("invoices")
-          .update(updates)
-          .eq("id", invoiceId);
 
         // Notify on first view
         if (isFirstView) {

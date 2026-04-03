@@ -16,7 +16,7 @@ export async function POST(request: Request) {
 
     if (action === "generate") {
       const [invoiceRes, profileRes] = await Promise.all([
-        supabase.from("invoices").select("*, client:clients(*)").eq("id", invoiceId).single(),
+        supabase.from("invoices").select("*, client:clients(*)").eq("id", invoiceId).eq("user_id", user.id).single(),
         supabase.from("profiles").select("*").eq("id", user.id).single(),
       ]);
 
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
     if (action === "send_email") {
       const [invoiceRes, profileRes] = await Promise.all([
-        supabase.from("invoices").select("*, client:clients(*)").eq("id", invoiceId).single(),
+        supabase.from("invoices").select("*, client:clients(*)").eq("id", invoiceId).eq("user_id", user.id).single(),
         supabase.from("profiles").select("display_name").eq("id", user.id).single(),
       ]);
 

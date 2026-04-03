@@ -32,6 +32,7 @@ export async function POST(request: Request) {
       .from("invoices")
       .select("id, status")
       .eq("id", invoiceId)
+      .eq("user_id", user.id)
       .single();
 
     if (!invoice) return NextResponse.json({ error: "Invoice not found" }, { status: 404 });

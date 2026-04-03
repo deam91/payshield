@@ -1,0 +1,6 @@
+{"type":"server-started","port":51283,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:51283","screen_dir":"/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield/.superpowers/brainstorm/58521-1775169838/content","state_dir":"/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield/.superpowers/brainstorm/58521-1775169838/state"}
+{"type":"screen-added","file":"/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield/.superpowers/brainstorm/58521-1775169838/content/layout-options.html"}
+{"type":"screen-added","file":"/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield/.superpowers/brainstorm/58521-1775169838/content/chrome-intensity.html"}
+{"type":"screen-added","file":"/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield/.superpowers/brainstorm/58521-1775169838/content/chrome-final.html"}
+{"type":"screen-added","file":"/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield/.superpowers/brainstorm/58521-1775169838/content/waiting.html"}
+{"type":"server-stopped","reason":"idle timeout"}

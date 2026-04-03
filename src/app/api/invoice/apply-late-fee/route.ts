@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateLateFee } from "@/lib/late-fees";
 import { createNotification } from "@/lib/notifications";
 import type { Invoice, Profile } from "@/types";
@@ -12,9 +13,10 @@ export async function POST(request: Request) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const [invoiceRes, profileRes] = await Promise.all([
-      supabase.from("invoices").select("*").eq("id", invoiceId).single(),
+    const [invoiceRes, profileRes, metricsRes] = await Promise.all([
+      supabase.from("invoices").select("*").eq("id", invoiceId).eq("user_id", user.id).single(),
       supabase.from("profiles").select("*").eq("id", user.id).single(),
+      supabase.from("invoice_metrics").select("late_fee_applied_at").eq("invoice_id", invoiceId).single(),
     ]);
 
     if (!invoiceRes.data) return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
@@ -22,7 +24,7 @@ export async function POST(request: Request) {
     const invoice = invoiceRes.data as Invoice;
     const profile = profileRes.data as Profile;
 
-    if (invoice.late_fee_applied_at) {
+    if (metricsRes.data?.late_fee_applied_at) {
       return NextResponse.json({ error: "Late fee already applied" }, { status: 400 });
     }
 
@@ -36,16 +38,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Late fee value is zero" }, { status: 400 });
     }
 
-    const { error } = await supabase
-      .from("invoices")
-      .update({
+    const admin = createAdminClient();
+    const [{ error }, { error: metricsErr }] = await Promise.all([
+      admin.from("invoices").update({ amount: invoice.amount + lateFee }).eq("id", invoiceId).eq("user_id", user.id),
+      admin.from("invoice_metrics").update({
         late_fee_amount: lateFee,
         late_fee_applied_at: new Date().toISOString(),
-        amount: invoice.amount + lateFee,
-      })
-      .eq("id", invoiceId);
+      }).eq("invoice_id", invoiceId),
+    ]);
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error || metricsErr) return NextResponse.json({ error: (error ?? metricsErr)!.message }, { status: 500 });
 
     await createNotification(supabase, {
       userId: user.id,
