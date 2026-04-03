@@ -45,6 +45,7 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
   function handlePdfGenerated(pdfUrl: string) {
     queryClient.setQueryData(
       queryKeys.contracts.detail(id),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (old: any) => old ? { ...old, pdf_url: pdfUrl } : old
     );
   }
