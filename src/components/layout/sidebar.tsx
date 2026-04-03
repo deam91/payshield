@@ -108,14 +108,19 @@ export function Sidebar({ profile }: SidebarProps) {
 
   const { data: promotion } = useQuery({
     queryKey: queryKeys.promotions.active(profile?.id ?? ""),
-    queryFn: () => profile ? fetchActivePromotion(supabase, profile.id) : null,
+    queryFn: () => fetchActivePromotion(supabase, profile!.id),
     enabled: !!profile,
   });
 
   async function handleDismiss() {
     if (!profile || !promotion) return;
-    await dismissPromotion(supabase, profile.id, promotion.id);
-    queryClient.invalidateQueries({ queryKey: queryKeys.promotions.active(profile.id) });
+    const key = queryKeys.promotions.active(profile.id);
+    queryClient.setQueryData(key, null);
+    try {
+      await dismissPromotion(supabase, profile.id, promotion.id);
+    } catch {
+      queryClient.invalidateQueries({ queryKey: key });
+    }
   }
 
   const counts: Record<BadgeKey, number | undefined> = {
