@@ -53,6 +53,15 @@ export const queryKeys = {
     all: ["profiles"] as const,
     current: () => ["profiles", "current"] as const,
   },
+  profileDetails: {
+    current: () => ["profile", "details"] as const,
+  },
+  specialtyStack: {
+    current: () => ["profile", "specialty-stack"] as const,
+  },
+  caseStudies: {
+    current: () => ["profile", "case-studies"] as const,
+  },
   notifications: {
     all: ["notifications"] as const,
   },

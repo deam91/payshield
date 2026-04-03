@@ -9,6 +9,7 @@ import {
   CreditCardIcon,
   Cog6ToothIcon,
   LifebuoyIcon,
+  UserCircleIcon,
 } from "@heroicons/react/24/outline";
 
 import {
@@ -22,6 +23,7 @@ import {
   CreditCardIcon as CreditCardSolidIcon,
   Cog6ToothIcon as Cog6ToothSolidIcon,
   LifebuoyIcon as LifebuoySolidIcon,
+  UserCircleIcon as UserCircleSolidIcon,
 } from "@heroicons/react/24/solid";
 
 import type { ComponentType, SVGProps } from "react";
@@ -38,6 +40,7 @@ export interface NavItem {
 
 export const mainNavItems: NavItem[] = [
   { label: "Dashboard", href: "/", icon: HomeIcon, activeIcon: HomeSolidIcon },
+  { label: "Profile", href: "/profile", icon: UserCircleIcon, activeIcon: UserCircleSolidIcon },
   { label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
   { label: "Clients", href: "/clients", icon: UserGroupIcon, activeIcon: UserGroupSolidIcon },
   { label: "Contracts", href: "/contracts", icon: DocumentCheckIcon, activeIcon: DocumentCheckSolidIcon },
