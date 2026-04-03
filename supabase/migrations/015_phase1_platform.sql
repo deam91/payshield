@@ -247,6 +247,7 @@ CREATE POLICY "proposal_templates_delete_own" ON proposal_templates
 -- G. proposals table
 -- auto_generated_contract_id FK to contracts added after contracts exists (see H)
 -- ============================================================================
+
 CREATE TABLE proposals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
@@ -288,18 +289,45 @@ CREATE POLICY "proposals_delete_own" ON proposals
   FOR DELETE USING (auth.uid() = user_id);
 
 -- ============================================================================
--- H. Extend contracts table
+-- H. contract_details — Phase 1 wizard fields (satellite of contracts)
 -- Also resolves circular FK: proposals.auto_generated_contract_id -> contracts
 -- ============================================================================
-ALTER TABLE contracts ADD COLUMN IF NOT EXISTS proposal_id uuid REFERENCES proposals(id) ON DELETE SET NULL;
-ALTER TABLE contracts ADD COLUMN IF NOT EXISTS milestones jsonb DEFAULT '[]'::jsonb;
-ALTER TABLE contracts ADD COLUMN IF NOT EXISTS clauses jsonb DEFAULT '[]'::jsonb;
-ALTER TABLE contracts ADD COLUMN IF NOT EXISTS revision_limit int;
-ALTER TABLE contracts ADD COLUMN IF NOT EXISTS kill_fee_percentage numeric;
-ALTER TABLE contracts ADD COLUMN IF NOT EXISTS ip_transfer_terms text
-  CHECK (ip_transfer_terms IN ('on_delivery','on_payment','retained'));
-ALTER TABLE contracts ADD COLUMN IF NOT EXISTS plain_language_summary text;
-ALTER TABLE contracts ADD COLUMN IF NOT EXISTS versions jsonb DEFAULT '[]'::jsonb;
+CREATE TABLE contract_details (
+  contract_id uuid PRIMARY KEY REFERENCES contracts(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  proposal_id uuid REFERENCES proposals(id) ON DELETE SET NULL,
+  milestones jsonb DEFAULT '[]'::jsonb,
+  clauses jsonb DEFAULT '[]'::jsonb,
+  revision_limit int,
+  kill_fee_percentage numeric,
+  ip_transfer_terms text CHECK (ip_transfer_terms IN ('on_delivery','on_payment','retained')),
+  plain_language_summary text,
+  versions jsonb DEFAULT '[]'::jsonb
+);
+
+ALTER TABLE contract_details ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "contract_details_select_own" ON contract_details
+  FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "contract_details_insert_own" ON contract_details
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "contract_details_update_own" ON contract_details
+  FOR UPDATE USING (auth.uid() = user_id);
+
+-- Auto-create contract_details row when contract is created
+CREATE OR REPLACE FUNCTION create_contract_details() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER AS $$
+BEGIN
+  INSERT INTO contract_details (contract_id, user_id) VALUES (NEW.id, NEW.user_id);
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_create_contract_details
+  AFTER INSERT ON contracts
+  FOR EACH ROW EXECUTE FUNCTION create_contract_details();
 
 -- Now that contracts exists, add the FK from proposals back to contracts
 ALTER TABLE proposals ADD CONSTRAINT proposals_auto_generated_contract_id_fkey
@@ -462,6 +490,9 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'change_orders') THEN
     ALTER PUBLICATION supabase_realtime ADD TABLE change_orders;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'contract_details') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE contract_details;
   END IF;
 END $$;
 
