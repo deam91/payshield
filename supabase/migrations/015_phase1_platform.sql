@@ -15,22 +15,22 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- ============================================================================
 -- B. Extend profiles table
 -- ============================================================================
-ALTER TABLE profiles ADD COLUMN bio text;
-ALTER TABLE profiles ADD COLUMN timezone text;
-ALTER TABLE profiles ADD COLUMN languages text[] DEFAULT '{}';
-ALTER TABLE profiles ADD COLUMN availability_status text DEFAULT 'open'
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio text;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS timezone text;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS languages text[] DEFAULT '{}';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS availability_status text DEFAULT 'open'
   CHECK (availability_status IN ('open','booked','unavailable'));
-ALTER TABLE profiles ADD COLUMN available_until date;
-ALTER TABLE profiles ADD COLUMN rate_min numeric;
-ALTER TABLE profiles ADD COLUMN rate_max numeric;
-ALTER TABLE profiles ADD COLUMN show_rate boolean DEFAULT false;
-ALTER TABLE profiles ADD COLUMN profile_url_slug text UNIQUE;
-ALTER TABLE profiles ADD COLUMN specialty_embedding vector(1536);
-ALTER TABLE profiles ADD COLUMN embedding_updated_at timestamptz;
-ALTER TABLE profiles ADD COLUMN match_pref_industries text[] DEFAULT '{}';
-ALTER TABLE profiles ADD COLUMN match_pref_min_budget numeric;
-ALTER TABLE profiles ADD COLUMN match_pref_project_sizes text[] DEFAULT '{}';
-ALTER TABLE profiles ADD COLUMN match_pref_timezones text[] DEFAULT '{}';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS available_until date;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS rate_min numeric;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS rate_max numeric;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS show_rate boolean DEFAULT false;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS profile_url_slug text UNIQUE;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS specialty_embedding vector(1536);
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS embedding_updated_at timestamptz;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS match_pref_industries text[] DEFAULT '{}';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS match_pref_min_budget numeric;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS match_pref_project_sizes text[] DEFAULT '{}';
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS match_pref_timezones text[] DEFAULT '{}';
 
 -- ============================================================================
 -- C. specialty_stack table
@@ -65,6 +65,26 @@ CREATE POLICY "specialty_stack_insert_own" ON specialty_stack
     )
   );
 
+-- Trigger: enforce specialty stack tier limit (bypass for service role)
+CREATE OR REPLACE FUNCTION guard_specialty_stack_tier() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE tier text; cnt bigint;
+BEGIN
+  IF is_service_role() THEN RETURN NEW; END IF;
+  SELECT get_user_tier() INTO tier;
+  IF tier = 'pro' THEN RETURN NEW; END IF;
+  SELECT count(*) INTO cnt FROM specialty_stack
+    WHERE user_id = NEW.user_id FOR UPDATE;
+  IF cnt >= 10 THEN
+    RAISE EXCEPTION 'Upgrade to Pro for more than 10 specialty tags';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER trg_guard_specialty_stack_tier
+  BEFORE INSERT ON specialty_stack
+  FOR EACH ROW EXECUTE FUNCTION guard_specialty_stack_tier();
+
 -- ============================================================================
 -- D. case_studies table
 -- ============================================================================
@@ -91,6 +111,9 @@ ALTER TABLE case_studies ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "case_studies_select_own" ON case_studies
   FOR SELECT USING (auth.uid() = user_id);
 
+CREATE POLICY "case_studies_select_public" ON case_studies
+  FOR SELECT USING (is_public = true);
+
 CREATE POLICY "case_studies_update_own" ON case_studies
   FOR UPDATE USING (auth.uid() = user_id);
 
@@ -114,7 +137,8 @@ BEGIN
   IF is_service_role() THEN RETURN NEW; END IF;
   SELECT get_user_tier() INTO tier;
   IF tier = 'pro' THEN RETURN NEW; END IF;
-  SELECT count(*) INTO cnt FROM case_studies WHERE user_id = auth.uid();
+  SELECT count(*) INTO cnt FROM case_studies
+    WHERE user_id = NEW.user_id FOR UPDATE;
   IF cnt >= 2 THEN
     RAISE EXCEPTION 'Upgrade to Pro to add more case studies';
   END IF;
@@ -146,6 +170,9 @@ ALTER TABLE proof_of_work_cards ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "pow_cards_select_own" ON proof_of_work_cards
   FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "pow_cards_select_public" ON proof_of_work_cards
+  FOR SELECT USING (shareable_slug IS NOT NULL);
 
 CREATE POLICY "pow_cards_insert_own" ON proof_of_work_cards
   FOR INSERT WITH CHECK (auth.uid() = user_id AND get_user_tier() = 'pro');
@@ -232,15 +259,15 @@ CREATE POLICY "proposals_delete_own" ON proposals
 -- H. Extend contracts table
 -- Also resolves circular FK: proposals.auto_generated_contract_id -> contracts
 -- ============================================================================
-ALTER TABLE contracts ADD COLUMN proposal_id uuid REFERENCES proposals(id) ON DELETE SET NULL;
-ALTER TABLE contracts ADD COLUMN milestones jsonb DEFAULT '[]'::jsonb;
-ALTER TABLE contracts ADD COLUMN clauses jsonb DEFAULT '[]'::jsonb;
-ALTER TABLE contracts ADD COLUMN revision_limit int;
-ALTER TABLE contracts ADD COLUMN kill_fee_percentage numeric;
-ALTER TABLE contracts ADD COLUMN ip_transfer_terms text
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS proposal_id uuid REFERENCES proposals(id) ON DELETE SET NULL;
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS milestones jsonb DEFAULT '[]'::jsonb;
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS clauses jsonb DEFAULT '[]'::jsonb;
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS revision_limit int;
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS kill_fee_percentage numeric;
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS ip_transfer_terms text
   CHECK (ip_transfer_terms IN ('on_delivery','on_payment','retained'));
-ALTER TABLE contracts ADD COLUMN plain_language_summary text;
-ALTER TABLE contracts ADD COLUMN versions jsonb DEFAULT '[]'::jsonb;
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS plain_language_summary text;
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS versions jsonb DEFAULT '[]'::jsonb;
 
 -- Now that contracts exists, add the FK from proposals back to contracts
 ALTER TABLE proposals ADD CONSTRAINT proposals_auto_generated_contract_id_fkey
@@ -249,9 +276,9 @@ ALTER TABLE proposals ADD CONSTRAINT proposals_auto_generated_contract_id_fkey
 -- ============================================================================
 -- I. Extend projects table
 -- ============================================================================
-ALTER TABLE projects ADD COLUMN contract_id uuid REFERENCES contracts(id) ON DELETE SET NULL;
-ALTER TABLE projects ADD COLUMN portal_token uuid DEFAULT gen_random_uuid();
-ALTER TABLE projects ADD COLUMN portal_enabled boolean DEFAULT false;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS contract_id uuid REFERENCES contracts(id) ON DELETE SET NULL;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS portal_token uuid DEFAULT gen_random_uuid();
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS portal_enabled boolean DEFAULT false;
 
 -- ============================================================================
 -- J. milestones table
@@ -299,7 +326,7 @@ BEGIN
   SELECT get_user_tier() INTO tier;
   IF tier = 'pro' THEN RETURN NEW; END IF;
   SELECT count(*) INTO cnt FROM milestones
-    WHERE project_id = NEW.project_id AND user_id = auth.uid();
+    WHERE project_id = NEW.project_id AND user_id = NEW.user_id FOR UPDATE;
   IF cnt >= 5 THEN
     RAISE EXCEPTION 'Upgrade to Pro for more than 5 milestones per project';
   END IF;
@@ -352,7 +379,7 @@ BEGIN
   SELECT get_user_tier() INTO tier;
   IF tier = 'pro' THEN RETURN NEW; END IF;
   SELECT count(*) INTO cnt FROM change_orders
-    WHERE project_id = NEW.project_id AND user_id = auth.uid();
+    WHERE project_id = NEW.project_id AND user_id = NEW.user_id FOR UPDATE;
   IF cnt >= 2 THEN
     RAISE EXCEPTION 'Upgrade to Pro for more than 2 change orders per project';
   END IF;
@@ -386,33 +413,48 @@ ALTER TABLE matches ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "matches_select_own" ON matches
   FOR SELECT USING (auth.uid() = freelancer_id);
 
--- No INSERT policy for users — only service role can create matches
+CREATE POLICY "matches_update_own" ON matches
+  FOR UPDATE USING (auth.uid() = freelancer_id);
+
+-- No INSERT policy for users — matches are created exclusively by service role
+-- (e.g. the matching background job). Direct user inserts are intentionally blocked.
 
 -- HNSW indexes for vector similarity search
 CREATE INDEX ON profiles USING hnsw (specialty_embedding vector_cosine_ops);
 CREATE INDEX ON case_studies USING hnsw (outcome_embedding vector_cosine_ops);
 
 -- Extend projects with problem embedding for matching
-ALTER TABLE projects ADD COLUMN problem_embedding vector(1536);
-ALTER TABLE projects ADD COLUMN embedding_updated_at timestamptz;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS problem_embedding vector(1536);
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS embedding_updated_at timestamptz;
 CREATE INDEX ON projects USING hnsw (problem_embedding vector_cosine_ops);
 
 -- ============================================================================
 -- M. Extend clients table
 -- ============================================================================
-ALTER TABLE clients ADD COLUMN industry text;
-ALTER TABLE clients ADD COLUMN company_size_range text
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS industry text;
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS company_size_range text
   CHECK (company_size_range IN ('1-10','11-50','51-200','200+'));
-ALTER TABLE clients ADD COLUMN website text;
-ALTER TABLE clients ADD COLUMN brief_quality_score int;
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS website text;
+ALTER TABLE clients ADD COLUMN IF NOT EXISTS brief_quality_score int;
 
 -- ============================================================================
 -- N. Realtime subscriptions
 -- ============================================================================
-ALTER PUBLICATION supabase_realtime ADD TABLE proposals;
-ALTER PUBLICATION supabase_realtime ADD TABLE milestones;
-ALTER PUBLICATION supabase_realtime ADD TABLE matches;
-ALTER PUBLICATION supabase_realtime ADD TABLE change_orders;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'proposals') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE proposals;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'milestones') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE milestones;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'matches') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE matches;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'change_orders') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE change_orders;
+  END IF;
+END $$;
 
 -- ============================================================================
 -- O. Storage bucket for deliverables
@@ -426,6 +468,11 @@ CREATE POLICY "deliverables_select_own" ON storage.objects
 
 CREATE POLICY "deliverables_insert_own" ON storage.objects
   FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'deliverables' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+CREATE POLICY "deliverables_update_own" ON storage.objects
+  FOR UPDATE TO authenticated
+  USING (bucket_id = 'deliverables' AND (storage.foldername(name))[1] = auth.uid()::text)
   WITH CHECK (bucket_id = 'deliverables' AND (storage.foldername(name))[1] = auth.uid()::text);
 
 CREATE POLICY "deliverables_delete_own" ON storage.objects
