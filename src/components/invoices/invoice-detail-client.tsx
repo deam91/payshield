@@ -61,20 +61,13 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
 
   useRealtimeInvalidation(["invoices", "invoice_metrics", "reminder_stages"]);
 
-  function handlePdfGenerated(pdfUrl: string) {
-    queryClient.setQueryData(
-      queryKeys.invoices.detail(id),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (old: any) => old ? { ...old, pdf_url: pdfUrl } : old
-    );
-  }
-
   function handleEditorSave(html: string): Promise<void> {
     return fetch(`/api/invoices/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content_html: html }),
-    }).then(() => {
+    }).then((res) => {
+      if (!res.ok) throw new Error("Save failed")
       queryClient.setQueryData(
         queryKeys.invoices.detail(id),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

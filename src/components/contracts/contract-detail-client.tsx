@@ -52,20 +52,13 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
 
   useRealtimeInvalidation(["contracts", "contract_workflow"]);
 
-  function handlePdfGenerated(pdfUrl: string) {
-    queryClient.setQueryData(
-      queryKeys.contracts.detail(id),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (old: any) => old ? { ...old, pdf_url: pdfUrl } : old
-    );
-  }
-
   function handleEditorSave(html: string): Promise<void> {
     return fetch(`/api/contracts/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content_html: html }),
-    }).then(() => {
+    }).then((res) => {
+      if (!res.ok) throw new Error("Save failed")
       queryClient.setQueryData(
         queryKeys.contracts.detail(id),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
