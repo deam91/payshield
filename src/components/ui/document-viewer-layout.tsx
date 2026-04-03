@@ -34,8 +34,8 @@ export function DocumentViewerLayout({
         className={cn(
           // Mobile: full width, aspect ratio capped at 50vh
           "w-full aspect-[9/16] max-h-[50vh] shrink-0 overflow-hidden border-b border-border",
-          // Desktop: width from CSS var, full height
-          "lg:aspect-auto lg:max-h-none lg:h-full lg:border-b-0 lg:border-r lg:w-(--pdf-w)"
+          // Desktop: width from CSS var, full height — rounded top-left matches layout shell
+          "lg:aspect-auto lg:max-h-none lg:h-full lg:border-b-0 lg:border-r lg:w-(--pdf-w) lg:rounded-tl-2xl"
         )}
       >
         {left}
