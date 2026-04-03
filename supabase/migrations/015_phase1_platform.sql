@@ -65,26 +65,6 @@ CREATE POLICY "specialty_stack_insert_own" ON specialty_stack
     )
   );
 
--- Trigger: enforce specialty stack tier limit (bypass for service role)
-CREATE OR REPLACE FUNCTION guard_specialty_stack_tier() RETURNS trigger
-LANGUAGE plpgsql AS $$
-DECLARE tier text; cnt bigint;
-BEGIN
-  IF is_service_role() THEN RETURN NEW; END IF;
-  SELECT get_user_tier() INTO tier;
-  IF tier = 'pro' THEN RETURN NEW; END IF;
-  SELECT count(*) INTO cnt FROM specialty_stack
-    WHERE user_id = NEW.user_id FOR UPDATE;
-  IF cnt >= 10 THEN
-    RAISE EXCEPTION 'Upgrade to Pro for more than 10 specialty tags';
-  END IF;
-  RETURN NEW;
-END;
-$$;
-CREATE TRIGGER trg_guard_specialty_stack_tier
-  BEFORE INSERT ON specialty_stack
-  FOR EACH ROW EXECUTE FUNCTION guard_specialty_stack_tier();
-
 -- ============================================================================
 -- D. case_studies table
 -- ============================================================================
@@ -128,27 +108,6 @@ CREATE POLICY "case_studies_insert_own" ON case_studies
       OR (SELECT count(*) FROM case_studies WHERE user_id = auth.uid()) < 2
     )
   );
-
--- Trigger: enforce case study tier limit (bypass for service role)
-CREATE OR REPLACE FUNCTION guard_case_study_tier() RETURNS trigger
-LANGUAGE plpgsql AS $$
-DECLARE tier text; cnt bigint;
-BEGIN
-  IF is_service_role() THEN RETURN NEW; END IF;
-  SELECT get_user_tier() INTO tier;
-  IF tier = 'pro' THEN RETURN NEW; END IF;
-  SELECT count(*) INTO cnt FROM case_studies
-    WHERE user_id = NEW.user_id FOR UPDATE;
-  IF cnt >= 2 THEN
-    RAISE EXCEPTION 'Upgrade to Pro to add more case studies';
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER trg_guard_case_study_tier
-  BEFORE INSERT ON case_studies
-  FOR EACH ROW EXECUTE FUNCTION guard_case_study_tier();
 
 -- ============================================================================
 -- E. proof_of_work_cards table
@@ -309,34 +268,19 @@ CREATE POLICY "milestones_select_own" ON milestones
   FOR SELECT USING (auth.uid() = user_id);
 
 CREATE POLICY "milestones_insert_own" ON milestones
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
+  FOR INSERT WITH CHECK (
+    auth.uid() = user_id
+    AND (
+      get_user_tier() = 'pro'
+      OR (SELECT count(*) FROM milestones WHERE project_id = NEW.project_id AND user_id = auth.uid()) < 5
+    )
+  );
 
 CREATE POLICY "milestones_update_own" ON milestones
   FOR UPDATE USING (auth.uid() = user_id);
 
 CREATE POLICY "milestones_delete_own" ON milestones
   FOR DELETE USING (auth.uid() = user_id);
-
--- Trigger: enforce milestone tier limit per project (bypass for service role)
-CREATE OR REPLACE FUNCTION guard_milestone_tier() RETURNS trigger
-LANGUAGE plpgsql AS $$
-DECLARE tier text; cnt bigint;
-BEGIN
-  IF is_service_role() THEN RETURN NEW; END IF;
-  SELECT get_user_tier() INTO tier;
-  IF tier = 'pro' THEN RETURN NEW; END IF;
-  SELECT count(*) INTO cnt FROM milestones
-    WHERE project_id = NEW.project_id AND user_id = NEW.user_id FOR UPDATE;
-  IF cnt >= 5 THEN
-    RAISE EXCEPTION 'Upgrade to Pro for more than 5 milestones per project';
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER trg_guard_milestone_tier
-  BEFORE INSERT ON milestones
-  FOR EACH ROW EXECUTE FUNCTION guard_milestone_tier();
 
 -- ============================================================================
 -- K. change_orders table
@@ -362,34 +306,19 @@ CREATE POLICY "change_orders_select_own" ON change_orders
   FOR SELECT USING (auth.uid() = user_id);
 
 CREATE POLICY "change_orders_insert_own" ON change_orders
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
+  FOR INSERT WITH CHECK (
+    auth.uid() = user_id
+    AND (
+      get_user_tier() = 'pro'
+      OR (SELECT count(*) FROM change_orders WHERE project_id = NEW.project_id AND user_id = auth.uid()) < 2
+    )
+  );
 
 CREATE POLICY "change_orders_update_own" ON change_orders
   FOR UPDATE USING (auth.uid() = user_id);
 
 CREATE POLICY "change_orders_delete_own" ON change_orders
   FOR DELETE USING (auth.uid() = user_id);
-
--- Trigger: enforce change order tier limit per project (bypass for service role)
-CREATE OR REPLACE FUNCTION guard_change_order_tier() RETURNS trigger
-LANGUAGE plpgsql AS $$
-DECLARE tier text; cnt bigint;
-BEGIN
-  IF is_service_role() THEN RETURN NEW; END IF;
-  SELECT get_user_tier() INTO tier;
-  IF tier = 'pro' THEN RETURN NEW; END IF;
-  SELECT count(*) INTO cnt FROM change_orders
-    WHERE project_id = NEW.project_id AND user_id = NEW.user_id FOR UPDATE;
-  IF cnt >= 2 THEN
-    RAISE EXCEPTION 'Upgrade to Pro for more than 2 change orders per project';
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER trg_guard_change_order_tier
-  BEFORE INSERT ON change_orders
-  FOR EACH ROW EXECUTE FUNCTION guard_change_order_tier();
 
 -- ============================================================================
 -- L. matches table + pgvector indexes
