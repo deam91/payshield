@@ -5,12 +5,12 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { duration } from "@/lib/motion";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
-import { fetchOverdueInvoices, fetchPendingTasksCount } from "@/lib/supabase/queries";
+import { fetchOverdueInvoices, fetchPendingTasksCount, fetchActivePromotion, dismissPromotion } from "@/lib/supabase/queries";
 import { cn } from "@/lib/utils";
 import type { Profile } from "@/types";
 import { ChevronUpDownIcon } from "@heroicons/react/16/solid";
-import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,6 +18,7 @@ import { CommandSearch } from "./command-search";
 import type { BadgeKey, NavItem } from "./nav-items";
 import { bottomNavItems, mainNavItems } from "./nav-items";
 import { UserMenu } from "./user-menu";
+import { PromotionCard } from "./promotion-card";
 
 interface SidebarProps {
   profile: Profile | null;
@@ -103,6 +104,20 @@ export function Sidebar({ profile }: SidebarProps) {
 
   useRealtimeInvalidation(["invoices", "tasks"]);
 
+  const queryClient = useQueryClient();
+
+  const { data: promotion } = useQuery({
+    queryKey: queryKeys.promotions.active(profile?.id ?? ""),
+    queryFn: () => profile ? fetchActivePromotion(supabase, profile.id) : null,
+    enabled: !!profile,
+  });
+
+  async function handleDismiss() {
+    if (!profile || !promotion) return;
+    await dismissPromotion(supabase, profile.id, promotion.id);
+    queryClient.invalidateQueries({ queryKey: queryKeys.promotions.active(profile.id) });
+  }
+
   const counts: Record<BadgeKey, number | undefined> = {
     "overdue-invoices": overdueInvoices?.length,
     "pending-tasks": pendingCount,
@@ -183,6 +198,15 @@ export function Sidebar({ profile }: SidebarProps) {
           );
         })}
       </nav>
+
+      {/* Promotion card */}
+      <AnimatePresence>
+        {promotion && (
+          <div className="px-3 pb-2">
+            <PromotionCard promotion={promotion} onDismiss={handleDismiss} />
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Zone 4 — Bottom nav */}
       <nav className="px-3 py-4 border-t border-border space-y-1">
