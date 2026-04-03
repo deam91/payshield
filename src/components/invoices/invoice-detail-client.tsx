@@ -22,6 +22,7 @@ import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
 import { PdfPanel } from "@/components/ui/pdf-panel";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 import type { LineItem } from "@/types";
@@ -72,9 +73,19 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
   const [taxRate, setTaxRate] = useState(0);
   const [discountAmount, setDiscountAmount] = useState(0);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [displayPdfUrl, setDisplayPdfUrl] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const initialized = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editSnapshot = useRef<{
+    lineItems: LineItem[];
+    notes: string;
+    dueDate: string;
+    taxRate: number;
+    discountAmount: number;
+  } | null>(null);
 
   // Initialize form once when invoice data first arrives
   useEffect(() => {
@@ -84,13 +95,14 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
       setDueDate(invoice.due_date);
       setTaxRate(invoice.tax_rate);
       setDiscountAmount(invoice.discount_amount);
+      setDisplayPdfUrl(invoice.pdf_url ?? null);
       initialized.current = true;
     }
   }, [invoice]);
 
-  // Debounced auto-save on any form field change
+  // Debounced auto-save — only fires while in edit mode
   useEffect(() => {
-    if (!initialized.current) return;
+    if (!initialized.current || !isEditMode) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     if (savedTimer.current) clearTimeout(savedTimer.current);
 
@@ -138,13 +150,66 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
       }
     }, 1000);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lineItems, notes, dueDate, taxRate, discountAmount]);
+  }, [lineItems, notes, dueDate, taxRate, discountAmount, isEditMode]);
 
-  function handlePdfGenerated(pdfUrl: string) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    queryClient.setQueryData(queryKeys.invoices.detail(id), (old: any) =>
-      old ? { ...old, pdf_url: pdfUrl } : old
-    );
+  function handleEdit() {
+    editSnapshot.current = { lineItems, notes, dueDate, taxRate, discountAmount };
+    setIsEditMode(true);
+  }
+
+  async function handleCancel() {
+    const snap = editSnapshot.current;
+    if (!snap) { setIsEditMode(false); return; }
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    setLineItems(snap.lineItems);
+    setNotes(snap.notes);
+    setDueDate(snap.dueDate);
+    setTaxRate(snap.taxRate);
+    setDiscountAmount(snap.discountAmount);
+    await fetch(`/api/invoices/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        line_items: snap.lineItems,
+        notes: snap.notes || null,
+        due_date: snap.dueDate,
+        tax_rate: snap.taxRate,
+        discount_amount: snap.discountAmount,
+      }),
+    });
+    setIsEditMode(false);
+  }
+
+  async function handleSave() {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    setIsSaving(true);
+    await fetch(`/api/invoices/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        line_items: lineItems,
+        notes: notes || null,
+        due_date: dueDate,
+        tax_rate: taxRate,
+        discount_amount: discountAmount,
+      }),
+    });
+    const res = await fetch("/api/invoice/generate-pdf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ invoiceId: id }),
+    });
+    if (res.ok) {
+      const data = await res.json() as { pdf_url: string };
+      const newPath = data.pdf_url;
+      setDisplayPdfUrl(`${newPath}?v=${Date.now()}`);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      queryClient.setQueryData(queryKeys.invoices.detail(id), (old: any) =>
+        old ? { ...old, pdf_url: newPath } : old
+      );
+    }
+    setIsSaving(false);
+    setIsEditMode(false);
   }
 
   if (!invoice) return null;
@@ -161,10 +226,10 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
       left={
         <PdfPanel
           title={`${invoice.invoice_number}.pdf`}
-          pdfUrl={invoice.pdf_url}
+          pdfUrl={displayPdfUrl}
           generateEndpoint="/api/invoice/generate-pdf"
           generateBody={{ invoiceId: id }}
-          onGenerated={handlePdfGenerated}
+          onGenerated={(url) => setDisplayPdfUrl(url)}
         />
       }
       right={
@@ -198,63 +263,112 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             </div>
           </div>
 
-          {/* Invoice Details (editable) */}
+          {/* Invoice Details */}
           <section className="bg-surface-low rounded-xl p-6 space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                 Invoice Details
               </h3>
-              <span className="text-xs text-muted-foreground">
-                {saveStatus === "saving" && "Saving\u2026"}
-                {saveStatus === "saved" && "Saved \u2713"}
-              </span>
+              {isEditMode ? (
+                <div className="flex items-center gap-2">
+                  {saveStatus === "saving" && <span className="text-xs text-muted-foreground">Saving\u2026</span>}
+                  {saveStatus === "saved" && <span className="text-xs text-muted-foreground">Saved \u2713</span>}
+                  <Button variant="ghost" size="sm" onClick={handleCancel} disabled={isSaving}>Cancel</Button>
+                  <Button size="sm" onClick={handleSave} disabled={isSaving}>
+                    {isSaving ? "Saving\u2026" : "Save"}
+                  </Button>
+                </div>
+              ) : (
+                <Button variant="outline" size="sm" onClick={handleEdit}>Edit</Button>
+              )}
             </div>
 
-            <LineItemEditor items={lineItems} onChange={setLineItems} />
+            {isEditMode ? (
+              <LineItemEditor items={lineItems} onChange={setLineItems} />
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-muted-foreground border-b">
+                    <th className="pb-2 font-medium">Description</th>
+                    <th className="pb-2 font-medium text-right">Qty</th>
+                    <th className="pb-2 font-medium text-right">Rate</th>
+                    <th className="pb-2 font-medium text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lineItems.map((item, i) => (
+                    <tr key={i} className="border-b last:border-0">
+                      <td className="py-2">{item.description}</td>
+                      <td className="py-2 text-right">{item.quantity}</td>
+                      <td className="py-2 text-right">{formatCurrency(item.rate, invoice.currency)}</td>
+                      <td className="py-2 text-right">{formatCurrency(item.amount, invoice.currency)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-sm font-medium">Tax Rate (%)</label>
-                <Input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  value={taxRate}
-                  onChange={(e) => setTaxRate(Number(e.target.value))}
-                />
+                {isEditMode ? (
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value={taxRate}
+                    onChange={(e) => setTaxRate(Number(e.target.value))}
+                  />
+                ) : (
+                  <p className="text-sm">{taxRate}%</p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <label className="text-sm font-medium">
                   Discount ({invoice.currency})
                 </label>
-                <Input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={discountAmount}
-                  onChange={(e) => setDiscountAmount(Number(e.target.value))}
-                />
+                {isEditMode ? (
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={discountAmount}
+                    onChange={(e) => setDiscountAmount(Number(e.target.value))}
+                  />
+                ) : (
+                  <p className="text-sm">{formatCurrency(discountAmount, invoice.currency)}</p>
+                )}
               </div>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Due Date</label>
-              <Input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-              />
+              {isEditMode ? (
+                <Input
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                />
+              ) : (
+                <p className="text-sm">{formatDate(dueDate)}</p>
+              )}
             </div>
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Notes</label>
-              <Textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Payment terms, bank details, additional info…"
-                rows={3}
-              />
+              {isEditMode ? (
+                <Textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Payment terms, bank details, additional info…"
+                  rows={3}
+                />
+              ) : notes ? (
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{notes}</p>
+              ) : (
+                <p className="text-sm text-muted-foreground">—</p>
+              )}
             </div>
 
             {/* Live totals */}
