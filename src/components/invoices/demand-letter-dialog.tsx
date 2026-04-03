@@ -5,8 +5,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { PdfPanel } from "@/components/ui/pdf-panel";
 import { DEMAND_LETTER_TEMPLATES } from "@/lib/demand-letters/templates";
-import { DocumentTextIcon, ArrowDownTrayIcon, EnvelopeIcon, DocumentDuplicateIcon, CheckIcon } from "@heroicons/react/24/outline";
+import {
+  DocumentTextIcon,
+  ArrowDownTrayIcon,
+  EnvelopeIcon,
+  DocumentDuplicateIcon,
+  CheckIcon,
+} from "@heroicons/react/24/outline";
 
 interface DemandLetterDialogProps {
   invoiceId: string;
@@ -83,7 +90,12 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
   }
 
   async function handleCopy() {
-    const text = contentHtml.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]+>/g, "").replace(/\n{3,}/g, "\n\n").trim();
+    const text = contentHtml
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>/gi, "\n\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -91,11 +103,13 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
 
   function handleOpenChange(isOpen: boolean) {
     setOpen(isOpen);
-    if (!isOpen) { setStep("pick"); setContentHtml(""); setSent(false); setCopied(false); }
+    if (!isOpen) {
+      setStep("pick");
+      setContentHtml("");
+      setSent(false);
+      setCopied(false);
+    }
   }
-
-  // Content rendered in the editor is generated server-side from our own templates
-  // and only editable by the authenticated user — not untrusted external input.
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -107,9 +121,11 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
           </Button>
         }
       />
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{step === "pick" ? "Choose a Template" : "Review & Send"}</DialogTitle>
+          <DialogTitle>
+            {step === "pick" ? "Choose a Template" : "Review & Send"}
+          </DialogTitle>
         </DialogHeader>
 
         {step === "pick" && (
@@ -137,24 +153,40 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
               </div>
             ) : (
               <>
-                <div
-                  className="rounded-lg border bg-white p-6 text-[#1a1a1a] text-sm max-h-[400px] overflow-y-auto [&_p]:mb-3"
-                  contentEditable
-                  suppressContentEditableWarning
-                  onBlur={(e) => setContentHtml(e.currentTarget.innerHTML)}
-                  dangerouslySetInnerHTML={{ __html: contentHtml }} // safe: server-generated template content, user-only session
-                />
+                {/* Inline document preview */}
+                <div className="h-96 rounded-lg border overflow-hidden">
+                  <PdfPanel
+                    htmlContent={contentHtml}
+                    showToolbar={false}
+                  />
+                </div>
+
+                {/* Action buttons */}
                 <div className="flex flex-wrap gap-2">
-                  <Button onClick={handleSendEmail} disabled={loading} className="bg-primary-container text-on-primary-container hover:bg-primary-container/90">
+                  <Button
+                    onClick={handleSendEmail}
+                    disabled={loading}
+                    className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+                  >
                     <EnvelopeIcon className="size-3.5" data-icon="inline-start" />
-                    {loading ? "Sending..." : "Send via Email"}
+                    {loading ? "Sending…" : "Send via Email"}
                   </Button>
                   <Button variant="outline" onClick={handleDownloadPdf} disabled={loading}>
                     <ArrowDownTrayIcon className="size-3.5" data-icon="inline-start" />
                     Download PDF
                   </Button>
                   <Button variant="outline" onClick={handleCopy} disabled={loading}>
-                    {copied ? <><CheckIcon className="size-3.5" data-icon="inline-start" />Copied</> : <><DocumentDuplicateIcon className="size-3.5" data-icon="inline-start" />Copy Text</>}
+                    {copied ? (
+                      <>
+                        <CheckIcon className="size-3.5" data-icon="inline-start" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <DocumentDuplicateIcon className="size-3.5" data-icon="inline-start" />
+                        Copy Text
+                      </>
+                    )}
                   </Button>
                 </div>
               </>
