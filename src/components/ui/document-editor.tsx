@@ -1,0 +1,198 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { useEditor, EditorContent } from "@tiptap/react"
+import StarterKit from "@tiptap/starter-kit"
+import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table"
+import { cn } from "@/lib/utils"
+
+interface DocumentEditorProps {
+  initialHtml: string
+  onSave: (html: string) => Promise<void>
+  className?: string
+}
+
+type SaveStatus = "idle" | "saving" | "saved"
+
+export function DocumentEditor({ initialHtml, onSave, className }: DocumentEditorProps) {
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle")
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableCell,
+      TableHeader,
+    ],
+    content: initialHtml,
+    onUpdate: ({ editor: updatedEditor }) => {
+      // Clear any pending debounce
+      if (debounceTimer.current) clearTimeout(debounceTimer.current)
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current)
+
+      setSaveStatus("saving")
+
+      debounceTimer.current = setTimeout(async () => {
+        const html = updatedEditor.getHTML()
+        try {
+          await onSave(html)
+          setSaveStatus("saved")
+          savedTimerRef.current = setTimeout(() => {
+            setSaveStatus("idle")
+          }, 2000)
+        } catch {
+          setSaveStatus("idle")
+        }
+      }, 1000)
+    },
+  })
+
+  // Sync initialHtml prop changes into the editor
+  useEffect(() => {
+    if (!editor) return
+    const current = editor.getHTML()
+    if (current !== initialHtml) {
+      editor.commands.setContent(initialHtml, { emitUpdate: false })
+    }
+  }, [editor, initialHtml])
+
+  // Cleanup timers on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimer.current) clearTimeout(debounceTimer.current)
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current)
+    }
+  }, [])
+
+  function isActive(type: string, attrs?: Record<string, unknown>) {
+    if (!editor) return false
+    return editor.isActive(type, attrs)
+  }
+
+  const buttonClass = (active: boolean) =>
+    cn(
+      "rounded px-1.5 py-0.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground transition-colors",
+      active && "bg-accent text-foreground",
+    )
+
+  return (
+    <div className={cn("flex flex-col h-full bg-background", className)}>
+      {/* Toolbar */}
+      <div className="flex items-center gap-1 border-b border-border px-3 py-2 shrink-0">
+        <button
+          type="button"
+          aria-label="Bold"
+          className={buttonClass(isActive("bold"))}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            editor?.chain().focus().toggleBold().run()
+          }}
+        >
+          B
+        </button>
+
+        <button
+          type="button"
+          aria-label="Italic"
+          className={buttonClass(isActive("italic"))}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            editor?.chain().focus().toggleItalic().run()
+          }}
+        >
+          <em>I</em>
+        </button>
+
+        <button
+          type="button"
+          aria-label="Heading 1"
+          className={buttonClass(isActive("heading", { level: 1 }))}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            editor?.chain().focus().toggleHeading({ level: 1 }).run()
+          }}
+        >
+          H1
+        </button>
+
+        <button
+          type="button"
+          aria-label="Heading 2"
+          className={buttonClass(isActive("heading", { level: 2 }))}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            editor?.chain().focus().toggleHeading({ level: 2 }).run()
+          }}
+        >
+          H2
+        </button>
+
+        <button
+          type="button"
+          aria-label="Heading 3"
+          className={buttonClass(isActive("heading", { level: 3 }))}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            editor?.chain().focus().toggleHeading({ level: 3 }).run()
+          }}
+        >
+          H3
+        </button>
+
+        <button
+          type="button"
+          aria-label="Bullet list"
+          className={buttonClass(isActive("bulletList"))}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            editor?.chain().focus().toggleBulletList().run()
+          }}
+        >
+          •
+        </button>
+
+        <button
+          type="button"
+          aria-label="Ordered list"
+          className={buttonClass(isActive("orderedList"))}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            editor?.chain().focus().toggleOrderedList().run()
+          }}
+        >
+          1.
+        </button>
+
+        <button
+          type="button"
+          aria-label="Horizontal rule"
+          className={buttonClass(false)}
+          onMouseDown={(e) => {
+            e.preventDefault()
+            editor?.chain().focus().setHorizontalRule().run()
+          }}
+        >
+          —
+        </button>
+
+        {/* Save indicator */}
+        <span className="ml-auto text-xs text-muted-foreground">
+          {saveStatus === "saving" && "Saving\u2026"}
+          {saveStatus === "saved" && "Saved \u2713"}
+        </span>
+      </div>
+
+      {/* Editor content area */}
+      <div className="flex-1 overflow-y-auto">
+        <EditorContent
+          editor={editor}
+          className="h-full [&_.tiptap]:outline-none [&_.tiptap]:min-h-full [&_.tiptap]:p-6 [&_.tiptap]:prose [&_.tiptap]:prose-sm [&_.tiptap]:max-w-none"
+        />
+      </div>
+    </div>
+  )
+}
