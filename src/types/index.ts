@@ -66,6 +66,7 @@ export interface Invoice {
   late_fee_applied_at: string | null;
   supply_date: string | null;
   pdf_url: string | null;
+  content_html: string | null;
   view_count: number;
   first_viewed_at: string | null;
   last_viewed_at: string | null;
@@ -98,6 +99,7 @@ export interface Contract {
   title: string;
   template_used: string | null;
   content_md: string;
+  content_html: string | null;
   pdf_url: string | null;
   status: ContractStatus;
   sent_at: string | null;

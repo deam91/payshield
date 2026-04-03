@@ -1,0 +1,2 @@
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS content_html TEXT;
+ALTER TABLE invoices ADD COLUMN IF NOT EXISTS content_html TEXT;
