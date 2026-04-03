@@ -13,24 +13,97 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
 -- ============================================================================
--- B. Extend profiles table
+-- B. Satellite tables for profile domain separation
+-- (profile fields are NOT added directly to profiles — see satellite tables below)
 -- ============================================================================
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS bio text;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS timezone text;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS languages text[] DEFAULT '{}';
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS availability_status text DEFAULT 'open'
-  CHECK (availability_status IN ('open','booked','unavailable'));
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS available_until date;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS rate_min numeric;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS rate_max numeric;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS show_rate boolean DEFAULT false;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS profile_url_slug text UNIQUE;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS specialty_embedding vector(1536);
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS embedding_updated_at timestamptz;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS match_pref_industries text[] DEFAULT '{}';
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS match_pref_min_budget numeric;
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS match_pref_project_sizes text[] DEFAULT '{}';
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS match_pref_timezones text[] DEFAULT '{}';
+
+-- ----------------------------------------------------------------------------
+-- B1. profile_details — public-facing profile fields
+-- ----------------------------------------------------------------------------
+CREATE TABLE profile_details (
+  user_id uuid PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+  bio text,
+  timezone text,
+  languages text[] DEFAULT '{}',
+  availability_status text DEFAULT 'open'
+    CHECK (availability_status IN ('open','booked','unavailable')),
+  available_until date,
+  rate_min numeric,
+  rate_max numeric,
+  show_rate boolean DEFAULT false,
+  profile_url_slug text UNIQUE
+);
+
+ALTER TABLE profile_details ENABLE ROW LEVEL SECURITY;
+
+-- Owner can read and write their own details
+CREATE POLICY "profile_details_select_own" ON profile_details
+  FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "profile_details_insert_own" ON profile_details
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "profile_details_update_own" ON profile_details
+  FOR UPDATE USING (auth.uid() = user_id);
+
+-- Public can read profiles by slug (for public profile pages)
+CREATE POLICY "profile_details_select_public" ON profile_details
+  FOR SELECT USING (profile_url_slug IS NOT NULL);
+
+-- ----------------------------------------------------------------------------
+-- B2. match_preferences — private matching configuration
+-- ----------------------------------------------------------------------------
+CREATE TABLE match_preferences (
+  user_id uuid PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+  pref_industries text[] DEFAULT '{}',
+  pref_min_budget numeric,
+  pref_project_sizes text[] DEFAULT '{}',
+  pref_timezones text[] DEFAULT '{}'
+);
+
+ALTER TABLE match_preferences ENABLE ROW LEVEL SECURITY;
+
+-- Only owner can read/write — never public
+CREATE POLICY "match_preferences_select_own" ON match_preferences
+  FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "match_preferences_insert_own" ON match_preferences
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "match_preferences_update_own" ON match_preferences
+  FOR UPDATE USING (auth.uid() = user_id);
+
+-- ----------------------------------------------------------------------------
+-- B3. profile_embeddings — system-generated vector data
+-- ----------------------------------------------------------------------------
+CREATE TABLE profile_embeddings (
+  user_id uuid PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+  specialty_embedding vector(1536),
+  embedding_updated_at timestamptz
+);
+
+ALTER TABLE profile_embeddings ENABLE ROW LEVEL SECURITY;
+
+-- Owner can SELECT (read their own embedding status) — NO user INSERT/UPDATE
+-- Service role handles all writes (embedding pipeline)
+CREATE POLICY "profile_embeddings_select_own" ON profile_embeddings
+  FOR SELECT USING (auth.uid() = user_id);
+
+-- HNSW index for vector similarity search on profile embeddings
+CREATE INDEX ON profile_embeddings USING hnsw (specialty_embedding vector_cosine_ops);
+
+-- ----------------------------------------------------------------------------
+-- B4. Update handle_new_user to also create the 3 new satellite rows
+-- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, display_name)
+  VALUES (NEW.id, NEW.email, NEW.raw_user_meta_data->>'full_name');
+  INSERT INTO public.subscription_details (user_id) VALUES (NEW.id);
+  INSERT INTO public.signing_credentials (user_id) VALUES (NEW.id);
+  INSERT INTO public.profile_details (user_id) VALUES (NEW.id);
+  INSERT INTO public.match_preferences (user_id) VALUES (NEW.id);
+  INSERT INTO public.profile_embeddings (user_id) VALUES (NEW.id);
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- ============================================================================
 -- C. specialty_stack table
@@ -348,8 +421,8 @@ CREATE POLICY "matches_update_own" ON matches
 -- No INSERT policy for users — matches are created exclusively by service role
 -- (e.g. the matching background job). Direct user inserts are intentionally blocked.
 
--- HNSW indexes for vector similarity search
-CREATE INDEX ON profiles USING hnsw (specialty_embedding vector_cosine_ops);
+-- HNSW index for case_studies vector similarity search
+-- (profile_embeddings HNSW index is defined in section B3 above)
 CREATE INDEX ON case_studies USING hnsw (outcome_embedding vector_cosine_ops);
 
 -- Extend projects with problem embedding for matching
@@ -371,6 +444,13 @@ ALTER TABLE clients ADD COLUMN IF NOT EXISTS brief_quality_score int;
 -- ============================================================================
 DO $$
 BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'profile_details') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE profile_details;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'match_preferences') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE match_preferences;
+  END IF;
+  -- No realtime for profile_embeddings — no need for clients to subscribe to vector changes
   IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'proposals') THEN
     ALTER PUBLICATION supabase_realtime ADD TABLE proposals;
   END IF;
