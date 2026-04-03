@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateContractPdf } from "@/lib/pdf/contract-pdf";
+import { generateHtmlPdf } from "@/lib/pdf/html-pdf";
 import { storePdf } from "@/lib/pdf/storage";
 import type { Contract } from "@/types";
 
@@ -40,7 +41,9 @@ export async function POST(request: Request) {
     }
 
     const typed = contract as Contract;
-    const pdfBuffer = generateContractPdf(typed);
+    const pdfBuffer = typed.content_html
+      ? generateHtmlPdf(typed.content_html)
+      : generateContractPdf(typed);
 
     const pdfUrl = await storePdf(
       supabase,

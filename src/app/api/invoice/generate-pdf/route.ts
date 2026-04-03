@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateInvoicePdf } from "@/lib/pdf/invoice-pdf";
+import { generateHtmlPdf } from "@/lib/pdf/html-pdf";
 import { storePdf } from "@/lib/pdf/storage";
 import type { Invoice, Profile } from "@/types";
 
@@ -45,7 +46,9 @@ export async function POST(request: Request) {
     const invoice = invoiceRes.data as Invoice;
     const profile = profileRes.data as Profile;
 
-    const pdfBuffer = generateInvoicePdf(invoice, profile);
+    const pdfBuffer = invoice.content_html
+      ? generateHtmlPdf(invoice.content_html)
+      : generateInvoicePdf(invoice, profile);
 
     const pdfUrl = await storePdf(
       supabase,
