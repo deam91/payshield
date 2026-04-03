@@ -565,7 +565,8 @@ export async function dismissPromotion(
   userId: string,
   promotionId: string
 ): Promise<void> {
-  await supabase
+  const { error } = await supabase
     .from("promotion_dismissals")
     .upsert({ user_id: userId, promotion_id: promotionId });
+  if (error) throw error;
 }
