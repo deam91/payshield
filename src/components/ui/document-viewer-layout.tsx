@@ -29,21 +29,21 @@ export function DocumentViewerLayout({
         { "--pdf-w": "calc((100vh - 2.5rem) * 9 / 16)" } as CSSProperties
       }
     >
-      {/* Left: PDF panel — portrait 9:16 */}
+      {/* Left: scrollable detail panel — 1/2 width */}
+      <div className="overflow-y-auto min-h-0 lg:rounded-tl-2xl lg:w-1/2 shrink-0">
+        {right}
+      </div>
+
+      {/* Right: PDF panel — 2/3 width */}
       <div
         className={cn(
           // Mobile: full width, aspect ratio capped at 50vh
-          "w-full aspect-[9/16] max-h-[50vh] shrink-0 overflow-hidden border-b border-border",
-          // Desktop: width from CSS var, full height — rounded top-left matches layout shell
-          "lg:aspect-auto lg:max-h-none lg:h-full lg:border-b-0 lg:border-r lg:w-(--pdf-w) lg:rounded-tl-2xl"
+          "w-full aspect-[9/16] max-h-[50vh] overflow-hidden border-t border-border",
+          // Desktop: 2/3 width, full height
+          "lg:aspect-auto lg:max-h-none lg:h-full lg:border-t-0 lg:border-l lg:flex-1"
         )}
       >
         {left}
-      </div>
-
-      {/* Right: scrollable detail panel */}
-      <div className="flex-1 overflow-y-auto min-h-0">
-        {right}
       </div>
     </div>
   )

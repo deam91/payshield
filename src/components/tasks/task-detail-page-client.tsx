@@ -180,7 +180,7 @@ export function TaskDetailPageClient({ id, userId }: TaskDetailPageClientProps) 
             No time logged for this task yet.
           </p>
         ) : (
-          <div className="bg-surface-low rounded-xl overflow-hidden">
+          <div className="bg-surface-low rounded-xl border overflow-hidden">
             <table className="w-full text-sm text-left">
               <thead className="bg-surface-high text-muted-foreground text-[10px] uppercase tracking-widest">
                 <tr>

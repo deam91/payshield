@@ -103,7 +103,7 @@ export function TaskBoard({ tasks, onTaskClick, onTaskMove }: TaskBoardProps) {
             <motion.div
               key={col.key}
               variants={itemVariants}
-              className="bg-surface-low rounded-xl p-3 flex flex-col"
+              className="bg-surface-low rounded-xl border p-3 flex flex-col"
               id={col.key}
             >
               <div className="flex items-center justify-between mb-3">

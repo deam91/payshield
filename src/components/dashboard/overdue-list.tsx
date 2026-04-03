@@ -69,7 +69,7 @@ export function OverdueList({ invoices }: OverdueListProps) {
         </Link>
       </div>
 
-      <div className="bg-surface-low rounded-xl overflow-hidden shadow-2xl">
+      <div className="bg-surface-low rounded-xl border overflow-hidden shadow-2xl">
         {invoices.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">
             No overdue invoices. You&apos;re all caught up!

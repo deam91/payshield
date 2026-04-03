@@ -239,7 +239,7 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
             No time logged yet. Start a timer from the tasks above.
           </p>
         ) : (
-          <div className="bg-surface-low rounded-xl overflow-hidden">
+          <div className="bg-surface-low rounded-xl border overflow-hidden">
             <table className="w-full text-sm text-left">
               <thead className="bg-surface-high text-muted-foreground text-[10px] uppercase tracking-widest">
                 <tr>
@@ -298,7 +298,7 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
             No expenses linked to this project.
           </p>
         ) : (
-          <div className="bg-surface-low rounded-xl overflow-hidden">
+          <div className="bg-surface-low rounded-xl border overflow-hidden">
             <table className="w-full text-sm text-left">
               <thead className="bg-surface-high text-muted-foreground text-[10px] uppercase tracking-widest">
                 <tr>

@@ -267,7 +267,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           </div>
 
           {/* Invoice Details */}
-          <section className="bg-surface-low rounded-xl p-6 space-y-6">
+          <section className="bg-surface-low rounded-xl border p-6 space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                 Invoice Details
@@ -400,7 +400,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           </section>
 
           {/* Activity Timeline */}
-          <section className="bg-surface-low rounded-xl p-6">
+          <section className="bg-surface-low rounded-xl border p-6">
             <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-6">
               Activity
             </h3>
@@ -477,7 +477,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
 
           {/* Reminders */}
           {reminders.length > 0 && (
-            <section className="bg-surface-low rounded-xl p-6">
+            <section className="bg-surface-low rounded-xl border p-6">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Reminders
@@ -494,7 +494,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
 
           {/* Escalation */}
           {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
-            <section className="bg-surface-low rounded-xl p-6">
+            <section className="bg-surface-low rounded-xl border p-6">
               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
                 Escalation
               </h3>
@@ -507,7 +507,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           )}
 
           {/* Client */}
-          <section className="bg-surface-low rounded-xl p-6">
+          <section className="bg-surface-low rounded-xl border p-6">
             <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
               Client
             </h3>
@@ -538,7 +538,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             !invoice.late_fee_applied_at &&
             profile &&
             profile.late_fee_value > 0 && (
-              <section className="bg-surface-low rounded-xl p-6">
+              <section className="bg-surface-low rounded-xl border p-6">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
                   Late Fee
                 </h3>
@@ -553,7 +553,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             )}
 
           {/* Tracking */}
-          <section className="bg-surface-low rounded-xl p-6">
+          <section className="bg-surface-low rounded-xl border p-6">
             <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
               Tracking
             </h3>
