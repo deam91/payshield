@@ -4,8 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { canUseAiSummary } from "@/lib/tier-limits";
 import type { Profile } from "@/types";
 
-const CLAUDE_API_URL = "https://api.anthropic.com/v1/messages";
-const CLAUDE_MODEL = "claude-3-5-haiku-20241022";
+const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
+const AI_MODEL = "stepfun/step-3.5-flash";
 
 export async function POST(request: Request) {
   try {
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Contract not found" }, { status: 404 });
     }
 
-    const apiKey = process.env.ANTHROPIC_API_KEY;
+    const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
         { error: "AI summary is not configured" },
@@ -63,17 +63,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // Call Claude API
-    const claudeResponse = await fetch(CLAUDE_API_URL, {
+    // Call OpenRouter API
+    const aiResponse = await fetch(OPENROUTER_API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
+        "Authorization": `Bearer ${apiKey}`,
+        "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app",
+        "X-Title": "PayShield",
       },
       body: JSON.stringify({
-        model: CLAUDE_MODEL,
-        max_tokens: 1024,
+        model: AI_MODEL,
         messages: [
           {
             role: "user",
@@ -83,18 +83,18 @@ export async function POST(request: Request) {
       }),
     });
 
-    if (!claudeResponse.ok) {
-      const errText = await claudeResponse.text();
-      console.error("Claude API error:", errText);
+    if (!aiResponse.ok) {
+      const errText = await aiResponse.text();
+      console.error("OpenRouter API error:", errText);
       return NextResponse.json(
         { error: "AI generation failed. Please try again." },
         { status: 502 }
       );
     }
 
-    const claudeData = await claudeResponse.json();
+    const aiData = await aiResponse.json();
     const summary: string =
-      claudeData?.content?.[0]?.text ?? "";
+      aiData?.choices?.[0]?.message?.content ?? "";
 
     if (!summary) {
       return NextResponse.json(
