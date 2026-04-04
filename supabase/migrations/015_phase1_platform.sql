@@ -343,6 +343,15 @@ ALTER TABLE projects ADD COLUMN IF NOT EXISTS portal_enabled boolean DEFAULT fal
 -- ============================================================================
 -- J. milestones table
 -- ============================================================================
+
+-- Helper: count milestones for a given project owned by the current user.
+-- Used in RLS INSERT policy to enforce per-project limit (max 5 on free tier).
+-- SECURITY DEFINER so it bypasses RLS on the inner query (avoids recursion).
+CREATE OR REPLACE FUNCTION count_user_milestones_in_project(p_project_id uuid)
+RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER AS $$
+  SELECT count(*) FROM milestones WHERE project_id = p_project_id AND user_id = auth.uid();
+$$;
+
 CREATE TABLE milestones (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
@@ -373,7 +382,7 @@ CREATE POLICY "milestones_insert_own" ON milestones
     auth.uid() = user_id
     AND (
       get_user_tier() = 'pro'
-      OR (SELECT count(*) FROM milestones WHERE project_id = NEW.project_id AND user_id = auth.uid()) < 5
+      OR count_user_milestones_in_project(project_id) < 5
     )
   );
 
@@ -386,6 +395,14 @@ CREATE POLICY "milestones_delete_own" ON milestones
 -- ============================================================================
 -- K. change_orders table
 -- ============================================================================
+
+-- Helper: count change orders for a given project owned by the current user.
+-- Used in RLS INSERT policy to enforce per-project limit (max 2 on free tier).
+CREATE OR REPLACE FUNCTION count_user_change_orders_in_project(p_project_id uuid)
+RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER AS $$
+  SELECT count(*) FROM change_orders WHERE project_id = p_project_id AND user_id = auth.uid();
+$$;
+
 CREATE TABLE change_orders (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
@@ -411,7 +428,7 @@ CREATE POLICY "change_orders_insert_own" ON change_orders
     auth.uid() = user_id
     AND (
       get_user_tier() = 'pro'
-      OR (SELECT count(*) FROM change_orders WHERE project_id = NEW.project_id AND user_id = auth.uid()) < 2
+      OR count_user_change_orders_in_project(project_id) < 2
     )
   );
 
