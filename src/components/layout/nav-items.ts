@@ -11,7 +11,6 @@ import {
   Cog6ToothIcon,
   LifebuoyIcon,
   UserCircleIcon,
-  SparklesIcon,
 } from "@heroicons/react/24/outline";
 
 import {
@@ -27,7 +26,6 @@ import {
   Cog6ToothIcon as Cog6ToothSolidIcon,
   LifebuoyIcon as LifebuoySolidIcon,
   UserCircleIcon as UserCircleSolidIcon,
-  SparklesIcon as SparklesSolidIcon,
 } from "@heroicons/react/24/solid";
 
 import type { ComponentType, SVGProps } from "react";
@@ -45,8 +43,7 @@ export interface NavItem {
 export const mainNavItems: NavItem[] = [
   { label: "Dashboard", href: "/", icon: HomeIcon, activeIcon: HomeSolidIcon },
   { label: "Profile", href: "/profile", icon: UserCircleIcon, activeIcon: UserCircleSolidIcon },
-  { label: "Matches", href: "/matches", icon: SparklesIcon, activeIcon: SparklesSolidIcon },
-  { label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
+{ label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
   { label: "Clients", href: "/clients", icon: UserGroupIcon, activeIcon: UserGroupSolidIcon },
   { label: "Contracts", href: "/contracts", icon: DocumentCheckIcon, activeIcon: DocumentCheckSolidIcon },
   { label: "Proposals", href: "/proposals", icon: ClipboardDocumentListIcon, activeIcon: ClipboardDocumentListSolidIcon },
