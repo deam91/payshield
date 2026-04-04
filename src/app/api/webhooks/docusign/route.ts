@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createNotification } from "@/lib/notifications";
+import { autoCreateProjectFromContract } from "@/lib/contracts/auto-project";
 
 function getSupabaseAdmin() {
   return createAdminClient(
@@ -96,6 +97,8 @@ export async function POST(request: Request) {
           resourceType: "contract",
           resourceId: contract.id,
         });
+
+        await autoCreateProjectFromContract(supabase, contract.id, contract.user_id, contract.title);
       }
     }
 

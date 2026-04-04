@@ -53,11 +53,34 @@ export const queryKeys = {
     all: ["profiles"] as const,
     current: () => ["profiles", "current"] as const,
   },
+  profileDetails: {
+    current: () => ["profile", "details"] as const,
+  },
+  specialtyStack: {
+    current: () => ["profile", "specialty-stack"] as const,
+  },
+  caseStudies: {
+    current: () => ["profile", "case-studies"] as const,
+  },
   notifications: {
     all: ["notifications"] as const,
   },
   promotions: {
     active: (userId: string) => ["promotions", "active", userId] as const,
+  },
+  milestones: {
+    all: ["milestones"] as const,
+    byProject: (projectId: string) => ["milestones", "project", projectId] as const,
+    detail: (id: string) => ["milestones", "detail", id] as const,
+  },
+  changeOrders: {
+    all: ["change_orders"] as const,
+    byProject: (projectId: string) => ["change_orders", "project", projectId] as const,
+  },
+  proposals: {
+    all: ["proposals"] as const,
+    list: (status?: string) => ["proposals", "list", status] as const,
+    detail: (id: string) => ["proposals", "detail", id] as const,
   },
   usage: {
     tier: () => ["usage", "tier"] as const,

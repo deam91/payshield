@@ -3,12 +3,14 @@ import {
   BanknotesIcon,
   UserGroupIcon,
   DocumentCheckIcon,
+  ClipboardDocumentListIcon,
   BriefcaseIcon,
   ClockIcon,
   CheckCircleIcon,
   CreditCardIcon,
   Cog6ToothIcon,
   LifebuoyIcon,
+  UserCircleIcon,
 } from "@heroicons/react/24/outline";
 
 import {
@@ -16,12 +18,14 @@ import {
   BanknotesIcon as BanknotesSolidIcon,
   UserGroupIcon as UserGroupSolidIcon,
   DocumentCheckIcon as DocumentCheckSolidIcon,
+  ClipboardDocumentListIcon as ClipboardDocumentListSolidIcon,
   BriefcaseIcon as BriefcaseSolidIcon,
   ClockIcon as ClockSolidIcon,
   CheckCircleIcon as CheckCircleSolidIcon,
   CreditCardIcon as CreditCardSolidIcon,
   Cog6ToothIcon as Cog6ToothSolidIcon,
   LifebuoyIcon as LifebuoySolidIcon,
+  UserCircleIcon as UserCircleSolidIcon,
 } from "@heroicons/react/24/solid";
 
 import type { ComponentType, SVGProps } from "react";
@@ -38,9 +42,11 @@ export interface NavItem {
 
 export const mainNavItems: NavItem[] = [
   { label: "Dashboard", href: "/", icon: HomeIcon, activeIcon: HomeSolidIcon },
-  { label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
+  { label: "Profile", href: "/profile", icon: UserCircleIcon, activeIcon: UserCircleSolidIcon },
+{ label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
   { label: "Clients", href: "/clients", icon: UserGroupIcon, activeIcon: UserGroupSolidIcon },
   { label: "Contracts", href: "/contracts", icon: DocumentCheckIcon, activeIcon: DocumentCheckSolidIcon },
+  { label: "Proposals", href: "/proposals", icon: ClipboardDocumentListIcon, activeIcon: ClipboardDocumentListSolidIcon },
   { label: "Projects", href: "/projects", icon: BriefcaseIcon, activeIcon: BriefcaseSolidIcon },
   { label: "Time", href: "/time", icon: ClockIcon, activeIcon: ClockSolidIcon },
   { label: "Tasks", href: "/tasks", icon: CheckCircleIcon, activeIcon: CheckCircleSolidIcon, badge: "pending-tasks" },

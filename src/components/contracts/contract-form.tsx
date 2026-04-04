@@ -6,10 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { getTemplate, renderTemplate } from "@/lib/contracts/templates";
 import { TemplateSelector } from "./template-selector";
+import { ClauseLibrary } from "./clause-library";
+import { ContractMilestoneList } from "./contract-milestone-list";
+import { ContractPlainLanguageSummary } from "./contract-plain-language-summary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Card,
   CardContent,
@@ -25,100 +29,109 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
-import type { Client } from "@/types";
-import { ArrowLeftIcon, ArrowRightIcon, EyeIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import type { Client, ContractClause, ProposalMilestone, SubscriptionTier } from "@/types";
 
-const variableLabels: Record<string, string> = {
-  client_name: "Client Name",
-  provider_name: "Your Name / Business Name",
-  scope: "Scope of Services",
-  rate: "Rate / Fee",
-  payment_terms: "Payment Terms",
-  start_date: "Start Date",
-  end_date: "End Date",
-  deliverables: "Deliverables",
-  milestones: "Milestones",
-  monthly_fee: "Monthly Fee",
-  hours_included: "Hours Included",
-  overage_rate: "Overage Rate",
-  discloser: "Disclosing Party",
-  recipient: "Receiving Party",
-  purpose: "Purpose",
-  duration: "Duration",
-  prime_contractor: "Prime Contractor",
-  subcontractor: "Subcontractor",
-  tasks: "Tasks",
-  compensation: "Compensation",
-};
+// ─── Types ────────────────────────────────────────────────────────────────────
 
-const textareaVariables = new Set([
-  "scope",
-  "deliverables",
-  "milestones",
-  "tasks",
-  "compensation",
-  "purpose",
-  "payment_terms",
-]);
+type ServiceType =
+  | "development"
+  | "design"
+  | "copywriting"
+  | "consulting"
+  | "marketing"
+  | "";
+
+type IpTransferTerms = "on_delivery" | "on_payment" | "retained";
 
 interface ContractFormProps {
   clients: Client[];
+  tier?: SubscriptionTier;
+  /** Pre-populated proposal ID — milestones become read-only */
+  proposalId?: string | null;
+  /** Pre-populated milestones from the proposal */
+  initialMilestones?: ProposalMilestone[];
 }
 
-export function ContractForm({ clients }: ContractFormProps) {
+const SERVICE_TYPE_LABELS: Record<string, string> = {
+  development: "Software Development",
+  design: "Design",
+  copywriting: "Copywriting",
+  consulting: "Consulting",
+  marketing: "Marketing",
+};
+
+const IP_TRANSFER_LABELS: Record<IpTransferTerms, string> = {
+  on_delivery: "On delivery",
+  on_payment: "On full payment",
+  retained: "Retained by freelancer",
+};
+
+const TAB_VALUES = ["scope", "milestones", "terms", "clauses", "review"] as const;
+type TabValue = (typeof TAB_VALUES)[number];
+
+// ─── Component ────────────────────────────────────────────────────────────────
+
+export function ContractForm({
+  clients,
+  tier = "free",
+  proposalId = null,
+  initialMilestones = [],
+}: ContractFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const [step, setStep] = useState<1 | 2>(1);
-  const [templateId, setTemplateId] = useState<string | null>(null);
+  // Meta
   const [clientId, setClientId] = useState<string>("");
   const [title, setTitle] = useState("");
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [showPreview, setShowPreview] = useState(false);
+
+  // Scope tab
+  const [serviceType, setServiceType] = useState<ServiceType>("");
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [contentMd, setContentMd] = useState("");
+
+  // Milestones tab
+  const [milestones, setMilestones] = useState<ProposalMilestone[]>(initialMilestones);
+
+  // Terms tab
+  const [revisionLimit, setRevisionLimit] = useState<number | "">(2);
+  const [killFeePercentage, setKillFeePercentage] = useState<number | "">(25);
+  const [ipTransferTerms, setIpTransferTerms] = useState<IpTransferTerms>("on_payment");
+  const [ndaEnabled, setNdaEnabled] = useState(false);
+
+  // Clauses tab
+  const [clauses, setClauses] = useState<ContractClause[]>([]);
+
+  // Review tab
+  const [savedContractId, setSavedContractId] = useState<string | null>(null);
+
+  // UI
+  const [activeTab, setActiveTab] = useState<TabValue>("scope");
   const [error, setError] = useState<string | null>(null);
 
   const template = templateId ? getTemplate(templateId) : null;
+
+  const canUseClauseLibrary = tier === "pro";
+  const canUseAiSummary = tier === "pro";
+
+  // ─── Handlers ──────────────────────────────────────────────────────────────
 
   function handleTemplateChange(id: string) {
     setTemplateId(id);
     const t = getTemplate(id);
     if (t) {
-      const initial: Record<string, string> = {};
-      for (const v of t.variables) {
-        initial[v] = values[v] ?? "";
-      }
-      // Auto-fill client_name if a client is selected
-      if (clientId) {
-        const client = clients.find((c) => c.id === clientId);
-        if (client && t.variables.includes("client_name")) {
-          initial.client_name = client.name;
-        }
-      }
-      setValues(initial);
-      if (!title) {
-        setTitle(t.name);
-      }
+      const rendered = renderTemplate(t, {});
+      setContentMd(rendered);
+      if (!title) setTitle(t.name);
     }
   }
 
   function handleClientChange(id: string | null) {
-    const val = id ?? "";
-    setClientId(val);
-    const client = clients.find((c) => c.id === val);
-    if (client && template?.variables.includes("client_name")) {
-      setValues((prev) => ({ ...prev, client_name: client.name }));
-    }
-  }
-
-  function handleValueChange(variable: string, value: string) {
-    setValues((prev) => ({ ...prev, [variable]: value }));
+    setClientId(id ?? "");
   }
 
   function handleSubmit() {
-    if (!template) return;
-
     setError(null);
-    const rendered = renderTemplate(template, values);
 
     startTransition(async () => {
       const supabase = createClient();
@@ -131,38 +144,61 @@ export function ContractForm({ clients }: ContractFormProps) {
         return;
       }
 
-      const { data, error: insertError } = await supabase
+      if (!title.trim()) {
+        setError("Please enter a contract title.");
+        return;
+      }
+
+      // Insert contract
+      const { data: contract, error: contractError } = await supabase
         .from("contracts")
         .insert({
           user_id: user.id,
           client_id: clientId || null,
-          title,
-          template_used: template.id,
-          content_md: rendered,
+          title: title.trim(),
+          template_used: templateId ?? null,
+          content_md: contentMd,
           status: "draft",
         })
         .select("id")
         .single();
 
-      if (insertError || !data) {
-        setError(insertError?.message ?? "Failed to create contract.");
+      if (contractError || !contract) {
+        setError(contractError?.message ?? "Failed to create contract.");
         return;
       }
+
+      // Upsert contract_details
+      await supabase.from("contract_details").upsert(
+        {
+          contract_id: contract.id,
+          user_id: user.id,
+          proposal_id: proposalId ?? null,
+          milestones,
+          clauses,
+          revision_limit: revisionLimit === "" ? null : revisionLimit,
+          kill_fee_percentage: killFeePercentage === "" ? null : killFeePercentage,
+          ip_transfer_terms: ipTransferTerms,
+          plain_language_summary: null,
+          versions: [],
+        },
+        { onConflict: "contract_id" }
+      );
+
+      setSavedContractId(contract.id);
 
       // Generate PDF in background
       fetch("/api/contracts/generate-pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contractId: data.id }),
+        body: JSON.stringify({ contractId: contract.id }),
       }).catch(() => {});
 
-      router.push(`/contracts/${data.id}`);
+      router.push(`/contracts/${contract.id}`);
     });
   }
 
-  const renderedPreview = template
-    ? renderTemplate(template, values)
-    : "";
+  // ─── Render ────────────────────────────────────────────────────────────────
 
   return (
     <div className="space-y-6">
@@ -175,7 +211,7 @@ export function ContractForm({ clients }: ContractFormProps) {
         recommend having all contracts reviewed by a licensed attorney.
       </DisclaimerBanner>
 
-      {/* Client & Title */}
+      {/* Client & Title header */}
       <Card>
         <CardHeader>
           <CardTitle>Contract Details</CardTitle>
@@ -189,9 +225,7 @@ export function ContractForm({ clients }: ContractFormProps) {
               <Label htmlFor="client">Client</Label>
               <Select value={clientId} onValueChange={handleClientChange}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a client">
-                    {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
-                  </SelectValue>
+                  <SelectValue placeholder="Select a client" />
                 </SelectTrigger>
                 <SelectContent>
                   {clients.map((client) => (
@@ -215,128 +249,330 @@ export function ContractForm({ clients }: ContractFormProps) {
         </CardContent>
       </Card>
 
-      {step === 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Step 1: Choose a Template</CardTitle>
-            <CardDescription>
-              Select a contract template to get started.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <TemplateSelector
-              selected={templateId}
-              onChange={handleTemplateChange}
-            />
-            <div className="flex justify-end">
-              <Button
-                disabled={!templateId}
-                onClick={() => setStep(2)}
-                className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-              >
-                Continue
-                <ArrowRightIcon className="size-4" data-icon="inline-end" />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {/* Tabbed wizard */}
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as TabValue)}
+      >
+        <TabsList className="w-full flex">
+          {TAB_VALUES.map((tab) => (
+            <TabsTrigger key={tab} value={tab} className="flex-1 capitalize">
+              {tab}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      {step === 2 && template && (
-        <>
+        {/* ── Tab 1: Scope ─────────────────────────────────────────────────── */}
+        <TabsContent value="scope" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle>Step 2: Fill in Details</CardTitle>
+              <CardTitle>Scope</CardTitle>
               <CardDescription>
-                Complete the fields below to customize your{" "}
-                {template.name.toLowerCase()}.
+                Select your service type and describe what you are delivering.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="space-y-2">
+                <Label>Service type</Label>
+                <Select
+                  value={serviceType}
+                  onValueChange={(v) => setServiceType(v as ServiceType)}
+                >
+                  <SelectTrigger className="w-full sm:w-64">
+                    <SelectValue placeholder="Select service type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(SERVICE_TYPE_LABELS).map(([val, label]) => (
+                      <SelectItem key={val} value={val}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Template</Label>
+                <TemplateSelector
+                  selected={templateId}
+                  onChange={handleTemplateChange}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="content-md">Deliverables &amp; scope (markdown)</Label>
+                <Textarea
+                  id="content-md"
+                  value={contentMd}
+                  onChange={(e) => setContentMd(e.target.value)}
+                  placeholder="Describe what you will deliver..."
+                  rows={8}
+                  className="font-mono text-sm"
+                />
+              </div>
+
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  onClick={() => setActiveTab("milestones")}
+                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+                >
+                  Continue
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* ── Tab 2: Milestones ─────────────────────────────────────────────── */}
+        <TabsContent value="milestones" className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Milestones</CardTitle>
+              <CardDescription>
+                {proposalId
+                  ? "Milestones imported from proposal."
+                  : "Break your project into payment milestones."}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                {template.variables.map((variable) => (
-                  <div
-                    key={variable}
-                    className={cn(
-                      "space-y-2",
-                      textareaVariables.has(variable) && "sm:col-span-2"
-                    )}
-                  >
-                    <Label htmlFor={variable}>
-                      {variableLabels[variable] ?? variable}
-                    </Label>
-                    {textareaVariables.has(variable) ? (
-                      <Textarea
-                        id={variable}
-                        value={values[variable] ?? ""}
-                        onChange={(e) =>
-                          handleValueChange(variable, e.target.value)
-                        }
-                        placeholder={`Enter ${(variableLabels[variable] ?? variable).toLowerCase()}...`}
-                      />
-                    ) : (
-                      <Input
-                        id={variable}
-                        value={values[variable] ?? ""}
-                        onChange={(e) =>
-                          handleValueChange(variable, e.target.value)
-                        }
-                        placeholder={`Enter ${(variableLabels[variable] ?? variable).toLowerCase()}...`}
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2 pt-2">
-                <Button variant="outline" onClick={() => setStep(1)}>
-                  <ArrowLeftIcon className="size-4" data-icon="inline-start" />
+              <ContractMilestoneList
+                milestones={milestones}
+                onChange={setMilestones}
+                readOnly={!!proposalId}
+                proposalId={proposalId}
+              />
+              <div className="flex justify-between pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setActiveTab("scope")}
+                >
                   Back
                 </Button>
                 <Button
-                  variant="outline"
-                  onClick={() => setShowPreview(!showPreview)}
-                >
-                  <EyeIcon className="size-4" data-icon="inline-start" />
-                  {showPreview ? "Hide Preview" : "Preview"}
-                </Button>
-                <div className="flex-1" />
-                <Button
-                  onClick={handleSubmit}
-                  disabled={isPending || !title}
+                  type="button"
+                  onClick={() => setActiveTab("terms")}
                   className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
                 >
-                  {isPending && (
-                    <ArrowPathIcon
-                      className="size-4 animate-spin"
-                      data-icon="inline-start"
-                    />
-                  )}
-                  Create Contract
+                  Continue
                 </Button>
               </div>
-
-              {error && (
-                <p className="text-sm text-destructive">{error}</p>
-              )}
             </CardContent>
           </Card>
+        </TabsContent>
 
-          {showPreview && (
+        {/* ── Tab 3: Terms ─────────────────────────────────────────────────── */}
+        <TabsContent value="terms" className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Terms</CardTitle>
+              <CardDescription>
+                Set your revision policy, kill fee, and IP terms.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="revision-limit">Revision rounds included</Label>
+                  <Input
+                    id="revision-limit"
+                    type="number"
+                    min={0}
+                    value={revisionLimit}
+                    onChange={(e) =>
+                      setRevisionLimit(
+                        e.target.value === "" ? "" : parseInt(e.target.value, 10)
+                      )
+                    }
+                    placeholder="e.g. 2"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="kill-fee">Kill fee (%)</Label>
+                  <Input
+                    id="kill-fee"
+                    type="number"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={killFeePercentage}
+                    onChange={(e) =>
+                      setKillFeePercentage(
+                        e.target.value === "" ? "" : parseFloat(e.target.value)
+                      )
+                    }
+                    placeholder="e.g. 25"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="ip-transfer">IP transfer</Label>
+                  <Select
+                    value={ipTransferTerms}
+                    onValueChange={(v) => setIpTransferTerms(v as IpTransferTerms)}
+                  >
+                    <SelectTrigger id="ip-transfer" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(Object.entries(IP_TRANSFER_LABELS) as [IpTransferTerms, string][]).map(
+                        ([val, label]) => (
+                          <SelectItem key={val} value={val}>
+                            {label}
+                          </SelectItem>
+                        )
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-center gap-3 pt-5">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={ndaEnabled}
+                    onClick={() => setNdaEnabled((v) => !v)}
+                    className={cn(
+                      "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      ndaEnabled ? "bg-primary" : "bg-input"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "pointer-events-none inline-block size-4 rounded-full bg-background shadow-lg ring-0 transition-transform",
+                        ndaEnabled ? "translate-x-4" : "translate-x-0"
+                      )}
+                    />
+                  </button>
+                  <Label
+                    className="cursor-pointer select-none"
+                    onClick={() => setNdaEnabled((v) => !v)}
+                  >
+                    Include NDA / confidentiality clause
+                  </Label>
+                </div>
+              </div>
+
+              <div className="flex justify-between pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setActiveTab("milestones")}
+                >
+                  Back
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => setActiveTab("clauses")}
+                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+                >
+                  Continue
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* ── Tab 4: Clauses ───────────────────────────────────────────────── */}
+        <TabsContent value="clauses" className="mt-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Protection Clauses</CardTitle>
+              <CardDescription>
+                Toggle clauses to include in your contract.{" "}
+                {!canUseClauseLibrary && (
+                  <span className="text-amber-600 dark:text-amber-400">
+                    Pro plan required to activate clauses.
+                  </span>
+                )}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ClauseLibrary
+                selected={clauses}
+                onChange={setClauses}
+                disabled={!canUseClauseLibrary}
+              />
+              <div className="flex justify-between pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setActiveTab("terms")}
+                >
+                  Back
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => setActiveTab("review")}
+                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+                >
+                  Continue
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* ── Tab 5: Review ────────────────────────────────────────────────── */}
+        <TabsContent value="review" className="mt-4">
+          <div className="space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Preview</CardTitle>
+                <CardTitle>Review &amp; Finalise</CardTitle>
+                <CardDescription>
+                  Edit the final contract text and create the contract.
+                </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="prose prose-sm max-w-none whitespace-pre-wrap rounded-lg border bg-muted p-6">
-                  {renderedPreview}
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="final-content">Contract text (markdown)</Label>
+                  <Textarea
+                    id="final-content"
+                    value={contentMd}
+                    onChange={(e) => setContentMd(e.target.value)}
+                    rows={14}
+                    className="font-mono text-sm"
+                    placeholder="Final contract text..."
+                  />
+                </div>
+
+                {error && (
+                  <p className="text-sm text-destructive">{error}</p>
+                )}
+
+                <div className="flex justify-between pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setActiveTab("clauses")}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={isPending || !title.trim()}
+                    className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+                  >
+                    {isPending && (
+                      <ArrowPathIcon
+                        className="size-4 animate-spin"
+                        data-icon="inline-start"
+                      />
+                    )}
+                    Create Contract
+                  </Button>
                 </div>
               </CardContent>
             </Card>
-          )}
-        </>
-      )}
+
+            {/* AI plain language summary — only shown after saving */}
+            <ContractPlainLanguageSummary
+              contractId={savedContractId}
+              initialSummary={null}
+              disabled={!canUseAiSummary}
+            />
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
-
