@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { PostHogProvider, PostHogPageView } from "@posthog/next";
 import { QueryProvider } from "@/lib/query";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { PostHogIdentify } from "@/components/analytics/posthog-identify";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Suspense fallback={null}>
             <PostHogPageView />
           </Suspense>
+          <PostHogIdentify />
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false}>
             <QueryProvider>{children}</QueryProvider>
           </ThemeProvider>
