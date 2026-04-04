@@ -71,7 +71,7 @@ describe("clients_create", () => {
     const supabase = createMockSupabase({
       clients: { data: MOCK_CLIENT, error: null },
     });
-    const result = await handleClientsCreate(supabase as any, {
+    const result = await handleClientsCreate(supabase as any, TEST_PROFILE, {
       name: "Acme Corp",
       email: "billing@acme.com",
     });

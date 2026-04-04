@@ -199,7 +199,7 @@ export function TimerWidget({
               >
                 <SelectTrigger className="w-60">
                   <SelectValue placeholder="Select project">
-                    {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+                    {selectedProjectId ? projects.find((p) => p.id === selectedProjectId)?.name : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>

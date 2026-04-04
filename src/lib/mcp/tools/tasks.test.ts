@@ -39,7 +39,7 @@ describe("tasks_create", () => {
     const supabase = createMockSupabase({
       tasks: { data: MOCK_TASK, error: null },
     });
-    const result = await handleTasksCreate(supabase as any, {
+    const result = await handleTasksCreate(supabase as any, TEST_PROFILE, {
       project_id: "proj-1",
       title: "Build landing page",
       status: "todo",

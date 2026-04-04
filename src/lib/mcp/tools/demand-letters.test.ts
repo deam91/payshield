@@ -4,7 +4,7 @@ import {
   handleDemandLettersGetPdf,
   handleDemandLettersList,
 } from "./demand-letters";
-import { createMockSupabase } from "../test-helpers";
+import { createMockSupabase, TEST_PROFILE } from "../test-helpers";
 
 const MOCK_LETTER = {
   id: "dl-1",
@@ -51,7 +51,7 @@ describe("demand_letters_create", () => {
       },
       demand_letters: { data: MOCK_LETTER, error: null },
     });
-    const result = await handleDemandLettersCreate(supabase as any, {
+    const result = await handleDemandLettersCreate(supabase as any, TEST_PROFILE, {
       invoice_id: "inv-1",
       template: "standard",
     });
@@ -63,7 +63,7 @@ describe("demand_letters_create", () => {
       invoices: { data: null, error: { code: "PGRST116" } },
       demand_letters: { data: null, error: null },
     });
-    const result = await handleDemandLettersCreate(supabase as any, {
+    const result = await handleDemandLettersCreate(supabase as any, TEST_PROFILE, {
       invoice_id: "nonexistent",
       template: "standard",
     });

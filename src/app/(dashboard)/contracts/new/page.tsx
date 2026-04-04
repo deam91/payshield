@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { ContractForm } from "@/components/contracts/contract-form";
-import type { Client, Profile, SubscriptionTier } from "@/types";
+import type { Client, SubscriptionTier } from "@/types";
 
 export default async function NewContractPage() {
   const supabase = await createClient();
@@ -9,19 +9,19 @@ export default async function NewContractPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: clients }, { data: profile }] = await Promise.all([
+  const [{ data: clients }, { data: sub }] = await Promise.all([
     supabase.from("clients").select("*").order("name", { ascending: true }),
     user
       ? supabase
-          .from("profiles")
+          .from("subscription_details")
           .select("subscription_tier")
-          .eq("id", user.id)
+          .eq("user_id", user.id)
           .single()
       : Promise.resolve({ data: null }),
   ]);
 
   const typedClients = (clients ?? []) as Client[];
-  const tier = ((profile as Profile | null)?.subscription_tier ?? "free") as SubscriptionTier;
+  const tier = ((sub as { subscription_tier: string } | null)?.subscription_tier ?? "free") as SubscriptionTier;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

@@ -42,8 +42,9 @@ export function ExpensesPageClient() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Expenses</h1>
           <p className="text-sm text-muted-foreground">
-            {expenses.length} {expenses.length === 1 ? "expense" : "expenses"}{" "}
-            &middot; {formatCurrency(monthTotal)} this month
+            {expenses.length === 0
+              ? "Track business expenses and deductions"
+              : `${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"} · ${formatCurrency(monthTotal)} this month`}
           </p>
         </div>
         <div className="flex gap-2">

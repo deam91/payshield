@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { CaseStudy } from "@/types";
-import { LockClosedIcon } from "@heroicons/react/16/solid";
+import { LockClosedIcon, PlusIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import { useState } from "react";
 
 interface CaseStudyFormProps {
@@ -25,7 +25,10 @@ export function CaseStudyForm({
   const [title, setTitle] = useState(initial?.title ?? "");
   const [problem, setProblem] = useState(initial?.problem ?? "");
   const [solution, setSolution] = useState(initial?.solution ?? "");
-  const [resultMetric, setResultMetric] = useState(initial?.result_metric ?? "");
+  const [metrics, setMetrics] = useState<string[]>(() => {
+    const raw = initial?.result_metric ?? "";
+    return raw ? raw.split("\n").filter(Boolean) : [""];
+  });
   const [clientIndustry, setClientIndustry] = useState(initial?.client_industry ?? "");
   const [testimonialQuote, setTestimonialQuote] = useState(initial?.testimonial_quote ?? "");
   const [isPublic, setIsPublic] = useState(initial?.is_public ?? true);
@@ -44,7 +47,7 @@ export function CaseStudyForm({
         title,
         problem,
         solution,
-        result_metric: resultMetric || null,
+        result_metric: metrics.filter(Boolean).join("\n") || null,
         client_industry: clientIndustry || null,
         testimonial_quote: testimonialQuote || null,
         is_public: isPublic,
@@ -115,13 +118,39 @@ export function CaseStudyForm({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="cs-result">Result metric</Label>
-          <Input
-            id="cs-result"
-            value={resultMetric}
-            onChange={(e) => setResultMetric(e.target.value)}
-            placeholder="e.g. Increased conversion rate by 32%"
-          />
+          <Label>Result metrics</Label>
+          <div className="flex flex-col gap-2">
+            {metrics.map((metric, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <Input
+                  value={metric}
+                  onChange={(e) => {
+                    const next = [...metrics];
+                    next[i] = e.target.value;
+                    setMetrics(next);
+                  }}
+                  placeholder="e.g. Increased conversion rate by 32%"
+                />
+                {metrics.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setMetrics(metrics.filter((_, j) => j !== i))}
+                    className="text-muted-foreground hover:text-destructive shrink-0"
+                  >
+                    <XMarkIcon className="size-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => setMetrics([...metrics, ""])}
+              className="flex items-center gap-1 text-xs text-primary hover:underline self-start"
+            >
+              <PlusIcon className="size-3" />
+              Add metric
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-1.5">

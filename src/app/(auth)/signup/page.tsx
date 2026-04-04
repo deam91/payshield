@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
+import { trackEvent } from "@/components/analytics/google-analytics";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -44,6 +45,7 @@ export default function SignupPage() {
       return;
     }
 
+    trackEvent("sign_up", "engagement");
     router.push("/onboarding");
   }
 

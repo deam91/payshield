@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
+import { ArrowTopRightOnSquareIcon, BanknotesIcon } from "@heroicons/react/24/outline";
 import type { Expense } from "@/types";
 
 const categoryLabels: Record<string, string> = {
@@ -24,9 +24,13 @@ const categoryLabels: Record<string, string> = {
 export function ExpenseTable({ expenses }: { expenses: Expense[] }) {
   if (expenses.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-muted-foreground">
-        No expenses logged yet.
-      </p>
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
+        <BanknotesIcon className="size-10 text-muted-foreground/40 mb-3" />
+        <p className="text-sm font-medium mb-1">No expenses yet</p>
+        <p className="text-sm text-muted-foreground">
+          Log expenses to track business costs and maximize deductions.
+        </p>
+      </div>
     );
   }
 

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/components/analytics/google-analytics";
 import { getTemplate, renderTemplate } from "@/lib/contracts/templates";
 import { TemplateSelector } from "./template-selector";
 import { ClauseLibrary } from "./clause-library";
@@ -59,6 +60,12 @@ const SERVICE_TYPE_LABELS: Record<string, string> = {
   copywriting: "Copywriting",
   consulting: "Consulting",
   marketing: "Marketing",
+  photography: "Photography",
+  video: "Video Production",
+  translation: "Translation",
+  legal: "Legal Services",
+  accounting: "Accounting",
+  other: "Other",
 };
 
 const IP_TRANSFER_LABELS: Record<IpTransferTerms, string> = {
@@ -158,7 +165,6 @@ export function ContractForm({
           title: title.trim(),
           template_used: templateId ?? null,
           content_md: contentMd,
-          status: "draft",
         })
         .select("id")
         .single();
@@ -194,6 +200,7 @@ export function ContractForm({
         body: JSON.stringify({ contractId: contract.id }),
       }).catch(() => {});
 
+      trackEvent("create_contract", "conversion");
       router.push(`/contracts/${contract.id}`);
     });
   }
@@ -225,7 +232,9 @@ export function ContractForm({
               <Label htmlFor="client">Client</Label>
               <Select value={clientId} onValueChange={handleClientChange}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a client" />
+                  <SelectValue placeholder="Select a client">
+                    {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {clients.map((client) => (
@@ -279,7 +288,9 @@ export function ContractForm({
                   onValueChange={(v) => setServiceType(v as ServiceType)}
                 >
                   <SelectTrigger className="w-full sm:w-64">
-                    <SelectValue placeholder="Select service type" />
+                    <SelectValue placeholder="Select service type">
+                      {serviceType ? SERVICE_TYPE_LABELS[serviceType] : undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(SERVICE_TYPE_LABELS).map(([val, label]) => (
@@ -300,7 +311,7 @@ export function ContractForm({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="content-md">Deliverables &amp; scope (markdown)</Label>
+                <Label htmlFor="content-md">Deliverables &amp; scope</Label>
                 <Textarea
                   id="content-md"
                   value={contentMd}
@@ -412,7 +423,9 @@ export function ContractForm({
                     onValueChange={(v) => setIpTransferTerms(v as IpTransferTerms)}
                   >
                     <SelectTrigger id="ip-transfer" className="w-full">
-                      <SelectValue />
+                      <SelectValue placeholder="Select IP transfer terms">
+                        {ipTransferTerms ? IP_TRANSFER_LABELS[ipTransferTerms] : undefined}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {(Object.entries(IP_TRANSFER_LABELS) as [IpTransferTerms, string][]).map(
@@ -524,7 +537,7 @@ export function ContractForm({
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="final-content">Contract text (markdown)</Label>
+                  <Label htmlFor="final-content">Contract text</Label>
                   <Textarea
                     id="final-content"
                     value={contentMd}

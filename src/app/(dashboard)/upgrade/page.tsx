@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckIcon, BoltIcon } from "@heroicons/react/24/outline";
+import { trackEvent } from "@/components/analytics/google-analytics";
 
 const FREE_FEATURES = [
   "Profile & public portfolio page",
@@ -45,6 +46,7 @@ export default function UpgradePage() {
 
   async function handleUpgrade() {
     setLoading(true);
+    trackEvent("begin_checkout", "conversion", interval);
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
@@ -69,7 +71,7 @@ export default function UpgradePage() {
       <div className="text-center">
         <h1 className="text-2xl font-bold tracking-tight">Upgrade to Pro</h1>
         <p className="mt-2 text-muted-foreground">
-          Unlock the full power of PayShield for your freelance business.
+          Stop hitting limits. Get unlimited invoices, contracts, and projects — plus AI tools, 5-stage reminders, and more.
         </p>
       </div>
 
@@ -108,7 +110,7 @@ export default function UpgradePage() {
         <div className="rounded-xl border bg-surface-low p-6">
           <h2 className="text-lg font-semibold">Free</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Get started with the essentials
+            For freelancers just getting started
           </p>
           <p className="mt-4 text-3xl font-bold">
             €0<span className="text-base font-normal text-muted-foreground">/mo</span>
@@ -135,7 +137,7 @@ export default function UpgradePage() {
           </div>
           <h2 className="text-lg font-semibold">Pro</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Everything you need to get paid faster
+            For established freelancers who mean business
           </p>
           <p className="mt-4 text-3xl font-bold">
             {price}

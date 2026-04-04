@@ -44,7 +44,9 @@ export function ClientsPageClient() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Clients</h1>
           <p className="text-sm text-muted-foreground">
-            {clients.length} {clients.length === 1 ? "client" : "clients"}
+            {clients.length === 0
+              ? "Manage clients and track payment reliability"
+              : `${clients.length} ${clients.length === 1 ? "client" : "clients"}`}
           </p>
         </div>
         <Link

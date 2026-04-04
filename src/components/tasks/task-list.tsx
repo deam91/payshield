@@ -92,7 +92,7 @@ export function TaskList({
         >
           <SelectTrigger className="w-40">
             <SelectValue>
-              {(value: string) => ({ all: "All Status", todo: "To Do", in_progress: "In Progress", done: "Done" })[value] ?? value}
+              {{ all: "All Status", todo: "To Do", in_progress: "In Progress", done: "Done" }[statusFilter] ?? statusFilter}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>

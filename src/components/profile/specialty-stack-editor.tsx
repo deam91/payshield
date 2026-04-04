@@ -27,6 +27,12 @@ const CATEGORY_COLORS: Record<SpecialtyStack["category"], string> = {
   "service-type": "bg-muted text-muted-foreground",
 };
 
+const CATEGORY_OPTIONS: Record<SpecialtyStack["category"], string[]> = {
+  tech: ["React", "Next.js", "Node.js", "TypeScript", "Python", "Go", "Rust", "Swift", "Kotlin", "Flutter", "React Native", "Vue.js", "Angular", "Django", "Rails", "Laravel", "AWS", "Azure", "GCP", "Docker", "Kubernetes", "PostgreSQL", "MongoDB", "Redis", "GraphQL", "REST API", "Figma", "Tailwind CSS"],
+  industry: ["Healthcare", "Finance", "E-commerce", "Education", "Real Estate", "SaaS", "Fintech", "Media", "Travel", "Logistics", "Legal", "Insurance", "Government", "Non-profit", "Crypto/Web3", "AI/ML", "Gaming", "Food & Beverage"],
+  "service-type": ["Web Development", "Mobile Development", "UI/UX Design", "Branding", "Copywriting", "SEO", "DevOps", "Cloud Architecture", "Data Engineering", "Machine Learning", "QA Testing", "Technical Writing", "Product Management", "Consulting", "Staff Augmentation"],
+};
+
 export function SpecialtyStackEditor({
   tags,
   onAdd,
@@ -34,6 +40,7 @@ export function SpecialtyStackEditor({
   isAtLimit = false,
 }: SpecialtyStackEditorProps) {
   const [newTag, setNewTag] = useState("");
+  const [customTag, setCustomTag] = useState("");
   const [newCategory, setNewCategory] = useState<SpecialtyStack["category"]>("tech");
   const [adding, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -41,12 +48,14 @@ export function SpecialtyStackEditor({
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
-    if (!newTag.trim() || isAtLimit) return;
+    const tagToAdd = newTag === "__custom" ? customTag.trim() : newTag.trim();
+    if (!tagToAdd || isAtLimit) return;
     setError(null);
     setSaving(true);
     try {
-      await onAdd(newTag.trim(), newCategory);
+      await onAdd(tagToAdd, newCategory);
       setNewTag("");
+      setCustomTag("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to add tag");
     } finally {
@@ -109,13 +118,30 @@ export function SpecialtyStackEditor({
         <form onSubmit={handleAdd} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex flex-col gap-1.5 flex-1">
             <Label htmlFor="new-tag">Add tag</Label>
-            <Input
-              id="new-tag"
-              value={newTag}
-              onChange={(e) => setNewTag(e.target.value)}
-              placeholder="e.g. React, SaaS, Branding"
-              maxLength={40}
-            />
+            <Select value={newTag} onValueChange={(v) => { setNewTag(v ?? ""); if (v !== "__custom") setCustomTag(""); }}>
+              <SelectTrigger id="new-tag" className="w-full">
+                <SelectValue placeholder="Select a tag">
+                  {newTag === "__custom" ? (customTag || "Custom...") : newTag || undefined}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORY_OPTIONS[newCategory]
+                  .filter((opt) => !tags.some((t) => t.tag === opt && t.category === newCategory))
+                  .map((opt) => (
+                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                  ))}
+                <SelectItem value="__custom">Custom...</SelectItem>
+              </SelectContent>
+            </Select>
+            {newTag === "__custom" && (
+              <Input
+                value={customTag}
+                onChange={(e) => setCustomTag(e.target.value)}
+                placeholder="Enter custom tag"
+                maxLength={40}
+                className="mt-1"
+              />
+            )}
           </div>
           <div className="flex flex-col gap-1.5 w-40">
             <Label htmlFor="new-category">Category</Label>
@@ -125,7 +151,7 @@ export function SpecialtyStackEditor({
             >
               <SelectTrigger id="new-category">
                 <SelectValue>
-                  {(v: string) => ({ tech: "Tech", industry: "Industry", "service-type": "Service type" })[v] ?? v}
+                  {{ tech: "Tech", industry: "Industry", "service-type": "Service type" }[newCategory] ?? newCategory}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -135,7 +161,7 @@ export function SpecialtyStackEditor({
               </SelectContent>
             </Select>
           </div>
-          <Button type="submit" disabled={adding || !newTag.trim()} className="shrink-0">
+          <Button type="submit" disabled={adding || (!newTag || (newTag === "__custom" && !customTag.trim()))} className="shrink-0">
             {adding ? "Adding…" : "Add tag"}
           </Button>
         </form>

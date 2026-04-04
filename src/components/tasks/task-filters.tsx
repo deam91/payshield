@@ -105,7 +105,7 @@ export function TaskFilters({
       >
         <SelectTrigger className="w-44 h-8 text-xs">
           <SelectValue placeholder="All Projects">
-            {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+            {filters.projectId ? projects.find((p) => p.id === filters.projectId)?.name : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -125,7 +125,7 @@ export function TaskFilters({
       >
         <SelectTrigger className="w-36 h-8 text-xs">
           <SelectValue placeholder="All Priorities">
-            {(value: string) => value ? ({ high: "High", medium: "Medium", low: "Low" })[value] ?? value : null}
+            {filters.priority ? { high: "High", medium: "Medium", low: "Low" }[filters.priority] : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>

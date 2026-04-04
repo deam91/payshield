@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
-import { fetchContractsWithClients } from "@/lib/supabase/queries";
+import { fetchContractsWithClients, fetchUserTier, fetchUsageCounts } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
+import { UpgradeBanner } from "@/components/layout/upgrade-banner";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/table";
 import { ContractStatusBadge } from "@/components/contracts/contract-status-badge";
 import { formatDate } from "@/lib/utils";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon, DocumentDuplicateIcon } from "@heroicons/react/24/outline";
 
 export function ContractsPageClient() {
   const supabase = createClient();
@@ -27,7 +28,19 @@ export function ContractsPageClient() {
     queryFn: () => fetchContractsWithClients(supabase),
   });
 
+  const { data: tier } = useQuery({
+    queryKey: queryKeys.usage.tier(),
+    queryFn: () => fetchUserTier(supabase),
+  });
+
+  const { data: counts } = useQuery({
+    queryKey: queryKeys.usage.counts(),
+    queryFn: () => fetchUsageCounts(supabase),
+  });
+
   useRealtimeInvalidation(["contracts", "contract_workflow"]);
+
+  const showUpgradeBanner = tier === "free" && counts && counts.contracts >= 1;
 
   return (
     <div className="space-y-6">
@@ -35,8 +48,9 @@ export function ContractsPageClient() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Contracts</h1>
           <p className="text-sm text-muted-foreground">
-            {contracts.length}{" "}
-            {contracts.length === 1 ? "contract" : "contracts"}
+            {contracts.length === 0
+              ? "Draft and send contracts to protect your work"
+              : `${contracts.length} ${contracts.length === 1 ? "contract" : "contracts"}`}
           </p>
         </div>
         <Button
@@ -48,11 +62,27 @@ export function ContractsPageClient() {
         </Button>
       </div>
 
+      {showUpgradeBanner && (
+        <UpgradeBanner
+          message={`You've used your 1 free contract this month. Upgrade for unlimited.`}
+          feature="contracts"
+        />
+      )}
+
       {contracts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
-          <p className="text-sm text-muted-foreground">
-            No contracts yet. Create your first contract to get started.
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
+          <DocumentDuplicateIcon className="size-10 text-muted-foreground/40 mb-3" />
+          <p className="text-sm font-medium mb-1">No contracts yet</p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Protect your work with a contract before starting a project.
           </p>
+          <Button
+            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+            render={<Link href="/contracts/new" />}
+          >
+            <PlusIcon className="size-4" data-icon="inline-start" />
+            Create Contract
+          </Button>
         </div>
       ) : (
         <div className="rounded-xl border bg-card">

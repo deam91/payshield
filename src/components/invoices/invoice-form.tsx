@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/components/analytics/google-analytics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,8 +38,9 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
   ]);
   const [taxRate, setTaxRate] = useState(0);
   const [discountAmount, setDiscountAmount] = useState(0);
-
-  const invoiceNumber = generateInvoiceNumber("INV", nextInvoiceNumber);
+  const [invoiceNumber, setInvoiceNumber] = useState(() =>
+    generateInvoiceNumber("INV", nextInvoiceNumber)
+  );
 
   const subtotal = useMemo(() => calculateLineItemsTotal(lineItems), [lineItems]);
   const taxable = Math.max(0, subtotal - discountAmount);
@@ -107,6 +109,7 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
       body: JSON.stringify({ invoiceId: data.id }),
     }).catch(() => {});
 
+    trackEvent("create_invoice", "conversion");
     queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
     router.push(`/invoices/${data.id}`);
   }
@@ -127,7 +130,7 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label>Invoice Number</Label>
-          <Input value={invoiceNumber} disabled />
+          <Input value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} />
         </div>
 
         <div className="space-y-2">
@@ -135,7 +138,7 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
           <Select value={clientId} onValueChange={(value) => setClientId(value ?? "")}>
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Select a client">
-                {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
+                {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>

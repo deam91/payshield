@@ -104,9 +104,10 @@ describe("workflow_new_project_setup", () => {
     const supabase = createMockSupabase({
       projects: { data: { id: "p-1", name: "New Project" }, error: null },
     });
-    const result = await handleNewProjectSetup(supabase as any, {
+    const result = await handleNewProjectSetup(supabase as any, TEST_PROFILE, {
       project_name: "New Project",
       client_id: "c-1",
+      rate_type: "hourly",
     });
     const parsed = JSON.parse(result.content[0].text);
     expect(parsed.project).toBeDefined();
@@ -119,9 +120,10 @@ describe("workflow_new_project_setup", () => {
       projects: { data: { id: "p-1", name: "New Project" }, error: null },
       contracts: { data: { id: "ct-1", title: "New Project — retainer" }, error: null },
     });
-    const result = await handleNewProjectSetup(supabase as any, {
+    const result = await handleNewProjectSetup(supabase as any, TEST_PROFILE, {
       project_name: "New Project",
       client_id: "c-1",
+      rate_type: "hourly",
       contract_template: "retainer",
     });
     const parsed = JSON.parse(result.content[0].text);

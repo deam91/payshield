@@ -153,7 +153,9 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
                 <Label htmlFor="client">Client</Label>
                 <Select value={clientId} onValueChange={(v) => setClientId(v ?? "")}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select a client" />
+                    <SelectValue placeholder="Select a client">
+                      {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {clients.map((client) => (
@@ -168,7 +170,9 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
                 <Label htmlFor="project">Project (optional)</Label>
                 <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Link a project" />
+                    <SelectValue placeholder="Link a project">
+                      {projectId ? projects.find((p: { id: string; name: string }) => p.id === projectId)?.name : undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {projects.map((project: { id: string; name: string }) => (

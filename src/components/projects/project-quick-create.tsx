@@ -145,7 +145,7 @@ export function ProjectQuickCreate({
               >
                 <SelectTrigger className="w-full" id="qc-client">
                   <SelectValue placeholder="No client">
-                    {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
+                    {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>

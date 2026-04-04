@@ -187,16 +187,7 @@ export function ContractMilestoneList({
 
       {milestones.length === 0 && !adding && (
         <p className="text-sm text-muted-foreground text-center py-6">
-          No milestones yet.{" "}
-          {!readOnly && (
-            <button
-              type="button"
-              className="text-primary underline underline-offset-2"
-              onClick={() => setAdding(true)}
-            >
-              Add one
-            </button>
-          )}
+          No milestones yet.
         </p>
       )}
 

@@ -94,7 +94,7 @@ export function TaskDetailClient({ id, userId }: TaskDetailClientProps) {
           >
             <SelectTrigger className="w-full">
               <SelectValue>
-                {(value: string) => ({ todo: "To Do", in_progress: "In Progress", done: "Done" })[value] ?? value}
+                {{ todo: "To Do", in_progress: "In Progress", done: "Done" }[task.status] ?? task.status}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -113,7 +113,7 @@ export function TaskDetailClient({ id, userId }: TaskDetailClientProps) {
           >
             <SelectTrigger className="w-full">
               <SelectValue>
-                {(value: string) => ({ high: "High", medium: "Medium", low: "Low" })[value] ?? value}
+                {{ high: "High", medium: "Medium", low: "Low" }[task.priority] ?? task.priority}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -132,7 +132,7 @@ export function TaskDetailClient({ id, userId }: TaskDetailClientProps) {
           >
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Select project">
-                {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+                {task.project_id ? projects.find((p) => p.id === task.project_id)?.name : undefined}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>

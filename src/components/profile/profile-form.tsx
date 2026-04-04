@@ -6,7 +6,9 @@ import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -24,6 +26,21 @@ const AVAILABILITY_LABELS: Record<ProfileDetails["availability_status"], string>
   booked: "Currently booked",
   unavailable: "Not available",
 };
+
+const TIMEZONES = [
+  { group: "Americas", zones: ["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Anchorage", "America/Toronto", "America/Vancouver", "America/Mexico_City", "America/Bogota", "America/Lima", "America/Sao_Paulo", "America/Buenos_Aires", "America/Santiago"] },
+  { group: "Europe", zones: ["Europe/London", "Europe/Dublin", "Europe/Paris", "Europe/Berlin", "Europe/Madrid", "Europe/Rome", "Europe/Amsterdam", "Europe/Brussels", "Europe/Zurich", "Europe/Vienna", "Europe/Warsaw", "Europe/Prague", "Europe/Stockholm", "Europe/Helsinki", "Europe/Athens", "Europe/Bucharest", "Europe/Moscow", "Europe/Istanbul"] },
+  { group: "Asia & Pacific", zones: ["Asia/Dubai", "Asia/Kolkata", "Asia/Bangkok", "Asia/Singapore", "Asia/Hong_Kong", "Asia/Shanghai", "Asia/Tokyo", "Asia/Seoul", "Asia/Jakarta", "Asia/Manila", "Australia/Sydney", "Australia/Melbourne", "Pacific/Auckland"] },
+  { group: "Africa", zones: ["Africa/Cairo", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Africa/Casablanca"] },
+];
+
+const COMMON_LANGUAGES = [
+  "English", "Spanish", "French", "German", "Italian", "Portuguese", "Dutch",
+  "Russian", "Chinese", "Japanese", "Korean", "Arabic", "Hindi", "Turkish",
+  "Polish", "Swedish", "Norwegian", "Danish", "Finnish", "Greek", "Czech",
+  "Romanian", "Hungarian", "Thai", "Vietnamese", "Indonesian", "Malay",
+  "Hebrew", "Ukrainian", "Filipino",
+];
 
 export function ProfileForm({ initial, onSave }: ProfileFormProps) {
   const [bio, setBio] = useState(initial.bio ?? "");
@@ -96,9 +113,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           >
             <SelectTrigger id="pf-availability" className="w-full">
               <SelectValue>
-                {(v: string) =>
-                  AVAILABILITY_LABELS[v as ProfileDetails["availability_status"]] ?? v
-                }
+                {AVAILABILITY_LABELS[availability] ?? availability}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -169,21 +184,56 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="pf-timezone">Timezone</Label>
-          <Input
-            id="pf-timezone"
-            value={timezone}
-            onChange={(e) => setTimezone(e.target.value)}
-            placeholder="e.g. America/New_York"
-          />
+          <Select value={timezone} onValueChange={(v) => setTimezone(v ?? "")}>
+            <SelectTrigger id="pf-timezone" className="w-full">
+              <SelectValue placeholder="Select timezone">
+                {timezone ? timezone.replace(/_/g, " ") : undefined}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {TIMEZONES.map((group) => (
+                <SelectGroup key={group.group}>
+                  <SelectLabel>{group.group}</SelectLabel>
+                  {group.zones.map((tz) => (
+                    <SelectItem key={tz} value={tz}>
+                      {tz.replace(/_/g, " ")}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="pf-languages">Languages</Label>
-          <Input
-            id="pf-languages"
-            value={languages}
-            onChange={(e) => setLanguages(e.target.value)}
-            placeholder="English, Spanish, French (comma-separated)"
-          />
+          <Label>Languages</Label>
+          <Select
+            value="_multi"
+            onValueChange={(lang) => {
+              if (!lang || lang === "_multi") return;
+              const current = languages.split(",").map((l) => l.trim()).filter(Boolean);
+              if (current.includes(lang)) {
+                setLanguages(current.filter((l) => l !== lang).join(", "));
+              } else {
+                setLanguages([...current, lang].join(", "));
+              }
+            }}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Select languages">
+                {languages || "Select languages"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {COMMON_LANGUAGES.map((lang) => {
+                const selected = languages.split(",").map((l) => l.trim()).includes(lang);
+                return (
+                  <SelectItem key={lang} value={lang}>
+                    <span className={selected ? "font-semibold" : ""}>{selected ? `\u2713 ${lang}` : lang}</span>
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

@@ -157,7 +157,7 @@ export function ExpenseForm({
             >
               <SelectTrigger className="w-full" id="exp-category">
                 <SelectValue>
-                  {(value: string) => categories.find((c) => c.value === value)?.label ?? value}
+                  {categories.find((c) => c.value === category)?.label}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -187,7 +187,7 @@ export function ExpenseForm({
               <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
                 <SelectTrigger className="w-full" id="exp-project">
                   <SelectValue placeholder="None">
-                    {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+                    {projectId ? projects.find((p) => p.id === projectId)?.name : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -205,7 +205,7 @@ export function ExpenseForm({
               <Select value={clientId} onValueChange={(v) => setClientId(v ?? "")}>
                 <SelectTrigger className="w-full" id="exp-client">
                   <SelectValue placeholder="None">
-                    {(value: string) => value ? clients.find((c) => c.id === value)?.name ?? value : null}
+                    {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>

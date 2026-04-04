@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +35,7 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
   const [description, setDescription] = useState("");
   const [hours, setHours] = useState("");
   const [minutes, setMinutes] = useState("");
+  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [billable, setBillable] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -51,10 +53,10 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    const endTime = new Date();
+    const endTime = new Date(`${date}T17:00:00`);
     const startTime = new Date(endTime.getTime() - totalMinutes * 60000);
 
-    await supabase.from("time_entries").insert({
+    const { error } = await supabase.from("time_entries").insert({
       user_id: user.id,
       project_id: projectId,
       description: description || null,
@@ -66,10 +68,18 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
     });
 
     setSaving(false);
+
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+
     setOpen(false);
     setDescription("");
     setHours("");
     setMinutes("");
+    setDate(new Date().toISOString().split("T")[0]);
+    toast.success("Time entry saved");
     queryClient.invalidateQueries({ queryKey: queryKeys.timeEntries.all });
   }
 
@@ -93,7 +103,7 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
             <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
               <SelectTrigger className="w-full" id="te-project">
                 <SelectValue placeholder="Select project">
-                  {(value: string) => value ? projects.find((p) => p.id === value)?.name ?? value : null}
+                  {projectId ? projects.find((p) => p.id === projectId)?.name : undefined}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -113,6 +123,16 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What did you work on?"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="te-date">Date</Label>
+            <Input
+              id="te-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
             />
           </div>
 

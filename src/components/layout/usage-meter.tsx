@@ -10,6 +10,7 @@ import { BoltIcon } from "@heroicons/react/16/solid";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { trackEvent } from "@/components/analytics/google-analytics";
 
 const LIMITS = {
   invoices: { label: "Invoices", limit: 3 },
@@ -110,6 +111,7 @@ export function UsageMeter() {
           ))}
           <Link
             href="/upgrade"
+            onClick={() => trackEvent("upgrade_prompt_click", "conversion", "usage_meter")}
             className="flex items-center justify-center gap-1.5 w-full rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
           >
             <BoltIcon className="size-3.5" />
