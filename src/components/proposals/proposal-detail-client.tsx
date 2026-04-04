@@ -190,14 +190,16 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
           )}
           {(proposal.status === "sent" || proposal.status === "viewed") && (
             <>
-              <Button
-                variant="outline"
-                onClick={handleCopyLink}
-                title="Copy client link"
-              >
-                <LinkIcon className="size-4" data-icon="inline-start" />
-                {linkCopied ? "Copied!" : "Copy Link"}
-              </Button>
+              {proposal.view_token && (
+                <Button
+                  variant="outline"
+                  onClick={handleCopyLink}
+                  title="Copy client link"
+                >
+                  <LinkIcon className="size-4" data-icon="inline-start" />
+                  {linkCopied ? "Copied!" : "Copy Link"}
+                </Button>
+              )}
               <Button
                 onClick={handleAccept}
                 disabled={isAccepting}
