@@ -51,7 +51,6 @@ export async function fetchInvoicesWithClients(
   const { data, error } = await supabase
     .from("invoices")
     .select("*, client:clients(*), invoice_metrics(*)")
-    .neq("status", "draft")
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map((r) => flattenInvoice(r as Record<string, unknown>));

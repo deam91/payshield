@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
+import { PostHogProvider, PostHogPageView } from "@posthog/next";
 import { QueryProvider } from "@/lib/query";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { PostHogProvider } from "@/components/analytics/posthog-provider";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -16,7 +17,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
-        <PostHogProvider>
+        <PostHogProvider
+          apiKey={process.env.NEXT_PUBLIC_POSTHOG_KEY!}
+          clientOptions={{ api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST! }}
+        >
+          <Suspense fallback={null}>
+            <PostHogPageView />
+          </Suspense>
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false}>
             <QueryProvider>{children}</QueryProvider>
           </ThemeProvider>

@@ -16,6 +16,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@heroicons/react": "^2.2.0",
     "@modelcontextprotocol/server": "2.0.0-alpha.2",
+    "@posthog/next": "^0.1.0",
     "@supabase/ssr": "^0.9.0",
     "@supabase/supabase-js": "^2.100.1",
     "@tanstack/query-sync-storage-persister": "^5.96.1",
