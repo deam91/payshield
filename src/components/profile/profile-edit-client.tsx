@@ -71,11 +71,16 @@ export function ProfileEditClient({ userId, tier }: ProfileEditClientProps) {
       // Handle slug separately via its own endpoint
       const { profile_url_slug, ...rest } = data;
 
-      // Save core profile details via Supabase directly
-      const { error } = await supabase
-        .from("profile_details")
-        .upsert({ user_id: userId, ...rest }, { onConflict: "user_id" });
-      if (error) throw new Error(error.message);
+      // Save core profile details via API route (triggers embedding if bio changed)
+      const res = await fetch("/api/profile/details", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(rest),
+      });
+      if (!res.ok) {
+        const body = await res.json();
+        throw new Error(body.error ?? "Failed to save profile details");
+      }
 
       if (profile_url_slug !== undefined) {
         const res = await fetch("/api/profile/slug", {

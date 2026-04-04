@@ -39,6 +39,18 @@ export async function POST(request: Request) {
 
     const proposal = proposalData as Proposal;
 
+    // Guard: only accept proposals that are in a receivable state
+    if (!["sent", "viewed"].includes(proposal.status)) {
+      if (proposal.status === "accepted" && proposal.auto_generated_contract_id) {
+        // Already accepted — return the existing contract instead of creating a duplicate
+        return NextResponse.json({ contract_id: proposal.auto_generated_contract_id });
+      }
+      return NextResponse.json(
+        { error: `Proposal cannot be accepted (status: ${proposal.status})` },
+        { status: 409 }
+      );
+    }
+
     // Build contract markdown from scope + milestones
     const milestonesText =
       proposal.milestones && proposal.milestones.length > 0

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { triggerEmbedding } from "@/lib/embeddings";
 
 export async function PATCH(
   request: Request,
@@ -28,6 +29,19 @@ export async function PATCH(
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     if (!data) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    // Regenerate outcome embedding if content fields changed
+    const contentFields = ["title", "problem", "solution"];
+    const contentChanged = contentFields.some((f) => body[f] !== undefined);
+    if (contentChanged) {
+      triggerEmbedding({
+        type: "case_study",
+        id: data.id as string,
+        user_id: user.id,
+        text: `${(data.title as string) ?? ""} ${(data.problem as string) ?? ""} ${(data.solution as string) ?? ""}`.trim(),
+      });
+    }
+
     return NextResponse.json(data);
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Internal server error" }, { status: 500 });

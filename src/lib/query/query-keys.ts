@@ -68,6 +68,15 @@ export const queryKeys = {
   promotions: {
     active: (userId: string) => ["promotions", "active", userId] as const,
   },
+  milestones: {
+    all: ["milestones"] as const,
+    byProject: (projectId: string) => ["milestones", "project", projectId] as const,
+    detail: (id: string) => ["milestones", "detail", id] as const,
+  },
+  changeOrders: {
+    all: ["change_orders"] as const,
+    byProject: (projectId: string) => ["change_orders", "project", projectId] as const,
+  },
   proposals: {
     all: ["proposals"] as const,
     list: (status?: string) => ["proposals", "list", status] as const,
