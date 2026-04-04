@@ -81,7 +81,6 @@ export async function POST(request: Request) {
         client_id: proposal.client_id,
         title: proposal.title,
         content_md: contentMd,
-        status: "draft",
       })
       .select("id")
       .single();
