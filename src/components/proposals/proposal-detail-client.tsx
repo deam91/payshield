@@ -41,14 +41,23 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
   const [isAccepting, setIsAccepting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [isRotating, setIsRotating] = useState(false);
 
-  function handleCopyLink() {
-    if (!proposal?.view_token) return;
-    const url = `${window.location.origin}/proposals/view/${proposal.view_token}`;
-    navigator.clipboard.writeText(url).then(() => {
+  async function handleCopyLink() {
+    if (!proposal) return;
+    setIsRotating(true);
+    try {
+      const res = await fetch(`/api/proposals/${proposal.id}/rotate-token`, { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) { setError(json.error ?? "Failed to generate link"); return; }
+      const url = `${window.location.origin}/proposals/view/${json.view_token}`;
+      await navigator.clipboard.writeText(url);
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
-    });
+      queryClient.invalidateQueries({ queryKey: queryKeys.proposals.detail(id) });
+    } finally {
+      setIsRotating(false);
+    }
   }
 
   const { data: proposal } = useQuery<Proposal>({
@@ -174,6 +183,19 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
 
         {/* Action bar */}
         <div className="flex items-center gap-2 flex-shrink-0">
+          <Button
+            variant="outline"
+            onClick={handleCopyLink}
+            disabled={isRotating}
+            title="Generate and copy client link"
+          >
+            {isRotating ? (
+              <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
+            ) : (
+              <LinkIcon className="size-4" data-icon="inline-start" />
+            )}
+            {linkCopied ? "Copied!" : "Copy Link"}
+          </Button>
           {proposal.status === "draft" && (
             <Button
               onClick={handleSend}
@@ -189,30 +211,18 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
             </Button>
           )}
           {(proposal.status === "sent" || proposal.status === "viewed") && (
-            <>
-              {proposal.view_token && (
-                <Button
-                  variant="outline"
-                  onClick={handleCopyLink}
-                  title="Copy client link"
-                >
-                  <LinkIcon className="size-4" data-icon="inline-start" />
-                  {linkCopied ? "Copied!" : "Copy Link"}
-                </Button>
+            <Button
+              onClick={handleAccept}
+              disabled={isAccepting}
+              className="bg-tertiary/20 text-tertiary hover:bg-tertiary/30 border-0"
+            >
+              {isAccepting ? (
+                <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
+              ) : (
+                <CheckIcon className="size-4" data-icon="inline-start" />
               )}
-              <Button
-                onClick={handleAccept}
-                disabled={isAccepting}
-                className="bg-tertiary/20 text-tertiary hover:bg-tertiary/30 border-0"
-              >
-                {isAccepting ? (
-                  <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-                ) : (
-                  <CheckIcon className="size-4" data-icon="inline-start" />
-                )}
-                Mark as Accepted
-              </Button>
-            </>
+              Mark as Accepted
+            </Button>
           )}
           {proposal.status === "accepted" &&
             proposal.auto_generated_contract_id && (

@@ -28,7 +28,9 @@ export async function updateSession(request: NextRequest) {
     pathname === "/" ||
     pathname.startsWith("/portal/") ||
     pathname.startsWith("/proposals/view/") ||
-    pathname.startsWith("/p/"); // public profiles
+    pathname.startsWith("/p/") ||              // public profiles
+    pathname.startsWith("/api/portal/") ||     // portal API (token-auth'd internally)
+    pathname.startsWith("/api/proposals/view/"); // proposal view API (token-auth'd internally)
 
   if (!user && !isAuthPage && !isPublicPage) {
     const url = request.nextUrl.clone();
