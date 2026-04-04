@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { startOfWeek } from "date-fns";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import {
@@ -27,6 +27,7 @@ import {
   CurrencyDollarIcon,
   PencilIcon,
   ArrowTopRightOnSquareIcon,
+  LinkIcon,
 } from "@heroicons/react/24/outline";
 
 interface ProjectDetailClientProps {
@@ -48,6 +49,32 @@ function formatDuration(minutes: number): string {
 
 export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
   const supabase = createClient();
+  const queryClient = useQueryClient();
+  const [portalLinkCopied, setPortalLinkCopied] = useState(false);
+  const [togglingPortal, setTogglingPortal] = useState(false);
+
+  async function handleTogglePortal() {
+    if (!project) return;
+    setTogglingPortal(true);
+    try {
+      await supabase
+        .from("projects")
+        .update({ portal_enabled: !project.portal_enabled })
+        .eq("id", id);
+      queryClient.invalidateQueries({ queryKey: queryKeys.projects.detail(id) });
+    } finally {
+      setTogglingPortal(false);
+    }
+  }
+
+  function handleCopyPortalLink() {
+    if (!project?.portal_token) return;
+    const url = `${window.location.origin}/portal/${project.portal_token}`;
+    navigator.clipboard.writeText(url).then(() => {
+      setPortalLinkCopied(true);
+      setTimeout(() => setPortalLinkCopied(false), 2000);
+    });
+  }
 
   const weekStart = useMemo(
     () => startOfWeek(new Date(), { weekStartsOn: 1 }).toISOString(),
@@ -145,6 +172,29 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          {project.portal_enabled && project.portal_token && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCopyPortalLink}
+              title="Copy client portal link"
+            >
+              <LinkIcon className="size-3.5" data-icon="inline-start" />
+              {portalLinkCopied ? "Copied!" : "Client Portal"}
+            </Button>
+          )}
+          {!project.portal_enabled && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={togglingPortal}
+              onClick={handleTogglePortal}
+              title="Enable client portal"
+            >
+              <ArrowTopRightOnSquareIcon className="size-3.5" data-icon="inline-start" />
+              Enable Portal
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"

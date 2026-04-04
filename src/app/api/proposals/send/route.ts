@@ -59,7 +59,8 @@ export async function POST(request: Request) {
 
     const businessName =
       profile?.business_name ?? profile?.display_name ?? "Your Freelancer";
-    const proposalLink = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://app.payshield.app"}/proposals/${proposal_id}`;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.payshield.app";
+    const proposalLink = `${appUrl}/proposals/view/${proposal.view_token}`;
 
     await sendEmail({
       to: proposal.client.email,

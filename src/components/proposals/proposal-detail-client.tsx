@@ -24,6 +24,7 @@ import {
   CheckIcon,
   TrashIcon,
   ArrowPathIcon,
+  LinkIcon,
 } from "@heroicons/react/24/outline";
 import type { Proposal, CaseStudy } from "@/types";
 
@@ -39,6 +40,16 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
   const [isSending, setIsSending] = useState(false);
   const [isAccepting, setIsAccepting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  function handleCopyLink() {
+    if (!proposal?.view_token) return;
+    const url = `${window.location.origin}/proposals/view/${proposal.view_token}`;
+    navigator.clipboard.writeText(url).then(() => {
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    });
+  }
 
   const { data: proposal } = useQuery<Proposal>({
     queryKey: queryKeys.proposals.detail(id),
@@ -178,18 +189,28 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
             </Button>
           )}
           {(proposal.status === "sent" || proposal.status === "viewed") && (
-            <Button
-              onClick={handleAccept}
-              disabled={isAccepting}
-              className="bg-tertiary/20 text-tertiary hover:bg-tertiary/30 border-0"
-            >
-              {isAccepting ? (
-                <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-              ) : (
-                <CheckIcon className="size-4" data-icon="inline-start" />
-              )}
-              Mark as Accepted
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                onClick={handleCopyLink}
+                title="Copy client link"
+              >
+                <LinkIcon className="size-4" data-icon="inline-start" />
+                {linkCopied ? "Copied!" : "Copy Link"}
+              </Button>
+              <Button
+                onClick={handleAccept}
+                disabled={isAccepting}
+                className="bg-tertiary/20 text-tertiary hover:bg-tertiary/30 border-0"
+              >
+                {isAccepting ? (
+                  <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
+                ) : (
+                  <CheckIcon className="size-4" data-icon="inline-start" />
+                )}
+                Mark as Accepted
+              </Button>
+            </>
           )}
           {proposal.status === "accepted" &&
             proposal.auto_generated_contract_id && (

@@ -341,6 +341,7 @@ export interface Proposal {
   pdf_url: string | null;
   sent_at: string | null;
   expires_at: string | null;
+  view_token: string;
   created_at: string;
   client?: Client;
 }
