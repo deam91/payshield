@@ -22,7 +22,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
-import { trackEvent } from "@/components/analytics/google-analytics";
+import { trackEvent } from "@/components/analytics/track";
 import {
   ShieldCheckIcon,
   UserIcon,

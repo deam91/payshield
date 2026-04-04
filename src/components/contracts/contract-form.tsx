@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { trackEvent } from "@/components/analytics/google-analytics";
+import { trackEvent } from "@/components/analytics/track";
 import { getTemplate, renderTemplate } from "@/lib/contracts/templates";
 import { TemplateSelector } from "./template-selector";
 import { ClauseLibrary } from "./clause-library";

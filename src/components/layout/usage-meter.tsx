@@ -10,7 +10,7 @@ import { BoltIcon } from "@heroicons/react/16/solid";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { trackEvent } from "@/components/analytics/google-analytics";
+import { trackEvent } from "@/components/analytics/track";
 
 const LIMITS = {
   invoices: { label: "Invoices", limit: 3 },

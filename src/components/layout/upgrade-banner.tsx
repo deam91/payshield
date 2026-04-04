@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BoltIcon } from "@heroicons/react/24/outline";
-import { trackEvent } from "@/components/analytics/google-analytics";
+import { trackEvent } from "@/components/analytics/track";
 
 interface UpgradeBannerProps {
   /** e.g. "You've used 3 of 3 invoices this month" */
