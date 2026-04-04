@@ -16,6 +16,7 @@ export default async function MatchesPage() {
     .from("matches")
     .select("*, project:projects(id, name, description)")
     .eq("freelancer_id", user.id)
+    .eq("status", "pending")
     .order("match_score", { ascending: false });
 
   return (

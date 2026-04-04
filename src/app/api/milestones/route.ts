@@ -41,6 +41,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "project_id is required" }, { status: 400 });
     }
 
+    // Verify project ownership
+    const { data: ownedProject } = await supabase
+      .from("projects")
+      .select("id")
+      .eq("id", project_id)
+      .eq("user_id", user.id)
+      .single();
+
+    if (!ownedProject) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+
     // Get user profile for tier
     const { data: profile } = await supabase
       .from("profiles")

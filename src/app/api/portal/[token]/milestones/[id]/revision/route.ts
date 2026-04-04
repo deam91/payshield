@@ -44,6 +44,14 @@ export async function POST(
       return NextResponse.json({ error: "Milestone not found" }, { status: 404 });
     }
 
+    if (
+      milestone.revision_limit !== null &&
+      milestone.revision_limit !== undefined &&
+      (milestone.revision_count ?? 0) >= milestone.revision_limit
+    ) {
+      return NextResponse.json({ error: "Revision limit reached" }, { status: 403 });
+    }
+
     const existingRevs = (milestone.revision_requests as MilestoneRevisionRequest[]) ?? [];
     const newRevision: MilestoneRevisionRequest = {
       feedback_text: feedback_text.trim(),

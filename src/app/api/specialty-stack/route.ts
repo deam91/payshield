@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { triggerEmbedding } from "@/lib/embeddings";
+import { canAddSpecialtyTag } from "@/lib/tier-limits";
+import type { Profile } from "@/types";
 
 export async function GET() {
   try {
@@ -40,6 +43,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "category must be one of: tech, industry, service-type" }, { status: 400 });
     }
 
+    // Tier check
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("subscription_tier")
+      .eq("id", user.id)
+      .single();
+    const tier = ((profile as Profile | null)?.subscription_tier ?? "free") as "free" | "pro";
+
+    const { count } = await supabase
+      .from("specialty_stack")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
+
+    if (!canAddSpecialtyTag(tier, count ?? 0)) {
+      return NextResponse.json(
+        { error: "upgrade_required", feature: "specialty_tags" },
+        { status: 403 }
+      );
+    }
+
     const { data, error } = await supabase
       .from("specialty_stack")
       .insert({
@@ -52,6 +75,17 @@ export async function POST(request: Request) {
       .single();
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+    // Rebuild profile embedding from all tags (fire-and-forget)
+    const { data: allTags } = await supabase
+      .from("specialty_stack")
+      .select("tag")
+      .eq("user_id", user.id);
+    const tagsText = (allTags ?? []).map((t) => t.tag).join(" ");
+    if (tagsText) {
+      triggerEmbedding({ type: "profile", id: user.id, user_id: user.id, text: tagsText });
+    }
+
     return NextResponse.json(data, { status: 201 });
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Internal server error" }, { status: 500 });

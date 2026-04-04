@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createNotification } from "@/lib/notifications";
 import type { Proposal } from "@/types";
 
 export async function POST(request: Request) {
@@ -111,6 +112,16 @@ export async function POST(request: Request) {
     if (updateErr) {
       return NextResponse.json({ error: updateErr.message }, { status: 500 });
     }
+
+    // Notify user
+    await createNotification(supabase, {
+      userId: user.id,
+      type: "proposal_accepted",
+      title: "Proposal accepted — contract created",
+      message: `"${proposal.title}" was accepted. A contract has been created and is ready to review.`,
+      resourceType: "contract",
+      resourceId: contract.id,
+    });
 
     return NextResponse.json({ contract_id: contract.id });
   } catch (err) {

@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     // Fetch project and verify ownership
     const { data: project, error: projectError } = await supabase
       .from("projects")
-      .select("id, name, description, problem_embedding, user_id")
+      .select("id, name, description, budget, problem_embedding, user_id")
       .eq("id", project_id)
       .eq("user_id", user.id)
       .single();
@@ -95,8 +95,43 @@ export async function POST(request: Request) {
       return NextResponse.json({ matches: [] });
     }
 
+    // Fetch availability and match preferences for all candidates
+    const candidateIds = candidates.map((c) => c.user_id as string);
+
+    const [availabilityRes, prefsRes] = await Promise.all([
+      adminClient
+        .from("profile_details")
+        .select("user_id, availability_status")
+        .in("user_id", candidateIds),
+      adminClient
+        .from("match_preferences")
+        .select("user_id, pref_min_budget")
+        .in("user_id", candidateIds),
+    ]);
+
+    const availabilityMap = new Map(
+      (availabilityRes.data ?? []).map((r) => [r.user_id as string, r.availability_status as string])
+    );
+    const prefsMap = new Map(
+      (prefsRes.data ?? []).map((r) => [r.user_id as string, r.pref_min_budget as number | null])
+    );
+
+    const projectBudget = (project as Record<string, unknown>).budget as number | null | undefined;
+
+    // Filter: only available freelancers whose budget prefs are met
+    const eligibleCandidates = candidates.filter((c) => {
+      const uid = c.user_id as string;
+      const availability = availabilityMap.get(uid);
+      if (availability && availability !== "open") return false;
+      const minBudget = prefsMap.get(uid);
+      if (minBudget !== null && minBudget !== undefined && projectBudget !== null && projectBudget !== undefined) {
+        if (projectBudget < minBudget) return false;
+      }
+      return true;
+    });
+
     // Compute cosine similarity JS-side and pick top 10
-    const scored = candidates
+    const scored = eligibleCandidates
       .map((c) => {
         const embedding = c.specialty_embedding as unknown as number[];
         const similarity = cosineSimilarity(problemEmbedding, embedding);
@@ -182,19 +217,26 @@ Rate this match from 0-100 and give 2-3 specific reasons why this freelancer mat
 Respond as JSON only, no markdown: {"score": 85, "reasons": ["Has 3 fintech case studies", "Available immediately"]}`;
 
         try {
-          const aiRes = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-              "Content-Type": "application/json",
-              "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app",
-              "X-Title": "PayShield",
-            },
-            body: JSON.stringify({
-              model: "stepfun/step-3.5-flash",
-              messages: [{ role: "user", content: prompt }],
+          const timeout = new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error("AI scoring timeout")), 10_000)
+          );
+
+          const aiRes = await Promise.race([
+            fetch("https://openrouter.ai/api/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+                "Content-Type": "application/json",
+                "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app",
+                "X-Title": "PayShield",
+              },
+              body: JSON.stringify({
+                model: "stepfun/step-3.5-flash",
+                messages: [{ role: "user", content: prompt }],
+              }),
             }),
-          });
+            timeout,
+          ]);
 
           const aiData = await aiRes.json();
           const text: string = aiData.choices[0].message.content;
@@ -212,8 +254,9 @@ Respond as JSON only, no markdown: {"score": 85, "reasons": ["Has 3 fintech case
             matched_case_study_ids: caseStudies.map((cs) => cs.id),
             status: "pending",
           });
-        } catch {
-          // If AI scoring fails for a candidate, still insert with similarity-based score
+        } catch (aiErr) {
+          // AI scoring failed — fall back to vector similarity score and log
+          console.error(`[matching] AI scoring failed for freelancer ${freelancerId}:`, aiErr instanceof Error ? aiErr.message : aiErr);
           matchInserts.push({
             project_id,
             freelancer_id: freelancerId,

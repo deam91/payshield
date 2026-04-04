@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createNotification } from "@/lib/notifications";
+import { triggerEmbedding } from "@/lib/embeddings";
 
 /**
  * After a contract reaches `signed_by_both`, automatically create a project
@@ -85,6 +86,14 @@ export async function autoCreateProjectFromContract(
       console.error("auto-project: failed to insert milestones", milestonesError.message);
       // Project was already created — continue, best-effort
     }
+
+    // Trigger project embedding for AI matching (fire-and-forget)
+    triggerEmbedding({
+      type: "project",
+      id: project.id,
+      user_id: userId,
+      text: contractTitle,
+    });
 
     // Notify user
     await createNotification(supabase, {
