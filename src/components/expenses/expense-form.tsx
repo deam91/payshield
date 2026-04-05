@@ -113,6 +113,7 @@ export function ExpenseForm({
 
     setSaving(false);
     queryClient.invalidateQueries({ queryKey: queryKeys.expenses.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.usage.counts() });
     router.push("/expenses");
   }
 

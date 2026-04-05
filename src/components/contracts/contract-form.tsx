@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/components/analytics/track";
@@ -86,6 +88,7 @@ export function ContractForm({
   initialMilestones = [],
 }: ContractFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
 
   // Meta
@@ -201,6 +204,8 @@ export function ContractForm({
       }).catch(() => {});
 
       trackEvent("create_contract", "conversion");
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.usage.counts() });
       router.push(`/contracts/${contract.id}`);
     });
   }

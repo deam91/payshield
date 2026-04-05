@@ -111,6 +111,7 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
 
     trackEvent("create_invoice", "conversion");
     queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.usage.counts() });
     router.push(`/invoices/${data.id}`);
   }
 

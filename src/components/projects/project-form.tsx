@@ -74,6 +74,7 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
         onSuccess(project.id);
       } else {
         queryClient.invalidateQueries({ queryKey: queryKeys.projects.all });
+        queryClient.invalidateQueries({ queryKey: queryKeys.usage.counts() });
         router.push(`/projects/${project.id}`);
       }
     } else {
@@ -102,6 +103,7 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
         onSuccess(data.id);
       } else {
         queryClient.invalidateQueries({ queryKey: queryKeys.projects.all });
+        queryClient.invalidateQueries({ queryKey: queryKeys.usage.counts() });
         router.push(`/projects/${data.id}`);
       }
     }
