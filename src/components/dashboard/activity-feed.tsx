@@ -1,16 +1,16 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  PaperAirplaneIcon,
-  EyeIcon,
-  CheckCircleIcon,
-} from "@heroicons/react/24/outline";
-import { noMotion, noMotionContainer, duration, easing } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { duration, easing, noMotion, noMotionContainer } from "@/lib/motion";
 import type { Invoice } from "@/types";
+import {
+  CheckCircleIcon,
+  EyeIcon,
+  PaperAirplaneIcon,
+} from "@heroicons/react/24/outline";
+import { motion } from "framer-motion";
+import Link from "next/link";
+import React from "react";
 
 interface ActivityFeedProps {
   invoices: Invoice[];
@@ -135,14 +135,14 @@ export function ActivityFeed({ invoices }: ActivityFeedProps) {
                   <p className="text-sm text-foreground">
                     {item.highlight ? (
                       <>
-                        {item.description.split(item.highlight.text)[0]}
+                        {item.description.split(item.highlight.text)[0]} 
                         <Link
                           href={item.highlight.href}
                           className="text-primary font-medium"
                         >
-                          {item.highlight.text}
+                           {item.highlight.text}
                         </Link>
-                        {item.description.split(item.highlight.text)[1]}
+                         {item.description.split(item.highlight.text)[1]}
                       </>
                     ) : (
                       item.description

@@ -27,6 +27,7 @@ import {
   LinkIcon,
 } from "@heroicons/react/24/outline";
 import type { Proposal, CaseStudy } from "@/types";
+import { toast } from "sonner";
 
 interface ProposalDetailClientProps {
   id: string;
@@ -36,7 +37,6 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isAccepting, setIsAccepting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -49,7 +49,7 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
     try {
       const res = await fetch(`/api/proposals/${proposal.id}/rotate-token`, { method: "POST" });
       const json = await res.json();
-      if (!res.ok) { setError(json.error ?? "Failed to generate link"); return; }
+      if (!res.ok) { toast.error(json.error ?? "Failed to generate link"); return; }
       const url = `${window.location.origin}/proposals/view/${json.view_token}`;
       await navigator.clipboard.writeText(url);
       setLinkCopied(true);
@@ -86,7 +86,6 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
   );
 
   async function handleSend() {
-    setError(null);
     setIsSending(true);
     try {
       const res = await fetch("/api/proposals/send", {
@@ -96,9 +95,10 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        setError(body.error ?? "Failed to send proposal.");
+        toast.error(body.error ?? "Failed to send proposal.");
         return;
       }
+      toast.success("Proposal sent");
       queryClient.invalidateQueries({ queryKey: queryKeys.proposals.all });
     } finally {
       setIsSending(false);
@@ -106,7 +106,6 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
   }
 
   async function handleAccept() {
-    setError(null);
     setIsAccepting(true);
     try {
       const res = await fetch("/api/proposals/accept", {
@@ -116,7 +115,7 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        setError(body.error ?? "Failed to accept proposal.");
+        toast.error(body.error ?? "Failed to accept proposal.");
         return;
       }
       const data = await res.json();
@@ -247,12 +246,6 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
           </Button>
         </div>
       </div>
-
-      {error && (
-        <p className="rounded-md border border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      )}
 
       {/* Analytics row for sent proposals */}
       {(proposal.status === "sent" ||

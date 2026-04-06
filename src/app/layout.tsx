@@ -5,6 +5,7 @@ import { PostHogProvider, PostHogPageView } from "@posthog/next";
 import { QueryProvider } from "@/lib/query";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { PostHogIdentify } from "@/components/analytics/posthog-identify";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PostHogIdentify />
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false}>
             <QueryProvider>{children}</QueryProvider>
+            <Toaster />
           </ThemeProvider>
         </PostHogProvider>
       </body>

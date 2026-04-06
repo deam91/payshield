@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -138,8 +139,6 @@ export function ContractForm({
 
   // UI
   const [activeTab, setActiveTab] = useState<TabValue>("scope");
-  const [error, setError] = useState<string | null>(null);
-
   const canUseClauseLibrary = tier === "pro";
 
   // ─── Handlers ──────────────────────────────────────────────────────────────
@@ -223,10 +222,9 @@ export function ContractForm({
   function handleContinue(currentTab: TabValue, nextTab: TabValue) {
     const validationError = validateStep(currentTab);
     if (validationError) {
-      setError(validationError);
+      toast.error(validationError);
       return;
     }
-    setError(null);
     setActiveTab(nextTab);
   }
 
@@ -328,8 +326,6 @@ export function ContractForm({
   }
 
   function handleSubmit() {
-    setError(null);
-
     startTransition(async () => {
       const supabase = createClient();
       const {
@@ -337,12 +333,12 @@ export function ContractForm({
       } = await supabase.auth.getUser();
 
       if (!user) {
-        setError("You must be logged in to create a contract.");
+        toast.error("You must be logged in to create a contract.");
         return;
       }
 
       if (!title.trim()) {
-        setError("Please enter a contract title.");
+        toast.error("Please enter a contract title.");
         return;
       }
 
@@ -362,7 +358,7 @@ export function ContractForm({
         .single();
 
       if (contractError || !contract) {
-        setError(contractError?.message ?? "Failed to create contract.");
+        toast.error(contractError?.message ?? "Failed to create contract.");
         return;
       }
 
@@ -734,9 +730,6 @@ export function ContractForm({
                 </div>
               )}
 
-              {error && activeTab === "scope" && (
-                <p className="text-sm text-destructive">{error}</p>
-              )}
 
               <div className="flex justify-end">
                 <Button
@@ -769,14 +762,11 @@ export function ContractForm({
                 readOnly={!!proposalId}
                 proposalId={proposalId}
               />
-              {error && activeTab === "milestones" && (
-                <p className="text-sm text-destructive">{error}</p>
-              )}
               <div className="flex justify-between pt-2">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => { setError(null); setActiveTab("scope"); }}
+                  onClick={() => { setActiveTab("scope"); }}
                 >
                   Back
                 </Button>
@@ -884,14 +874,11 @@ export function ContractForm({
                 </div>
               </div>
 
-              {error && activeTab === "terms" && (
-                <p className="text-sm text-destructive">{error}</p>
-              )}
               <div className="flex justify-between pt-2">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => { setError(null); setActiveTab("milestones"); }}
+                  onClick={() => { setActiveTab("milestones"); }}
                 >
                   Back
                 </Button>
@@ -931,7 +918,7 @@ export function ContractForm({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => { setError(null); setActiveTab("terms"); }}
+                  onClick={() => { setActiveTab("terms"); }}
                 >
                   Back
                 </Button>
@@ -939,8 +926,7 @@ export function ContractForm({
                   type="button"
                   onClick={() => {
                     setContentHtml(mdToHtml(buildFinalContract()));
-                    setError(null);
-                    setActiveTab("review");
+                                       setActiveTab("review");
                   }}
                   className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
                 >
@@ -972,15 +958,12 @@ export function ContractForm({
                   />
                 </div>
 
-                {error && activeTab === "review" && (
-                  <p className="text-sm text-destructive">{error}</p>
-                )}
 
                 <div className="flex justify-between pt-2">
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => { setError(null); setActiveTab("clauses"); }}
+                    onClick={() => { setActiveTab("clauses"); }}
                   >
                     Back
                   </Button>

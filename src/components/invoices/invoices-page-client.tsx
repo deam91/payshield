@@ -63,7 +63,7 @@ export function InvoicesPageClient() {
             Export CSV
           </Button>
           <Button
-            className="bg-primary-container hover:bg-primary-container/90"
+            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
             render={<Link href="/invoices/new" />}
           >
             <PlusIcon className="size-4" data-icon="inline-start" />

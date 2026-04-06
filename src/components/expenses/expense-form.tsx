@@ -20,6 +20,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { canCreateExpense } from "@/lib/tier-limits";
 import type { Project, Client, ExpenseCategory, SubscriptionTier } from "@/types";
+import { toast } from "sonner";
 
 const categories: { value: ExpenseCategory; label: string }[] = [
   { value: "software", label: "Software" },
@@ -94,7 +95,7 @@ export function ExpenseForm({
     const tier = (profileRes.data?.subscription_tier ?? "free") as SubscriptionTier;
     if (!canCreateExpense(tier, countRes.count ?? 0)) {
       setSaving(false);
-      alert("You've reached your monthly expense limit. Upgrade to Pro for unlimited expenses.");
+      toast.error("You've reached your monthly expense limit. Upgrade to Pro for unlimited expenses.");
       return;
     }
 

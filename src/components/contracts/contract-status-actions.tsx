@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import type { ContractStatus } from "@/types";
 import { ArrowRightIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import { toast } from "sonner";
 
 const statusFlow: Record<ContractStatus, ContractStatus | null> = {
   draft: "sent",
@@ -38,14 +39,12 @@ export function ContractStatusActions({
 }: ContractStatusActionsProps) {
   const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
 
   const nextStatus = statusFlow[currentStatus];
 
   if (!nextStatus) return null;
 
   function handleAdvance() {
-    setError(null);
     startTransition(async () => {
       const res = await fetch("/api/contracts/advance-status", {
         method: "POST",
@@ -55,10 +54,11 @@ export function ContractStatusActions({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({ error: "Request failed" }));
-        setError(data.error ?? "Failed to update status");
+        toast.error(data.error ?? "Failed to update status");
         return;
       }
 
+      toast.success("Contract status updated");
       queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
     });
   }
@@ -77,7 +77,6 @@ export function ContractStatusActions({
         )}
         {statusActionLabels[currentStatus]}
       </Button>
-      {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }

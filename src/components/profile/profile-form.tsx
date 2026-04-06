@@ -15,6 +15,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import type { ProfileDetails } from "@/types";
 import { useState } from "react";
+import { toast } from "sonner";
 
 interface ProfileFormProps {
   initial: Partial<ProfileDetails>;
@@ -55,13 +56,9 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
   const [showRate, setShowRate] = useState(initial.show_rate ?? false);
   const [slug, setSlug] = useState(initial.profile_url_slug ?? "");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-    setSuccess(false);
     setSaving(true);
     try {
       await onSave({
@@ -78,10 +75,9 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
         show_rate: showRate,
         profile_url_slug: slug || null,
       });
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 2500);
+      toast.success("Profile saved");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save profile");
+      toast.error(err instanceof Error ? err.message : "Failed to save profile");
     } finally {
       setSaving(false);
     }
@@ -258,9 +254,6 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           3–30 characters, lowercase letters, numbers, and hyphens only.
         </p>
       </div>
-
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {success && <p className="text-sm text-tertiary">Profile saved.</p>}
 
       <div className="flex justify-end pt-1">
         <Button type="submit" disabled={saving}>

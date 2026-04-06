@@ -26,6 +26,7 @@ import {
 import { PlusIcon } from "@heroicons/react/24/outline";
 import { canCreateProject } from "@/lib/tier-limits";
 import type { Client, SubscriptionTier } from "@/types";
+import { toast } from "sonner";
 
 interface ProjectQuickCreateProps {
   clients: Pick<Client, "id" | "name">[];
@@ -51,7 +52,6 @@ export function ProjectQuickCreate({
   const [name, setName] = useState("");
   const [clientId, setClientId] = useState("");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const canCreate = canCreateProject(tier, projectCount);
 
@@ -60,13 +60,12 @@ export function ProjectQuickCreate({
     if (!name.trim()) return;
 
     setSaving(true);
-    setError(null);
 
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      setError("Not authenticated");
+      toast.error("Not authenticated");
       setSaving(false);
       return;
     }
@@ -79,7 +78,7 @@ export function ProjectQuickCreate({
     });
 
     if (insertError) {
-      setError(insertError.message);
+      toast.error(insertError.message);
       setSaving(false);
       return;
     }
@@ -124,9 +123,6 @@ export function ProjectQuickCreate({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <p className="text-sm text-destructive">{error}</p>
-            )}
             <div className="space-y-2">
               <Label htmlFor="qc-name">Project Name *</Label>
               <Input

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Client } from "@/types";
+import { toast } from "sonner";
 
 interface ClientFormProps {
   client?: Client;
@@ -21,14 +22,12 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
   const queryClient = useQueryClient();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const isEdit = !!client;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
-    setError(null);
 
     const formData = new FormData(e.currentTarget);
     const values = {
@@ -49,14 +48,14 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
         .eq("id", client.id);
 
       if (updateError) {
-        setError(updateError.message);
+        toast.error(updateError.message);
         setLoading(false);
         return;
       }
     } else {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        setError("Not authenticated");
+        toast.error("Not authenticated");
         setLoading(false);
         return;
       }
@@ -65,7 +64,7 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
         .insert({ ...values, user_id: user.id });
 
       if (insertError) {
-        setError(insertError.message);
+        toast.error(insertError.message);
         setLoading(false);
         return;
       }
@@ -83,12 +82,6 @@ export function ClientForm({ client, onSuccess }: ClientFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {error}
-        </div>
-      )}
-
       <div className="space-y-2">
         <Label htmlFor="name">Name *</Label>
         <Input

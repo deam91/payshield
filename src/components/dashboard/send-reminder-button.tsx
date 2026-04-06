@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { PaperAirplaneIcon, CheckIcon, ArrowPathIcon, ExclamationCircleIcon } from "@heroicons/react/24/outline";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 
 interface SendReminderButtonProps {
   invoiceId: string;
@@ -32,10 +33,12 @@ export function SendReminderButton({ invoiceId }: SendReminderButtonProps) {
         }, 1500);
       } else {
         setStatus("error");
+        toast.error("Failed to send reminder");
         setTimeout(() => setStatus("idle"), 2000);
       }
     } catch {
       setStatus("error");
+      toast.error("Failed to send reminder");
       setTimeout(() => setStatus("idle"), 2000);
     }
   }

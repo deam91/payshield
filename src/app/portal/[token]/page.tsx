@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { MilestoneStatusBadge } from "@/components/milestones/milestone-status-badge";
+import { toast } from "sonner";
 import type { Milestone, MilestoneDeliverableFile } from "@/types";
 
 interface FreelancerDetails {
@@ -75,7 +76,6 @@ export default function ClientPortalPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [revisionMilestone, setRevisionMilestone] = useState<Milestone | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`/api/portal/${token}`)
@@ -96,7 +96,7 @@ export default function ClientPortalPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Failed to approve");
+        toast.error(json.error ?? "Failed to approve");
         return;
       }
       setData((prev) =>
@@ -109,8 +109,7 @@ export default function ClientPortalPage() {
             }
           : prev
       );
-      setSuccessMsg("Milestone approved.");
-      setTimeout(() => setSuccessMsg(null), 3000);
+      toast.success("Milestone approved");
     } finally {
       setActionLoading(null);
     }
@@ -127,7 +126,7 @@ export default function ClientPortalPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Failed to request revision");
+        toast.error(json.error ?? "Failed to request revision");
         return;
       }
       setData((prev) =>
@@ -146,8 +145,7 @@ export default function ClientPortalPage() {
             }
           : prev
       );
-      setSuccessMsg("Revision requested.");
-      setTimeout(() => setSuccessMsg(null), 3000);
+      toast.success("Revision requested");
     } finally {
       setActionLoading(null);
     }
@@ -202,12 +200,6 @@ export default function ClientPortalPage() {
         </header>
 
         <main className="mx-auto max-w-3xl px-6 py-8">
-          {successMsg && (
-            <div className="mb-6 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 border border-green-200">
-              {successMsg}
-            </div>
-          )}
-
           {/* Project heading */}
           <div className="mb-6">
             <h1 className="text-2xl font-semibold text-neutral-900">{project.name}</h1>

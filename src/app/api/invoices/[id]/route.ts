@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { STAGE_CONFIG } from "@/lib/reminders";
 import type { LineItem } from "@/types";
 
 interface InvoicePatch {
@@ -75,6 +76,30 @@ export async function PATCH(
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    // Reschedule unsent reminders when due date changes
+    if (body.due_date) {
+      const due = new Date(body.due_date);
+      const { data: pending } = await supabase
+        .from("reminder_stages")
+        .select("id, stage_number")
+        .eq("invoice_id", id)
+        .is("sent_at", null)
+        .eq("is_skipped", false);
+
+      if (pending && pending.length > 0) {
+        for (const row of pending) {
+          const config = STAGE_CONFIG[row.stage_number as keyof typeof STAGE_CONFIG];
+          if (!config) continue;
+          const newDate = new Date(due);
+          newDate.setDate(newDate.getDate() + config.dayOffset);
+          await supabase
+            .from("reminder_stages")
+            .update({ scheduled_for: newDate.toISOString() })
+            .eq("id", row.id);
+        }
+      }
     }
 
     return NextResponse.json({ success: true });

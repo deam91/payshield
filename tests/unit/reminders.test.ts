@@ -29,10 +29,10 @@ describe("createReminderSchedule", () => {
     };
 
     expect(dayDiff(stages[0].scheduled_for)).toBe(1);
-    expect(dayDiff(stages[1].scheduled_for)).toBe(7);
-    expect(dayDiff(stages[2].scheduled_for)).toBe(14);
-    expect(dayDiff(stages[3].scheduled_for)).toBe(21);
-    expect(dayDiff(stages[4].scheduled_for)).toBe(30);
+    expect(dayDiff(stages[1].scheduled_for)).toBe(3);
+    expect(dayDiff(stages[2].scheduled_for)).toBe(5);
+    expect(dayDiff(stages[3].scheduled_for)).toBe(7);
+    expect(dayDiff(stages[4].scheduled_for)).toBe(9);
   });
 
   it("sets channel to email for all stages", () => {

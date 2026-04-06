@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ShieldCheckIcon } from "@heroicons/react/24/outline";
+import { toast } from "sonner";
 
 interface OAuthConsentFormProps {
   authorizationId: string;
@@ -10,11 +11,9 @@ interface OAuthConsentFormProps {
 
 export function OAuthConsentForm({ authorizationId }: OAuthConsentFormProps) {
   const [submitting, setSubmitting] = useState<"approve" | "deny" | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   function handleConsent(consent: "approve" | "deny") {
     setSubmitting(consent);
-    setError(null);
 
     // Redirect to the callback endpoint with the consent decision
     const callbackUrl = new URL("/api/oauth/callback", window.location.origin);
@@ -35,12 +34,6 @@ export function OAuthConsentForm({ authorizationId }: OAuthConsentFormProps) {
           An AI assistant is requesting access to your PayShield account.
         </p>
       </div>
-
-      {error && (
-        <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-3">
-          <p className="text-sm text-destructive">{error}</p>
-        </div>
-      )}
 
       <div className="mb-6 rounded-lg border border-dashed border-border p-4">
         <p className="mb-2 text-sm font-medium">This application will be able to:</p>

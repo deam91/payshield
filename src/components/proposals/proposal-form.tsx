@@ -21,6 +21,7 @@ import {
 import { ProposalMilestoneEditor } from "./proposal-milestone-editor";
 import { ArrowPathIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import type { Client, CaseStudy, ProposalMilestone, SubscriptionTier } from "@/types";
+import { toast } from "sonner";
 
 interface ProposalFormProps {
   clients: Client[];
@@ -30,7 +31,6 @@ interface ProposalFormProps {
 export function ProposalForm({ clients, tier }: ProposalFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
 
   const [clientId, setClientId] = useState("");
   const [projectId, setProjectId] = useState("");
@@ -79,10 +79,9 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
   function handleSave(navigate: boolean) {
     if (isLocked) return;
     if (!title.trim()) {
-      setError("Title is required.");
+      toast.error("Title is required.");
       return;
     }
-    setError(null);
 
     startTransition(async () => {
       const res = await fetch("/api/proposals", {
@@ -104,7 +103,7 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        setError(body.error ?? "Failed to save proposal.");
+        toast.error(body.error ?? "Failed to save proposal.");
         return;
       }
 
@@ -311,8 +310,6 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
           </CardContent>
         </Card>
       </section>
-
-      {error && <p className="text-sm text-destructive">{error}</p>}
 
       {/* Actions */}
       <div className="flex items-center justify-end gap-3 pt-2">

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Markdown from "react-markdown";
 import { SparklesIcon, LockClosedIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export interface ContractPlainLanguageSummaryProps {
   contractId: string | null;
@@ -18,12 +19,10 @@ export function ContractPlainLanguageSummary({
 }: ContractPlainLanguageSummaryProps) {
   const [summary, setSummary] = useState<string | null>(initialSummary);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   async function handleGenerate() {
     if (!contractId || disabled) return;
     setLoading(true);
-    setError(null);
     try {
       const res = await fetch("/api/contracts/generate-summary", {
         method: "POST",
@@ -32,16 +31,16 @@ export function ContractPlainLanguageSummary({
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data?.error === "upgrade_required") {
-          setError("Upgrade to Pro to use AI summary.");
-        } else {
-          setError(data?.error ?? "Failed to generate summary.");
-        }
+        toast.error(
+          data?.error === "upgrade_required"
+            ? "Upgrade to Pro to use AI summary."
+            : data?.error ?? "Failed to generate summary."
+        );
         return;
       }
       setSummary(data.summary ?? null);
     } catch {
-      setError("Network error. Please try again.");
+      toast.error("Network error. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -89,10 +88,6 @@ export function ContractPlainLanguageSummary({
         <p className="text-xs text-muted-foreground">
           Save the contract first, then generate a plain language summary.
         </p>
-      )}
-
-      {error && (
-        <p className="text-xs text-destructive">{error}</p>
       )}
 
       {summary && (

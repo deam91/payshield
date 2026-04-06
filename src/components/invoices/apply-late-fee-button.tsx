@@ -61,7 +61,7 @@ export function ApplyLateFeeButton({
       <Button
         variant="outline"
         size="sm"
-        className="w-full text-amber-400 border-amber-400/30 hover:bg-amber-400/10"
+        className="w-full text-amber-600 border-amber-400/30 hover:bg-amber-400/10 dark:text-amber-400"
         onClick={handleApply}
         disabled={loading}
       >

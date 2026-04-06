@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Client, Project } from "@/types";
+import { toast } from "sonner";
 
 interface ProjectFormProps {
   clients: Client[];
@@ -29,7 +30,6 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
   const queryClient = useQueryClient();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [clientId, setClientId] = useState(project?.client_id ?? "");
   const [rateType, setRateType] = useState<"hourly" | "fixed">(
     project?.rate_type ?? "hourly"
@@ -40,7 +40,6 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
-    setError(null);
 
     const formData = new FormData(e.currentTarget);
     const values = {
@@ -65,7 +64,7 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
         .eq("id", project.id);
 
       if (updateError) {
-        setError(updateError.message);
+        toast.error(updateError.message);
         setLoading(false);
         return;
       }
@@ -82,7 +81,7 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        setError("Not authenticated");
+        toast.error("Not authenticated");
         setLoading(false);
         return;
       }
@@ -94,7 +93,7 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
         .single();
 
       if (insertError || !data) {
-        setError(insertError?.message ?? "Failed to create project");
+        toast.error(insertError?.message ?? "Failed to create project");
         setLoading(false);
         return;
       }
@@ -113,12 +112,6 @@ export function ProjectForm({ clients, project, onSuccess }: ProjectFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {error}
-        </div>
-      )}
-
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="name">Project Name *</Label>

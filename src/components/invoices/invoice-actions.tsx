@@ -6,6 +6,7 @@ import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
 import { PaperAirplaneIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
 import type { Invoice } from "@/types";
+import { toast } from "sonner";
 
 interface InvoiceActionsProps {
   invoice: Invoice;
@@ -15,14 +16,12 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
   const queryClient = useQueryClient();
   const [sendLoading, setSendLoading] = useState(false);
   const [paidLoading, setPaidLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const canSend = invoice.status === "draft" || invoice.status === "overdue";
   const canMarkPaid = invoice.status !== "paid" && invoice.status !== "cancelled";
 
   async function handleSend() {
     setSendLoading(true);
-    setError(null);
     try {
       const res = await fetch("/api/invoice/send", {
         method: "POST",
@@ -33,10 +32,11 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
         const data = await res.json();
         throw new Error(data.error ?? "Failed to send invoice");
       }
+      toast.success("Invoice sent");
       queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      toast.error(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setSendLoading(false);
     }
@@ -44,7 +44,6 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
 
   async function handleMarkPaid() {
     setPaidLoading(true);
-    setError(null);
     try {
       const res = await fetch("/api/invoice/mark-paid", {
         method: "POST",
@@ -55,10 +54,11 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
         const data = await res.json();
         throw new Error(data.error ?? "Failed to mark as paid");
       }
+      toast.success("Invoice marked as paid");
       queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      toast.error(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setPaidLoading(false);
     }
@@ -88,9 +88,6 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
           </Button>
         )}
       </div>
-      {error && (
-        <p className="text-sm text-destructive">{error}</p>
-      )}
     </div>
   );
 }

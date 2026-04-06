@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import type { CaseStudy } from "@/types";
 import { LockClosedIcon, PlusIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import { useState } from "react";
+import { toast } from "sonner";
 
 interface CaseStudyFormProps {
   initial?: Partial<CaseStudy>;
@@ -33,14 +34,12 @@ export function CaseStudyForm({
   const [testimonialQuote, setTestimonialQuote] = useState(initial?.testimonial_quote ?? "");
   const [isPublic, setIsPublic] = useState(initial?.is_public ?? true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const isNew = !initial?.id;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (isNew && isAtLimit) return;
-    setError(null);
     setSaving(true);
     try {
       await onSave({
@@ -53,7 +52,7 @@ export function CaseStudyForm({
         is_public: isPublic,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save");
+      toast.error(err instanceof Error ? err.message : "Failed to save");
     } finally {
       setSaving(false);
     }
@@ -187,8 +186,6 @@ export function CaseStudyForm({
           </Label>
         </div>
       </div>
-
-      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex gap-2 justify-end pt-1">
         <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>

@@ -20,6 +20,7 @@ import {
 import { LineItemEditor } from "@/components/invoices/line-item-editor";
 import { generateInvoiceNumber, calculateLineItemsTotal, formatCurrency } from "@/lib/utils";
 import type { Client, LineItem } from "@/types";
+import { toast } from "sonner";
 
 interface InvoiceFormProps {
   clients: Client[];
@@ -31,7 +32,6 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
   const queryClient = useQueryClient();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [clientId, setClientId] = useState<string>("");
   const [lineItems, setLineItems] = useState<LineItem[]>([
     { description: "", quantity: 1, rate: 0, amount: 0 },
@@ -50,7 +50,6 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
-    setError(null);
 
     const formData = new FormData(e.currentTarget);
     const dueDate = formData.get("due_date") as string;
@@ -58,20 +57,20 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
     const notes = (formData.get("notes") as string) || null;
 
     if (lineItems.length === 0 || subtotal <= 0) {
-      setError("Please add at least one line item with a positive amount.");
+      toast.error("Please add at least one line item with a positive amount.");
       setLoading(false);
       return;
     }
 
     if (!clientId) {
-      setError("Please select a client.");
+      toast.error("Please select a client.");
       setLoading(false);
       return;
     }
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      setError("Not authenticated");
+      toast.error("Not authenticated");
       setLoading(false);
       return;
     }
@@ -97,7 +96,7 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
       .single();
 
     if (insertError) {
-      setError(insertError.message);
+      toast.error(insertError.message);
       setLoading(false);
       return;
     }
@@ -122,12 +121,6 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {error}
-        </div>
-      )}
-
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label>Invoice Number</Label>

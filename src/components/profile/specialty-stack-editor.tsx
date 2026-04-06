@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { SpecialtyStack } from "@/types";
 import { LockClosedIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import { useState } from "react";
+import { toast } from "sonner";
 
 interface SpecialtyStackEditorProps {
   tags: SpecialtyStack[];
@@ -44,20 +45,18 @@ export function SpecialtyStackEditor({
   const [newCategory, setNewCategory] = useState<SpecialtyStack["category"]>("tech");
   const [adding, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     const tagToAdd = newTag === "__custom" ? customTag.trim() : newTag.trim();
     if (!tagToAdd || isAtLimit) return;
-    setError(null);
     setSaving(true);
     try {
       await onAdd(tagToAdd, newCategory);
       setNewTag("");
       setCustomTag("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add tag");
+      toast.error(err instanceof Error ? err.message : "Failed to add tag");
     } finally {
       setSaving(false);
     }
@@ -167,7 +166,6 @@ export function SpecialtyStackEditor({
         </form>
       )}
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }
