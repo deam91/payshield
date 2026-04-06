@@ -16,6 +16,7 @@ import { ContractStatusBadge } from "@/components/contracts/contract-status-badg
 import { ContractStatusActions } from "@/components/contracts/contract-status-actions";
 import { SigningOptions } from "@/components/contracts/signing-options";
 import { ContractSendButton } from "@/components/contracts/contract-send-button";
+import { ContractPlainLanguageSummary } from "@/components/contracts/contract-plain-language-summary";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { formatDate } from "@/lib/utils";
 import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
@@ -39,6 +40,18 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
   const { data: profile } = useQuery({
     queryKey: queryKeys.profiles.current(),
     queryFn: () => fetchCurrentProfile(supabase, userId),
+  });
+
+  const { data: contractDetails } = useQuery({
+    queryKey: [...queryKeys.contracts.detail(id), "details"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("contract_details")
+        .select("plain_language_summary")
+        .eq("contract_id", id)
+        .single();
+      return data;
+    },
   });
 
   useRealtimeInvalidation(["contracts", "contract_workflow"]);
@@ -201,6 +214,12 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
               </CardContent>
             </Card>
           )}
+
+          {/* AI Plain Language Summary */}
+          <ContractPlainLanguageSummary
+            contractId={contract.id}
+            initialSummary={contractDetails?.plain_language_summary ?? null}
+          />
 
           {/* Signing Options */}
           <SigningOptions

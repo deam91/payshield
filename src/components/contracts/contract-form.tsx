@@ -11,7 +11,6 @@ import { getTemplate } from "@/lib/contracts/templates";
 import { TemplateSelector } from "./template-selector";
 import { ClauseLibrary } from "./clause-library";
 import { ContractMilestoneList } from "./contract-milestone-list";
-import { ContractPlainLanguageSummary } from "./contract-plain-language-summary";
 import { DocumentEditor } from "@/components/ui/document-editor";
 import { mdToHtml } from "@/lib/contracts/md-to-html";
 import { Button } from "@/components/ui/button";
@@ -56,6 +55,8 @@ interface ContractFormProps {
   proposalId?: string | null;
   /** Pre-populated milestones from the proposal */
   initialMilestones?: ProposalMilestone[];
+  /** Provider/freelancer name from profile */
+  providerName?: string;
 }
 
 const SERVICE_TYPE_LABELS: Record<string, string> = {
@@ -88,6 +89,7 @@ export function ContractForm({
   tier = "free",
   proposalId = null,
   initialMilestones = [],
+  providerName: initialProviderName = "",
 }: ContractFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -102,6 +104,23 @@ export function ContractForm({
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [contentMd, setContentMd] = useState("");
 
+  // Scope tab — template variable fields
+  const [providerName, setProviderName] = useState(initialProviderName);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [rate, setRate] = useState("");
+  const [paymentTerms, setPaymentTerms] = useState("");
+  const [deliverables, setDeliverables] = useState("");
+  const [monthlyFee, setMonthlyFee] = useState("");
+  const [hoursIncluded, setHoursIncluded] = useState("");
+  const [overageRate, setOverageRate] = useState("");
+  const [ndaDiscloser, setNdaDiscloser] = useState("");
+  const [ndaRecipient, setNdaRecipient] = useState("");
+  const [ndaPurpose, setNdaPurpose] = useState("");
+  const [ndaDuration, setNdaDuration] = useState("");
+  const [subcontractorName, setSubcontractorName] = useState("");
+  const [subCompensation, setSubCompensation] = useState("");
+
   // Milestones tab
   const [milestones, setMilestones] = useState<ProposalMilestone[]>(initialMilestones);
 
@@ -115,7 +134,6 @@ export function ContractForm({
   const [clauses, setClauses] = useState<ContractClause[]>([]);
 
   // Review tab
-  const [savedContractId, setSavedContractId] = useState<string | null>(null);
   const [contentHtml, setContentHtml] = useState<string | null>(null);
 
   // UI
@@ -123,7 +141,6 @@ export function ContractForm({
   const [error, setError] = useState<string | null>(null);
 
   const canUseClauseLibrary = tier === "pro";
-  const canUseAiSummary = tier === "pro";
 
   // ─── Handlers ──────────────────────────────────────────────────────────────
 
@@ -133,10 +150,84 @@ export function ContractForm({
     setContentHtml(null);
     const t = getTemplate(id);
     if (t && !title) setTitle(t.name);
+
+    // Auto-fill template-specific fields from known values
+    if (id === "nda") {
+      setNdaDiscloser(providerName);
+      const selectedClient = clients.find((c) => c.id === clientId);
+      setNdaRecipient(selectedClient?.name ?? "");
+    }
+    if (id === "subcontractor") {
+      // Prime contractor = the user
+    }
   }
 
   function handleClientChange(id: string | null) {
     setClientId(id ?? "");
+  }
+
+  function validateStep(tab: TabValue): string | null {
+    // Header fields required before any Continue
+    if (!clientId) return "Please select a client.";
+    if (!title.trim()) return "Please enter a contract title.";
+
+    if (tab === "scope") {
+      if (!templateId) return "Please select a template.";
+      if (templateId !== "nda" && !providerName.trim())
+        return "Please enter your name or business name.";
+
+      // Template-specific required fields
+      if (templateId === "freelance-service" || templateId === "project-based") {
+        if (!startDate) return "Please enter a start date.";
+        if (!endDate) return "Please enter an end date.";
+        if (!rate.trim()) return "Please enter the rate.";
+        if (!paymentTerms.trim()) return "Please enter payment terms.";
+        if (templateId === "project-based" && !deliverables.trim())
+          return "Please enter the deliverables.";
+      }
+      if (templateId === "retainer") {
+        if (!startDate) return "Please enter a start date.";
+        if (!endDate) return "Please enter an end date.";
+        if (!monthlyFee.trim()) return "Please enter the monthly fee.";
+        if (!hoursIncluded.trim()) return "Please enter the hours included.";
+        if (!overageRate.trim()) return "Please enter the overage rate.";
+        if (!paymentTerms.trim()) return "Please enter payment terms.";
+      }
+      if (templateId === "nda") {
+        if (!ndaDiscloser.trim()) return "Please enter the discloser name.";
+        if (!ndaRecipient.trim()) return "Please enter the recipient name.";
+        if (!ndaPurpose.trim()) return "Please enter the purpose.";
+        if (!ndaDuration.trim()) return "Please enter the duration.";
+      }
+      if (templateId === "subcontractor") {
+        if (!startDate) return "Please enter a start date.";
+        if (!endDate) return "Please enter an end date.";
+        if (!subcontractorName.trim()) return "Please enter the subcontractor name.";
+        if (!subCompensation.trim()) return "Please enter the compensation.";
+      }
+    }
+
+    if (tab === "milestones") {
+      if (templateId === "project-based" && milestones.length === 0)
+        return "Please add at least one milestone for a project-based contract.";
+    }
+
+    if (tab === "terms") {
+      if (revisionLimit === "") return "Please set the revision limit.";
+      if (killFeePercentage === "") return "Please set the kill fee percentage.";
+    }
+
+    return null;
+  }
+
+  function handleContinue(currentTab: TabValue, nextTab: TabValue) {
+    const validationError = validateStep(currentTab);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    setError(null);
+    setActiveTab(nextTab);
   }
 
   function buildFinalContract(): string {
@@ -159,12 +250,35 @@ export function ContractForm({
     const selectedClient = clients.find((c) => c.id === clientId);
 
     const values: Record<string, string> = {
+      // Existing
       scope: contentMd || "{{scope}}",
       client_name: selectedClient?.name ?? "{{client_name}}",
       revision_rounds: revisionLimit === "" ? "2" : String(revisionLimit),
       kill_fee_percentage: killFeePercentage === "" ? "25" : String(killFeePercentage),
       late_payment_days: "14",
       late_payment_rate: "1.5",
+      // Common
+      provider_name: providerName,
+      start_date: startDate,
+      end_date: endDate,
+      rate,
+      payment_terms: paymentTerms,
+      // Project-based
+      deliverables,
+      // Retainer
+      monthly_fee: monthlyFee,
+      hours_included: hoursIncluded,
+      overage_rate: overageRate,
+      // NDA
+      discloser: ndaDiscloser,
+      recipient: ndaRecipient,
+      purpose: ndaPurpose,
+      duration: ndaDuration,
+      // Subcontractor
+      prime_contractor: providerName,
+      subcontractor: subcontractorName,
+      tasks: contentMd || "{{tasks}}",
+      compensation: subCompensation,
     };
 
     // Format milestones from milestone tab
@@ -268,8 +382,6 @@ export function ContractForm({
         },
         { onConflict: "contract_id" }
       );
-
-      setSavedContractId(contract.id);
 
       // Generate PDF in background
       fetch("/api/contracts/generate-pdf", {
@@ -390,22 +502,246 @@ export function ContractForm({
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="content-md">Deliverables &amp; scope</Label>
-                <Textarea
-                  id="content-md"
-                  value={contentMd}
-                  onChange={(e) => setContentMd(e.target.value)}
-                  placeholder="Describe what you will deliver..."
-                  rows={8}
-                  className="font-mono text-sm"
-                />
-              </div>
+              {/* ── Template variable fields (shown after template selection) ── */}
+              {templateId && templateId !== "nda" && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="provider-name">
+                      {templateId === "subcontractor" ? "Prime Contractor" : "Provider / Freelancer name"}
+                    </Label>
+                    <Input
+                      id="provider-name"
+                      value={providerName}
+                      onChange={(e) => setProviderName(e.target.value)}
+                      placeholder="Your name or business name"
+                    />
+                  </div>
+                  <div className="space-y-2 sm:col-start-1" />
+                  <div className="space-y-2">
+                    <Label htmlFor="start-date">Start date</Label>
+                    <Input
+                      id="start-date"
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="end-date">End date</Label>
+                    <Input
+                      id="end-date"
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Freelance-service & project-based: rate + payment terms */}
+              {(templateId === "freelance-service" || templateId === "project-based") && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="rate">
+                      {templateId === "project-based" ? "Project fee" : "Hourly / fixed rate"}
+                    </Label>
+                    <Input
+                      id="rate"
+                      value={rate}
+                      onChange={(e) => setRate(e.target.value)}
+                      placeholder={templateId === "project-based" ? "e.g. $5,000" : "e.g. $150/hr"}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="payment-terms">Payment terms</Label>
+                    <Input
+                      id="payment-terms"
+                      value={paymentTerms}
+                      onChange={(e) => setPaymentTerms(e.target.value)}
+                      placeholder="e.g. Net 30, 50% upfront"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Project-based: deliverables */}
+              {templateId === "project-based" && (
+                <div className="space-y-2">
+                  <Label htmlFor="deliverables">Deliverables</Label>
+                  <Textarea
+                    id="deliverables"
+                    value={deliverables}
+                    onChange={(e) => setDeliverables(e.target.value)}
+                    placeholder="List the deliverables..."
+                    rows={4}
+                  />
+                </div>
+              )}
+
+              {/* Retainer: monthly fee, hours, overage, payment terms */}
+              {templateId === "retainer" && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="monthly-fee">Monthly fee</Label>
+                    <Input
+                      id="monthly-fee"
+                      value={monthlyFee}
+                      onChange={(e) => setMonthlyFee(e.target.value)}
+                      placeholder="e.g. $3,000/month"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="hours-included">Hours included</Label>
+                    <Input
+                      id="hours-included"
+                      value={hoursIncluded}
+                      onChange={(e) => setHoursIncluded(e.target.value)}
+                      placeholder="e.g. 20"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="overage-rate">Overage rate</Label>
+                    <Input
+                      id="overage-rate"
+                      value={overageRate}
+                      onChange={(e) => setOverageRate(e.target.value)}
+                      placeholder="e.g. $175/hr"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="payment-terms-retainer">Payment terms</Label>
+                    <Input
+                      id="payment-terms-retainer"
+                      value={paymentTerms}
+                      onChange={(e) => setPaymentTerms(e.target.value)}
+                      placeholder="e.g. Due on 1st of each month"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* NDA fields */}
+              {templateId === "nda" && (
+                <div className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="nda-discloser">Discloser name</Label>
+                      <Input
+                        id="nda-discloser"
+                        value={ndaDiscloser}
+                        onChange={(e) => setNdaDiscloser(e.target.value)}
+                        placeholder="Disclosing party"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="nda-recipient">Recipient name</Label>
+                      <Input
+                        id="nda-recipient"
+                        value={ndaRecipient}
+                        onChange={(e) => setNdaRecipient(e.target.value)}
+                        placeholder="Receiving party"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="nda-purpose">Purpose</Label>
+                    <Textarea
+                      id="nda-purpose"
+                      value={ndaPurpose}
+                      onChange={(e) => setNdaPurpose(e.target.value)}
+                      placeholder="Describe the business purpose..."
+                      rows={3}
+                    />
+                  </div>
+                  <div className="space-y-2 max-w-xs">
+                    <Label htmlFor="nda-duration">Duration</Label>
+                    <Input
+                      id="nda-duration"
+                      value={ndaDuration}
+                      onChange={(e) => setNdaDuration(e.target.value)}
+                      placeholder="e.g. 2 years"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Subcontractor-specific fields */}
+              {templateId === "subcontractor" && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="subcontractor-name">Subcontractor name</Label>
+                    <Input
+                      id="subcontractor-name"
+                      value={subcontractorName}
+                      onChange={(e) => setSubcontractorName(e.target.value)}
+                      placeholder="Subcontractor name"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="sub-compensation">Compensation</Label>
+                    <Input
+                      id="sub-compensation"
+                      value={subCompensation}
+                      onChange={(e) => setSubCompensation(e.target.value)}
+                      placeholder="e.g. $50/hr, $2,000 flat"
+                    />
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label htmlFor="sub-payment-terms">Payment terms</Label>
+                    <Input
+                      id="sub-payment-terms"
+                      value={paymentTerms}
+                      onChange={(e) => setPaymentTerms(e.target.value)}
+                      placeholder="e.g. Net 15 upon milestone completion"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Scope / tasks textarea — hidden for NDA */}
+              {templateId !== "nda" && (
+                <div className="space-y-2">
+                  <Label htmlFor="content-md">
+                    {templateId === "subcontractor" ? "Tasks / scope of work" : "Deliverables & scope"}
+                  </Label>
+                  <Textarea
+                    id="content-md"
+                    value={contentMd}
+                    onChange={(e) => setContentMd(e.target.value)}
+                    placeholder={
+                      templateId === "subcontractor"
+                        ? "Describe the tasks to be performed..."
+                        : "Describe what you will deliver..."
+                    }
+                    rows={8}
+                    className="font-mono text-sm"
+                  />
+                </div>
+              )}
+
+              {/* Show scope textarea when no template selected */}
+              {!templateId && (
+                <div className="space-y-2">
+                  <Label htmlFor="content-md">Deliverables &amp; scope</Label>
+                  <Textarea
+                    id="content-md"
+                    value={contentMd}
+                    onChange={(e) => setContentMd(e.target.value)}
+                    placeholder="Describe what you will deliver..."
+                    rows={8}
+                    className="font-mono text-sm"
+                  />
+                </div>
+              )}
+
+              {error && activeTab === "scope" && (
+                <p className="text-sm text-destructive">{error}</p>
+              )}
 
               <div className="flex justify-end">
                 <Button
                   type="button"
-                  onClick={() => setActiveTab("milestones")}
+                  onClick={() => handleContinue("scope", "milestones")}
                   className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
                 >
                   Continue
@@ -433,17 +769,20 @@ export function ContractForm({
                 readOnly={!!proposalId}
                 proposalId={proposalId}
               />
+              {error && activeTab === "milestones" && (
+                <p className="text-sm text-destructive">{error}</p>
+              )}
               <div className="flex justify-between pt-2">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setActiveTab("scope")}
+                  onClick={() => { setError(null); setActiveTab("scope"); }}
                 >
                   Back
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => setActiveTab("terms")}
+                  onClick={() => handleContinue("milestones", "terms")}
                   className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
                 >
                   Continue
@@ -545,17 +884,20 @@ export function ContractForm({
                 </div>
               </div>
 
+              {error && activeTab === "terms" && (
+                <p className="text-sm text-destructive">{error}</p>
+              )}
               <div className="flex justify-between pt-2">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setActiveTab("milestones")}
+                  onClick={() => { setError(null); setActiveTab("milestones"); }}
                 >
                   Back
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => setActiveTab("clauses")}
+                  onClick={() => handleContinue("terms", "clauses")}
                   className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
                 >
                   Continue
@@ -589,7 +931,7 @@ export function ContractForm({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setActiveTab("terms")}
+                  onClick={() => { setError(null); setActiveTab("terms"); }}
                 >
                   Back
                 </Button>
@@ -597,6 +939,7 @@ export function ContractForm({
                   type="button"
                   onClick={() => {
                     setContentHtml(mdToHtml(buildFinalContract()));
+                    setError(null);
                     setActiveTab("review");
                   }}
                   className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
@@ -629,7 +972,7 @@ export function ContractForm({
                   />
                 </div>
 
-                {error && (
+                {error && activeTab === "review" && (
                   <p className="text-sm text-destructive">{error}</p>
                 )}
 
@@ -637,7 +980,7 @@ export function ContractForm({
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => setActiveTab("clauses")}
+                    onClick={() => { setError(null); setActiveTab("clauses"); }}
                   >
                     Back
                   </Button>
@@ -658,12 +1001,6 @@ export function ContractForm({
               </CardContent>
             </Card>
 
-            {/* AI plain language summary — only shown after saving */}
-            <ContractPlainLanguageSummary
-              contractId={savedContractId}
-              initialSummary={null}
-              disabled={!canUseAiSummary}
-            />
           </div>
         </TabsContent>
       </Tabs>

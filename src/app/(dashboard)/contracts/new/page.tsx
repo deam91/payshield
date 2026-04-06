@@ -9,7 +9,7 @@ export default async function NewContractPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: clients }, { data: sub }] = await Promise.all([
+  const [{ data: clients }, { data: sub }, { data: profile }] = await Promise.all([
     supabase.from("clients").select("*").order("name", { ascending: true }),
     user
       ? supabase
@@ -18,10 +18,21 @@ export default async function NewContractPage() {
           .eq("user_id", user.id)
           .single()
       : Promise.resolve({ data: null }),
+    user
+      ? supabase
+          .from("profiles")
+          .select("business_name, display_name")
+          .eq("id", user.id)
+          .single()
+      : Promise.resolve({ data: null }),
   ]);
 
   const typedClients = (clients ?? []) as Client[];
   const tier = ((sub as { subscription_tier: string } | null)?.subscription_tier ?? "free") as SubscriptionTier;
+  const providerName =
+    (profile as { business_name: string | null; display_name: string | null } | null)?.business_name ??
+    (profile as { business_name: string | null; display_name: string | null } | null)?.display_name ??
+    "";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -32,7 +43,7 @@ export default async function NewContractPage() {
         </p>
       </div>
 
-      <ContractForm clients={typedClients} tier={tier} />
+      <ContractForm clients={typedClients} tier={tier} providerName={providerName} />
     </div>
   );
 }
