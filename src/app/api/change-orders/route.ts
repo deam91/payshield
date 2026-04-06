@@ -53,16 +53,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
-    // Get user profile for tier
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("subscription_tier, subscription_details(subscription_tier)")
-      .eq("id", user.id)
+    // Get user subscription tier
+    const { data: sub } = await supabase
+      .from("subscription_details")
+      .select("subscription_tier")
+      .eq("user_id", user.id)
       .single();
 
-    const tier = (profile as Record<string, unknown>)?.subscription_tier as string
-      ?? ((profile as Record<string, unknown>)?.subscription_details as Record<string, unknown>)?.subscription_tier as string
-      ?? "free";
+    const tier = (sub as { subscription_tier: string } | null)?.subscription_tier ?? "free";
 
     // Count existing change orders for this project
     const { count } = await supabase

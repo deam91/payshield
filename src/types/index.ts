@@ -160,6 +160,7 @@ export interface TimeEntry {
   start_time: string;
   end_time: string | null;
   duration_minutes: number | null;
+  duration_seconds: number | null;
   is_running: boolean;
   is_billable: boolean;
   created_at: string;

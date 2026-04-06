@@ -29,7 +29,7 @@ export function TimePageClient({ userId }: TimePageClientProps) {
 
   const now = new Date();
   const weekStart = startOfWeek(now, { weekStartsOn: 1 });
-  const weekStartKey = weekStart.toISOString().slice(0, 10);
+  const weekStartKey = weekStart.toISOString();
 
   const { data: projects = [] } = useQuery({
     queryKey: queryKeys.projects.list("active"),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Markdown from "react-markdown";
 import { SparklesIcon, LockClosedIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import { Button } from "@/components/ui/button";
 
@@ -95,8 +96,8 @@ export function ContractPlainLanguageSummary({
       )}
 
       {summary && (
-        <div className="prose prose-sm max-w-none text-sm text-foreground/80 whitespace-pre-wrap">
-          {summary}
+        <div className="prose prose-sm max-w-none text-sm text-foreground/80">
+          <Markdown>{summary}</Markdown>
         </div>
       )}
     </div>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { triggerEmbedding } from "@/lib/embeddings";
 import { canCreateCaseStudy } from "@/lib/tier-limits";
-import type { Profile } from "@/types";
+
 
 export async function GET() {
   try {
@@ -31,12 +31,12 @@ export async function POST(request: Request) {
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     // Tier check
-    const { data: profile } = await supabase
-      .from("profiles")
+    const { data: sub } = await supabase
+      .from("subscription_details")
       .select("subscription_tier")
-      .eq("id", user.id)
+      .eq("user_id", user.id)
       .single();
-    const tier = ((profile as Profile | null)?.subscription_tier ?? "free") as "free" | "pro";
+    const tier = ((sub as { subscription_tier: string } | null)?.subscription_tier ?? "free") as "free" | "pro";
 
     const { count } = await supabase
       .from("case_studies")

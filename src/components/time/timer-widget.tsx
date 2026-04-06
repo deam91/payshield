@@ -127,15 +127,16 @@ export function TimerWidget({
     if (!runningEntry) return;
     const now = new Date();
     const start = new Date(runningEntry.startTime);
-    const durationMinutes = Math.round(
-      (now.getTime() - start.getTime()) / 60000
-    );
+    const elapsedMs = now.getTime() - start.getTime();
+    const durationMinutes = Math.floor(elapsedMs / 60000);
+    const durationSeconds = Math.round((elapsedMs % 60000) / 1000);
 
     await supabase
       .from("time_entries")
       .update({
         end_time: now.toISOString(),
         duration_minutes: durationMinutes,
+        duration_seconds: durationSeconds,
         is_running: false,
       })
       .eq("id", runningEntry.entryId);

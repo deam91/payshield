@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createReminderSchedule } from "@/lib/reminders";
-import type { Invoice, Profile } from "@/types";
+import type { Invoice, SubscriptionTier } from "@/types";
 
 export async function POST(request: Request) {
   try {
@@ -50,14 +50,13 @@ export async function POST(request: Request) {
     }
 
     // Create reminder stages based on user's subscription tier
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
+    const { data: sub } = await supabase
+      .from("subscription_details")
+      .select("subscription_tier")
+      .eq("user_id", user.id)
       .single();
 
-    const typedProfile = profile as Profile | null;
-    const tier = typedProfile?.subscription_tier ?? "free";
+    const tier = ((sub as { subscription_tier: string } | null)?.subscription_tier ?? "free") as SubscriptionTier;
     const reminderStages = createReminderSchedule(typed.due_date, tier);
 
     if (reminderStages.length > 0) {

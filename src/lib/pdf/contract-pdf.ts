@@ -37,7 +37,15 @@ export function generateContractPdf(contract: Contract): ArrayBuffer {
     } else {
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
-      const clean = trimmed.replace(/\*\*(.*?)\*\*/g, "$1");
+      const clean = trimmed
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/\*(.*?)\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/_(.*?)_/g, "$1")
+        .replace(/~~(.*?)~~/g, "$1")
+        .replace(/`(.*?)`/g, "$1")
+        .replace(/^\s*[-*+]\s+/, "\u2022 ")
+        .replace(/^\s*\d+\.\s+/, (m) => m.trim() + " ");
       const wrapped = doc.splitTextToSize(clean, maxWidth);
       for (const wLine of wrapped) {
         if (y > 270) {

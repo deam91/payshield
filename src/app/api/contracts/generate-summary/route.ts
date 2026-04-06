@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canUseAiSummary } from "@/lib/tier-limits";
-import type { Profile } from "@/types";
+import type { SubscriptionTier } from "@/types";
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const AI_MODEL = "stepfun/step-3.5-flash";
@@ -28,13 +28,13 @@ export async function POST(request: Request) {
     }
 
     // Check tier
-    const { data: profile } = await supabase
-      .from("profiles")
+    const { data: sub } = await supabase
+      .from("subscription_details")
       .select("subscription_tier")
-      .eq("id", user.id)
+      .eq("user_id", user.id)
       .single();
 
-    const tier = (profile as Profile | null)?.subscription_tier ?? "free";
+    const tier = ((sub as { subscription_tier: string } | null)?.subscription_tier ?? "free") as SubscriptionTier;
 
     if (!canUseAiSummary(tier)) {
       return NextResponse.json(
