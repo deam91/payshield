@@ -7,11 +7,13 @@ import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/components/analytics/track";
-import { getTemplate, renderTemplate } from "@/lib/contracts/templates";
+import { getTemplate } from "@/lib/contracts/templates";
 import { TemplateSelector } from "./template-selector";
 import { ClauseLibrary } from "./clause-library";
 import { ContractMilestoneList } from "./contract-milestone-list";
 import { ContractPlainLanguageSummary } from "./contract-plain-language-summary";
+import { DocumentEditor } from "@/components/ui/document-editor";
+import { mdToHtml } from "@/lib/contracts/md-to-html";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -114,12 +116,11 @@ export function ContractForm({
 
   // Review tab
   const [savedContractId, setSavedContractId] = useState<string | null>(null);
+  const [contentHtml, setContentHtml] = useState<string | null>(null);
 
   // UI
   const [activeTab, setActiveTab] = useState<TabValue>("scope");
   const [error, setError] = useState<string | null>(null);
-
-  const template = templateId ? getTemplate(templateId) : null;
 
   const canUseClauseLibrary = tier === "pro";
   const canUseAiSummary = tier === "pro";
@@ -128,16 +129,88 @@ export function ContractForm({
 
   function handleTemplateChange(id: string) {
     setTemplateId(id);
+    setContentMd("");
+    setContentHtml(null);
     const t = getTemplate(id);
-    if (t) {
-      const rendered = renderTemplate(t, {});
-      setContentMd(rendered);
-      if (!title) setTitle(t.name);
-    }
+    if (t && !title) setTitle(t.name);
   }
 
   function handleClientChange(id: string | null) {
     setClientId(id ?? "");
+  }
+
+  function buildFinalContract(): string {
+    const t = templateId ? getTemplate(templateId) : null;
+
+    // No template — use scope text as the entire contract
+    if (!t) {
+      let final = contentMd;
+      if (clauses.length > 0) {
+        final += "\n\n## Protection Clauses";
+        for (const clause of clauses) {
+          final += `\n\n### ${clause.label}\n\n${clause.text}`;
+        }
+      }
+      return final;
+    }
+
+    // ── Start from raw template and fill in known values ──
+    let final = t.content;
+    const selectedClient = clients.find((c) => c.id === clientId);
+
+    const values: Record<string, string> = {
+      scope: contentMd || "{{scope}}",
+      client_name: selectedClient?.name ?? "{{client_name}}",
+      revision_rounds: revisionLimit === "" ? "2" : String(revisionLimit),
+      kill_fee_percentage: killFeePercentage === "" ? "25" : String(killFeePercentage),
+      late_payment_days: "14",
+      late_payment_rate: "1.5",
+    };
+
+    // Format milestones from milestone tab
+    if (milestones.length > 0) {
+      values.milestones = milestones
+        .map(
+          (m, i) =>
+            `${i + 1}. **${m.title}** — ${m.deliverable}${m.amount ? ` (${m.amount})` : ""}`
+        )
+        .join("\n");
+    }
+
+    // Replace known values; leave unknown {{placeholders}} for the user to fill in the editor
+    for (const variable of t.variables) {
+      if (variable in values) {
+        final = final.replaceAll(`{{${variable}}}`, values[variable]);
+      }
+    }
+
+    // ── Append NDA clause if enabled and not already in template ──
+    if (ndaEnabled && !final.includes("Confidentiality")) {
+      final = insertBeforeSignatures(
+        final,
+        `\n\n## Confidentiality\n\nBoth parties agree to keep confidential any proprietary or sensitive information exchanged during the term of this Agreement. This obligation survives termination for a period of two (2) years.`
+      );
+    }
+
+    // ── Insert protection clauses before signatures ──
+    if (clauses.length > 0) {
+      let clausesMd = "\n\n## Protection Clauses";
+      for (const clause of clauses) {
+        clausesMd += `\n\n### ${clause.label}\n\n${clause.text}`;
+      }
+      final = insertBeforeSignatures(final, clausesMd);
+    }
+
+    return final;
+  }
+
+  /** Insert content before the --- signature separator, or append if not found. */
+  function insertBeforeSignatures(doc: string, content: string): string {
+    const sigIndex = doc.lastIndexOf("\n---\n");
+    if (sigIndex !== -1) {
+      return doc.slice(0, sigIndex) + content + doc.slice(sigIndex);
+    }
+    return doc + content;
   }
 
   function handleSubmit() {
@@ -159,7 +232,8 @@ export function ContractForm({
         return;
       }
 
-      // Insert contract
+      // Insert contract — content_md is the fully assembled contract, not scope-only
+      const finalMd = buildFinalContract();
       const { data: contract, error: contractError } = await supabase
         .from("contracts")
         .insert({
@@ -167,7 +241,8 @@ export function ContractForm({
           client_id: clientId || null,
           title: title.trim(),
           template_used: templateId ?? null,
-          content_md: contentMd,
+          content_md: finalMd,
+          content_html: contentHtml,
         })
         .select("id")
         .single();
@@ -520,7 +595,10 @@ export function ContractForm({
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => setActiveTab("review")}
+                  onClick={() => {
+                    setContentHtml(mdToHtml(buildFinalContract()));
+                    setActiveTab("review");
+                  }}
                   className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
                 >
                   Continue
@@ -537,19 +615,17 @@ export function ContractForm({
               <CardHeader>
                 <CardTitle>Review &amp; Finalise</CardTitle>
                 <CardDescription>
-                  Edit the final contract text and create the contract.
+                  Review and edit the final contract before creating it.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="final-content">Contract text</Label>
-                  <Textarea
-                    id="final-content"
-                    value={contentMd}
-                    onChange={(e) => setContentMd(e.target.value)}
-                    rows={14}
-                    className="font-mono text-sm"
-                    placeholder="Final contract text..."
+                <div className="h-[600px] rounded-lg overflow-hidden border border-border">
+                  <DocumentEditor
+                    initialHtml={contentHtml ?? mdToHtml(buildFinalContract())}
+                    onSave={async (html) => {
+                      setContentHtml(html);
+                    }}
+                    className="h-full"
                   />
                 </div>
 

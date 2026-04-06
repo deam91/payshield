@@ -20,16 +20,7 @@ import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { formatDate } from "@/lib/utils";
 import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
 import { DocumentEditor } from "@/components/ui/document-editor";
-
-function mdToHtml(md: string): string {
-  return md.split("\n").map((line) => {
-    if (line.startsWith("# ")) return `<h1>${line.slice(2)}</h1>`
-    if (line.startsWith("## ")) return `<h2>${line.slice(3)}</h2>`
-    if (line.trim() === "---") return "<hr>"
-    if (line.trim() === "") return "<p></p>"
-    return `<p>${line.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`
-  }).join("")
-}
+import { mdToHtml } from "@/lib/contracts/md-to-html";
 
 interface ContractDetailClientProps {
   id: string;

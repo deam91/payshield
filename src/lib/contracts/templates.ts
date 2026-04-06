@@ -11,7 +11,7 @@ export const contractTemplates: ContractTemplate[] = [
     id: "freelance-service",
     name: "Freelance Service Agreement",
     description:
-      "General-purpose agreement for ongoing freelance services with hourly or fixed-rate billing.",
+      "Comprehensive agreement for ongoing freelance services with hourly or fixed-rate billing, built-in scope protection, and payment safeguards.",
     variables: [
       "client_name",
       "provider_name",
@@ -20,6 +20,10 @@ export const contractTemplates: ContractTemplate[] = [
       "payment_terms",
       "start_date",
       "end_date",
+      "revision_rounds",
+      "kill_fee_percentage",
+      "late_payment_days",
+      "late_payment_rate",
     ],
     content: `# Freelance Service Agreement
 
@@ -32,9 +36,11 @@ This Freelance Service Agreement ("Agreement") is entered into by and between:
 
 ## 1. Scope of Services
 
-The Service Provider agrees to perform the following services:
+The Service Provider agrees to perform the following services for the Client:
 
 {{scope}}
+
+Work not described above is outside the scope of this Agreement. Any additions, modifications, or new deliverables require a written change order signed by both parties before work begins. Change orders may adjust the project fee, timeline, or both.
 
 ## 2. Compensation
 
@@ -42,29 +48,55 @@ The Client agrees to pay the Service Provider at the rate of **{{rate}}** for se
 
 **Payment Terms:** {{payment_terms}}
 
-## 3. Term
+All invoices are due upon receipt unless otherwise specified above. The Client agrees to provide payment details and process invoices promptly.
 
-This Agreement begins on **{{start_date}}** and ends on **{{end_date}}**, unless terminated earlier by either party with 14 days written notice.
+## 3. Late Payment
 
-## 4. Independent Contractor
+Invoices unpaid after **{{late_payment_days}} days** from the invoice date will accrue interest at a rate of **{{late_payment_rate}}% per month** (or the maximum rate permitted by law, whichever is lower). The Service Provider reserves the right to pause all work until outstanding invoices are settled in full. Any costs incurred in collecting overdue payments, including reasonable legal fees, shall be borne by the Client.
 
-The Service Provider is an independent contractor and not an employee. The Service Provider is responsible for their own taxes, insurance, and benefits.
+## 4. Revisions
 
-## 5. Intellectual Property
+This Agreement includes **{{revision_rounds}} rounds** of revisions per deliverable. A "round" is defined as one consolidated set of feedback provided in writing. Additional revision rounds beyond the included amount will be billed at the agreed hourly rate. Revisions that alter the original scope, direction, or specifications constitute a change order (see Section 1).
 
-All work product created under this Agreement shall be owned by the Client upon full payment. The Service Provider retains the right to display work in their portfolio unless otherwise agreed.
+## 5. Cancellation & Kill Fee
 
-## 6. Confidentiality
+Either party may terminate this Agreement with 14 days written notice. If the Client terminates or abandons the project after work has commenced, a kill fee of **{{kill_fee_percentage}}%** of the remaining unpaid contract value is due within 14 days of termination. The Service Provider shall deliver all completed work up to the termination date upon receipt of the kill fee and any outstanding invoices.
 
-Both parties agree to keep confidential any proprietary information exchanged during the term of this Agreement.
+## 6. Term
 
-## 7. Limitation of Liability
+This Agreement begins on **{{start_date}}** and ends on **{{end_date}}**, unless terminated earlier in accordance with Section 5.
 
-Neither party shall be liable for indirect, incidental, or consequential damages arising from this Agreement.
+## 7. Independent Contractor
 
-## 8. Governing Law
+The Service Provider is an independent contractor and not an employee, partner, or agent of the Client. The Service Provider is solely responsible for their own taxes, insurance, benefits, and equipment. The Client shall not withhold taxes or provide benefits of any kind.
 
-This Agreement shall be governed by and construed in accordance with the laws of the jurisdiction in which the Client is located.
+## 8. Intellectual Property
+
+All original work product created under this Agreement shall become the property of the Client upon receipt of full payment for the applicable deliverable. Until full payment is received, all intellectual property rights remain with the Service Provider. The Service Provider retains the right to display completed work in their portfolio, on their website, and in marketing materials unless the Client provides written notice restricting this right. The Service Provider retains the right to reuse general knowledge, techniques, skills, and experience gained during this engagement.
+
+## 9. Confidentiality
+
+Both parties agree to keep confidential any proprietary or sensitive information exchanged during the term of this Agreement, including but not limited to business plans, client lists, technical data, pricing, and trade secrets. This obligation survives termination of this Agreement for a period of two (2) years. Confidentiality obligations do not apply to information that is publicly available, independently developed, or required to be disclosed by law.
+
+## 10. Limitation of Liability
+
+The Service Provider's total liability for any claims arising from this Agreement shall not exceed the total amount paid by the Client under this Agreement. Neither party shall be liable for indirect, incidental, special, or consequential damages, including lost profits or data, regardless of cause. The Client acknowledges that the Service Provider's work product is provided in reliance on information supplied by the Client, and the Service Provider is not liable for issues arising from inaccurate or incomplete information.
+
+## 11. Force Majeure
+
+Neither party shall be liable for delays or failure to perform due to circumstances beyond their reasonable control, including but not limited to natural disasters, pandemics, internet outages, government actions, or acts of war. The affected party shall notify the other party promptly and resume performance as soon as reasonably possible.
+
+## 12. Dispute Resolution
+
+In the event of a dispute arising from this Agreement, both parties agree to first attempt resolution through good-faith negotiation. If negotiation fails within 30 days, the dispute shall be submitted to mediation before pursuing arbitration or litigation. Each party shall bear their own costs during negotiation and mediation.
+
+## 13. Governing Law
+
+This Agreement shall be governed by and construed in accordance with the laws of the jurisdiction in which the Client is located, without regard to conflict of law principles.
+
+## 14. Entire Agreement
+
+This Agreement constitutes the entire understanding between the parties and supersedes all prior discussions, agreements, or representations, whether written or oral. Amendments must be in writing and signed by both parties.
 
 ---
 
@@ -77,7 +109,7 @@ This Agreement shall be governed by and construed in accordance with the laws of
     id: "project-based",
     name: "Project-Based Contract",
     description:
-      "Fixed-scope contract with defined deliverables, milestones, and timeline.",
+      "Fixed-scope contract with defined deliverables, milestones, timeline, and payment protection for creative and technical projects.",
     variables: [
       "client_name",
       "provider_name",
@@ -88,6 +120,10 @@ This Agreement shall be governed by and construed in accordance with the laws of
       "end_date",
       "deliverables",
       "milestones",
+      "revision_rounds",
+      "kill_fee_percentage",
+      "late_payment_days",
+      "late_payment_rate",
     ],
     content: `# Project-Based Contract
 
@@ -100,7 +136,11 @@ This Project-Based Contract ("Agreement") is entered into by and between:
 
 ## 1. Project Scope
 
+The Service Provider agrees to complete the following project for the Client:
+
 {{scope}}
+
+Work not described above is outside the scope of this Agreement. Any additions, modifications, or new deliverables require a written change order signed by both parties before work begins. Change orders may adjust the project fee, timeline, or both.
 
 ## 2. Deliverables
 
@@ -108,11 +148,13 @@ The Service Provider shall deliver the following:
 
 {{deliverables}}
 
+Each deliverable is subject to the Client's review and written acceptance. The Client shall review each deliverable within 5 business days of submission. If no feedback is provided within this period, the deliverable is deemed accepted.
+
 ## 3. Milestones & Timeline
 
 {{milestones}}
 
-The project begins on **{{start_date}}** and is expected to conclude by **{{end_date}}**.
+The project begins on **{{start_date}}** and is expected to conclude by **{{end_date}}**. Delays caused by late client feedback, missing assets, or scope changes may extend the timeline accordingly. The Service Provider shall notify the Client promptly of any anticipated delays.
 
 ## 4. Compensation
 
@@ -120,21 +162,47 @@ The total project fee is **{{rate}}**.
 
 **Payment Terms:** {{payment_terms}}
 
-## 5. Revisions
+Milestone payments are due upon acceptance of each milestone deliverable. The final payment must be received before the final deliverable files are released to the Client.
 
-Up to two rounds of revisions are included. Additional revisions will be billed at the agreed hourly rate.
+## 5. Late Payment
 
-## 6. Intellectual Property
+Invoices unpaid after **{{late_payment_days}} days** from the invoice date will accrue interest at a rate of **{{late_payment_rate}}% per month** (or the maximum rate permitted by law, whichever is lower). The Service Provider reserves the right to pause all work until outstanding invoices are settled in full. Any costs incurred in collecting overdue payments, including reasonable legal fees, shall be borne by the Client.
 
-All deliverables become the property of the Client upon full payment.
+## 6. Revisions
 
-## 7. Termination
+This Agreement includes **{{revision_rounds}} rounds** of revisions per deliverable. A "round" is defined as one consolidated set of feedback provided in writing. Additional revision rounds beyond the included amount will be billed at the agreed hourly rate. Revisions that alter the original scope, direction, or specifications constitute a change order (see Section 1).
 
-Either party may terminate this Agreement with 14 days written notice. The Client shall pay for all work completed up to the termination date.
+## 7. Cancellation & Kill Fee
 
-## 8. Limitation of Liability
+Either party may terminate this Agreement with 14 days written notice. If the Client terminates or abandons the project after work has commenced, a kill fee of **{{kill_fee_percentage}}%** of the remaining unpaid contract value is due within 14 days of termination. The Service Provider shall deliver all completed work up to the termination date upon receipt of the kill fee and any outstanding invoices.
 
-The Service Provider's total liability shall not exceed the total amount paid under this Agreement.
+## 8. Intellectual Property
+
+All original work product created under this Agreement shall become the property of the Client upon receipt of full payment. Until full payment is received, all intellectual property rights remain with the Service Provider. The Service Provider retains the right to display completed work in their portfolio, on their website, and in marketing materials unless the Client provides written notice restricting this right.
+
+## 9. Confidentiality
+
+Both parties agree to keep confidential any proprietary or sensitive information exchanged during the term of this Agreement, including but not limited to business plans, client lists, technical data, pricing, and trade secrets. This obligation survives termination of this Agreement for a period of two (2) years.
+
+## 10. Limitation of Liability
+
+The Service Provider's total liability for any claims arising from this Agreement shall not exceed the total amount paid by the Client under this Agreement. Neither party shall be liable for indirect, incidental, special, or consequential damages, including lost profits or data, regardless of cause.
+
+## 11. Force Majeure
+
+Neither party shall be liable for delays or failure to perform due to circumstances beyond their reasonable control, including but not limited to natural disasters, pandemics, internet outages, government actions, or acts of war. The affected party shall notify the other party promptly.
+
+## 12. Dispute Resolution
+
+In the event of a dispute, both parties agree to first attempt resolution through good-faith negotiation. If negotiation fails within 30 days, the dispute shall be submitted to mediation before pursuing arbitration or litigation.
+
+## 13. Governing Law
+
+This Agreement shall be governed by and construed in accordance with the laws of the jurisdiction in which the Client is located.
+
+## 14. Entire Agreement
+
+This Agreement constitutes the entire understanding between the parties and supersedes all prior discussions, agreements, or representations. Amendments must be in writing and signed by both parties.
 
 ---
 
@@ -147,7 +215,7 @@ The Service Provider's total liability shall not exceed the total amount paid un
     id: "retainer",
     name: "Retainer Agreement",
     description:
-      "Monthly retainer with included hours and overage billing for ongoing engagements.",
+      "Monthly retainer with included hours, overage billing, and ongoing engagement terms for freelancers and agencies.",
     variables: [
       "client_name",
       "provider_name",
@@ -158,6 +226,10 @@ The Service Provider's total liability shall not exceed the total amount paid un
       "payment_terms",
       "start_date",
       "end_date",
+      "revision_rounds",
+      "late_payment_days",
+      "late_payment_rate",
+      "kill_fee_percentage",
     ],
     content: `# Retainer Agreement
 
@@ -174,31 +246,65 @@ The Service Provider agrees to provide the following services on a retainer basi
 
 {{scope}}
 
-## 2. Retainer Fee
+Work not described above is outside the scope of this Agreement and requires a written change order signed by both parties.
 
-The Client agrees to pay a monthly retainer of **{{monthly_fee}}**, which includes up to **{{hours_included}} hours** of work per month.
+## 2. Retainer Fee & Included Hours
 
-## 3. Overage
+The Client agrees to pay a monthly retainer of **{{monthly_fee}}**, which includes up to **{{hours_included}} hours** of work per month. The retainer fee is due on the first business day of each month, in advance.
 
-Hours exceeding the included amount will be billed at **{{overage_rate}}** per hour.
+## 3. Overage & Unused Hours
+
+Hours exceeding the included amount will be billed at **{{overage_rate}}** per hour, invoiced at the end of each month. Unused hours do not roll over to the following month unless otherwise agreed in writing. The Service Provider shall notify the Client when 80% of the included hours have been used in a given month.
 
 **Payment Terms:** {{payment_terms}}
 
-## 4. Term
+## 4. Late Payment
 
-This Agreement begins on **{{start_date}}** and continues until **{{end_date}}**, renewing monthly unless either party provides 30 days written notice of cancellation.
+Invoices unpaid after **{{late_payment_days}} days** from the invoice date will accrue interest at a rate of **{{late_payment_rate}}% per month** (or the maximum rate permitted by law, whichever is lower). The Service Provider reserves the right to pause all work until outstanding invoices are settled.
 
-## 5. Unused Hours
+## 5. Revisions
 
-Unused hours do not roll over to the following month unless otherwise agreed in writing.
+This Agreement includes **{{revision_rounds}} rounds** of revisions per deliverable. Additional revision rounds will be billed against the monthly hour allocation or as overage.
 
-## 6. Confidentiality
+## 6. Term & Renewal
 
-Both parties agree to maintain confidentiality of proprietary information shared during this engagement.
+This Agreement begins on **{{start_date}}** and continues on a month-to-month basis until **{{end_date}}** or until either party provides 30 days written notice of cancellation. The retainer auto-renews each month unless cancelled.
 
-## 7. Termination
+## 7. Cancellation & Kill Fee
 
-Either party may terminate with 30 days written notice. Outstanding fees must be settled within 15 days of termination.
+Either party may cancel with 30 days written notice. If the Client cancels with less than 30 days notice, a fee of **{{kill_fee_percentage}}%** of the current monthly retainer is due as compensation for the abbreviated notice period. Outstanding fees must be settled within 15 days of termination.
+
+## 8. Monthly Reporting
+
+The Service Provider shall provide a brief monthly summary of hours worked and tasks completed, delivered within 5 business days of the end of each month.
+
+## 9. Intellectual Property
+
+All work product created under this Agreement shall become the property of the Client upon receipt of full payment for the applicable month. The Service Provider retains the right to display completed work in their portfolio unless the Client provides written notice restricting this right. The Service Provider retains the right to reuse general knowledge, techniques, and skills gained during this engagement.
+
+## 10. Confidentiality
+
+Both parties agree to keep confidential any proprietary or sensitive information exchanged during the term of this Agreement. This obligation survives termination for a period of two (2) years.
+
+## 11. Limitation of Liability
+
+The Service Provider's total liability for any claims arising from this Agreement shall not exceed the total retainer fees paid by the Client in the three (3) months preceding the claim. Neither party shall be liable for indirect, incidental, or consequential damages.
+
+## 12. Force Majeure
+
+Neither party shall be liable for delays or failure to perform due to circumstances beyond their reasonable control.
+
+## 13. Dispute Resolution
+
+In the event of a dispute, both parties agree to first attempt resolution through good-faith negotiation. If negotiation fails within 30 days, the dispute shall be submitted to mediation.
+
+## 14. Governing Law
+
+This Agreement shall be governed by the laws of the jurisdiction in which the Client is located.
+
+## 15. Entire Agreement
+
+This Agreement constitutes the entire understanding between the parties. Amendments must be in writing and signed by both parties.
 
 ---
 
@@ -211,7 +317,7 @@ Either party may terminate with 30 days written notice. Outstanding fees must be
     id: "nda",
     name: "Non-Disclosure Agreement",
     description:
-      "Mutual or one-way NDA to protect confidential information shared between parties.",
+      "Mutual or one-way NDA to protect confidential information shared between parties during a business engagement.",
     variables: ["discloser", "recipient", "purpose", "duration"],
     content: `# Non-Disclosure Agreement
 
@@ -230,35 +336,66 @@ In connection with this, the Disclosing Party may share certain confidential inf
 
 ## 2. Definition of Confidential Information
 
-"Confidential Information" means any non-public information disclosed by the Disclosing Party, whether orally, in writing, or electronically, including but not limited to business plans, technical data, trade secrets, client lists, and financial information.
+"Confidential Information" means any non-public information disclosed by the Disclosing Party, whether orally, in writing, electronically, or by any other means, including but not limited to:
 
-## 3. Obligations
+- Business plans, strategies, and forecasts
+- Technical data, source code, algorithms, and system architecture
+- Trade secrets, proprietary processes, and methodologies
+- Client and customer lists, pricing, and contract terms
+- Financial information, revenue data, and projections
+- Product roadmaps, unreleased features, and prototypes
+- Employee and contractor information
+- Marketing strategies and unpublished materials
+
+Confidential Information includes any notes, analyses, summaries, or derivative works that contain or reflect such information.
+
+## 3. Obligations of the Receiving Party
 
 The Receiving Party agrees to:
-- Hold all Confidential Information in strict confidence
-- Not disclose Confidential Information to third parties without written consent
-- Use Confidential Information solely for the stated purpose
-- Protect Confidential Information with reasonable security measures
+
+- Hold all Confidential Information in strict confidence using at least the same degree of care used to protect their own confidential information, but no less than reasonable care
+- Not disclose Confidential Information to any third party without the prior written consent of the Disclosing Party
+- Use Confidential Information solely for the purpose stated in this Agreement
+- Limit access to Confidential Information to employees and contractors who have a need to know and are bound by confidentiality obligations at least as protective as those in this Agreement
+- Promptly notify the Disclosing Party of any unauthorised disclosure or use of Confidential Information
 
 ## 4. Exclusions
 
 This Agreement does not apply to information that:
-- Was publicly available at the time of disclosure
-- Becomes publicly available through no fault of the Receiving Party
-- Was already known to the Receiving Party prior to disclosure
-- Is independently developed without use of Confidential Information
 
-## 5. Term
+- Was publicly available at the time of disclosure or becomes publicly available through no fault of the Receiving Party
+- Was already known to the Receiving Party prior to disclosure, as documented by written records
+- Is independently developed by the Receiving Party without use of or reference to Confidential Information
+- Is received from a third party who is not bound by a confidentiality obligation to the Disclosing Party
+- Is required to be disclosed by law, regulation, or court order, provided the Receiving Party gives the Disclosing Party prompt written notice and cooperates in seeking a protective order
 
-This Agreement remains in effect for **{{duration}}** from the date of execution.
+## 5. Term & Survival
+
+This Agreement remains in effect for **{{duration}}** from the date of execution. The confidentiality obligations in this Agreement shall survive termination for an additional period of two (2) years, or for as long as the information remains a trade secret under applicable law, whichever is longer.
 
 ## 6. Return of Materials
 
-Upon termination or request, the Receiving Party shall return or destroy all Confidential Information.
+Upon termination of this Agreement or upon the Disclosing Party's written request, the Receiving Party shall promptly return or destroy all Confidential Information, including all copies, notes, and derivative works. The Receiving Party shall certify in writing that all materials have been returned or destroyed. Notwithstanding the foregoing, the Receiving Party may retain one archival copy solely for legal compliance purposes, subject to the ongoing confidentiality obligations of this Agreement.
 
-## 7. Governing Law
+## 7. Remedies
 
-This Agreement shall be governed by the laws of the jurisdiction of the Disclosing Party.
+The Receiving Party acknowledges that any breach of this Agreement may cause irreparable harm to the Disclosing Party for which monetary damages may be inadequate. The Disclosing Party shall be entitled to seek injunctive or equitable relief in addition to any other remedies available at law.
+
+## 8. No License or Rights Granted
+
+Nothing in this Agreement grants the Receiving Party any licence, ownership, or rights in the Confidential Information, except the limited right to use it for the stated purpose.
+
+## 9. Dispute Resolution
+
+In the event of a dispute arising from this Agreement, both parties agree to first attempt resolution through good-faith negotiation. If negotiation fails within 30 days, the dispute shall be submitted to mediation.
+
+## 10. Governing Law
+
+This Agreement shall be governed by the laws of the jurisdiction of the Disclosing Party, without regard to conflict of law principles.
+
+## 11. Entire Agreement
+
+This Agreement constitutes the entire understanding between the parties regarding confidentiality and supersedes all prior discussions or agreements. Amendments must be in writing and signed by both parties.
 
 ---
 
@@ -271,7 +408,7 @@ This Agreement shall be governed by the laws of the jurisdiction of the Disclosi
     id: "subcontractor",
     name: "Subcontractor Agreement",
     description:
-      "Agreement between a prime contractor and subcontractor for delegated tasks.",
+      "Agreement between a prime contractor and subcontractor for delegated tasks, with IP, confidentiality, and non-solicitation protections.",
     variables: [
       "prime_contractor",
       "subcontractor",
@@ -279,6 +416,9 @@ This Agreement shall be governed by the laws of the jurisdiction of the Disclosi
       "compensation",
       "start_date",
       "end_date",
+      "kill_fee_percentage",
+      "late_payment_days",
+      "late_payment_rate",
     ],
     content: `# Subcontractor Agreement
 
@@ -291,9 +431,11 @@ This Subcontractor Agreement ("Agreement") is entered into by and between:
 
 ## 1. Scope of Work
 
-The Subcontractor agrees to perform the following tasks:
+The Subcontractor agrees to perform the following tasks as directed by the Prime Contractor:
 
 {{tasks}}
+
+Work not described above is outside the scope of this Agreement. Any additions or modifications require a written change order signed by both parties before work begins.
 
 ## 2. Compensation
 
@@ -301,29 +443,63 @@ The Prime Contractor agrees to pay the Subcontractor as follows:
 
 {{compensation}}
 
-## 3. Term
+Payment shall be made within the agreed terms upon satisfactory completion and acceptance of work.
 
-This Agreement begins on **{{start_date}}** and ends on **{{end_date}}**.
+## 3. Late Payment
 
-## 4. Independent Contractor Status
+Invoices unpaid after **{{late_payment_days}} days** from the invoice date will accrue interest at a rate of **{{late_payment_rate}}% per month** (or the maximum rate permitted by law, whichever is lower). The Subcontractor reserves the right to pause all work until outstanding invoices are settled.
 
-The Subcontractor is an independent contractor and not an employee of the Prime Contractor. The Subcontractor is responsible for their own taxes, tools, and insurance.
+## 4. Term
 
-## 5. Confidentiality
+This Agreement begins on **{{start_date}}** and ends on **{{end_date}}**, unless terminated earlier in accordance with Section 6.
 
-The Subcontractor agrees to keep all project-related information confidential and not disclose it to third parties without the Prime Contractor's written consent.
+## 5. Deliverables & Acceptance
 
-## 6. Non-Solicitation
+The Subcontractor shall deliver work product as specified in Section 1. The Prime Contractor shall review and accept or provide feedback within 5 business days of submission. If no feedback is provided within this period, the deliverable is deemed accepted.
 
-The Subcontractor agrees not to directly solicit or contract with the Prime Contractor's clients for a period of 12 months after termination of this Agreement.
+## 6. Termination & Kill Fee
 
-## 7. Intellectual Property
+Either party may terminate this Agreement with 14 days written notice. If the Prime Contractor terminates or abandons the project after work has commenced, a kill fee of **{{kill_fee_percentage}}%** of the remaining unpaid contract value is due within 14 days. The Subcontractor shall deliver all completed work up to the termination date upon receipt of the kill fee and any outstanding invoices.
 
-All work product created under this Agreement shall be owned by the Prime Contractor. The Subcontractor waives any moral rights to the work product.
+## 7. Independent Contractor Status
 
-## 8. Termination
+The Subcontractor is an independent contractor and not an employee, partner, or agent of the Prime Contractor. The Subcontractor is solely responsible for their own taxes, tools, equipment, insurance, and benefits. The Prime Contractor shall not withhold taxes or provide benefits.
 
-Either party may terminate this Agreement with 14 days written notice. The Subcontractor shall be paid for all work completed up to the termination date.
+## 8. Intellectual Property
+
+All work product created under this Agreement shall be owned by the Prime Contractor upon receipt of full payment. Until full payment is received, all intellectual property rights remain with the Subcontractor. The Subcontractor waives any moral rights to the work product to the extent permitted by law.
+
+## 9. Confidentiality
+
+The Subcontractor agrees to keep all project-related information confidential and not disclose it to third parties without the Prime Contractor's written consent. This includes client information, project details, business processes, and any proprietary data shared during the engagement. This obligation survives termination for a period of two (2) years.
+
+## 10. Non-Solicitation
+
+The Subcontractor agrees not to directly solicit, contact, or contract with the Prime Contractor's clients identified during this engagement for a period of 12 months after termination of this Agreement. This applies only to clients the Subcontractor was introduced to or learned about through this engagement.
+
+## 11. Insurance
+
+The Subcontractor shall maintain appropriate professional liability insurance (or equivalent) sufficient to cover the scope of work performed under this Agreement. Upon request, the Subcontractor shall provide proof of coverage.
+
+## 12. Limitation of Liability
+
+The Subcontractor's total liability for any claims arising from this Agreement shall not exceed the total amount paid under this Agreement. Neither party shall be liable for indirect, incidental, or consequential damages.
+
+## 13. Force Majeure
+
+Neither party shall be liable for delays or failure to perform due to circumstances beyond their reasonable control.
+
+## 14. Dispute Resolution
+
+In the event of a dispute, both parties agree to first attempt resolution through good-faith negotiation. If negotiation fails within 30 days, the dispute shall be submitted to mediation.
+
+## 15. Governing Law
+
+This Agreement shall be governed by the laws of the jurisdiction in which the Prime Contractor is located.
+
+## 16. Entire Agreement
+
+This Agreement constitutes the entire understanding between the parties. Amendments must be in writing and signed by both parties.
 
 ---
 

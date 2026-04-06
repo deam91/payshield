@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "pencil": {
+      "transport": "stdio",
+      "command": "/Users/deam/.pencil/mcp/antigravity/out/mcp-server-darwin-arm64",
+      "args": [
+        "--app",
+        "antigravity"
+      ],
+      "env": {}
+    }
+  }
+}
