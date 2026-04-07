@@ -58,6 +58,17 @@ interface ContractFormProps {
   initialMilestones?: ProposalMilestone[];
   /** Provider/freelancer name from profile */
   providerName?: string;
+  /** Pre-populated client ID (e.g. when launched from a proposal) */
+  initialClientId?: string;
+  /** Pre-populated contract title (e.g. when launched from a proposal) */
+  initialTitle?: string;
+  /**
+   * Called after the contract is successfully created (and, if `proposalId`
+   * was set, after the proposal is linked). Receives the new contract ID.
+   * When provided, the form will NOT auto-navigate — the caller is
+   * responsible for routing or closing the dialog.
+   */
+  onCreated?: (contractId: string) => void;
 }
 
 const SERVICE_TYPE_LABELS: Record<string, string> = {
@@ -91,14 +102,17 @@ export function ContractForm({
   proposalId = null,
   initialMilestones = [],
   providerName: initialProviderName = "",
+  initialClientId = "",
+  initialTitle = "",
+  onCreated,
 }: ContractFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
 
   // Meta
-  const [clientId, setClientId] = useState<string>("");
-  const [title, setTitle] = useState("");
+  const [clientId, setClientId] = useState<string>(initialClientId);
+  const [title, setTitle] = useState(initialTitle);
 
   // Scope tab
   const [serviceType, setServiceType] = useState<ServiceType>("");
@@ -379,6 +393,30 @@ export function ContractForm({
         { onConflict: "contract_id" }
       );
 
+      // If this contract was launched from a proposal, link them so the
+      // proposal flips to "accepted" and the project + milestones get created.
+      if (proposalId) {
+        const linkRes = await fetch(
+          `/api/proposals/${proposalId}/link-contract`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contract_id: contract.id }),
+          }
+        );
+        if (!linkRes.ok) {
+          const body = await linkRes.json().catch(() => ({}));
+          // Non-fatal — the contract exists, surface the error so the user
+          // can retry the link from the proposal page if needed.
+          toast.error(body.error ?? "Contract created, but failed to link to proposal.");
+        } else {
+          queryClient.invalidateQueries({ queryKey: queryKeys.proposals.all });
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.proposals.detail(proposalId),
+          });
+        }
+      }
+
       // Generate PDF in background
       fetch("/api/contracts/generate-pdf", {
         method: "POST",
@@ -389,7 +427,12 @@ export function ContractForm({
       trackEvent("create_contract", "conversion");
       queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.usage.counts() });
-      router.push(`/contracts/${contract.id}`);
+
+      if (onCreated) {
+        onCreated(contract.id);
+      } else {
+        router.push(`/contracts/${contract.id}`);
+      }
     });
   }
 

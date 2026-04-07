@@ -62,7 +62,7 @@ export default async function AdminWaitlistPage({ searchParams }: PageProps) {
           </p>
         </div>
         <a
-          href="/admin/waitlist/export.csv"
+          href="/api/admin/waitlist/export"
           className="rounded-md border border-border bg-surface-low px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-foreground transition-colors hover:bg-surface-high"
         >
           Export CSV

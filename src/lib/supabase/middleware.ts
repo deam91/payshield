@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAdminEmail } from "@/lib/admin";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -31,6 +32,45 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/p/") ||              // public profiles
     pathname.startsWith("/api/portal/") ||     // portal API (token-auth'd internally)
     pathname.startsWith("/api/proposals/view/"); // proposal view API (token-auth'd internally)
+
+  // Waitlist mode: lock the app to the landing page + public token routes.
+  // Admins bypass so they can still reach /admin and the dashboard for testing.
+  // The waitlist signup API stays open so the landing form keeps working.
+  const waitlistMode = process.env.WAITLIST_MODE === "true";
+  if (waitlistMode) {
+    const isAdmin = isAdminEmail(user?.email);
+    const isWaitlistApi = pathname === "/api/waitlist" || pathname.startsWith("/api/waitlist/");
+    const isAdminRoute = pathname.startsWith("/admin");
+
+    // Anyone (signed-out or not-admin) is allowed only on public marketing routes.
+    if (!isAdmin && !isPublicPage && !isWaitlistApi) {
+      // Signed-out users on auth pages: let the page render so admins can sign in.
+      if (isAuthPage && !user) {
+        return supabaseResponse;
+      }
+      // Signed-out users on /admin/*: send them to /login to authenticate.
+      if (isAdminRoute && !user) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/login";
+        return NextResponse.redirect(url);
+      }
+      // Signed-in non-admin: kill the session so they can't sit on a stale
+      // auth cookie while the app is locked. signOut() writes cleared cookies
+      // through the setAll() callback we passed to createServerClient, so
+      // they land on supabaseResponse — we then carry them onto the redirect.
+      if (user) {
+        await supabase.auth.signOut();
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      const redirectResponse = NextResponse.redirect(url);
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
+      });
+      return redirectResponse;
+    }
+  }
 
   if (!user && !isAuthPage && !isPublicPage) {
     const url = request.nextUrl.clone();

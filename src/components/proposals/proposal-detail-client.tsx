@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ProposalStatusBadge } from "./proposal-status-badge";
+import { ContractWizardDialog } from "@/components/contracts/contract-wizard-dialog";
 import { formatDate, formatCurrency } from "@/lib/utils";
 import {
   ArrowLeftIcon,
@@ -39,11 +40,11 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
   const queryClient = useQueryClient();
   const [, startTransition] = useTransition();
   const [isSending, setIsSending] = useState(false);
-  const [isAccepting, setIsAccepting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   async function handleDownloadPdf() {
     if (!proposal) return;
@@ -148,26 +149,6 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
     }
   }
 
-  async function handleAccept() {
-    setIsAccepting(true);
-    try {
-      const res = await fetch("/api/proposals/accept", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ proposal_id: id }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        toast.error(body.error ?? "Failed to accept proposal.");
-        return;
-      }
-      const data = await res.json();
-      router.push(`/contracts/${data.contract_id}`);
-    } finally {
-      setIsAccepting(false);
-    }
-  }
-
   function handleDelete() {
     if (!confirm("Delete this proposal? This cannot be undone.")) return;
     setIsDeleting(true);
@@ -254,16 +235,11 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
           )}
           {(proposal.status === "sent" || proposal.status === "viewed") && (
             <Button
-              onClick={handleAccept}
-              disabled={isAccepting}
+              onClick={() => setWizardOpen(true)}
               className="bg-tertiary/20 text-tertiary hover:bg-tertiary/30 border-0"
             >
-              {isAccepting ? (
-                <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-              ) : (
-                <CheckIcon className="size-4" data-icon="inline-start" />
-              )}
-              Mark as Accepted
+              <CheckIcon className="size-4" data-icon="inline-start" />
+              Accept & Create Contract
             </Button>
           )}
           {proposal.status === "accepted" &&
@@ -464,6 +440,12 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
           </CardContent>
         </Card>
       )}
+
+      <ContractWizardDialog
+        open={wizardOpen}
+        onOpenChange={setWizardOpen}
+        proposal={proposal}
+      />
     </div>
   );
 }

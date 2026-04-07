@@ -27,6 +27,12 @@ const serverSchema = z.object({
 
   // Comma-separated list of emails granted access to /admin/* pages.
   ADMIN_EMAILS: z.string().optional(),
+
+  // When "true", the app is in pre-launch waitlist mode: only the landing page,
+  // marketing routes, and public token-auth routes are reachable. Authed routes
+  // (dashboard, login, signup, etc.) redirect to "/" unless the user is signed
+  // in with an ADMIN_EMAILS address.
+  WAITLIST_MODE: z.enum(["true", "false"]).optional(),
 });
 
 function parseEnv() {
