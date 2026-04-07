@@ -500,7 +500,7 @@ export function ContractForm({
 
               {/* ── Template variable fields (shown after template selection) ── */}
               {templateId && templateId !== "nda" && (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="provider-name">
                       {templateId === "subcontractor" ? "Prime Contractor" : "Provider / Freelancer name"}
@@ -512,24 +512,25 @@ export function ContractForm({
                       placeholder="Your name or business name"
                     />
                   </div>
-                  <div className="space-y-2 sm:col-start-1" />
-                  <div className="space-y-2">
-                    <Label htmlFor="start-date">Start date</Label>
-                    <Input
-                      id="start-date"
-                      type="date"
-                      value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="end-date">End date</Label>
-                    <Input
-                      id="end-date"
-                      type="date"
-                      value={endDate}
-                      onChange={(e) => setEndDate(e.target.value)}
-                    />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="start-date">Start date</Label>
+                      <Input
+                        id="start-date"
+                        type="date"
+                        value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="end-date">End date</Label>
+                      <Input
+                        id="end-date"
+                        type="date"
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
@@ -694,11 +695,11 @@ export function ContractForm({
                 </div>
               )}
 
-              {/* Scope / tasks textarea — hidden for NDA */}
-              {templateId !== "nda" && (
+              {/* Scope / tasks textarea — hidden for NDA and when no template selected */}
+              {templateId && templateId !== "nda" && (
                 <div className="space-y-2">
                   <Label htmlFor="content-md">
-                    {templateId === "subcontractor" ? "Tasks / scope of work" : "Deliverables & scope"}
+                    {templateId === "subcontractor" ? "Tasks / scope of work" : "Scope of work"}
                   </Label>
                   <Textarea
                     id="content-md"
@@ -707,7 +708,7 @@ export function ContractForm({
                     placeholder={
                       templateId === "subcontractor"
                         ? "Describe the tasks to be performed..."
-                        : "Describe what you will deliver..."
+                        : "Describe the overall project scope..."
                     }
                     rows={8}
                     className="font-mono text-sm"

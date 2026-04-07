@@ -197,10 +197,7 @@ export function Sidebar({ profile }: SidebarProps) {
       {/* Zone 3 — Main nav */}
       <nav className="flex-1 px-3 py-4 space-y-3 pt-5">
         {mainNavItems.map((item) => {
-          const isActive =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+          const isActive = pathname.startsWith(item.href);
           return (
             <NavLink
               key={item.href}

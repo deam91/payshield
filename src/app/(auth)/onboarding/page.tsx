@@ -189,7 +189,7 @@ export default function OnboardingPage() {
 
   function handleFinish() {
     trackEvent("onboarding_complete", "engagement");
-    router.push("/");
+    router.push("/dashboard");
   }
 
   return (

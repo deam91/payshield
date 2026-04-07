@@ -41,7 +41,7 @@ export interface NavItem {
 }
 
 export const mainNavItems: NavItem[] = [
-  { label: "Dashboard", href: "/", icon: HomeIcon, activeIcon: HomeSolidIcon },
+  { label: "Dashboard", href: "/dashboard", icon: HomeIcon, activeIcon: HomeSolidIcon },
   { label: "Profile", href: "/profile", icon: UserCircleIcon, activeIcon: UserCircleSolidIcon },
 { label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
   { label: "Clients", href: "/clients", icon: UserGroupIcon, activeIcon: UserGroupSolidIcon },
