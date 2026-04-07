@@ -1,74 +1,82 @@
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
+import { ProjectStatusBadge } from "./project-status-badge";
 import { formatCurrency } from "@/lib/utils";
 import type { Project } from "@/types";
 
 interface ProjectCardProps {
   project: Project;
+  index?: number;
   tasksDone: number;
   tasksTotal: number;
   totalHours: number;
 }
 
-const statusStyles: Record<string, string> = {
-  active: "bg-tertiary/20 text-tertiary",
-  completed: "bg-muted text-muted-foreground",
-  archived: "bg-muted text-muted-foreground/60",
-};
-
 export function ProjectCard({
   project,
+  index,
   tasksDone,
   tasksTotal,
   totalHours,
 }: ProjectCardProps) {
   const taskPct = tasksTotal > 0 ? (tasksDone / tasksTotal) * 100 : 0;
+  const rowIndex =
+    typeof index === "number" ? String(index + 1).padStart(2, "0") : "--";
+
+  const rateLabel =
+    project.rate_type === "hourly" && project.hourly_rate
+      ? `${formatCurrency(project.hourly_rate)}/hr`
+      : project.budget
+        ? `${formatCurrency(project.budget)} budget`
+        : null;
 
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="block bg-card rounded-xl border p-6 hover:bg-accent/50 transition-colors"
+      className="group flex flex-col gap-3 rounded-md border border-border/60 bg-background/30 p-4 font-[family-name:var(--font-tech-mono)] transition-all hover:border-primary/60 hover:bg-background/50 hover:shadow-[0_0_32px_-12px] hover:shadow-primary/40"
     >
-      <div className="flex items-start justify-between mb-3">
-        <div className="min-w-0">
-          <h3 className="font-semibold text-foreground truncate">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            <span className="text-primary/60">[#{rowIndex}]</span>
+            <span>project</span>
+          </div>
+          <h3 className="mt-1 truncate text-[12px] font-semibold uppercase tracking-wider text-primary/90 group-hover:text-primary">
             {project.name}
           </h3>
           {project.client && (
-            <p className="text-xs text-muted-foreground truncate mt-0.5">
-              {project.client.name}
+            <p className="mt-0.5 truncate text-[10px] uppercase tracking-widest text-muted-foreground/80">
+              // {project.client.name}
             </p>
           )}
         </div>
-        <Badge variant="secondary" className={`shrink-0 border-0 ${statusStyles[project.status]}`}>
-          {project.status}
-        </Badge>
+        <ProjectStatusBadge status={project.status} className="shrink-0" />
       </div>
 
-      {(project.hourly_rate || project.budget) && (
-        <p className="text-sm text-primary font-medium mb-3">
-          {project.rate_type === "hourly" && project.hourly_rate
-            ? `${formatCurrency(project.hourly_rate)}/hr`
-            : project.budget
-              ? `${formatCurrency(project.budget)} budget`
-              : null}
-        </p>
-      )}
-
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>
-            {tasksDone}/{tasksTotal} tasks done
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-widest text-muted-foreground/80">
+        <span>
+          $ tasks{" "}
+          <span className="text-foreground/90">
+            {tasksDone}/{tasksTotal}
           </span>
-          <span>{totalHours.toFixed(1)}h logged</span>
-        </div>
-        <div className="h-1.5 w-full bg-surface-highest rounded-full overflow-hidden">
-          <div
-            className="h-full bg-tertiary rounded-full transition-all"
-            style={{ width: `${taskPct}%` }}
-          />
-        </div>
+        </span>
+        <span>
+          $ hours <span className="text-foreground/90">{totalHours.toFixed(1)}h</span>
+        </span>
       </div>
+
+      <div className="relative h-1 w-full overflow-hidden rounded-full border border-border/60 bg-background/60">
+        <div
+          className="h-full bg-tertiary/80 transition-all"
+          style={{ width: `${taskPct}%` }}
+        />
+      </div>
+
+      {rateLabel && (
+        <div className="flex items-center justify-between text-[10px] uppercase tracking-widest">
+          <span className="text-muted-foreground/60">// rate</span>
+          <span className="text-foreground/90">{rateLabel}</span>
+        </div>
+      )}
     </Link>
   );
 }

@@ -15,14 +15,19 @@ import {
 } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { ProjectCard } from "@/components/projects/project-card";
-import { PlusIcon, RectangleGroupIcon } from "@heroicons/react/24/outline";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import { canCreateProject } from "@/lib/tier-limits";
 
 interface ProjectsPageClientProps {
   userId: string;
 }
 
-const statuses = ["active", "completed", "archived", "all"] as const;
+const STATUSES = ["active", "completed", "archived", "all"] as const;
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground";
 
 export function ProjectsPageClient({ userId }: ProjectsPageClientProps) {
   const supabase = createClient();
@@ -78,90 +83,104 @@ export function ProjectsPageClient({ userId }: ProjectsPageClientProps) {
 
   const tier = profile?.subscription_tier ?? "free";
   const canCreate = canCreateProject(tier, totalProjectCount);
+  const activeCount = projects.filter((p) => p.status === "active").length;
+  const hasActive = activeCount > 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Projects</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage your projects, tasks, and time
-          </p>
-        </div>
+    <div className="flex flex-col gap-5">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          //{" "}
+          {projects.length === 0
+            ? `no ${statusFilter} projects · draft your first`
+            : `${projects.length} ${projects.length === 1 ? "project" : "projects"} · ${activeCount} active`}
+        </p>
         {canCreate ? (
-          <Link
-            href="/projects/new"
-            className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-on-primary-container hover:bg-primary-container/90 transition-colors"
-          >
-            <PlusIcon className="size-4" />
-            New Project
+          <Link href="/projects/new" className={primaryBtnClass}>
+            $ new_project
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
           </Link>
         ) : (
-          <Link
-            href="/upgrade"
-            className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-accent transition-colors"
-          >
-            Upgrade for more projects
+          <Link href="/upgrade" className={ghostBtnClass}>
+            $ upgrade_for_more
           </Link>
         )}
       </div>
 
-      {/* Status filter tabs */}
-      <div className="flex gap-1 rounded-lg bg-card p-1">
-        {statuses.map((s) => (
-          <Link
-            key={s}
-            href={s === "active" ? "/projects" : `/projects?status=${s}`}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium capitalize transition-colors ${
-              statusFilter === s
-                ? "bg-accent text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {s}
-          </Link>
-        ))}
+      {/* Tab filter */}
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {STATUSES.map((s) => {
+          const selected = statusFilter === s;
+          const href = s === "active" ? "/projects" : `/projects?status=${s}`;
+          return (
+            <Link
+              key={s}
+              href={href}
+              className={`shrink-0 rounded-md border px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest transition-all ${
+                selected
+                  ? "border-primary/60 bg-primary/10 text-primary"
+                  : "border-border/60 bg-background/40 text-muted-foreground hover:border-border hover:text-foreground"
+              }`}
+            >
+              $ {s}
+            </Link>
+          );
+        })}
       </div>
 
-      {projects.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-          <RectangleGroupIcon className="size-10 text-muted-foreground/40 mb-3" />
-          <p className="text-sm text-muted-foreground mb-4">
-            {statusFilter === "active"
-              ? "No active projects. Create your first project to start tracking time and tasks."
-              : `No ${statusFilter} projects.`}
-          </p>
-          {statusFilter === "active" && canCreate && (
-            <Link
-              href="/projects/new"
-              className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-on-primary-container hover:bg-primary-container/90 transition-colors"
-            >
-              <PlusIcon className="size-4" />
-              Create Project
-            </Link>
-          )}
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project) => {
-            const taskAgg = tasksByProject.get(project.id) ?? {
-              done: 0,
-              total: 0,
-            };
-            const hours = hoursByProject.get(project.id) ?? 0;
+      {/* Body */}
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/projects"
+          tag={projects.length > 0 ? `${projects.length}` : "empty"}
+          tagTone={projects.length > 0 ? "primary" : "muted"}
+          live={hasActive}
+        />
+        {projects.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-14 text-center">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+              $ no_{statusFilter}_projects
+            </p>
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // {statusFilter === "active"
+                ? "create your first project to start tracking time and tasks"
+                : `no ${statusFilter} projects yet`}
+            </p>
+            {statusFilter === "active" && canCreate && (
+              <Link href="/projects/new" className={`${primaryBtnClass} mt-3`}>
+                $ new_project
+                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project, i) => {
+              const taskAgg = tasksByProject.get(project.id) ?? {
+                done: 0,
+                total: 0,
+              };
+              const hours = hoursByProject.get(project.id) ?? 0;
 
-            return (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                tasksDone={taskAgg.done}
-                tasksTotal={taskAgg.total}
-                totalHours={hours}
-              />
-            );
-          })}
-        </div>
-      )}
+              return (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  index={i}
+                  tasksDone={taskAgg.done}
+                  tasksTotal={taskAgg.total}
+                  totalHours={hours}
+                />
+              );
+            })}
+          </div>
+        )}
+      </TerminalCard>
     </div>
   );
 }

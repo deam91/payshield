@@ -4,13 +4,16 @@ import { useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { CheckCircleIcon, ArrowUturnLeftIcon, ArchiveBoxIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import type { Project } from "@/types";
 
 interface ProjectStatusActionsProps {
   project: Project;
 }
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
   const queryClient = useQueryClient();
@@ -27,74 +30,59 @@ export function ProjectStatusActions({ project }: ProjectStatusActionsProps) {
     });
   }
 
+  const pendingLabel = "$ updating...";
+
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {project.status === "active" && (
         <>
-          <Button
-            variant="outline"
-            size="sm"
+          <button
+            type="button"
             onClick={() => updateStatus("completed")}
             disabled={isPending}
+            className={ghostBtnClass}
           >
-            {isPending ? (
-              <ArrowPathIcon className="size-3.5 animate-spin" data-icon="inline-start" />
-            ) : (
-              <CheckCircleIcon className="size-3.5" data-icon="inline-start" />
-            )}
-            Mark Complete
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
+            {isPending ? pendingLabel : "$ mark_complete"}
+          </button>
+          <button
+            type="button"
             onClick={() => updateStatus("archived")}
             disabled={isPending}
+            className={ghostBtnClass}
           >
-            <ArchiveBoxIcon className="size-3.5" data-icon="inline-start" />
-            Archive
-          </Button>
+            {isPending ? pendingLabel : "$ archive"}
+          </button>
         </>
       )}
       {project.status === "completed" && (
         <>
-          <Button
-            variant="outline"
-            size="sm"
+          <button
+            type="button"
             onClick={() => updateStatus("active")}
             disabled={isPending}
+            className={primaryBtnClass}
           >
-            {isPending ? (
-              <ArrowPathIcon className="size-3.5 animate-spin" data-icon="inline-start" />
-            ) : (
-              <ArrowUturnLeftIcon className="size-3.5" data-icon="inline-start" />
-            )}
-            Reactivate
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
+            {isPending ? pendingLabel : "$ reactivate"}
+          </button>
+          <button
+            type="button"
             onClick={() => updateStatus("archived")}
             disabled={isPending}
+            className={ghostBtnClass}
           >
-            <ArchiveBoxIcon className="size-3.5" data-icon="inline-start" />
-            Archive
-          </Button>
+            {isPending ? pendingLabel : "$ archive"}
+          </button>
         </>
       )}
       {project.status === "archived" && (
-        <Button
-          variant="outline"
-          size="sm"
+        <button
+          type="button"
           onClick={() => updateStatus("active")}
           disabled={isPending}
+          className={primaryBtnClass}
         >
-          {isPending ? (
-            <ArrowPathIcon className="size-3.5 animate-spin" data-icon="inline-start" />
-          ) : (
-            <ArrowUturnLeftIcon className="size-3.5" data-icon="inline-start" />
-          )}
-          Reactivate
-        </Button>
+          {isPending ? pendingLabel : "$ reactivate"}
+        </button>
       )}
     </div>
   );

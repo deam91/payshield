@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
+import {
+  NumberedFieldLabel,
+  TerminalFieldWrap,
+  TerminalTextareaWrap,
+  terminalInputClass,
+  terminalTextareaClass,
+} from "@/components/shared/terminal";
 import { queryKeys } from "@/lib/query";
 import type { Milestone } from "@/types";
 
@@ -25,6 +31,11 @@ interface FormState {
   amount: string;
   display_order: string;
 }
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 export function MilestoneForm({
   projectId,
@@ -76,14 +87,16 @@ export function MilestoneForm({
 
   if (tierLimitReached && !isEdit) {
     return (
-      <div className="bg-surface-low rounded-xl border p-6 text-center space-y-3">
-        <p className="text-sm font-semibold">Milestone limit reached</p>
-        <p className="text-xs text-muted-foreground">
-          Free accounts can track up to 5 milestones per project. Upgrade to Pro for unlimited milestones.
+      <div className="flex flex-col items-center gap-3 py-10 text-center font-[family-name:var(--font-tech-mono)]">
+        <p className="text-[11px] uppercase tracking-widest text-foreground">
+          $ milestone_limit_reached
         </p>
-        <Button size="sm" render={<a href="/upgrade" />}>
-          Upgrade to Pro
-        </Button>
+        <p className="text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          // free accounts track up to 5 milestones · upgrade for unlimited
+        </p>
+        <Link href="/upgrade" className={`${primaryBtnClass} mt-2`}>
+          $ upgrade_to_pro →
+        </Link>
       </div>
     );
   }
@@ -94,93 +107,119 @@ export function MilestoneForm({
         e.preventDefault();
         mutation.mutate();
       }}
-      className="bg-surface-low rounded-xl border p-6 space-y-4"
+      className="space-y-4 font-[family-name:var(--font-tech-mono)]"
     >
-      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-        {isEdit ? "Edit Milestone" : "New Milestone"}
+      <p className="text-[10px] uppercase tracking-widest text-muted-foreground/70">
+        // {isEdit ? "edit_milestone" : "new_milestone"}
       </p>
 
       <div className="space-y-1.5">
-        <Label htmlFor="ms-title">Title</Label>
-        <Input
-          id="ms-title"
-          required
-          value={form.title}
-          onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-          placeholder="e.g. Design mockups"
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="ms-desc">Description</Label>
-        <Textarea
-          id="ms-desc"
-          value={form.description}
-          onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-          placeholder="Scope details…"
-          rows={2}
-        />
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="ms-deliverable">Deliverable Description</Label>
-        <Textarea
-          id="ms-deliverable"
-          value={form.deliverable_description}
-          onChange={(e) => setForm((f) => ({ ...f, deliverable_description: e.target.value }))}
-          placeholder="What will be delivered…"
-          rows={2}
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="ms-due">Due Date</Label>
+        <NumberedFieldLabel index="01" name="title" htmlFor="ms-title" />
+        <TerminalFieldWrap>
           <Input
-            id="ms-due"
-            type="date"
-            value={form.due_date}
-            onChange={(e) => setForm((f) => ({ ...f, due_date: e.target.value }))}
+            id="ms-title"
+            required
+            value={form.title}
+            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+            placeholder="e.g. design_mockups"
+            className={terminalInputClass}
           />
+        </TerminalFieldWrap>
+      </div>
+
+      <div className="space-y-1.5">
+        <NumberedFieldLabel index="02" name="description" htmlFor="ms-desc" />
+        <TerminalTextareaWrap>
+          <Textarea
+            id="ms-desc"
+            value={form.description}
+            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            placeholder="scope details..."
+            rows={2}
+            className={terminalTextareaClass}
+          />
+        </TerminalTextareaWrap>
+      </div>
+
+      <div className="space-y-1.5">
+        <NumberedFieldLabel index="03" name="deliverable" htmlFor="ms-deliverable" />
+        <TerminalTextareaWrap>
+          <Textarea
+            id="ms-deliverable"
+            value={form.deliverable_description}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, deliverable_description: e.target.value }))
+            }
+            placeholder="what will be delivered..."
+            rows={2}
+            className={terminalTextareaClass}
+          />
+        </TerminalTextareaWrap>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <NumberedFieldLabel index="04" name="due_date" htmlFor="ms-due" />
+          <TerminalFieldWrap>
+            <Input
+              id="ms-due"
+              type="date"
+              value={form.due_date}
+              onChange={(e) => setForm((f) => ({ ...f, due_date: e.target.value }))}
+              className={terminalInputClass}
+            />
+          </TerminalFieldWrap>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="ms-amount">Amount (reference)</Label>
+          <NumberedFieldLabel index="05" name="amount" htmlFor="ms-amount" />
+          <TerminalFieldWrap>
+            <Input
+              id="ms-amount"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.amount}
+              onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
+              placeholder="0.00"
+              className={terminalInputClass}
+            />
+          </TerminalFieldWrap>
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <NumberedFieldLabel index="06" name="display_order" htmlFor="ms-order" />
+        <TerminalFieldWrap>
           <Input
-            id="ms-amount"
+            id="ms-order"
             type="number"
             min="0"
-            step="0.01"
-            value={form.amount}
-            onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-            placeholder="0.00"
+            value={form.display_order}
+            onChange={(e) => setForm((f) => ({ ...f, display_order: e.target.value }))}
+            className={terminalInputClass}
           />
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="ms-order">Display Order</Label>
-        <Input
-          id="ms-order"
-          type="number"
-          min="0"
-          value={form.display_order}
-          onChange={(e) => setForm((f) => ({ ...f, display_order: e.target.value }))}
-        />
+        </TerminalFieldWrap>
       </div>
 
       {mutation.error && (
-        <p className="text-xs text-destructive">{(mutation.error as Error).message}</p>
+        <p className="text-[10px] uppercase tracking-widest text-destructive">
+          // {(mutation.error as Error).message}
+        </p>
       )}
 
-      <div className="flex gap-2 justify-end">
+      <div className="flex justify-end gap-2 pt-1">
         {onCancel && (
-          <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-            Cancel
-          </Button>
+          <button type="button" onClick={onCancel} className={ghostBtnClass}>
+            $ cancel
+          </button>
         )}
-        <Button type="submit" size="sm" disabled={mutation.isPending}>
-          {mutation.isPending ? "Saving…" : isEdit ? "Save Changes" : "Add Milestone"}
-        </Button>
+        <button type="submit" disabled={mutation.isPending} className={primaryBtnClass}>
+          {mutation.isPending
+            ? "$ saving..."
+            : isEdit
+              ? "$ save_changes →"
+              : "$ add_milestone →"}
+        </button>
       </div>
     </form>
   );

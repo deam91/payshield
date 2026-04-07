@@ -2,19 +2,14 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
 import { MilestoneStatusBadge } from "./milestone-status-badge";
 import type { Milestone, MilestoneStatus } from "@/types";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { queryKeys } from "@/lib/query";
-import {
-  DocumentArrowDownIcon,
-  PaperClipIcon,
-  ChatBubbleLeftEllipsisIcon,
-} from "@heroicons/react/24/outline";
 
 interface MilestoneCardProps {
   milestone: Milestone;
+  index?: number;
   onAddChangeOrder?: (milestoneId: string) => void;
 }
 
@@ -29,15 +24,18 @@ async function patchMilestone(id: string, payload: Record<string, unknown>) {
 }
 
 const STATUS_TRANSITIONS: Partial<Record<MilestoneStatus, { label: string; next: MilestoneStatus }[]>> = {
-  not_started: [{ label: "Start Work", next: "in_progress" }],
-  in_progress: [{ label: "Mark as Delivered", next: "delivered" }],
-  under_review: [
-    { label: "Approve", next: "approved" },
-  ],
-  revision_requested: [{ label: "Resubmit", next: "delivered" }],
+  not_started: [{ label: "$ start_work", next: "in_progress" }],
+  in_progress: [{ label: "$ mark_delivered", next: "delivered" }],
+  under_review: [{ label: "$ approve", next: "approved" }],
+  revision_requested: [{ label: "$ resubmit", next: "delivered" }],
 };
 
-export function MilestoneCard({ milestone, onAddChangeOrder }: MilestoneCardProps) {
+const primaryBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary transition-all hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-50";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-2.5 py-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
+export function MilestoneCard({ milestone, index, onAddChangeOrder }: MilestoneCardProps) {
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
 
@@ -54,81 +52,88 @@ export function MilestoneCard({ milestone, onAddChangeOrder }: MilestoneCardProp
   const revisionLimit = milestone.revision_limit ?? null;
   const revisionRequests = milestone.revision_requests ?? [];
   const latestRevision = revisionRequests[revisionRequests.length - 1];
+  const rowIndex = typeof index === "number" ? String(index + 1).padStart(2, "0") : "--";
 
   return (
-    <div className="bg-surface-low rounded-xl border p-6 space-y-4">
+    <div className="space-y-3 rounded-md border border-border/60 bg-background/30 p-4 font-[family-name:var(--font-tech-mono)]">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-semibold text-sm truncate">{milestone.title}</h3>
-            <MilestoneStatusBadge status={milestone.status} />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            <span className="text-primary/60">[#{rowIndex}]</span>
+            <span>milestone</span>
           </div>
+          <h3 className="truncate text-[12px] font-semibold uppercase tracking-wider text-foreground">
+            {milestone.title}
+          </h3>
           {milestone.description && (
-            <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{milestone.description}</p>
+            <p className="line-clamp-2 text-[10px] uppercase tracking-widest text-muted-foreground/80">
+              // {milestone.description}
+            </p>
           )}
         </div>
-        {milestone.amount != null && (
-          <span className="text-sm font-semibold text-foreground shrink-0">
-            {formatCurrency(milestone.amount)}
-          </span>
-        )}
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <MilestoneStatusBadge status={milestone.status} />
+          {milestone.amount != null && (
+            <span className="text-[11px] font-semibold text-foreground">
+              {formatCurrency(milestone.amount)}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Meta row */}
-      <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
-        {milestone.due_date && (
-          <span>Due {formatDate(milestone.due_date)}</span>
-        )}
+      <div className="flex flex-wrap items-center gap-4 text-[10px] uppercase tracking-widest text-muted-foreground/70">
+        {milestone.due_date && <span>// due {formatDate(milestone.due_date)}</span>}
         {revisionLimit != null && (
-          <span className={revisionCount >= revisionLimit ? "text-destructive font-medium" : ""}>
-            Revisions: {revisionCount}/{revisionLimit}
+          <span className={revisionCount >= revisionLimit ? "text-destructive" : ""}>
+            // revisions {revisionCount}/{revisionLimit}
           </span>
         )}
         {revisionLimit == null && revisionCount > 0 && (
-          <span>{revisionCount} revision{revisionCount !== 1 ? "s" : ""}</span>
+          <span>// {revisionCount} revision{revisionCount !== 1 ? "s" : ""}</span>
         )}
       </div>
 
       {/* Client revision requests */}
       {latestRevision && (
-        <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-2">
-          <div className="flex items-center gap-2">
-            <ChatBubbleLeftEllipsisIcon className="size-4 text-warning shrink-0" />
-            <p className="text-xs font-semibold text-foreground">
+        <div className="space-y-2 rounded-md border border-destructive/30 bg-destructive/5 p-3">
+          <div className="flex items-center gap-2 text-[9px] uppercase tracking-widest text-destructive/80">
+            <span>›</span>
+            <span className="font-semibold">
               {milestone.status === "revision_requested"
-                ? "Revision requested by client"
-                : "Latest client feedback"}
-            </p>
-            <span className="text-xs text-muted-foreground ml-auto">
+                ? "revision_requested"
+                : "client_feedback"}
+            </span>
+            <span className="ml-auto text-muted-foreground/70">
               {formatDate(latestRevision.requested_at)}
             </span>
           </div>
-          <p className="text-xs text-foreground whitespace-pre-wrap">
+          <p className="whitespace-pre-wrap text-[11px] text-foreground/90">
             {latestRevision.feedback_text}
           </p>
           {revisionRequests.length > 1 && (
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="text-xs text-primary hover:underline"
+              className="text-[10px] uppercase tracking-widest text-primary hover:underline"
             >
               {expanded
-                ? "Hide earlier revisions"
-                : `Show ${revisionRequests.length - 1} earlier revision${revisionRequests.length - 1 !== 1 ? "s" : ""}`}
+                ? "$ hide_earlier"
+                : `$ show_${revisionRequests.length - 1}_earlier`}
             </button>
           )}
           {expanded && revisionRequests.length > 1 && (
-            <ul className="space-y-2 border-t border-warning/20 pt-2">
+            <ul className="space-y-2 border-t border-destructive/20 pt-2">
               {revisionRequests
                 .slice(0, -1)
                 .reverse()
                 .map((rev, i) => (
-                  <li key={i} className="text-xs space-y-1">
-                    <p className="text-muted-foreground">
-                      {formatDate(rev.requested_at)}
+                  <li key={i} className="space-y-1 text-[10px]">
+                    <p className="uppercase tracking-widest text-muted-foreground/70">
+                      // {formatDate(rev.requested_at)}
                     </p>
-                    <p className="text-foreground whitespace-pre-wrap">
+                    <p className="whitespace-pre-wrap text-[11px] text-foreground/90">
                       {rev.feedback_text}
                     </p>
                   </li>
@@ -140,30 +145,36 @@ export function MilestoneCard({ milestone, onAddChangeOrder }: MilestoneCardProp
 
       {/* Deliverable description */}
       {milestone.deliverable_description && (
-        <div className="text-xs text-muted-foreground bg-surface-high rounded-lg px-3 py-2">
-          <span className="font-semibold text-foreground">Deliverable: </span>
-          {milestone.deliverable_description}
+        <div className="rounded-md border border-border/40 bg-background/40 px-3 py-2 text-[10px] uppercase tracking-widest text-muted-foreground/80">
+          <span className="text-primary/60">$ deliverable →</span>{" "}
+          <span className="normal-case tracking-normal text-foreground/90">
+            {milestone.deliverable_description}
+          </span>
         </div>
       )}
 
       {/* Files */}
       {files.length > 0 && (
-        <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Files</p>
+        <div className="space-y-1.5">
+          <p className="text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            // files
+          </p>
           <ul className="space-y-1">
             {files.map((file, i) => (
-              <li key={i} className="flex items-center gap-2 text-xs">
-                <PaperClipIcon className="size-3 text-muted-foreground shrink-0" />
+              <li
+                key={i}
+                className="flex items-center gap-2 text-[10px] uppercase tracking-widest"
+              >
+                <span className="text-primary/60">›</span>
                 <a
                   href={file.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:underline truncate"
+                  className="truncate text-primary/90 hover:text-primary hover:underline"
                 >
                   {file.filename}
                 </a>
-                <span className="text-muted-foreground shrink-0">v{file.version}</span>
-                <DocumentArrowDownIcon className="size-3 text-muted-foreground shrink-0" />
+                <span className="shrink-0 text-muted-foreground/60">v{file.version}</span>
               </li>
             ))}
           </ul>
@@ -171,31 +182,32 @@ export function MilestoneCard({ milestone, onAddChangeOrder }: MilestoneCardProp
       )}
 
       {/* Actions */}
-      {(transitions.length > 0 || onAddChangeOrder) && (
-        <div className="flex items-center gap-2 flex-wrap pt-1">
+      {(transitions.length > 0 || onAddChangeOrder || milestone.status === "approved") && (
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           {transitions.map((t) => (
-            <Button
+            <button
               key={t.next}
-              size="sm"
-              variant={t.next === "approved" ? "default" : "outline"}
+              type="button"
               disabled={mutation.isPending}
               onClick={() => mutation.mutate(t.next)}
+              className={t.next === "approved" ? primaryBtnClass : ghostBtnClass}
             >
               {t.label}
-            </Button>
+            </button>
           ))}
           {milestone.status === "approved" && (
-            <span className="text-xs text-muted-foreground italic">Approved — no further actions</span>
+            <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60">
+              // approved · no further actions
+            </span>
           )}
           {onAddChangeOrder && milestone.status !== "approved" && (
-            <Button
-              size="sm"
-              variant="ghost"
+            <button
+              type="button"
               onClick={() => onAddChangeOrder(milestone.id)}
-              className="ml-auto text-muted-foreground"
+              className={`${ghostBtnClass} ml-auto`}
             >
-              + Change Order
-            </Button>
+              $ + change_order
+            </button>
           )}
         </div>
       )}

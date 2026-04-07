@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProjectForm } from "@/components/projects/project-form";
 import type { Project, Client } from "@/types";
+
+export const metadata = {
+  title: "Edit project",
+};
 
 export default async function EditProjectPage({
   params,
@@ -23,20 +26,25 @@ export default async function EditProjectPage({
   const clients = (clientsRes.data ?? []) as Client[];
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Edit Project</h1>
-        <p className="text-sm text-muted-foreground">{project.name}</p>
+    <div className="flex flex-col gap-8 p-6 md:p-8">
+      <div className="fade-up space-y-3">
+        <div className="flex w-fit items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground backdrop-blur-sm">
+          <span className="relative flex size-1.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
+          </span>
+          §06.edit — projects.update
+        </div>
+        <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
+          Edit <span className="text-primary">{project.name}</span>
+          <span className="text-muted-foreground">.</span>
+        </h1>
+        <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
+          // adjust scope · billing · status
+          <span className="caret ml-1 inline-block h-[1em] w-[6px] align-text-bottom bg-primary" />
+        </p>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Project Details</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ProjectForm clients={clients} project={project} />
-        </CardContent>
-      </Card>
+      <ProjectForm clients={clients} project={project} />
     </div>
   );
 }
