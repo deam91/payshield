@@ -5,7 +5,7 @@ const BUCKET = "pdfs";
 export async function storePdf(
   supabase: SupabaseClient,
   userId: string,
-  type: "invoices" | "contracts",
+  type: "invoices" | "contracts" | "proposals",
   entityId: string,
   pdfBuffer: ArrayBuffer
 ): Promise<string> {

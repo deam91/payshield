@@ -25,6 +25,7 @@ import {
   TrashIcon,
   ArrowPathIcon,
   LinkIcon,
+  ArrowDownTrayIcon,
 } from "@heroicons/react/24/outline";
 import type { Proposal, CaseStudy } from "@/types";
 import { toast } from "sonner";
@@ -42,6 +43,48 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  async function handleDownloadPdf() {
+    if (!proposal) return;
+    setIsDownloading(true);
+    try {
+      const res = await fetch("/api/proposals/generate-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ proposalId: proposal.id }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        if (json.error === "upgrade_required") {
+          toast.error("Proposals PDF export is a Pro feature.");
+          router.push("/upgrade");
+          return;
+        }
+        toast.error(json.error ?? "Failed to generate PDF");
+        return;
+      }
+      const path = json.pdf_url as string | undefined;
+      if (path) {
+        const signRes = await fetch(
+          `/api/pdf/signed-url?path=${encodeURIComponent(path)}`
+        );
+        if (signRes.ok) {
+          const { url } = await signRes.json();
+          window.open(url, "_blank");
+        } else {
+          toast.success("PDF generated");
+        }
+      } else {
+        toast.success("PDF generated");
+      }
+      queryClient.invalidateQueries({ queryKey: queryKeys.proposals.detail(id) });
+    } catch {
+      toast.error("Failed to generate PDF");
+    } finally {
+      setIsDownloading(false);
+    }
+  }
 
   async function handleCopyLink() {
     if (!proposal) return;
@@ -236,6 +279,19 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
                 View Contract
               </Button>
             )}
+          <Button
+            variant="outline"
+            onClick={handleDownloadPdf}
+            disabled={isDownloading}
+            title="Download PDF"
+          >
+            {isDownloading ? (
+              <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
+            ) : (
+              <ArrowDownTrayIcon className="size-4" data-icon="inline-start" />
+            )}
+            PDF
+          </Button>
           <Button
             variant="ghost"
             disabled={isDeleting}

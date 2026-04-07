@@ -113,7 +113,7 @@ export function ProposalsPageClient({ tier }: ProposalsPageClientProps) {
           </p>
         </div>
         <Button
-          className="bg-primary-container hover:bg-primary-container/90"
+          className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
           render={<Link href="/proposals/new" />}
         >
           <PlusIcon className="size-4" data-icon="inline-start" />
