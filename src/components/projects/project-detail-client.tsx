@@ -17,8 +17,16 @@ import {
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ProjectStatusActions } from "@/components/projects/project-status-actions";
 import { TaskList } from "@/components/tasks/task-list";
+import { MilestoneCard } from "@/components/milestones/milestone-card";
+import { MilestoneForm } from "@/components/milestones/milestone-form";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import {
   ClockIcon,
@@ -26,9 +34,11 @@ import {
   ClipboardDocumentCheckIcon,
   CurrencyDollarIcon,
   PencilIcon,
+  PlusIcon,
   ArrowTopRightOnSquareIcon,
   LinkIcon,
 } from "@heroicons/react/24/outline";
+import type { Milestone } from "@/types";
 
 interface ProjectDetailClientProps {
   id: string;
@@ -52,6 +62,8 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
   const queryClient = useQueryClient();
   const [portalLinkCopied, setPortalLinkCopied] = useState(false);
   const [togglingPortal, setTogglingPortal] = useState(false);
+  const [showMilestoneDialog, setShowMilestoneDialog] = useState(false);
+  const [editingMilestone, setEditingMilestone] = useState<Milestone | null>(null);
 
   async function handleTogglePortal() {
     if (!project) return;
@@ -111,7 +123,16 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
     queryFn: () => fetchProjectExpenses(supabase, id, 10),
   });
 
-  useRealtimeInvalidation(["projects", "tasks", "time_entries", "expenses"]);
+  const { data: milestones = [] } = useQuery<Milestone[]>({
+    queryKey: queryKeys.milestones.byProject(id),
+    queryFn: async () => {
+      const res = await fetch(`/api/milestones?project_id=${id}`);
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
+
+  useRealtimeInvalidation(["projects", "tasks", "time_entries", "expenses", "milestones"]);
 
   if (!project) return null;
 
@@ -262,6 +283,52 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
         </div>
       </div>
 
+      {/* Milestones Section */}
+      <section>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <h2 className="text-xl font-semibold tracking-tight">Milestones</h2>
+            <span className="text-xs text-muted-foreground">
+              {milestones.length} {milestones.length === 1 ? "milestone" : "milestones"}
+            </span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setEditingMilestone(null);
+              setShowMilestoneDialog(true);
+            }}
+          >
+            <PlusIcon className="size-3.5" data-icon="inline-start" />
+            Add Milestone
+          </Button>
+        </div>
+        {milestones.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center gap-3">
+            <p className="text-sm text-muted-foreground">No milestones yet.</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setEditingMilestone(null);
+                setShowMilestoneDialog(true);
+              }}
+            >
+              Add your first milestone
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {[...milestones]
+              .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+              .map((m) => (
+                <MilestoneCard key={m.id} milestone={m} />
+              ))}
+          </div>
+        )}
+      </section>
+
       {/* Tasks Section */}
       <section>
         <div className="flex items-center justify-between mb-4">
@@ -382,6 +449,34 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
           </div>
         )}
       </section>
+
+      <Dialog
+        open={showMilestoneDialog}
+        onOpenChange={(open) => {
+          setShowMilestoneDialog(open);
+          if (!open) setEditingMilestone(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {editingMilestone ? "Edit Milestone" : "New Milestone"}
+            </DialogTitle>
+          </DialogHeader>
+          <MilestoneForm
+            projectId={id}
+            milestone={editingMilestone ?? undefined}
+            onSuccess={() => {
+              setShowMilestoneDialog(false);
+              setEditingMilestone(null);
+            }}
+            onCancel={() => {
+              setShowMilestoneDialog(false);
+              setEditingMilestone(null);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

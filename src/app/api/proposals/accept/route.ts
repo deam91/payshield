@@ -109,6 +109,43 @@ export async function POST(request: Request) {
       console.error("Failed to create contract_details:", detailsErr.message);
     }
 
+    // Create project + milestone rows so the work has an operational home
+    // (project_detail UI + client portal read from the milestones table).
+    const { data: project, error: projectErr } = await supabase
+      .from("projects")
+      .insert({
+        user_id: user.id,
+        client_id: proposal.client_id,
+        name: proposal.title,
+        description: proposal.scope ?? null,
+        status: "active",
+      })
+      .select("id")
+      .single();
+
+    if (projectErr || !project) {
+      console.error("Failed to create project from proposal:", projectErr?.message);
+    } else if (proposal.milestones && proposal.milestones.length > 0) {
+      const milestoneRows = proposal.milestones.map((m, index) => ({
+        user_id: user.id,
+        project_id: project.id,
+        contract_id: contract.id,
+        title: m.title,
+        deliverable_description: m.deliverable ?? null,
+        due_date: m.due_date ?? null,
+        amount: m.amount ?? null,
+        status: "not_started" as const,
+        display_order: index,
+      }));
+      const { error: milestonesErr } = await supabase
+        .from("milestones")
+        .insert(milestoneRows);
+      if (milestonesErr) {
+        // Non-fatal — user can still add milestones manually from project detail
+        console.error("Failed to insert milestone rows:", milestonesErr.message);
+      }
+    }
+
     // Mark proposal as accepted
     const { error: updateErr } = await supabase
       .from("proposals")

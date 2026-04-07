@@ -2,7 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { PaperClipIcon } from "@heroicons/react/24/outline";
 import { MilestoneStatusBadge } from "@/components/milestones/milestone-status-badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import type { Milestone, MilestoneDeliverableFile } from "@/types";
 
@@ -25,50 +36,6 @@ interface PortalData {
   freelancer_details: FreelancerDetails | null;
 }
 
-function RevisionModal({
-  milestoneTitle,
-  onSubmit,
-  onClose,
-}: {
-  milestoneTitle: string;
-  onSubmit: (feedback: string) => void;
-  onClose: () => void;
-}) {
-  const [feedback, setFeedback] = useState("");
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-        <h3 className="mb-1 text-base font-semibold text-neutral-900">Request Revision</h3>
-        <p className="mb-4 text-sm text-neutral-500">{milestoneTitle}</p>
-        <textarea
-          className="w-full rounded-lg border border-neutral-200 p-3 text-sm text-neutral-900 outline-none focus:ring-2 focus:ring-indigo-500"
-          rows={4}
-          placeholder="Describe what needs to be changed…"
-          value={feedback}
-          onChange={(e) => setFeedback(e.target.value)}
-        />
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-100"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={!feedback.trim()}
-            onClick={() => onSubmit(feedback.trim())}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-          >
-            Submit
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function ClientPortalPage() {
   const { token } = useParams<{ token: string }>();
   const [data, setData] = useState<PortalData | null>(null);
@@ -76,6 +43,7 @@ export default function ClientPortalPage() {
   const [error, setError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [revisionMilestone, setRevisionMilestone] = useState<Milestone | null>(null);
+  const [revisionFeedback, setRevisionFeedback] = useState("");
 
   useEffect(() => {
     fetch(`/api/portal/${token}`)
@@ -115,8 +83,13 @@ export default function ClientPortalPage() {
     }
   }
 
-  async function handleRevision(milestoneId: string, feedback: string) {
+  async function handleRevisionSubmit() {
+    if (!revisionMilestone) return;
+    const milestoneId = revisionMilestone.id;
+    const feedback = revisionFeedback.trim();
+    if (!feedback) return;
     setRevisionMilestone(null);
+    setRevisionFeedback("");
     setActionLoading(milestoneId);
     try {
       const res = await fetch(`/api/portal/${token}/milestones/${milestoneId}/revision`, {
@@ -153,39 +126,74 @@ export default function ClientPortalPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50">
-        <p className="text-sm text-neutral-500">Loading…</p>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="text-sm text-muted-foreground">Loading…</p>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50">
+      <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <p className="text-base font-medium text-neutral-800">Portal unavailable</p>
-          <p className="mt-1 text-sm text-neutral-500">{error ?? "This portal link is invalid or has been disabled."}</p>
+          <p className="text-base font-medium text-foreground">Portal unavailable</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {error ?? "This portal link is invalid or has been disabled."}
+          </p>
         </div>
       </div>
     );
   }
 
   const { project, milestones, freelancer_details } = data;
-  const freelancerName = freelancer_details?.business_name ?? freelancer_details?.display_name ?? "Your freelancer";
+  const freelancerName =
+    freelancer_details?.business_name ?? freelancer_details?.display_name ?? "Your freelancer";
 
   return (
     <>
-      {revisionMilestone && (
-        <RevisionModal
-          milestoneTitle={revisionMilestone.title}
-          onSubmit={(fb) => handleRevision(revisionMilestone.id, fb)}
-          onClose={() => setRevisionMilestone(null)}
-        />
-      )}
+      <Dialog
+        open={revisionMilestone !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRevisionMilestone(null);
+            setRevisionFeedback("");
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Request Revision</DialogTitle>
+            <DialogDescription>{revisionMilestone?.title}</DialogDescription>
+          </DialogHeader>
+          <Textarea
+            rows={4}
+            placeholder="Describe what needs to be changed…"
+            value={revisionFeedback}
+            onChange={(e) => setRevisionFeedback(e.target.value)}
+          />
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setRevisionMilestone(null);
+                setRevisionFeedback("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={!revisionFeedback.trim()}
+              onClick={handleRevisionSubmit}
+            >
+              Submit
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      <div className="min-h-screen bg-neutral-50">
+      <div className="min-h-screen bg-background">
         {/* Header */}
-        <header className="border-b border-neutral-200 bg-white px-6 py-4">
+        <header className="border-b border-border bg-surface-low px-6 py-4">
           <div className="mx-auto flex max-w-3xl items-center gap-3">
             {freelancer_details?.logo_url && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -195,22 +203,22 @@ export default function ClientPortalPage() {
                 className="h-8 w-8 rounded-full object-cover"
               />
             )}
-            <span className="text-sm font-semibold text-neutral-800">{freelancerName}</span>
+            <span className="text-sm font-semibold text-foreground">{freelancerName}</span>
           </div>
         </header>
 
         <main className="mx-auto max-w-3xl px-6 py-8">
           {/* Project heading */}
           <div className="mb-6">
-            <h1 className="text-2xl font-semibold text-neutral-900">{project.name}</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{project.name}</h1>
             {project.description && (
-              <p className="mt-1 text-sm text-neutral-500">{project.description}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{project.description}</p>
             )}
           </div>
 
           {/* Milestones */}
           {milestones.length === 0 ? (
-            <p className="text-sm text-neutral-500">No milestones yet.</p>
+            <p className="text-sm text-muted-foreground">No milestones yet.</p>
           ) : (
             <div className="space-y-4">
               {milestones.map((milestone) => {
@@ -225,26 +233,27 @@ export default function ClientPortalPage() {
                 return (
                   <div
                     key={milestone.id}
-                    className="rounded-xl border border-neutral-200 bg-white p-5"
+                    className="rounded-xl border border-border bg-surface-low p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="text-sm font-medium text-neutral-900">{milestone.title}</h2>
+                        <h2 className="text-sm font-medium text-foreground">{milestone.title}</h2>
                         {milestone.deliverable_description && (
-                          <p className="mt-0.5 text-xs text-neutral-500">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {milestone.deliverable_description}
                           </p>
                         )}
                         {milestone.due_date && (
-                          <p className="mt-1 text-xs text-neutral-400">
+                          <p className="mt-1 text-xs text-muted-foreground/70">
                             Due {new Date(milestone.due_date).toLocaleDateString()}
                           </p>
                         )}
-                        {milestone.revision_limit !== null && milestone.revision_limit !== undefined && (
-                          <p className="mt-1 text-xs text-neutral-400">
-                            Revisions: {milestone.revision_count ?? 0} / {milestone.revision_limit}
-                          </p>
-                        )}
+                        {milestone.revision_limit !== null &&
+                          milestone.revision_limit !== undefined && (
+                            <p className="mt-1 text-xs text-muted-foreground/70">
+                              Revisions: {milestone.revision_count ?? 0} / {milestone.revision_limit}
+                            </p>
+                          )}
                       </div>
                       <MilestoneStatusBadge status={milestone.status} />
                     </div>
@@ -252,49 +261,51 @@ export default function ClientPortalPage() {
                     {/* Deliverable files */}
                     {milestone.deliverable_files && milestone.deliverable_files.length > 0 && (
                       <div className="mt-3 space-y-1">
-                        <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide">
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                           Deliverables
                         </p>
-                        {milestone.deliverable_files.map((file: MilestoneDeliverableFile, i: number) => (
-                          <a
-                            key={i}
-                            href={file.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 text-xs text-indigo-600 hover:underline"
-                          >
-                            <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 002.112 2.13" />
-                            </svg>
-                            {file.filename}
-                          </a>
-                        ))}
+                        {milestone.deliverable_files.map(
+                          (file: MilestoneDeliverableFile, i: number) => (
+                            <a
+                              key={i}
+                              href={file.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-1.5 text-xs text-primary hover:underline"
+                            >
+                              <PaperClipIcon className="size-3.5 shrink-0" />
+                              {file.filename}
+                            </a>
+                          )
+                        )}
                       </div>
                     )}
 
                     {/* Actions */}
                     {canAct && (
-                      <div className="mt-4 flex gap-2">
-                        <button
-                          type="button"
+                      <div className="mt-4 flex items-center gap-2">
+                        <Button
+                          size="sm"
                           disabled={isActing}
                           onClick={() => handleApprove(milestone.id)}
-                          className="rounded-lg bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
+                          className="bg-tertiary/20 text-tertiary hover:bg-tertiary/30 border-0"
                         >
                           {isActing ? "…" : "Approve"}
-                        </button>
+                        </Button>
                         {!atRevisionLimit && (
-                          <button
-                            type="button"
+                          <Button
+                            variant="outline"
+                            size="sm"
                             disabled={isActing}
                             onClick={() => setRevisionMilestone(milestone)}
-                            className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
                           >
                             Request Revision
-                          </button>
+                          </Button>
                         )}
                         {atRevisionLimit && (
-                          <span className="text-xs text-neutral-400 self-center">Revision limit reached</span>
+                          <span className="text-xs text-muted-foreground/70 self-center">
+                            Revision limit reached
+                          </span>
                         )}
                       </div>
                     )}

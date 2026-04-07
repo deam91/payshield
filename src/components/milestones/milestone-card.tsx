@@ -10,6 +10,7 @@ import { queryKeys } from "@/lib/query";
 import {
   DocumentArrowDownIcon,
   PaperClipIcon,
+  ChatBubbleLeftEllipsisIcon,
 } from "@heroicons/react/24/outline";
 
 interface MilestoneCardProps {
@@ -51,6 +52,8 @@ export function MilestoneCard({ milestone, onAddChangeOrder }: MilestoneCardProp
   const files = milestone.deliverable_files ?? [];
   const revisionCount = milestone.revision_count ?? 0;
   const revisionLimit = milestone.revision_limit ?? null;
+  const revisionRequests = milestone.revision_requests ?? [];
+  const latestRevision = revisionRequests[revisionRequests.length - 1];
 
   return (
     <div className="bg-surface-low rounded-xl border p-6 space-y-4">
@@ -86,6 +89,54 @@ export function MilestoneCard({ milestone, onAddChangeOrder }: MilestoneCardProp
           <span>{revisionCount} revision{revisionCount !== 1 ? "s" : ""}</span>
         )}
       </div>
+
+      {/* Client revision requests */}
+      {latestRevision && (
+        <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-2">
+          <div className="flex items-center gap-2">
+            <ChatBubbleLeftEllipsisIcon className="size-4 text-warning shrink-0" />
+            <p className="text-xs font-semibold text-foreground">
+              {milestone.status === "revision_requested"
+                ? "Revision requested by client"
+                : "Latest client feedback"}
+            </p>
+            <span className="text-xs text-muted-foreground ml-auto">
+              {formatDate(latestRevision.requested_at)}
+            </span>
+          </div>
+          <p className="text-xs text-foreground whitespace-pre-wrap">
+            {latestRevision.feedback_text}
+          </p>
+          {revisionRequests.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="text-xs text-primary hover:underline"
+            >
+              {expanded
+                ? "Hide earlier revisions"
+                : `Show ${revisionRequests.length - 1} earlier revision${revisionRequests.length - 1 !== 1 ? "s" : ""}`}
+            </button>
+          )}
+          {expanded && revisionRequests.length > 1 && (
+            <ul className="space-y-2 border-t border-warning/20 pt-2">
+              {revisionRequests
+                .slice(0, -1)
+                .reverse()
+                .map((rev, i) => (
+                  <li key={i} className="text-xs space-y-1">
+                    <p className="text-muted-foreground">
+                      {formatDate(rev.requested_at)}
+                    </p>
+                    <p className="text-foreground whitespace-pre-wrap">
+                      {rev.feedback_text}
+                    </p>
+                  </li>
+                ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {/* Deliverable description */}
       {milestone.deliverable_description && (
