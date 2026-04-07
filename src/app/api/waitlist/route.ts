@@ -4,7 +4,14 @@ import { sendEmail } from "@/lib/resend";
 import { env } from "@/lib/env";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const VALID_SOURCES = ["hero", "cta-band", "footer", "unknown"] as const;
+const VALID_SOURCES = [
+  "hero",
+  "cta-band",
+  "footer",
+  "demand_letter",
+  "late_fee_calculator",
+  "unknown",
+] as const;
 
 function confirmationEmailHtml(appUrl: string): string {
   return `

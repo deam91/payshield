@@ -336,6 +336,9 @@ export default async function LandingPage() {
             <a href="#faq" className="transition-colors hover:text-foreground">
               FAQ
             </a>
+            <Link href="/tools" className="transition-colors hover:text-foreground">
+              Free tools
+            </Link>
           </nav>
           <div className="flex items-center gap-2">
             <Link
@@ -857,6 +860,9 @@ export default async function LandingPage() {
               <a href="#faq" className="hover:text-foreground">
                 faq
               </a>
+              <Link href="/tools" className="hover:text-foreground">
+                free tools
+              </Link>
               <Link href="/login" className="hover:text-foreground">
                 sign in
               </Link>
