@@ -24,6 +24,9 @@ const serverSchema = z.object({
   STRIPE_PRICE_PRO_MONTHLY: z.string().optional(),
   STRIPE_PRICE_PRO_YEARLY: z.string().optional(),
   CRON_SECRET: z.string().optional(),
+
+  // Comma-separated list of emails granted access to /admin/* pages.
+  ADMIN_EMAILS: z.string().optional(),
 });
 
 function parseEnv() {

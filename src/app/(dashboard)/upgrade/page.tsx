@@ -5,34 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckIcon, BoltIcon } from "@heroicons/react/24/outline";
 import { trackEvent } from "@/components/analytics/track";
-
-const FREE_FEATURES = [
-  "Profile & public portfolio page",
-  "Up to 2 case studies",
-  "Up to 10 specialty tags",
-  "3 invoices / month",
-  "1 contract / month",
-  "Up to 3 active projects",
-  "5 milestones per project",
-  "Client portal (token-based, no login required)",
-  "1-stage invoice reminders",
-  "Time & expense tracking",
-];
-
-const PRO_FEATURES = [
-  "Unlimited invoices, contracts & projects",
-  "Unlimited case studies & specialty tags",
-  "Proposal builder with auto-flow (proposal → contract → project)",
-  "Contract clause library & freelancer presets",
-  "AI plain-language contract summaries",
-  "Proof-of-work shareable cards",
-  "Unlimited milestones & change orders",
-  "5-stage escalation (reminders → late fees → demand letters)",
-  "AI demand letter templates",
-  "E-signatures (DocuSign / Dropbox Sign)",
-  "CSV + PDF data export",
-  "Priority support",
-];
+import { FREE_FEATURES, PRO_FEATURES, PRICING } from "@/lib/pricing";
 
 type BillingInterval = "monthly" | "yearly";
 
@@ -40,9 +13,13 @@ export default function UpgradePage() {
   const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [loading, setLoading] = useState(false);
 
-  const price = interval === "monthly" ? "€19" : "€190";
+  const price =
+    interval === "monthly"
+      ? `${PRICING.currency}${PRICING.proMonthly}`
+      : `${PRICING.currency}${PRICING.proYearly}`;
   const period = interval === "monthly" ? "/mo" : "/yr";
-  const savings = interval === "yearly" ? "Save €38/yr" : null;
+  const savings =
+    interval === "yearly" ? `Save ${PRICING.currency}${PRICING.yearlySavings}/yr` : null;
 
   async function handleUpgrade() {
     setLoading(true);
@@ -113,7 +90,7 @@ export default function UpgradePage() {
             For freelancers just getting started
           </p>
           <p className="mt-4 text-3xl font-bold">
-            €0<span className="text-base font-normal text-muted-foreground">/mo</span>
+            {PRICING.currency}0<span className="text-base font-normal text-muted-foreground">/mo</span>
           </p>
           <Button variant="outline" className="mt-6 w-full" disabled>
             Current Plan

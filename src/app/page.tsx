@@ -7,6 +7,7 @@ import { TechWaitlist } from "./(marketing)/_components/tech-waitlist";
 import { TechPricingCta } from "./(marketing)/_components/tech-pricing-cta";
 import { Reveal } from "./(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "./(marketing)/_components/stagger";
+import { FREE_FEATURES, PRO_FEATURES } from "@/lib/pricing";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -33,33 +34,6 @@ export const metadata: Metadata = {
       "Invoicing, contracts, proposals, projects, and client portals. One platform. Zero fees.",
   },
 };
-
-const FREE_FEATURES = [
-  "Public profile + portfolio",
-  "Up to 2 case studies",
-  "3 invoices / month",
-  "1 contract / month",
-  "3 active projects",
-  "5 milestones per project",
-  "Client portal (no login required)",
-  "1-stage invoice reminders",
-  "Time & expense tracking",
-];
-
-const PRO_FEATURES = [
-  "Unlimited invoices, contracts & projects",
-  "Unlimited case studies & specialty tags",
-  "Proposal builder w/ auto-flow to contract & project",
-  "Contract clause library & freelancer presets",
-  "AI plain-language contract summaries",
-  "Proof-of-work shareable cards",
-  "Unlimited milestones & change orders",
-  "5-stage escalation (reminders → late fees → demand letters)",
-  "AI demand letter templates",
-  "E-signatures (DocuSign / Dropbox Sign)",
-  "CSV + PDF data export",
-  "Priority support",
-];
 
 interface Feature {
   code: string;
