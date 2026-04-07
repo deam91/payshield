@@ -7,17 +7,17 @@ import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { TaskCard } from "@/components/tasks/task-card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
+  TerminalFieldWrap,
+  terminalInputClass,
+} from "@/components/shared/terminal";
 import type { Task } from "@/types";
 
-type StatusFilter = "all" | "todo" | "in_progress" | "done";
+const STATUS_FILTERS = ["all", "todo", "in_progress", "done"] as const;
+type StatusFilter = (typeof STATUS_FILTERS)[number];
+
+const primaryBtnClass =
+  "group glow-primary inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function TaskList({
   tasks,
@@ -44,8 +44,13 @@ export function TaskList({
     if (!title || !projectId) return;
 
     setAdding(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setAdding(false);
+      return;
+    }
     await supabase.from("tasks").insert({
       user_id: user.id,
       project_id: projectId,
@@ -61,7 +66,9 @@ export function TaskList({
 
   const handleStartTimer = useCallback(
     async (projId: string) => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) return;
       const now = new Date().toISOString();
       await supabase.from("time_entries").insert({
@@ -83,53 +90,61 @@ export function TaskList({
   );
 
   return (
-    <div className="space-y-4">
-      {/* Filter */}
-      <div className="flex items-center gap-3">
-        <Select
-          value={statusFilter}
-          onValueChange={(v) => { if (v) setStatusFilter(v as StatusFilter); }}
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue>
-              {{ all: "All Status", todo: "To Do", in_progress: "In Progress", done: "Done" }[statusFilter] ?? statusFilter}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="todo">To Do</SelectItem>
-            <SelectItem value="in_progress">In Progress</SelectItem>
-            <SelectItem value="done">Done</SelectItem>
-          </SelectContent>
-        </Select>
-        <span className="text-sm text-muted-foreground">
-          {filtered.length} {filtered.length === 1 ? "task" : "tasks"}
-        </span>
+    <div className="flex flex-col gap-4">
+      {/* Filter chips + count */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1">
+          {STATUS_FILTERS.map((s) => {
+            const selected = statusFilter === s;
+            return (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setStatusFilter(s)}
+                className={`shrink-0 rounded-md border px-2.5 py-1 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest transition-all ${
+                  selected
+                    ? "border-primary/60 bg-primary/10 text-primary"
+                    : "border-border/60 bg-background/40 text-muted-foreground hover:border-border hover:text-foreground"
+                }`}
+              >
+                $ {s}
+              </button>
+            );
+          })}
+        </div>
+        <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/70">
+          // {filtered.length} {filtered.length === 1 ? "task" : "tasks"}
+        </p>
       </div>
 
       {/* Inline add */}
-      <form onSubmit={addTask} className="flex gap-2">
-        <Input
-          placeholder="Add a task and press Enter..."
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          disabled={adding || !projectId}
-        />
-        <Button
+      <form onSubmit={addTask} className="flex items-center gap-2">
+        <TerminalFieldWrap className="flex-1">
+          <Input
+            placeholder="add a task and press enter..."
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            disabled={adding || !projectId}
+            className={terminalInputClass}
+          />
+        </TerminalFieldWrap>
+        <button
           type="submit"
-          size="sm"
-          className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
           disabled={adding || !newTitle.trim()}
+          className={primaryBtnClass}
         >
-          Add
-        </Button>
+          $ {adding ? "adding..." : "add"}
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        </button>
       </form>
 
-      {/* Task cards */}
-      <div className="space-y-2">
+      {/* Task rows */}
+      <div className="flex flex-col gap-2">
         {filtered.length === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">
-            No tasks yet. Add one above.
+          <p className="py-8 text-center font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // no {statusFilter === "all" ? "" : `${statusFilter} `}tasks yet · add one above
           </p>
         ) : (
           filtered.map((task) => (
