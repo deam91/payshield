@@ -27,14 +27,26 @@ interface SidebarProps {
   profile: Profile | null;
 }
 
+function slug(label: string) {
+  return label.toLowerCase().replace(/\s+/g, "_");
+}
+
 function NavBadge({ badgeKey, counts }: { badgeKey: BadgeKey; counts: Record<BadgeKey, number | undefined> }) {
   const count = counts[badgeKey];
   if (count === undefined) {
-    return <span className="w-6 h-4 animate-pulse bg-muted rounded-full" />;
+    return <span className="h-4 w-6 animate-pulse rounded-sm bg-muted/40" />;
   }
   if (count === 0) return null;
+  const isOverdue = badgeKey === "overdue-invoices";
   return (
-    <span className="text-[10px] font-semibold bg-primary/10 text-primary rounded-full px-1.5 py-0.5 leading-none">
+    <span
+      className={cn(
+        "font-[family-name:var(--font-tech-mono)] text-[9px] font-semibold uppercase tracking-widest rounded-sm border px-1.5 py-0.5 leading-none",
+        isOverdue
+          ? "border-destructive/40 bg-destructive/15 text-destructive"
+          : "border-primary/40 bg-primary/10 text-primary"
+      )}
+    >
       {count}
     </span>
   );
@@ -42,49 +54,89 @@ function NavBadge({ badgeKey, counts }: { badgeKey: BadgeKey; counts: Record<Bad
 
 function NavLink({
   item,
+  index,
   isActive,
   prefersReduced,
   counts,
 }: {
   item: NavItem;
+  index?: string;
   isActive: boolean;
   prefersReduced: boolean;
   counts: Record<BadgeKey, number | undefined>;
 }) {
   const Icon = isActive ? item.activeIcon : item.icon;
+  const label = slug(item.label);
 
   return (
     <Link
       href={item.href}
       className={cn(
-        "relative flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
+        "group relative flex items-center gap-2.5 rounded-md pl-4 pr-3 py-2 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest transition-colors",
         isActive
           ? "text-primary"
-          : "text-muted-foreground hover:text-foreground hover:bg-accent"
+          : "text-muted-foreground hover:text-foreground"
       )}
     >
+      {/* Active background */}
       {isActive && (
         <motion.div
           layoutId={prefersReduced ? undefined : "nav-indicator"}
-          className="absolute inset-0 rounded-lg bg-accent"
+          className="absolute inset-0 rounded-md border border-primary/30 bg-primary/10"
           transition={
             prefersReduced
               ? { duration: 0 }
-              : { type: "spring", stiffness: 300, damping: 30 }
+              : { type: "spring", stiffness: 320, damping: 32 }
           }
         />
       )}
-      <span className="relative z-10 flex items-center gap-3 flex-1">
+      {/* Left accent bar on active */}
+      {isActive && (
         <motion.span
-          whileHover={prefersReduced ? undefined : { scale: 1.1 }}
-          transition={{ duration: duration.fast }}
+          layoutId={prefersReduced ? undefined : "nav-accent"}
+          className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-full bg-primary"
+          transition={
+            prefersReduced
+              ? { duration: 0 }
+              : { type: "spring", stiffness: 320, damping: 32 }
+          }
+        />
+      )}
+      {/* Hover background */}
+      <span className="pointer-events-none absolute inset-0 rounded-md border border-transparent transition-colors group-hover:border-border/50 group-hover:bg-background/50" />
+
+      <span className="relative z-10 flex flex-1 items-center gap-2.5">
+        {/* Marker */}
+        <span
+          className={cn(
+            "shrink-0 text-[13px] leading-none transition-all",
+            isActive
+              ? "text-primary opacity-100 translate-x-0"
+              : "text-primary/50 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0"
+          )}
         >
-          <Icon className="size-4 shrink-0" />
+          ›
+        </span>
+        {/* Icon */}
+        <motion.span
+          whileHover={prefersReduced ? undefined : { rotate: isActive ? 0 : -4 }}
+          transition={{ duration: duration.fast }}
+          className={cn(
+            "shrink-0",
+            isActive ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground"
+          )}
+        >
+          <Icon className="size-3.5" />
         </motion.span>
-        <span className="flex-1">{item.label}</span>
-        {item.badge && (
-          <NavBadge badgeKey={item.badge} counts={counts} />
+        {/* Index */}
+        {index && (
+          <span className={cn("shrink-0 text-[9px]", isActive ? "text-primary/70" : "text-muted-foreground/50")}>
+            {index}
+          </span>
         )}
+        <span className="opacity-30">/</span>
+        <span className="flex-1 truncate">{label}</span>
+        {item.badge && <NavBadge badgeKey={item.badge} counts={counts} />}
       </span>
     </Link>
   );
@@ -137,108 +189,176 @@ export function Sidebar({ profile }: SidebarProps) {
   const initial = name.charAt(0).toUpperCase();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar md:flex antialiased text-sm font-medium tracking-tight">
-      {/* Utility icons */}
-      <div className="flex justify-end gap-1 px-3 pt-3">
-        <ThemeToggle />
-        <NotificationDropdown userId={profile?.id ?? ""} />
-      </div>
-
-      {/* Zone 1 — Profile header */}
-      <div className="px-3 pt-1 pb-2">
-        {profile ? (
-          <UserMenu
-            profile={profile}
-            trigger={(open) => (
-              <div className={cn(
-                "w-full flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors",
-                open ? "bg-accent" : "hover:bg-accent"
-              )}>
-                {logoUrl ? (
-                  <Image
-                    src={logoUrl}
-                    alt={name}
-                    width={32}
-                    height={32}
-                    className="size-8 rounded-sm object-cover shrink-0 border border-border"
-                  />
-                ) : (
-                  <div className="size-8 rounded-sm bg-muted border border-border text-foreground flex items-center justify-center text-sm font-bold shrink-0">
-                    {initial}
-                  </div>
-                )}
-                <div className="min-w-0 flex-1 text-left">
-                  <p className="text-sm font-semibold truncate text-foreground leading-tight">{name}</p>
-                  <p className="text-[10px] font-extrabold truncate leading-tight mt-0.5" style={{ color: '#7a7f8bff' }}>{email}</p>
-                </div>
-                <ChevronUpDownIcon className="size-4 text-muted-foreground shrink-0" />
-              </div>
-            )}
-          />
-        ) : (
-          <div className="flex items-center gap-2.5 px-2 py-1.5">
-            <div className="size-8 rounded-md bg-muted animate-pulse shrink-0" />
-            <div className="space-y-1.5 flex-1">
-              <div className="h-3 bg-muted rounded animate-pulse w-3/4" />
-              <div className="h-2.5 bg-muted rounded animate-pulse w-1/2" />
-            </div>
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar md:flex antialiased">
+      {/* Subtle grid background overlay */}
+      <div
+        className="tech-grid pointer-events-none absolute inset-0 opacity-40"
+        aria-hidden
+      />
+      <div className="relative flex h-full flex-col">
+        {/* Terminal top strip */}
+        <div className="flex items-center gap-2 border-b border-border/60 bg-background/20 px-3 py-2.5 backdrop-blur-sm">
+          <div className="flex gap-1">
+            <span className="size-2 rounded-full bg-destructive/60" />
+            <span className="size-2 rounded-full bg-primary/40" />
+            <span className="size-2 rounded-full bg-tertiary/60" />
           </div>
-        )}
-      </div>
-
-      {/* Zone 2 — Search */}
-      <div className="px-6 pt-10 pb-3 space-y-2">
-        <CommandSearch />
-      </div>
-
-      {/* Separator */}
-      <div className="border-t border-border mx-3" />
-
-      {/* Zone 3 — Main nav */}
-      <nav className="flex-1 px-3 py-4 space-y-3 pt-5">
-        {mainNavItems.map((item) => {
-          const isActive = pathname.startsWith(item.href);
-          return (
-            <NavLink
-              key={item.href}
-              item={item}
-              isActive={isActive}
-              prefersReduced={prefersReduced}
-              counts={counts}
-            />
-          );
-        })}
-      </nav>
-
-      {/* Promotion card or usage meter */}
-      <AnimatePresence>
-        {promotion && (
-          <div className="px-3 pb-2">
-            <PromotionCard promotion={promotion} onDismiss={handleDismiss} />
+          <div className="ml-1 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
+            ~/payshield
           </div>
-        )}
-      </AnimatePresence>
-      {!promotion && (
-        <div className="px-3 pb-2">
-          <UsageMeter />
+          <div className="ml-auto flex items-center gap-0.5">
+            <ThemeToggle />
+            <NotificationDropdown userId={profile?.id ?? ""} />
+          </div>
         </div>
-      )}
 
-      {/* Zone 4 — Bottom nav */}
-      <nav className="px-3 py-4 border-t border-border space-y-1">
-        {bottomNavItems.map((item) => {
-          const isActive = pathname.startsWith(item.href);
-          return (
-            <NavLink
-              key={item.href}
-              item={item}
-              isActive={isActive}
-              prefersReduced={prefersReduced}
-              counts={counts}
+        {/* Section label — account */}
+        <div className="flex items-center justify-between px-4 pt-4 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+          <span>
+            <span className="text-primary/50">§</span> account
+          </span>
+          <span className="rounded-sm border border-border/60 bg-background/60 px-1.5 py-0.5 text-[8px] text-muted-foreground">
+            v0.1.0
+          </span>
+        </div>
+
+        {/* Profile card */}
+        <div className="px-3 pb-3">
+          {profile ? (
+            <UserMenu
+              profile={profile}
+              trigger={(open) => (
+                <div
+                  className={cn(
+                    "relative flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 transition-all",
+                    open
+                      ? "border-primary/40 bg-background/60"
+                      : "border-border/50 bg-background/30 hover:border-border hover:bg-background/60"
+                  )}
+                >
+                  {logoUrl ? (
+                    <Image
+                      src={logoUrl}
+                      alt={name}
+                      width={32}
+                      height={32}
+                      className="size-8 shrink-0 rounded-sm border border-border object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-sm border border-border bg-muted text-sm font-bold text-foreground">
+                      {initial}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1 text-left">
+                    <p className="truncate text-[12px] font-semibold leading-tight text-foreground">
+                      {name}
+                    </p>
+                    <p className="mt-0.5 truncate font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest leading-tight text-muted-foreground/70">
+                      {email}
+                    </p>
+                  </div>
+                  <ChevronUpDownIcon className="size-4 shrink-0 text-muted-foreground" />
+                </div>
+              )}
             />
-          );
-        })}
-      </nav>
+          ) : (
+            <div className="flex items-center gap-2.5 rounded-md border border-border/40 bg-background/20 px-2.5 py-2">
+              <div className="size-8 shrink-0 animate-pulse rounded-sm bg-muted/40" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-3 w-3/4 animate-pulse rounded-sm bg-muted/40" />
+                <div className="h-2.5 w-1/2 animate-pulse rounded-sm bg-muted/40" />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Section label — search */}
+        <div className="px-4 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+          <span className="text-primary/50">§</span> search
+        </div>
+        <div className="px-3 pb-3">
+          <CommandSearch />
+        </div>
+
+        {/* Separator */}
+        <div className="mx-3 border-t border-dashed border-border/50" />
+
+        {/* Section label — main */}
+        <div className="flex items-center justify-between px-4 pt-3 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+          <span>
+            <span className="text-primary/50">§</span> main
+          </span>
+          <span className="text-muted-foreground/40">nav</span>
+        </div>
+
+        {/* Main nav */}
+        <nav className="flex-1 overflow-y-auto px-2 pb-2">
+          <div className="space-y-0.5">
+            {mainNavItems.map((item, i) => {
+              const isActive = pathname.startsWith(item.href);
+              return (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  index={String(i + 1).padStart(2, "0")}
+                  isActive={isActive}
+                  prefersReduced={prefersReduced}
+                  counts={counts}
+                />
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Promotion card or usage meter */}
+        <AnimatePresence>
+          {promotion && (
+            <div className="px-3 pb-2">
+              <PromotionCard promotion={promotion} onDismiss={handleDismiss} />
+            </div>
+          )}
+        </AnimatePresence>
+        {!promotion && (
+          <div className="px-3 pb-3">
+            <UsageMeter />
+          </div>
+        )}
+
+        {/* Section label — system */}
+        <div className="border-t border-border/60 bg-background/20 px-4 pt-2.5 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60 backdrop-blur-sm">
+          <span className="text-primary/50">§</span> system
+        </div>
+
+        {/* Bottom nav */}
+        <nav className="bg-background/20 px-2 pb-3 backdrop-blur-sm">
+          <div className="space-y-0.5">
+            {bottomNavItems.map((item, i) => {
+              const isActive = pathname.startsWith(item.href);
+              return (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  index={String(i + 1).padStart(2, "0")}
+                  isActive={isActive}
+                  prefersReduced={prefersReduced}
+                  counts={counts}
+                />
+              );
+            })}
+          </div>
+          {/* Status line */}
+          <div className="mt-2 flex items-center gap-1.5 px-2 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-tertiary opacity-60" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-tertiary" />
+            </span>
+            <span>session.live</span>
+            <span className="ml-auto text-muted-foreground/40">
+              <span className="caret inline-block h-[0.8em] w-[4px] align-middle bg-primary/60" />
+            </span>
+          </div>
+        </nav>
+      </div>
     </aside>
   );
 }

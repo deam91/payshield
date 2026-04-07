@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
-import { Button } from "@/components/ui/button";
-import { PaperAirplaneIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
 import type { Invoice } from "@/types";
 import { toast } from "sonner";
 
@@ -64,30 +62,36 @@ export function InvoiceActions({ invoice }: InvoiceActionsProps) {
     }
   }
 
+  if (!canSend && !canMarkPaid) return null;
+
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex items-center gap-2">
-        {canSend && (
-          <Button
-            variant="outline"
-            onClick={handleSend}
-            disabled={sendLoading}
-          >
-            <PaperAirplaneIcon className="size-4" data-icon="inline-start" />
-            {sendLoading ? "Sending..." : "Send Invoice"}
-          </Button>
-        )}
-        {canMarkPaid && (
-          <Button
-            className="bg-tertiary text-tertiary-foreground hover:bg-tertiary/90"
-            onClick={handleMarkPaid}
-            disabled={paidLoading}
-          >
-            <CheckCircleIcon className="size-4" data-icon="inline-start" />
-            {paidLoading ? "Updating..." : "Mark Paid"}
-          </Button>
-        )}
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      {canSend && (
+        <button
+          type="button"
+          onClick={handleSend}
+          disabled={sendLoading}
+          className="group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {sendLoading ? "$ sending..." : "$ send_invoice"}
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        </button>
+      )}
+      {canMarkPaid && (
+        <button
+          type="button"
+          onClick={handleMarkPaid}
+          disabled={paidLoading}
+          className="group inline-flex items-center gap-2 rounded-md border border-tertiary/40 bg-tertiary/10 px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-tertiary transition-all hover:border-tertiary/60 hover:bg-tertiary/15 hover:shadow-[0_0_32px_-6px] hover:shadow-tertiary disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {paidLoading ? "$ updating..." : "$ mark_as_paid"}
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        </button>
+      )}
     </div>
   );
 }

@@ -1,21 +1,12 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { formatCurrency } from "@/lib/utils";
 import { duration, easing } from "@/lib/motion";
-import { PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { PlusIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import type { LineItem } from "@/types";
 import { motion, AnimatePresence } from "framer-motion";
+import { TerminalFieldWrap, terminalInputClass } from "@/components/shared/terminal";
 
 interface LineItemEditorProps {
   items: LineItem[];
@@ -51,98 +42,94 @@ export function LineItemEditor({ items, onChange }: LineItemEditorProps) {
   const total = items.reduce((sum, item) => sum + item.amount, 0);
 
   return (
-    <div className="space-y-3">
-      <div className="rounded-xl border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="min-w-[200px]">Description</TableHead>
-              <TableHead className="w-24">Qty</TableHead>
-              <TableHead className="w-28">Rate</TableHead>
-              <TableHead className="w-28 text-right">Amount</TableHead>
-              <TableHead className="w-10" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
-                  No line items. Click &quot;Add Line Item&quot; to begin.
-                </TableCell>
-              </TableRow>
-            ) : (
-              <AnimatePresence initial={false}>
-                {items.map((item, index) => (
-                  <motion.tr
-                    key={index}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: duration.normal, ease: easing.smooth }}
-                    className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted"
+    <div className="flex flex-col gap-2.5">
+      <div className="overflow-hidden rounded-md border border-border/60 bg-background/30">
+        {/* Header */}
+        <div className="grid grid-cols-[1fr_70px_90px_100px_28px] items-center gap-2 border-b border-border/60 bg-background/40 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+          <span>› description</span>
+          <span>› qty</span>
+          <span>› rate</span>
+          <span className="text-right">› amount</span>
+          <span />
+        </div>
+
+        {/* Rows */}
+        <div>
+          {items.length === 0 ? (
+            <p className="px-3 py-6 text-center font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/60">
+              // no line items · click $ add_line_item
+            </p>
+          ) : (
+            <AnimatePresence initial={false}>
+              {items.map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: duration.normal, ease: easing.smooth }}
+                  className="grid grid-cols-[1fr_70px_90px_100px_28px] items-center gap-2 border-b border-border/30 px-3 py-2 last:border-b-0"
+                >
+                  <TerminalFieldWrap>
+                    <Input
+                      placeholder="service description"
+                      value={item.description}
+                      onChange={(e) => updateItem(index, "description", e.target.value)}
+                      className={terminalInputClass}
+                    />
+                  </TerminalFieldWrap>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={item.quantity}
+                    onChange={(e) => updateItem(index, "quantity", e.target.value)}
+                    className={`${terminalInputClass} pl-2.5`}
+                  />
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={item.rate}
+                    onChange={(e) => updateItem(index, "rate", e.target.value)}
+                    className={`${terminalInputClass} pl-2.5`}
+                  />
+                  <div className="text-right font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold text-foreground">
+                    {formatCurrency(item.amount)}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeRow(index)}
+                    aria-label="Remove line item"
+                    className="rounded-sm border border-transparent p-1 text-muted-foreground/60 transition-all hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
                   >
-                    <TableCell>
-                      <Input
-                        placeholder="Service description"
-                        value={item.description}
-                        onChange={(e) => updateItem(index, "description", e.target.value)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={item.quantity}
-                        onChange={(e) => updateItem(index, "quantity", e.target.value)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={item.rate}
-                        onChange={(e) => updateItem(index, "rate", e.target.value)}
-                      />
-                    </TableCell>
-                    <TableCell className="text-right font-medium">
-                      {formatCurrency(item.amount)}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={() => removeRow(index)}
-                        aria-label="Remove line item"
-                      >
-                        <TrashIcon className="size-3.5 text-muted-foreground" />
-                      </Button>
-                    </TableCell>
-                  </motion.tr>
-                ))}
-              </AnimatePresence>
-            )}
-          </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell colSpan={3} className="text-right font-semibold">
-                Total
-              </TableCell>
-              <TableCell className="text-right font-semibold">
-                {formatCurrency(total)}
-              </TableCell>
-              <TableCell />
-            </TableRow>
-          </TableFooter>
-        </Table>
+                    <XMarkIcon className="size-3.5" />
+                  </button>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="grid grid-cols-[1fr_70px_90px_100px_28px] items-center gap-2 border-t border-border/60 bg-background/40 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest">
+          <span className="col-span-3 text-right text-muted-foreground/70">$ subtotal →</span>
+          <span className="text-right font-semibold text-primary">{formatCurrency(total)}</span>
+          <span />
+        </div>
       </div>
 
-      <Button type="button" variant="outline" size="sm" onClick={addRow}>
-        <PlusIcon className="size-3.5" data-icon="inline-start" />
-        Add Line Item
-      </Button>
+      <button
+        type="button"
+        onClick={addRow}
+        className="group inline-flex items-center gap-1.5 self-start font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary/80 transition-colors hover:text-primary"
+      >
+        <PlusIcon className="size-3" />
+        $ add_line_item
+        <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+          →
+        </span>
+      </button>
     </div>
   );
 }

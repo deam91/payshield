@@ -9,9 +9,9 @@ import { CaseStudyForm } from "./case-study-form";
 import { ProfileForm } from "./profile-form";
 import { SpecialtyStackEditor } from "./specialty-stack-editor";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@heroicons/react/16/solid";
 import { useState } from "react";
+import { SectionLabel, TerminalCard, WindowChrome } from "@/components/shared/terminal";
 
 interface ProfileEditClientProps {
   userId: string;
@@ -34,6 +34,9 @@ async function fetchCaseStudies(): Promise<CaseStudy[]> {
   if (!res.ok) throw new Error("Failed to fetch case studies");
   return res.json();
 }
+
+const tabTriggerClass =
+  "h-9 flex-none rounded-none border-b-2 border-transparent bg-transparent px-4 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70 transition-colors hover:text-foreground data-active:border-primary data-active:bg-transparent data-active:text-primary after:hidden";
 
 export function ProfileEditClient({ userId, tier }: ProfileEditClientProps) {
   const qc = useQueryClient();
@@ -177,23 +180,28 @@ export function ProfileEditClient({ userId, tier }: ProfileEditClientProps) {
 
   return (
     <Tabs defaultValue="profile" className="flex flex-col gap-6">
-      <TabsList variant="line">
-        <TabsTrigger value="profile">Profile</TabsTrigger>
-        <TabsTrigger value="specialty">Specialty</TabsTrigger>
-        <TabsTrigger value="case-studies">Case Studies</TabsTrigger>
+      <TabsList
+        variant="line"
+        className="h-auto w-full justify-start gap-0 rounded-none border-b border-border/60 bg-transparent p-0"
+      >
+        <TabsTrigger value="profile" className={tabTriggerClass}>
+          [ profile ]
+        </TabsTrigger>
+        <TabsTrigger value="specialty" className={tabTriggerClass}>
+          [ specialty ]
+        </TabsTrigger>
+        <TabsTrigger value="case-studies" className={tabTriggerClass}>
+          [ case_studies ]
+        </TabsTrigger>
       </TabsList>
 
       {/* ── Profile tab ───────────────────────────────────────────────────── */}
       <TabsContent value="profile">
-        <div className="flex flex-col gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1">
-              Profile details
-            </p>
-            <p className="text-sm text-muted-foreground">
-              This information appears on your public profile page.
-            </p>
-          </div>
+        <div className="flex flex-col gap-5">
+          <SectionLabel
+            code="profile.details"
+            description="this information appears on your public profile page"
+          />
           <ProfileForm
             initial={details ?? {}}
             onSave={(data) => saveProfile.mutateAsync(data)}
@@ -203,16 +211,12 @@ export function ProfileEditClient({ userId, tier }: ProfileEditClientProps) {
 
       {/* ── Specialty tab ─────────────────────────────────────────────────── */}
       <TabsContent value="specialty">
-        <div className="flex flex-col gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1">
-              Specialty stack
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Tags that describe your skills, industries, and service types.
-              {tier === "free" && ` Free plan: ${tags.length}/10 tags.`}
-            </p>
-          </div>
+        <div className="flex flex-col gap-5">
+          <SectionLabel
+            code="specialty.stack"
+            description="skills, industries & service types on your public profile"
+            tag={tier === "free" ? `${tags.length}/10` : undefined}
+          />
           <SpecialtyStackEditor
             tags={tags}
             onAdd={(tag, category) => addTag.mutateAsync({ tag, category })}
@@ -224,26 +228,23 @@ export function ProfileEditClient({ userId, tier }: ProfileEditClientProps) {
 
       {/* ── Case studies tab ──────────────────────────────────────────────── */}
       <TabsContent value="case-studies">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1">
-                Case studies
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Showcase your best work with outcomes clients care about.
-                {tier === "free" && ` Free plan: ${caseStudies.length}/2 case studies.`}
-              </p>
-            </div>
+        <div className="flex flex-col gap-5">
+          <div className="flex items-start justify-between gap-3">
+            <SectionLabel
+              code="case_studies"
+              description="showcase your best work with outcomes clients care about"
+              tag={tier === "free" ? `${caseStudies.length}/2` : undefined}
+            />
             {!addingCaseStudy && !editingCaseStudy && (
-              <Button
-                size="sm"
+              <button
+                type="button"
                 onClick={() => setAddingCaseStudy(true)}
                 disabled={atCaseStudyLimit && caseStudies.length > 0}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <PlusIcon className="size-3.5" />
-                Add case study
-              </Button>
+                <PlusIcon className="size-3 text-primary/70" />
+                $ add_case_study
+              </button>
             )}
           </div>
 
@@ -256,15 +257,19 @@ export function ProfileEditClient({ userId, tier }: ProfileEditClientProps) {
           )}
 
           {caseStudies.length === 0 && !addingCaseStudy && (
-            <div className="bg-surface-low rounded-xl border border-dashed p-8 text-center">
-              <p className="text-sm text-muted-foreground">
-                No case studies yet. Add one to showcase your work.
-              </p>
-            </div>
+            <TerminalCard>
+              <WindowChrome title="~/payshield/profile/case-studies" tag="empty" />
+              <div className="p-8 text-center font-[family-name:var(--font-tech-mono)] text-[11px] text-muted-foreground">
+                <span className="text-primary/60">$</span> no_case_studies_yet
+                <span className="mt-2 block text-[10px] text-muted-foreground/60">
+                  // add one to showcase your work
+                </span>
+              </div>
+            </TerminalCard>
           )}
 
           <div className="flex flex-col gap-4">
-            {caseStudies.map((cs) =>
+            {caseStudies.map((cs, i) =>
               editingCaseStudy?.id === cs.id ? (
                 <CaseStudyForm
                   key={cs.id}
@@ -275,6 +280,7 @@ export function ProfileEditClient({ userId, tier }: ProfileEditClientProps) {
               ) : (
                 <CaseStudyCard
                   key={cs.id}
+                  index={i + 1}
                   caseStudy={cs}
                   onEdit={(c) => setEditingCaseStudy(c)}
                   onDelete={(id) => deleteCaseStudy.mutateAsync(id)}

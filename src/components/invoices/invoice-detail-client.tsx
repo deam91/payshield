@@ -22,7 +22,15 @@ import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
 import { PdfPanel } from "@/components/ui/pdf-panel";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import {
+  NumberedFieldLabel,
+  TerminalCard,
+  TerminalFieldWrap,
+  TerminalTextareaWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalTextareaClass,
+} from "@/components/shared/terminal";
 import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 import type { LineItem } from "@/types";
@@ -44,6 +52,18 @@ function getRelativeTime(dateStr: string): string {
   if (diffDays < 7) return `${diffDays}d ago`;
   return formatDate(dateStr);
 }
+
+const cardSection =
+  "rounded-xl border border-border/60 bg-surface-low/80 backdrop-blur-xl overflow-hidden";
+
+const sectionHeader =
+  "flex items-center justify-between border-b border-border/60 bg-background/40 px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground";
+
+const monoButton =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
+const monoButtonPrimary =
+  "group glow-primary inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
   const supabase = createClient();
@@ -88,7 +108,6 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
     discountAmount: number;
   } | null>(null);
 
-  // Initialize form once when invoice data first arrives
   useEffect(() => {
     if (invoice && !initialized.current) {
       setLineItems(invoice.line_items);
@@ -101,13 +120,11 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
     }
   }, [invoice]);
 
-  // Debounced auto-save — only fires while in edit mode
   useEffect(() => {
     if (!initialized.current || !isEditMode) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     if (savedTimer.current) clearTimeout(savedTimer.current);
 
-    // Snapshot current values into this closure
     const snapshot = { lineItems, notes, dueDate, taxRate, discountAmount };
 
     saveTimer.current = setTimeout(async () => {
@@ -150,7 +167,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
         setSaveStatus("idle");
       }
     }, 1000);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lineItems, notes, dueDate, taxRate, discountAmount, isEditMode]);
 
   function handleEdit() {
@@ -160,7 +177,10 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
 
   async function handleCancel() {
     const snap = editSnapshot.current;
-    if (!snap) { setIsEditMode(false); return; }
+    if (!snap) {
+      setIsEditMode(false);
+      return;
+    }
     if (saveTimer.current) clearTimeout(saveTimer.current);
     setLineItems(snap.lineItems);
     setNotes(snap.notes);
@@ -201,7 +221,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
       body: JSON.stringify({ invoiceId: id }),
     });
     if (res.ok) {
-      const data = await res.json() as { pdf_url: string };
+      const data = (await res.json()) as { pdf_url: string };
       const newPath = data.pdf_url;
       setDisplayPdfUrl(newPath);
       setPdfRefreshKey((k) => k + 1);
@@ -216,7 +236,6 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
 
   if (!invoice) return null;
 
-  // Compute derived totals from local form state for live display
   const subtotal = lineItems.reduce((s, i) => s + i.amount, 0);
   const taxAmt = (subtotal * taxRate) / 100;
   const total = subtotal - discountAmount + taxAmt;
@@ -232,305 +251,367 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           pdfUrl={displayPdfUrl}
           generateEndpoint="/api/invoice/generate-pdf"
           generateBody={{ invoiceId: id }}
-          onGenerated={(url) => { setDisplayPdfUrl(url); setPdfRefreshKey((k) => k + 1); }}
+          onGenerated={(url) => {
+            setDisplayPdfUrl(url);
+            setPdfRefreshKey((k) => k + 1);
+          }}
         />
       }
       right={
-        <div className="p-6 space-y-8">
+        <div className="space-y-6 p-6">
           {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <nav className="flex items-center gap-2 text-muted-foreground mb-3">
-                <Link href="/invoices" className="hover:text-primary transition-colors flex items-center gap-1">
-                  <ArrowLeftIcon className="size-4" />
-                  <span className="text-sm font-medium">Invoices</span>
-                </Link>
-              </nav>
-              <div className="flex items-center gap-4">
-                <h1 className="text-3xl font-mono font-medium tracking-tight">
+              <Link
+                href="/invoices"
+                className="mb-3 inline-flex items-center gap-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-primary"
+              >
+                <ArrowLeftIcon className="size-3.5" />
+                $ back_to_invoices
+              </Link>
+              <div className="flex items-center gap-3">
+                <h1 className="font-[family-name:var(--font-tech-mono)] text-2xl font-semibold tracking-tight text-foreground">
                   {invoice.invoice_number}
                 </h1>
                 <InvoiceStatusBadge status={invoice.status} />
               </div>
               {invoice.status === "overdue" && overdueDays > 0 && (
-                <p className="text-sm text-destructive mt-1">
-                  {overdueDays} day{overdueDays === 1 ? "" : "s"} overdue
+                <p className="mt-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-destructive">
+                  // {overdueDays} day{overdueDays === 1 ? "" : "s"}_overdue
                 </p>
               )}
             </div>
-            <div className="flex items-center gap-3">
-              {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
-                <DemandLetterDialog invoiceId={id} />
-              )}
+            <div className="flex items-center gap-2">
+              {(invoice.status === "overdue" ||
+                invoice.status === "sent" ||
+                invoice.status === "viewed") && <DemandLetterDialog invoiceId={id} />}
               <InvoiceActions invoice={invoice} />
             </div>
           </div>
 
           {/* Invoice Details */}
-          <section className="bg-surface-low rounded-xl border p-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                Invoice Details
-              </h3>
-              {isEditMode ? (
-                <div className="flex items-center gap-2">
-                  {saveStatus === "saving" && <span className="text-xs text-muted-foreground">Saving…</span>}
-                  {saveStatus === "saved" && <span className="text-xs text-muted-foreground">Saved ✓</span>}
-                  <Button variant="ghost" size="sm" onClick={handleCancel} disabled={isSaving}>Cancel</Button>
-                  <Button size="sm" onClick={handleSave} disabled={isSaving}>
-                    {isSaving ? "Saving…" : "Save"}
-                  </Button>
-                </div>
-              ) : (
-                <Button variant="outline" size="sm" onClick={handleEdit}>Edit</Button>
-              )}
+          <section className={cardSection}>
+            <div className={sectionHeader}>
+              <span>
+                <span className="text-primary/60">§</span> invoice.details
+              </span>
+              <div className="flex items-center gap-2">
+                {isEditMode && saveStatus === "saving" && (
+                  <span className="text-[9px] text-muted-foreground/70">$ syncing...</span>
+                )}
+                {isEditMode && saveStatus === "saved" && (
+                  <span className="text-[9px] text-tertiary">$ saved ✓</span>
+                )}
+                {isEditMode ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleCancel}
+                      disabled={isSaving}
+                      className={monoButton}
+                    >
+                      $ cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSave}
+                      disabled={isSaving}
+                      className={monoButtonPrimary}
+                    >
+                      {isSaving ? "$ saving..." : "$ save"}
+                      <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                        →
+                      </span>
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={handleEdit} className={monoButton}>
+                    $ edit
+                  </button>
+                )}
+              </div>
             </div>
 
-            {isEditMode ? (
-              <LineItemEditor items={lineItems} onChange={setLineItems} />
-            ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-muted-foreground border-b">
-                    <th className="pb-2 font-medium">Description</th>
-                    <th className="pb-2 font-medium text-right pl-4 w-12">Qty</th>
-                    <th className="pb-2 font-medium text-right pl-4 w-24">Rate</th>
-                    <th className="pb-2 font-medium text-right pl-4 w-24">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div className="space-y-5 p-5">
+              {isEditMode ? (
+                <LineItemEditor items={lineItems} onChange={setLineItems} />
+              ) : (
+                <div className="overflow-hidden rounded-md border border-border/60 bg-background/30">
+                  <div className="grid grid-cols-[1fr_60px_100px_110px] gap-2 border-b border-border/60 bg-background/40 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                    <span>› description</span>
+                    <span className="text-right">› qty</span>
+                    <span className="text-right">› rate</span>
+                    <span className="text-right">› amount</span>
+                  </div>
                   {lineItems.map((item, i) => (
-                    <tr key={i} className="border-b last:border-0">
-                      <td className="py-2 align-top">{item.description}</td>
-                      <td className="py-2 text-right pl-4 align-top">{item.quantity}</td>
-                      <td className="py-2 text-right pl-4 align-top">{formatCurrency(item.rate, invoice.currency)}</td>
-                      <td className="py-2 text-right pl-4 align-top">{formatCurrency(item.amount, invoice.currency)}</td>
-                    </tr>
+                    <div
+                      key={i}
+                      className="grid grid-cols-[1fr_60px_100px_110px] gap-2 border-b border-border/30 px-3 py-2 text-[11px] last:border-b-0"
+                    >
+                      <span className="text-foreground/85">{item.description}</span>
+                      <span className="text-right font-[family-name:var(--font-tech-mono)] text-muted-foreground/80">
+                        {item.quantity}
+                      </span>
+                      <span className="text-right font-[family-name:var(--font-tech-mono)] text-muted-foreground/80">
+                        {formatCurrency(item.rate, invoice.currency)}
+                      </span>
+                      <span className="text-right font-[family-name:var(--font-tech-mono)] font-semibold text-foreground">
+                        {formatCurrency(item.amount, invoice.currency)}
+                      </span>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            )}
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium">Tax Rate (%)</label>
-                {isEditMode ? (
-                  <Input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.1"
-                    value={taxRate}
-                    onChange={(e) => setTaxRate(Number(e.target.value))}
-                  />
-                ) : (
-                  <p className="text-sm">{taxRate}%</p>
-                )}
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-sm font-medium">
-                  Discount ({invoice.currency})
-                </label>
-                {isEditMode ? (
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={discountAmount}
-                    onChange={(e) => setDiscountAmount(Number(e.target.value))}
-                  />
-                ) : (
-                  <p className="text-sm">{formatCurrency(discountAmount, invoice.currency)}</p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Due Date</label>
-              {isEditMode ? (
-                <Input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                />
-              ) : (
-                <p className="text-sm">{dueDate ? formatDate(dueDate) : "—"}</p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Notes</label>
-              {isEditMode ? (
-                <Textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Payment terms, bank details, additional info…"
-                  rows={3}
-                />
-              ) : notes ? (
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap">{notes}</p>
-              ) : (
-                <p className="text-sm text-muted-foreground">—</p>
-              )}
-            </div>
-
-            {/* Live totals */}
-            <div className="space-y-1 text-sm border-t pt-4">
-              <div className="flex justify-between text-muted-foreground">
-                <span>Subtotal</span>
-                <span>{formatCurrency(subtotal, invoice.currency)}</span>
-              </div>
-              {discountAmount > 0 && (
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Discount</span>
-                  <span>−{formatCurrency(discountAmount, invoice.currency)}</span>
                 </div>
               )}
-              {taxRate > 0 && (
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Tax ({taxRate}%)</span>
-                  <span>{formatCurrency(taxAmt, invoice.currency)}</span>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="·" name="tax_rate · %" />
+                  {isEditMode ? (
+                    <TerminalFieldWrap>
+                      <Input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        value={taxRate}
+                        onChange={(e) => setTaxRate(Number(e.target.value))}
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
+                  ) : (
+                    <p className="font-[family-name:var(--font-tech-mono)] text-[11px] text-foreground">
+                      {taxRate}%
+                    </p>
+                  )}
                 </div>
-              )}
-              <div className="flex justify-between font-semibold text-base pt-1">
-                <span>Total</span>
-                <span>{formatCurrency(total, invoice.currency)}</span>
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="·" name={`discount · ${invoice.currency.toLowerCase()}`} />
+                  {isEditMode ? (
+                    <TerminalFieldWrap>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={discountAmount}
+                        onChange={(e) => setDiscountAmount(Number(e.target.value))}
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
+                  ) : (
+                    <p className="font-[family-name:var(--font-tech-mono)] text-[11px] text-foreground">
+                      {formatCurrency(discountAmount, invoice.currency)}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="·" name="due_date" />
+                {isEditMode ? (
+                  <TerminalFieldWrap>
+                    <Input
+                      type="date"
+                      value={dueDate}
+                      onChange={(e) => setDueDate(e.target.value)}
+                      className={terminalInputClass}
+                    />
+                  </TerminalFieldWrap>
+                ) : (
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[11px] text-foreground">
+                    {dueDate ? formatDate(dueDate) : "—"}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="·" name="notes" />
+                {isEditMode ? (
+                  <TerminalTextareaWrap>
+                    <Textarea
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="payment terms · bank details · additional info…"
+                      rows={3}
+                      className={terminalTextareaClass}
+                    />
+                  </TerminalTextareaWrap>
+                ) : notes ? (
+                  <p className="whitespace-pre-wrap text-sm text-foreground/85">{notes}</p>
+                ) : (
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/50">
+                    // none
+                  </p>
+                )}
+              </div>
+
+              {/* Live totals */}
+              <div className="rounded-md border border-primary/30 bg-primary/5 px-4 py-3">
+                <div className="mb-2 flex items-center gap-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/70">
+                  <span className="text-primary/60">$</span>
+                  <span>totals</span>
+                  <span className="opacity-40">→</span>
+                </div>
+                <dl className="space-y-1 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest">
+                  <div className="flex justify-between text-muted-foreground/80">
+                    <dt>subtotal</dt>
+                    <dd>{formatCurrency(subtotal, invoice.currency)}</dd>
+                  </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-muted-foreground/80">
+                      <dt>− discount</dt>
+                      <dd>{formatCurrency(discountAmount, invoice.currency)}</dd>
+                    </div>
+                  )}
+                  {taxRate > 0 && (
+                    <div className="flex justify-between text-muted-foreground/80">
+                      <dt>+ tax ({taxRate}%)</dt>
+                      <dd>{formatCurrency(taxAmt, invoice.currency)}</dd>
+                    </div>
+                  )}
+                  <div className="mt-1 flex justify-between border-t border-border/40 pt-1.5">
+                    <dt className="text-primary/90">total →</dt>
+                    <dd className="text-base font-semibold text-primary">
+                      {formatCurrency(total, invoice.currency)}
+                    </dd>
+                  </div>
+                </dl>
               </div>
             </div>
           </section>
 
-          {/* Activity Timeline */}
-          <section className="bg-surface-low rounded-xl border p-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-6">
-              Activity
-            </h3>
-            <div className="relative space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[2px] before:bg-surface-highest">
-              <div className="relative pl-8">
-                <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-surface-highest border-4 border-surface-low" />
-                <div className="text-sm font-semibold">Created</div>
-                <div className="text-xs text-muted-foreground">
-                  {formatDate(invoice.created_at)}
-                </div>
-              </div>
-
-              {invoice.status !== "draft" && (
-                <div className="relative pl-8">
-                  <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-surface-highest border-4 border-surface-low" />
-                  <div className="text-sm font-semibold">
-                    Sent to {invoice.client?.email ?? "client"}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {formatDate(invoice.created_at)}
-                  </div>
-                </div>
-              )}
-
-              {invoice.first_viewed_at && (
-                <div className="relative pl-8">
-                  <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-primary-container border-4 border-surface-low" />
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-primary">
-                      Viewed by client
-                    </span>
-                    {invoice.view_count > 1 && (
-                      <span className="px-1.5 py-0.5 rounded bg-primary/20 text-[10px] text-primary font-bold">
-                        {invoice.view_count} times
+          {/* Activity */}
+          <section className={cardSection}>
+            <div className={sectionHeader}>
+              <span>
+                <span className="text-primary/60">§</span> invoice.activity
+              </span>
+            </div>
+            <div className="p-5">
+              <div className="relative space-y-5 before:absolute before:bottom-2 before:left-2 before:top-2 before:w-px before:border-l before:border-dashed before:border-border/60">
+                <TimelineNode
+                  label="created"
+                  date={formatDate(invoice.created_at)}
+                  tone="muted"
+                />
+                {invoice.status !== "draft" && (
+                  <TimelineNode
+                    label={`sent_to_${invoice.client?.email ?? "client"}`}
+                    date={formatDate(invoice.created_at)}
+                    tone="primary"
+                  />
+                )}
+                {invoice.first_viewed_at && (
+                  <div className="relative pl-8">
+                    <span className="absolute left-0 top-1 size-4 rounded-full border-2 border-surface-low bg-primary" />
+                    <div className="flex items-center gap-2">
+                      <span className="font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest text-primary">
+                        viewed_by_client
                       </span>
-                    )}
-                  </div>
-                  <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                    <EyeIcon className="size-3" />
-                    {invoice.last_viewed_at
-                      ? `Most recent: ${getRelativeTime(invoice.last_viewed_at)}`
-                      : formatDate(invoice.first_viewed_at)}
-                  </div>
-                </div>
-              )}
-
-              {reminders
-                .filter((r) => r.sent_at)
-                .map((r) => (
-                  <div key={r.id} className="relative pl-8">
-                    <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-surface-highest border-4 border-surface-low" />
-                    <div className="text-sm font-semibold">
-                      Reminder Stage {r.stage_number} sent
+                      {invoice.view_count > 1 && (
+                        <span className="rounded-sm border border-primary/40 bg-primary/10 px-1.5 py-[1px] font-[family-name:var(--font-tech-mono)] text-[9px] font-semibold uppercase tracking-widest text-primary">
+                          ×{invoice.view_count}
+                        </span>
+                      )}
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {formatDate(r.sent_at!)}
+                    <div className="mt-0.5 flex items-center gap-1 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/70">
+                      <EyeIcon className="size-3" />
+                      {invoice.last_viewed_at
+                        ? `latest: ${getRelativeTime(invoice.last_viewed_at)}`
+                        : formatDate(invoice.first_viewed_at)}
                     </div>
                   </div>
-                ))}
-
-              {invoice.status === "paid" && invoice.paid_date && (
-                <div className="relative pl-8">
-                  <div className="absolute left-0 top-1 w-4 h-4 rounded-full bg-tertiary border-4 border-surface-low" />
-                  <div className="text-sm font-semibold text-tertiary">
-                    Payment received
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {formatDate(invoice.paid_date)}
-                  </div>
-                </div>
-              )}
+                )}
+                {reminders
+                  .filter((r) => r.sent_at)
+                  .map((r) => (
+                    <TimelineNode
+                      key={r.id}
+                      label={`reminder_${r.stage_number}_sent`}
+                      date={formatDate(r.sent_at!)}
+                      tone="muted"
+                    />
+                  ))}
+                {invoice.status === "paid" && invoice.paid_date && (
+                  <TimelineNode
+                    label="payment_received"
+                    date={formatDate(invoice.paid_date)}
+                    tone="tertiary"
+                  />
+                )}
+              </div>
             </div>
           </section>
 
           {/* Reminders */}
           {reminders.length > 0 && (
-            <section className="bg-surface-low rounded-xl border p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                  Reminders
-                </h3>
+            <section className={cardSection}>
+              <div className={sectionHeader}>
+                <span>
+                  <span className="text-primary/60">§</span> invoice.reminders
+                </span>
                 {invoice.status !== "paid" && invoice.status !== "cancelled" && (
-                  <span className="px-2 py-0.5 rounded bg-primary text-[10px] font-black uppercase text-primary-foreground">
-                    Active
+                  <span className="rounded-sm border border-primary/40 bg-primary/10 px-1.5 py-[1px] text-[9px] font-semibold text-primary">
+                    [ active ]
                   </span>
                 )}
               </div>
-              <ReminderTimeline stages={reminders} />
+              <div className="p-5">
+                <ReminderTimeline stages={reminders} />
+              </div>
             </section>
           )}
 
           {/* Escalation */}
-          {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
-            <section className="bg-surface-low rounded-xl border p-6">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-                Escalation
-              </h3>
-              <EscalationActions
-                invoice={invoice}
-                reminders={reminders}
-                isPro={profile?.subscription_tier === "pro"}
-              />
+          {(invoice.status === "overdue" ||
+            invoice.status === "sent" ||
+            invoice.status === "viewed") && (
+            <section className={cardSection}>
+              <div className={sectionHeader}>
+                <span>
+                  <span className="text-primary/60">§</span> invoice.escalation
+                </span>
+              </div>
+              <div className="p-5">
+                <EscalationActions
+                  invoice={invoice}
+                  reminders={reminders}
+                  isPro={profile?.subscription_tier === "pro"}
+                />
+              </div>
             </section>
           )}
 
           {/* Client */}
-          <section className="bg-surface-low rounded-xl border p-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-              Client
-            </h3>
-            {invoice.client ? (
-              <div className="space-y-1">
-                <Link
-                  href={`/clients/${invoice.client.id}`}
-                  className="font-medium text-primary hover:underline"
-                >
-                  {invoice.client.name}
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {invoice.client.email}
-                </p>
-                {invoice.client.company && (
-                  <p className="text-sm text-muted-foreground">
-                    {invoice.client.company}
+          <section className={cardSection}>
+            <div className={sectionHeader}>
+              <span>
+                <span className="text-primary/60">§</span> invoice.client
+              </span>
+            </div>
+            <div className="p-5">
+              {invoice.client ? (
+                <div className="space-y-1">
+                  <Link
+                    href={`/clients/${invoice.client.id}`}
+                    className="font-[family-name:var(--font-tech-mono)] text-[12px] font-semibold uppercase tracking-wider text-primary hover:underline"
+                  >
+                    {invoice.client.name}
+                  </Link>
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/80">
+                    {invoice.client.email}
                   </p>
-                )}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No client linked</p>
-            )}
+                  {invoice.client.company && (
+                    <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/60">
+                      // {invoice.client.company}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/60">
+                  // no client linked
+                </p>
+              )}
+            </div>
           </section>
 
           {/* Late fee */}
@@ -538,49 +619,87 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             !invoice.late_fee_applied_at &&
             profile &&
             profile.late_fee_value > 0 && (
-              <section className="bg-surface-low rounded-xl border p-6">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-                  Late Fee
-                </h3>
-                <ApplyLateFeeButton
-                  invoiceId={invoice.id}
-                  invoiceAmount={invoice.amount}
-                  lateFeeType={profile.late_fee_type ?? "percentage"}
-                  lateFeeValue={profile.late_fee_value}
-                  currency={invoice.currency}
-                />
+              <section className={cardSection}>
+                <div className={sectionHeader}>
+                  <span>
+                    <span className="text-primary/60">§</span> invoice.late_fee
+                  </span>
+                </div>
+                <div className="p-5">
+                  <ApplyLateFeeButton
+                    invoiceId={invoice.id}
+                    invoiceAmount={invoice.amount}
+                    lateFeeType={profile.late_fee_type ?? "percentage"}
+                    lateFeeValue={profile.late_fee_value}
+                    currency={invoice.currency}
+                  />
+                </div>
               </section>
             )}
 
           {/* Tracking */}
-          <section className="bg-surface-low rounded-xl border p-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-              Tracking
-            </h3>
-            <div className="space-y-1 text-sm">
-              <p>
-                <span className="text-muted-foreground">Views:</span>{" "}
-                <span className="font-medium">{invoice.view_count}</span>
+          <section className={cardSection}>
+            <div className={sectionHeader}>
+              <span>
+                <span className="text-primary/60">§</span> invoice.tracking
+              </span>
+            </div>
+            <div className="space-y-1.5 p-5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest">
+              <p className="text-muted-foreground/80">
+                <span className="text-primary/60">$ views →</span>{" "}
+                <span className="text-foreground">{invoice.view_count}</span>
               </p>
               {invoice.first_viewed_at && (
-                <p>
-                  <span className="text-muted-foreground">First viewed:</span>{" "}
-                  {formatDate(invoice.first_viewed_at)}
+                <p className="text-muted-foreground/80">
+                  <span className="text-primary/60">$ first_viewed →</span>{" "}
+                  <span className="text-foreground/85">{formatDate(invoice.first_viewed_at)}</span>
                 </p>
               )}
               {invoice.last_viewed_at && (
-                <p>
-                  <span className="text-muted-foreground">Last viewed:</span>{" "}
-                  {formatDate(invoice.last_viewed_at)}
+                <p className="text-muted-foreground/80">
+                  <span className="text-primary/60">$ last_viewed →</span>{" "}
+                  <span className="text-foreground/85">{formatDate(invoice.last_viewed_at)}</span>
                 </p>
               )}
               {invoice.view_count === 0 && (
-                <p className="text-muted-foreground">Not yet viewed</p>
+                <p className="text-muted-foreground/60">// not yet viewed</p>
               )}
             </div>
           </section>
         </div>
       }
     />
+  );
+}
+
+function TimelineNode({
+  label,
+  date,
+  tone,
+}: {
+  label: string;
+  date: string;
+  tone: "muted" | "primary" | "tertiary";
+}) {
+  const dot =
+    tone === "tertiary" ? "bg-tertiary" : tone === "primary" ? "bg-primary" : "bg-muted-foreground/40";
+  const text =
+    tone === "tertiary"
+      ? "text-tertiary"
+      : tone === "primary"
+        ? "text-primary"
+        : "text-foreground/85";
+  return (
+    <div className="relative pl-8">
+      <span className={`absolute left-0 top-1 size-4 rounded-full border-2 border-surface-low ${dot}`} />
+      <div
+        className={`font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest ${text}`}
+      >
+        {label}
+      </div>
+      <div className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/70">
+        {date}
+      </div>
+    </div>
   );
 }

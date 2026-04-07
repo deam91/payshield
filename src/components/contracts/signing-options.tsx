@@ -1,35 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/query";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
-import { ArrowTopRightOnSquareIcon, ArrowUpTrayIcon, ArrowPathIcon, ClockIcon, CheckIcon } from "@heroicons/react/24/outline";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { queryKeys } from "@/lib/query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
 
 const externalSigningLinks = [
   {
-    name: "DocuSign Free",
+    name: "docusign_free",
     url: "https://www.docusign.com/products/electronic-signature",
-    description: "Send up to 3 documents free",
-  },
-  {
-    name: "Smallpdf eSign",
-    url: "https://smallpdf.com/sign-pdf",
-    description: "Free online PDF signing",
-  },
-  {
-    name: "Adobe Acrobat Sign",
-    url: "https://www.adobe.com/acrobat/online/sign-pdf.html",
-    description: "Free e-signature from Adobe",
+    description: "send up to 3 documents free",
   },
 ];
 
@@ -41,6 +23,11 @@ interface SigningOptionsProps {
   clientName?: string;
   envelopeId?: string | null;
 }
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 export function SigningOptions({
   signingProvider,
@@ -56,10 +43,15 @@ export function SigningOptions({
   const pdfUrl = `/api/contracts/pdf?id=${contractId}`;
 
   const isSigningPending = contractStatus === "signing_pending";
-  const isSigned = contractStatus === "signed_by_both" || contractStatus === "signed_by_client";
+  const isSigned =
+    contractStatus === "signed_by_both" || contractStatus === "signed_by_client";
 
   async function handleUploadToDocuSign() {
-    if (!confirm("Upload this contract to your DocuSign account? You'll be able to add signers and send it from DocuSign.")) {
+    if (
+      !confirm(
+        "Upload this contract to your DocuSign account? You'll be able to add signers and send it from DocuSign."
+      )
+    ) {
       return;
     }
 
@@ -78,7 +70,6 @@ export function SigningOptions({
       toast.success("Contract uploaded to DocuSign — opening DocuSign...");
       queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
 
-      // Open DocuSign in a new tab so user can add signers and send
       if (data.docusignUrl) {
         window.open(data.docusignUrl, "_blank");
       }
@@ -115,7 +106,7 @@ export function SigningOptions({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-5">
       <DisclaimerBanner title="Signing Disclaimer">
         Electronic signatures may have different legal validity depending on your
         jurisdiction. PayShield does not provide e-signing services directly.
@@ -123,130 +114,110 @@ export function SigningOptions({
         laws and regulations.
       </DisclaimerBanner>
 
+      <div className={`grid gap-5 ${signingProvider ? "md:grid-cols-2" : "md:grid-cols-1"}`}>
       {signingProvider && (
-        <Card size="sm">
-          <CardHeader>
-            <CardTitle>
-              {signingProvider === "docusign" ? "DocuSign" : "Dropbox Sign"}
-            </CardTitle>
-            <CardDescription>
+        <TerminalCard>
+          <WindowChrome
+            title={`~/contracts/signing/${signingProvider}`}
+            tag={isSigned ? "signed" : isSigningPending ? "pending" : "ready"}
+            tagTone={isSigned ? "tertiary" : isSigningPending ? "primary" : "muted"}
+            live={isSigningPending}
+          />
+          <div className="flex flex-col gap-3 p-5">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              //{" "}
               {isSigned
-                ? "This contract has been signed."
+                ? "this contract has been signed"
                 : isSigningPending
-                  ? "This contract was uploaded to DocuSign."
-                  : "Upload to your DocuSign account, then send it from there."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
+                ? "this contract was uploaded to docusign"
+                : "upload to docusign, then send it from there"}
+            </p>
+
             {isSigned ? (
-              <div className="flex items-center gap-2 text-sm text-tertiary">
-                <CheckIcon className="size-4" />
-                <span className="font-medium">Signed by all parties</span>
-              </div>
+              <p className="font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest text-tertiary">
+                $ signed_by_all_parties ✓
+              </p>
             ) : isSigningPending ? (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <ClockIcon className="size-4 text-primary" />
-                  <span>
-                    Uploaded to DocuSign — open DocuSign to add signers and send to {clientName || "your client"}
-                  </span>
-                </div>
-                <div className="flex gap-2">
+              <div className="flex flex-col gap-3">
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/80">
+                  // open docusign to add signers and send to{" "}
+                  <span className="text-primary">{clientName || "your_client"}</span>
+                </p>
+                <div className="flex flex-wrap gap-2">
                   {envelopeId && (
-                    <Button
-                      variant="outline"
-                      size="sm"
+                    <button
+                      type="button"
                       onClick={() => {
-                        const appBase = (process.env.NEXT_PUBLIC_DOCUSIGN_BASE_URL ?? "").includes("demo")
+                        const appBase = (process.env.NEXT_PUBLIC_DOCUSIGN_BASE_URL ?? "").includes(
+                          "demo"
+                        )
                           ? "https://appdemo.docusign.com"
                           : "https://app.docusign.com";
-                        window.open(`${appBase}/documents/details/${envelopeId}`, "_blank");
+                        window.open(
+                          `${appBase}/documents/details/${envelopeId}`,
+                          "_blank"
+                        );
                       }}
+                      className={ghostBtnClass}
                     >
-                      <ArrowTopRightOnSquareIcon className="size-3.5" data-icon="inline-start" />
-                      Open in DocuSign
-                    </Button>
+                      $ open_in_docusign ↗
+                    </button>
                   )}
-                  <Button
-                    variant="outline"
-                    size="sm"
+                  <button
+                    type="button"
                     onClick={handleMarkAsSigned}
                     disabled={markingDone}
+                    className={ghostBtnClass}
                   >
-                    <CheckIcon className="size-3.5" data-icon="inline-start" />
-                    {markingDone ? "Updating..." : "Mark as Signed"}
-                  </Button>
+                    {markingDone ? "$ updating..." : "$ mark_as_signed ✓"}
+                  </button>
                 </div>
               </div>
             ) : (
-              <>
-                <Button
-                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
                   onClick={handleUploadToDocuSign}
                   disabled={uploading || !hasPdf}
+                  className={primaryBtnClass}
                 >
-                  {uploading ? (
-                    <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-                  ) : (
-                    <ArrowUpTrayIcon className="size-4" data-icon="inline-start" />
-                  )}
-                  {uploading ? "Uploading..." : "Upload to DocuSign"}
-                </Button>
+                  {uploading ? "$ uploading..." : "$ upload_to_docusign"}
+                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </button>
                 {!hasPdf && (
-                  <p className="text-xs text-muted-foreground">
-                    Generate a PDF first to enable signing.
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                    // generate a pdf first to enable signing
                   </p>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  The contract will be uploaded as a draft. You can add signers, review, and send it from your DocuSign account.
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/60">
+                  // uploads as draft · add signers and send from docusign
                 </p>
-              </>
+              </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </TerminalCard>
       )}
 
-      <Card size="sm">
-        <CardHeader>
-          <CardTitle>Sign Externally</CardTitle>
-          <CardDescription>
-            Download the PDF and use a free external service to collect
-            signatures.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <a
-            href={pdfUrl}
-            download
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
-          >
-            Download PDF
+      <TerminalCard>
+        <WindowChrome
+          title="~/contracts/signing/external"
+          tag="external"
+          tagTone="muted"
+        />
+        <div className="flex flex-col gap-4 p-5">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // download the pdf and use a free external service to collect signatures
+          </p>
+
+          <a href={pdfUrl} download className={ghostBtnClass}>
+            $ download_pdf ↓
           </a>
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">
-              Free e-signing services:
-            </p>
-            {externalSigningLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-lg border p-3 text-sm transition-colors hover:bg-muted"
-              >
-                <ArrowTopRightOnSquareIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                <div>
-                  <span className="font-medium">{link.name}</span>
-                  <span className="ml-2 text-xs text-muted-foreground">
-                    {link.description}
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </TerminalCard>
+      </div>
     </div>
   );
 }

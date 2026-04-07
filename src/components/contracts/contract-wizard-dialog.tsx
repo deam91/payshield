@@ -7,14 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { fetchClients } from "@/lib/supabase/queries";
 import { queryKeys } from "@/lib/query";
 import { ContractForm } from "./contract-form";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { WindowChrome } from "@/components/shared/terminal";
 import type { Proposal, SubscriptionTier } from "@/types";
 
 interface ContractWizardDialogProps {
@@ -87,32 +81,42 @@ export function ContractWizardDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[90vw] max-w-[90vw] sm:max-w-[90vw] max-h-[90vh] overflow-y-auto p-6">
-        <DialogHeader>
-          <DialogTitle>Create contract from proposal</DialogTitle>
-          <DialogDescription>
-            Pick a template and customize the terms. Milestones come from the
-            proposal and stay in sync.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[90vh] w-[92vw] max-w-[1100px] flex-col overflow-hidden rounded-xl border border-border/60 bg-surface-low/95 p-0 backdrop-blur-xl ring-0 sm:max-w-[1100px]"
+      >
+        <WindowChrome
+          title="~/payshield/contracts/wizard.from_proposal"
+          tag={isLoading ? "loading" : "wizard"}
+          tagTone={isLoading ? "muted" : "primary"}
+          live={isLoading}
+        />
 
-        {isLoading || !context ? (
-          <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
-            <ArrowPathIcon className="size-4 animate-spin mr-2" />
-            Loading wizard…
-          </div>
-        ) : (
-          <ContractForm
-            clients={clients}
-            tier={context.tier}
-            providerName={context.providerName}
-            proposalId={proposal.id}
-            initialMilestones={proposal.milestones ?? []}
-            initialClientId={proposal.client_id ?? ""}
-            initialTitle={proposal.title}
-            onCreated={handleCreated}
-          />
-        )}
+        <div className="flex-1 overflow-y-auto p-5">
+          <p className="mb-4 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // pick a template and customize terms · milestones sync from proposal
+          </p>
+
+          {isLoading || !context ? (
+            <div className="flex items-center justify-center py-16">
+              <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-primary">
+                $ loading_wizard<span className="animate-pulse">...</span>
+              </p>
+            </div>
+          ) : (
+            <ContractForm
+              clients={clients}
+              tier={context.tier}
+              providerName={context.providerName}
+              proposalId={proposal.id}
+              initialMilestones={proposal.milestones ?? []}
+              initialClientId={proposal.client_id ?? ""}
+              initialTitle={proposal.title}
+              onCreated={handleCreated}
+              bare
+            />
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

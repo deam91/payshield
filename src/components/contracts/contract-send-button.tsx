@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
-import { Button } from "@/components/ui/button";
-import { PaperAirplaneIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
 
 interface ContractSendButtonProps {
@@ -39,17 +37,16 @@ export function ContractSendButton({ contractId }: ContractSendButtonProps) {
   }
 
   return (
-    <Button
+    <button
+      type="button"
       onClick={handleSend}
       disabled={sending}
-      className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+      className="group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60"
     >
-      {sending ? (
-        <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-      ) : (
-        <PaperAirplaneIcon className="size-4" data-icon="inline-start" />
-      )}
-      {sending ? "Sending..." : "Send to Client"}
-    </Button>
+      {sending ? "$ sending..." : "$ send_to_client"}
+      <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+        →
+      </span>
+    </button>
   );
 }

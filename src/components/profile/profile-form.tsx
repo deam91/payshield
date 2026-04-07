@@ -1,8 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -16,6 +14,16 @@ import { Textarea } from "@/components/ui/textarea";
 import type { ProfileDetails } from "@/types";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  NumberedFieldLabel,
+  TerminalCard,
+  TerminalFieldWrap,
+  TerminalTextareaWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+  terminalTextareaClass,
+} from "@/components/shared/terminal";
 
 interface ProfileFormProps {
   initial: Partial<ProfileDetails>;
@@ -84,182 +92,207 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 max-w-2xl">
-      {/* Bio */}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="pf-bio">Bio</Label>
-        <Textarea
-          id="pf-bio"
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          placeholder="Describe your expertise, background, and what you bring to projects…"
-          rows={4}
-        />
-      </div>
-
-      {/* Availability */}
-      <div className="grid gap-4 sm:grid-cols-2">
+    <TerminalCard className="max-w-3xl">
+      <WindowChrome title="~/payshield/profile/details.edit" live />
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5">
+        {/* 01 — Bio */}
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="pf-availability">Availability status</Label>
-          <Select
-            value={availability}
-            onValueChange={(v) => {
-              if (v) setAvailability(v as ProfileDetails["availability_status"]);
-            }}
+          <NumberedFieldLabel index="01" name="bio" htmlFor="pf-bio" />
+          <TerminalTextareaWrap>
+            <Textarea
+              id="pf-bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="describe your expertise, background, and what you bring to projects…"
+              rows={4}
+              className={terminalTextareaClass}
+            />
+          </TerminalTextareaWrap>
+        </div>
+
+        {/* 02 — Availability / 03 — Available from */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel index="02" name="availability" htmlFor="pf-availability" />
+            <TerminalFieldWrap>
+              <Select
+                value={availability}
+                onValueChange={(v) => {
+                  if (v) setAvailability(v as ProfileDetails["availability_status"]);
+                }}
+              >
+                <SelectTrigger id="pf-availability" className={`w-full ${terminalSelectTriggerClass}`}>
+                  <SelectValue>
+                    {AVAILABILITY_LABELS[availability] ?? availability}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="open">Open to work</SelectItem>
+                  <SelectItem value="booked">Currently booked</SelectItem>
+                  <SelectItem value="unavailable">Not available</SelectItem>
+                </SelectContent>
+              </Select>
+            </TerminalFieldWrap>
+          </div>
+
+          {availability === "booked" && (
+            <div className="flex flex-col gap-1.5">
+              <NumberedFieldLabel index="03" name="available_from" htmlFor="pf-until" />
+              <TerminalFieldWrap>
+                <Input
+                  id="pf-until"
+                  type="date"
+                  value={availableUntil}
+                  onChange={(e) => setAvailableUntil(e.target.value)}
+                  className={terminalInputClass}
+                />
+              </TerminalFieldWrap>
+            </div>
+          )}
+        </div>
+
+        {/* 04 — Hourly rate */}
+        <div className="flex flex-col gap-2">
+          <NumberedFieldLabel index="04" name="hourly_rate · usd" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TerminalFieldWrap>
+              <Input
+                id="pf-rate-min"
+                type="number"
+                min={0}
+                value={rateMin}
+                onChange={(e) => setRateMin(e.target.value)}
+                placeholder="min — e.g. 80"
+                className={terminalInputClass}
+              />
+            </TerminalFieldWrap>
+            <TerminalFieldWrap>
+              <Input
+                id="pf-rate-max"
+                type="number"
+                min={0}
+                value={rateMax}
+                onChange={(e) => setRateMax(e.target.value)}
+                placeholder="max — e.g. 150"
+                className={terminalInputClass}
+              />
+            </TerminalFieldWrap>
+          </div>
+          <label
+            htmlFor="pf-show-rate"
+            className="mt-4 flex cursor-pointer items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/90 hover:text-foreground"
           >
-            <SelectTrigger id="pf-availability" className="w-full">
-              <SelectValue>
-                {AVAILABILITY_LABELS[availability] ?? availability}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="open">Open to work</SelectItem>
-              <SelectItem value="booked">Currently booked</SelectItem>
-              <SelectItem value="unavailable">Not available</SelectItem>
-            </SelectContent>
-          </Select>
+            <input
+              id="pf-show-rate"
+              type="checkbox"
+              checked={showRate}
+              onChange={(e) => setShowRate(e.target.checked)}
+              className="sr-only"
+            />
+            <span>
+              <span className="text-primary/90">[{showRate ? "x" : " "}]</span> show_rate_on_public_profile
+            </span>
+          </label>
         </div>
 
-        {availability === "booked" && (
+        {/* 05 — Timezone / 06 — Languages */}
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="pf-until">Available from</Label>
-            <Input
-              id="pf-until"
-              type="date"
-              value={availableUntil}
-              onChange={(e) => setAvailableUntil(e.target.value)}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Rate */}
-      <div className="flex flex-col gap-2">
-        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-          Hourly rate (USD)
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="pf-rate-min">Min rate</Label>
-            <Input
-              id="pf-rate-min"
-              type="number"
-              min={0}
-              value={rateMin}
-              onChange={(e) => setRateMin(e.target.value)}
-              placeholder="e.g. 80"
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="pf-rate-max">Max rate</Label>
-            <Input
-              id="pf-rate-max"
-              type="number"
-              min={0}
-              value={rateMax}
-              onChange={(e) => setRateMax(e.target.value)}
-              placeholder="e.g. 150"
-            />
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            id="pf-show-rate"
-            type="checkbox"
-            checked={showRate}
-            onChange={(e) => setShowRate(e.target.checked)}
-            className="size-4 rounded border-border accent-primary"
-          />
-          <Label htmlFor="pf-show-rate" className="cursor-pointer font-normal">
-            Show rate on public profile
-          </Label>
-        </div>
-      </div>
-
-      {/* Timezone & Languages */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="pf-timezone">Timezone</Label>
-          <Select value={timezone} onValueChange={(v) => setTimezone(v ?? "")}>
-            <SelectTrigger id="pf-timezone" className="w-full">
-              <SelectValue placeholder="Select timezone">
-                {timezone ? timezone.replace(/_/g, " ") : undefined}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {TIMEZONES.map((group) => (
-                <SelectGroup key={group.group}>
-                  <SelectLabel>{group.group}</SelectLabel>
-                  {group.zones.map((tz) => (
-                    <SelectItem key={tz} value={tz}>
-                      {tz.replace(/_/g, " ")}
-                    </SelectItem>
+            <NumberedFieldLabel index="05" name="timezone" htmlFor="pf-timezone" />
+            <TerminalFieldWrap>
+              <Select value={timezone} onValueChange={(v) => setTimezone(v ?? "")}>
+                <SelectTrigger id="pf-timezone" className={`w-full ${terminalSelectTriggerClass}`}>
+                  <SelectValue placeholder="select timezone">
+                    {timezone ? timezone.replace(/_/g, " ") : undefined}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {TIMEZONES.map((group) => (
+                    <SelectGroup key={group.group}>
+                      <SelectLabel>{group.group}</SelectLabel>
+                      {group.zones.map((tz) => (
+                        <SelectItem key={tz} value={tz}>
+                          {tz.replace(/_/g, " ")}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   ))}
-                </SelectGroup>
-              ))}
-            </SelectContent>
-          </Select>
+                </SelectContent>
+              </Select>
+            </TerminalFieldWrap>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel index="06" name="languages" />
+            <TerminalFieldWrap>
+              <Select
+                value="_multi"
+                onValueChange={(lang) => {
+                  if (!lang || lang === "_multi") return;
+                  const current = languages.split(",").map((l) => l.trim()).filter(Boolean);
+                  if (current.includes(lang)) {
+                    setLanguages(current.filter((l) => l !== lang).join(", "));
+                  } else {
+                    setLanguages([...current, lang].join(", "));
+                  }
+                }}
+              >
+                <SelectTrigger className={`w-full ${terminalSelectTriggerClass}`}>
+                  <SelectValue placeholder="select languages">
+                    {languages || "select languages"}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {COMMON_LANGUAGES.map((lang) => {
+                    const selected = languages.split(",").map((l) => l.trim()).includes(lang);
+                    return (
+                      <SelectItem key={lang} value={lang}>
+                        <span className={selected ? "font-semibold" : ""}>{selected ? `\u2713 ${lang}` : lang}</span>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </TerminalFieldWrap>
+          </div>
         </div>
+
+        {/* 07 — Slug */}
         <div className="flex flex-col gap-1.5">
-          <Label>Languages</Label>
-          <Select
-            value="_multi"
-            onValueChange={(lang) => {
-              if (!lang || lang === "_multi") return;
-              const current = languages.split(",").map((l) => l.trim()).filter(Boolean);
-              if (current.includes(lang)) {
-                setLanguages(current.filter((l) => l !== lang).join(", "));
-              } else {
-                setLanguages([...current, lang].join(", "));
-              }
-            }}
+          <NumberedFieldLabel index="07" name="profile_url_slug" htmlFor="pf-slug" />
+          <div className="flex items-stretch">
+            <span className="inline-flex items-center rounded-l-md border border-r-0 border-border/60 bg-background/60 px-2.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70 select-none">
+              payshield.app/
+            </span>
+            <TerminalFieldWrap className="flex-1">
+              <Input
+                id="pf-slug"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                placeholder="your-name"
+                minLength={3}
+                maxLength={30}
+                className={`${terminalInputClass} rounded-l-none`}
+              />
+            </TerminalFieldWrap>
+          </div>
+          <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            // 3–30 chars · lowercase · digits · hyphens
+          </p>
+        </div>
+
+        <div className="flex justify-end pt-1">
+          <button
+            type="submit"
+            disabled={saving}
+            className="group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select languages">
-                {languages || "Select languages"}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {COMMON_LANGUAGES.map((lang) => {
-                const selected = languages.split(",").map((l) => l.trim()).includes(lang);
-                return (
-                  <SelectItem key={lang} value={lang}>
-                    <span className={selected ? "font-semibold" : ""}>{selected ? `\u2713 ${lang}` : lang}</span>
-                  </SelectItem>
-                );
-              })}
-            </SelectContent>
-          </Select>
+            {saving ? "$ saving..." : "$ save_profile"}
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </button>
         </div>
-      </div>
-
-      {/* Profile slug */}
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="pf-slug">Profile URL slug</Label>
-        <div className="flex items-center gap-0">
-          <span className="inline-flex h-8 items-center rounded-l-lg border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground select-none">
-            payshield.app/
-          </span>
-          <Input
-            id="pf-slug"
-            value={slug}
-            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
-            placeholder="your-name"
-            className="rounded-l-none"
-            minLength={3}
-            maxLength={30}
-          />
-        </div>
-        <p className="text-xs text-muted-foreground">
-          3–30 characters, lowercase letters, numbers, and hyphens only.
-        </p>
-      </div>
-
-      <div className="flex justify-end pt-1">
-        <Button type="submit" disabled={saving}>
-          {saving ? "Saving…" : "Save profile"}
-        </Button>
-      </div>
-    </form>
+      </form>
+    </TerminalCard>
   );
 }

@@ -3,9 +3,7 @@
 import { useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
-import { Button } from "@/components/ui/button";
 import type { ContractStatus } from "@/types";
-import { ArrowRightIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
 
 const statusFlow: Record<ContractStatus, ContractStatus | null> = {
@@ -19,12 +17,12 @@ const statusFlow: Record<ContractStatus, ContractStatus | null> = {
 };
 
 const statusActionLabels: Record<ContractStatus, string> = {
-  draft: "Mark as Sent",
-  sent: "Mark as Signed by Client",
-  signing_pending: "Mark as Signed by Client",
-  signed_by_client: "Mark as Signed by Both",
-  signed_by_both: "Mark as Active",
-  active: "Mark as Completed",
+  draft: "mark_as_sent",
+  sent: "mark_as_signed_by_client",
+  signing_pending: "mark_as_signed_by_client",
+  signed_by_client: "mark_as_signed_by_both",
+  signed_by_both: "mark_as_active",
+  active: "mark_as_completed",
   completed: "",
 };
 
@@ -64,19 +62,16 @@ export function ContractStatusActions({
   }
 
   return (
-    <div className="space-y-2">
-      <Button
-        onClick={handleAdvance}
-        disabled={isPending}
-        className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-      >
-        {isPending ? (
-          <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-        ) : (
-          <ArrowRightIcon className="size-4" data-icon="inline-start" />
-        )}
-        {statusActionLabels[currentStatus]}
-      </Button>
-    </div>
+    <button
+      type="button"
+      onClick={handleAdvance}
+      disabled={isPending}
+      className="group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {isPending ? "$ updating..." : `$ ${statusActionLabels[currentStatus]}`}
+      <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+        →
+      </span>
+    </button>
   );
 }

@@ -6,19 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import { fetchInvoicesWithClients, fetchUserTier, fetchUsageCounts } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { UpgradeBanner } from "@/components/layout/upgrade-banner";
-import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { PlusIcon, ArrowDownTrayIcon, DocumentTextIcon } from "@heroicons/react/24/outline";
 
 export function InvoicesPageClient() {
   const supabase = createClient();
@@ -43,100 +33,133 @@ export function InvoicesPageClient() {
   const showUpgradeBanner = tier === "free" && counts && counts.invoices >= 2;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Invoices</h1>
-          <p className="text-sm text-muted-foreground">
-            {invoices.length === 0
-              ? "Send invoices and track payments"
-              : `${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"}`}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            render={<a href="/api/export?type=invoices" download />}
+    <div className="flex flex-col gap-5">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          // {invoices.length === 0
+            ? "no invoices · send to track payments"
+            : `${invoices.length} ${invoices.length === 1 ? "invoice" : "invoices"} · last updated now`}
+        </p>
+        <div className="flex items-center gap-2">
+          <a
+            href="/api/export?type=invoices"
+            download
+            className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground"
           >
-            <ArrowDownTrayIcon className="size-3.5" data-icon="inline-start" />
-            Export CSV
-          </Button>
-          <Button
-            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-            render={<Link href="/invoices/new" />}
+            $ export_csv
+          </a>
+          <Link
+            href="/invoices/new"
+            className="group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary"
           >
-            <PlusIcon className="size-4" data-icon="inline-start" />
-            New Invoice
-          </Button>
+            $ new_invoice
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </Link>
         </div>
       </div>
 
+      {/* Upgrade notice */}
       {showUpgradeBanner && (
-        <UpgradeBanner
-          message={`You've used ${counts.invoices} of 3 invoices this month. Upgrade for unlimited.`}
-          feature="invoices"
-        />
+        <TerminalCard className="border-amber-500/40">
+          <WindowChrome
+            title="~/payshield/invoices/limit"
+            tag="free_tier"
+            tagTone="destructive"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+              // you&apos;ve used {counts.invoices} of 3 free invoices this month
+            </p>
+            <Link
+              href="/upgrade"
+              className="glow-primary inline-flex items-center gap-1.5 rounded-sm border border-primary/40 bg-primary/10 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-semibold uppercase tracking-widest text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
+            >
+              $ upgrade_to_pro
+              <span aria-hidden>→</span>
+            </Link>
+          </div>
+        </TerminalCard>
       )}
 
-      {invoices.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-          <DocumentTextIcon className="size-10 text-muted-foreground/40 mb-3" />
-          <p className="text-sm font-medium mb-1">No invoices yet</p>
-          <p className="text-sm text-muted-foreground mb-4">
-            Create your first invoice and get paid faster.
-          </p>
-          <Button
-            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-            render={<Link href="/invoices/new" />}
-          >
-            <PlusIcon className="size-4" data-icon="inline-start" />
-            Create Invoice
-          </Button>
-        </div>
-      ) : (
-        <div className="rounded-xl border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Invoice</TableHead>
-                <TableHead>Client</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Due Date</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invoices.map((invoice) => (
-                <TableRow key={invoice.id}>
-                  <TableCell>
-                    <Link
-                      href={`/invoices/${invoice.id}`}
-                      className="font-medium text-primary hover:underline"
+      {/* Body */}
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/invoices"
+          tag={invoices.length > 0 ? `${invoices.length}` : "empty"}
+          tagTone={invoices.length > 0 ? "primary" : "muted"}
+          live={invoices.length > 0}
+        />
+        {invoices.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 py-16 text-center">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+              $ no_invoices_yet
+            </p>
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // create one to start getting paid
+            </p>
+            <Link
+              href="/invoices/new"
+              className="glow-primary mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
+            >
+              $ create_invoice
+              <span aria-hidden>→</span>
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse font-[family-name:var(--font-tech-mono)]">
+              <thead>
+                <tr className="border-b border-border/60 bg-background/30">
+                  {["› invoice", "› client", "› status", "› due_date", "› amount"].map((h, i) => (
+                    <th
+                      key={h}
+                      className={`px-4 py-2.5 text-[9px] uppercase tracking-widest text-muted-foreground/60 ${
+                        i === 4 ? "text-right" : "text-left"
+                      }`}
                     >
-                      {invoice.invoice_number}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    {invoice.client?.name ?? (
-                      <span className="text-muted-foreground">--</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <InvoiceStatusBadge status={invoice.status} />
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {formatDate(invoice.due_date)}
-                  </TableCell>
-                  <TableCell className="text-right font-medium">
-                    {formatCurrency(invoice.amount, invoice.currency)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {invoices.map((invoice) => (
+                  <tr
+                    key={invoice.id}
+                    className="group border-b border-border/30 border-l-2 border-l-transparent transition-colors last:border-b-0 hover:border-l-primary/60 hover:bg-background/40"
+                  >
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/invoices/${invoice.id}`}
+                        className="text-[11px] font-semibold uppercase tracking-wider text-primary/90 hover:text-primary"
+                      >
+                        {invoice.invoice_number}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-[11px] text-foreground/85">
+                      {invoice.client?.name ?? (
+                        <span className="text-muted-foreground/50">--</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <InvoiceStatusBadge status={invoice.status} />
+                    </td>
+                    <td className="px-4 py-3 text-[11px] uppercase tracking-widest text-muted-foreground/80">
+                      {formatDate(invoice.due_date)}
+                    </td>
+                    <td className="px-4 py-3 text-right text-[11px] font-semibold text-foreground">
+                      {formatCurrency(invoice.amount, invoice.currency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </TerminalCard>
     </div>
   );
 }

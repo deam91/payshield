@@ -1,31 +1,54 @@
 "use client";
 
-import Link from "next/link";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { queryKeys } from "@/lib/query";
-import { fetchContractDetail, fetchCurrentProfile } from "@/lib/supabase/queries";
-import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { ContractStatusBadge } from "@/components/contracts/contract-status-badge";
-import { ContractStatusActions } from "@/components/contracts/contract-status-actions";
-import { SigningOptions } from "@/components/contracts/signing-options";
-import { ContractSendButton } from "@/components/contracts/contract-send-button";
 import { ContractPlainLanguageSummary } from "@/components/contracts/contract-plain-language-summary";
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
-import { formatDate } from "@/lib/utils";
-import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
+import { ContractSendButton } from "@/components/contracts/contract-send-button";
+import { ContractStatusActions } from "@/components/contracts/contract-status-actions";
+import { ContractStatusBadge } from "@/components/contracts/contract-status-badge";
+import { SigningOptions } from "@/components/contracts/signing-options";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import { DocumentEditor } from "@/components/ui/document-editor";
+import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { mdToHtml } from "@/lib/contracts/md-to-html";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import { fetchContractDetail, fetchCurrentProfile } from "@/lib/supabase/queries";
+import { formatDate } from "@/lib/utils";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 
 interface ContractDetailClientProps {
   id: string;
   userId: string;
+}
+
+function StatRow({
+  label,
+  value,
+  tone = "default",
+}: {
+  label: string;
+  value: React.ReactNode;
+  tone?: "default" | "primary" | "muted";
+}) {
+  return (
+    <div className="flex flex-col gap-0.5 border-b border-border/30 py-2 last:border-b-0">
+      <span className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+        <span className="text-primary/60">$</span> {label} <span className="opacity-30">→</span>
+      </span>
+      <span
+        className={`font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest ${
+          tone === "primary"
+            ? "text-primary"
+            : tone === "muted"
+            ? "text-muted-foreground/70"
+            : "text-foreground"
+        }`}
+      >
+        {value}
+      </span>
+    </div>
+  );
 }
 
 export function ContractDetailClient({ id, userId }: ContractDetailClientProps) {
@@ -62,20 +85,20 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content_html: html }),
     }).then((res) => {
-      if (!res.ok) throw new Error("Save failed")
+      if (!res.ok) throw new Error("Save failed");
       queryClient.setQueryData(
         queryKeys.contracts.detail(id),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (old: any) => old ? { ...old, content_html: html } : old
-      )
-    })
+        (old: any) => (old ? { ...old, content_html: html } : old)
+      );
+    });
   }
 
   if (!contract) return null;
 
   const initialHtml = contract.content_html ?? mdToHtml(contract.content_md);
-
   const signingProvider = profile?.signing_provider ?? null;
+  const slug = contract.title.toLowerCase().replace(/\s+/g, "_");
 
   return (
     <DocumentViewerLayout
@@ -87,139 +110,139 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
         />
       }
       right={
-        <div className="p-6 space-y-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/contracts"
-                  className="inline-flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                >
-                  <ArrowLeftIcon className="size-4" />
-                </Link>
-                <h1 className="text-2xl font-bold tracking-tight">
-                  {contract.title}
-                </h1>
-                <ContractStatusBadge status={contract.status} />
-              </div>
-              <p className="text-sm text-muted-foreground mt-1 ml-10">
-                Created {formatDate(contract.created_at)}
+        <div className="flex flex-col gap-5 p-6">
+          {/* Breadcrumb strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-border/50 pb-3">
+            <div className="flex flex-col gap-0.5">
+              <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground/80">
+                ~/payshield/contracts/<span className="text-primary">{slug}</span>
+              </p>
+              <p className="flex items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                // created {formatDate(contract.created_at)}
                 {contract.template_used && (
                   <>
-                    {" "}
-                    &middot; Template:{" "}
-                    <span className="capitalize">
-                      {contract.template_used.replace(/-/g, " ")}
-                    </span>
+                    <span className="opacity-40">·</span>
+                    template · {contract.template_used.replace(/-/g, "_")}
                   </>
                 )}
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              {contract.status === "draft" && contract.client && (
-                <ContractSendButton contractId={contract.id} />
-              )}
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/contracts"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground"
+              >
+                ← $ back
+              </Link>
+              <ContractStatusBadge status={contract.status} />
+              <ContractStatusActions
+                contractId={contract.id}
+                currentStatus={contract.status}
+              />
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            {/* Client Info */}
-            <Card size="sm">
-              <CardHeader>
-                <CardTitle>Client</CardTitle>
-              </CardHeader>
-              <CardContent>
+          {/* Title + top action */}
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1 className="text-[clamp(1.25rem,2.4vw,1.75rem)] font-semibold leading-[1.1] tracking-[-0.02em]">
+              {contract.title}
+              <span className="text-muted-foreground">.</span>
+            </h1>
+            {contract.status === "draft" && contract.client && (
+              <ContractSendButton contractId={contract.id} />
+            )}
+          </div>
+
+          {/* Bento grid */}
+          <div className="grid gap-5 lg:grid-cols-6">
+            {/* Client — small */}
+            <TerminalCard className="lg:col-span-2">
+              <WindowChrome title={`~/contracts/${slug}/client`} tag="client" tagTone="primary" />
+              <div className="p-5">
                 {contract.client ? (
-                  <div className="space-y-1">
+                  <div className="flex flex-col gap-1.5">
                     <Link
                       href={`/clients/${contract.client.id}`}
-                      className="font-medium text-primary hover:underline"
+                      className="font-[family-name:var(--font-tech-mono)] text-[12px] font-semibold uppercase tracking-wider text-primary/90 hover:text-primary"
                     >
                       {contract.client.name}
                     </Link>
-                    <p className="text-sm text-muted-foreground">
-                      {contract.client.email}
+                    <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                      // {contract.client.email}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No client linked</p>
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                    // no client linked
+                  </p>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </TerminalCard>
 
-            {/* Status & Dates */}
-            <Card size="sm">
-              <CardHeader>
-                <CardTitle>Timeline</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-1 text-sm">
-                  {contract.status === "signing_pending" && (
-                    <p>
-                      <span className="text-muted-foreground">Sent for signing:</span>{" "}
-                      <span className="text-primary">Awaiting signature</span>
-                    </p>
-                  )}
-                  {contract.sent_at && (
-                    <p>
-                      <span className="text-muted-foreground">Sent:</span>{" "}
-                      {formatDate(contract.sent_at)}
-                    </p>
-                  )}
-                  {contract.client_signed_at && (
-                    <p>
-                      <span className="text-muted-foreground">Client signed:</span>{" "}
-                      {formatDate(contract.client_signed_at)}
-                    </p>
-                  )}
-                  {contract.user_signed_at && (
-                    <p>
-                      <span className="text-muted-foreground">You signed:</span>{" "}
-                      {formatDate(contract.user_signed_at)}
-                    </p>
-                  )}
-                  {!contract.sent_at &&
-                    !contract.client_signed_at &&
-                    !contract.user_signed_at && (
-                      <p className="text-muted-foreground">No activity yet</p>
+            {/* Timeline — wide */}
+            <TerminalCard className="lg:col-span-4">
+              <WindowChrome
+                title={`~/contracts/${slug}/timeline`}
+                tag="timeline"
+                tagTone="tertiary"
+              />
+              <div className="p-5">
+                {contract.sent_at ||
+                contract.client_signed_at ||
+                contract.user_signed_at ||
+                contract.status === "signing_pending" ? (
+                  <div className="rounded-md border border-border/60 bg-background/30 px-4 py-2">
+                    {contract.status === "signing_pending" && (
+                      <StatRow label="signing" value="awaiting" tone="primary" />
                     )}
-                </div>
-              </CardContent>
-            </Card>
+                    {contract.sent_at && (
+                      <StatRow label="sent" value={formatDate(contract.sent_at)} />
+                    )}
+                    {contract.client_signed_at && (
+                      <StatRow
+                        label="client_signed"
+                        value={formatDate(contract.client_signed_at)}
+                      />
+                    )}
+                    {contract.user_signed_at && (
+                      <StatRow
+                        label="you_signed"
+                        value={formatDate(contract.user_signed_at)}
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                    // no activity yet
+                  </p>
+                )}
+              </div>
+            </TerminalCard>
 
-            {/* Actions */}
-            <Card size="sm">
-              <CardHeader>
-                <CardTitle>Actions</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ContractStatusActions
-                  contractId={contract.id}
-                  currentStatus={contract.status}
+            {/* AI Summary — wide */}
+            <div className={contract.notes ? "lg:col-span-4" : "lg:col-span-6"}>
+              <ContractPlainLanguageSummary
+                contractId={contract.id}
+                initialSummary={contractDetails?.plain_language_summary ?? null}
+              />
+            </div>
+
+            {/* Notes — small, only when present */}
+            {contract.notes && (
+              <TerminalCard className="lg:col-span-2">
+                <WindowChrome
+                  title={`~/contracts/${slug}/notes`}
+                  tag="notes"
+                  tagTone="muted"
                 />
-              </CardContent>
-            </Card>
+                <div className="p-5">
+                  <p className="whitespace-pre-wrap font-[family-name:var(--font-tech-mono)] text-[11px] text-foreground/80">
+                    {contract.notes}
+                  </p>
+                </div>
+              </TerminalCard>
+            )}
           </div>
-
-          {/* Notes */}
-          {contract.notes && (
-            <Card size="sm">
-              <CardHeader>
-                <CardTitle>Notes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                  {contract.notes}
-                </p>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* AI Plain Language Summary */}
-          <ContractPlainLanguageSummary
-            contractId={contract.id}
-            initialSummary={contractDetails?.plain_language_summary ?? null}
-          />
 
           {/* Signing Options */}
           <SigningOptions

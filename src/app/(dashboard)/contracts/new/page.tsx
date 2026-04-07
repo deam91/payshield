@@ -2,6 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 import { ContractForm } from "@/components/contracts/contract-form";
 import type { Client, SubscriptionTier } from "@/types";
 
+export const metadata = {
+  title: "New Contract",
+};
+
 export default async function NewContractPage() {
   const supabase = await createClient();
 
@@ -35,14 +39,24 @@ export default async function NewContractPage() {
     "";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">New Contract</h1>
-        <p className="text-sm text-muted-foreground">
-          Generate a contract from a template and customize it for your client.
+    <div className="flex flex-col gap-8 p-6 md:p-8">
+      <div className="fade-up space-y-3">
+        <div className="flex w-fit items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground backdrop-blur-sm">
+          <span className="relative flex size-1.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
+          </span>
+          §04.new — contracts.draft
+        </div>
+        <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
+          New <span className="text-primary">contract</span>
+          <span className="text-muted-foreground">.</span>
+        </h1>
+        <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
+          // pick_template · scope · milestones · terms · clauses · review
+          <span className="caret ml-1 inline-block h-[1em] w-[6px] align-text-bottom bg-primary" />
         </p>
       </div>
-
       <ContractForm clients={typedClients} tier={tier} providerName={providerName} />
     </div>
   );

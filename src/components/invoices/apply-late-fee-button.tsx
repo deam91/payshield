@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { calculateLateFee } from "@/lib/late-fees";
-import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 
 interface ApplyLateFeeButtonProps {
   invoiceId: string;
@@ -57,17 +55,16 @@ export function ApplyLateFeeButton({
   }
 
   return (
-    <div className="pt-3 border-t border-border">
-      <Button
-        variant="outline"
-        size="sm"
-        className="w-full text-amber-600 border-amber-400/30 hover:bg-amber-400/10 dark:text-amber-400"
-        onClick={handleApply}
-        disabled={loading}
-      >
-        <ExclamationTriangleIcon className="size-3.5" data-icon="inline-start" />
-        {loading ? "Applying..." : `Apply Late Fee (${formatted})`}
-      </Button>
-    </div>
+    <button
+      type="button"
+      onClick={handleApply}
+      disabled={loading}
+      className="group inline-flex w-full items-center justify-center gap-2 rounded-md border border-amber-400/40 bg-amber-400/10 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-amber-500 transition-all hover:border-amber-400/60 hover:bg-amber-400/15 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {loading ? "$ applying..." : `$ apply_late_fee (${formatted})`}
+      <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+        →
+      </span>
+    </button>
   );
 }

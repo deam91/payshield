@@ -14,18 +14,9 @@ import { ClauseLibrary } from "./clause-library";
 import { ContractMilestoneList } from "./contract-milestone-list";
 import { DocumentEditor } from "@/components/ui/document-editor";
 import { mdToHtml } from "@/lib/contracts/md-to-html";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -33,8 +24,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  NumberedFieldLabel,
+  TerminalCard,
+  TerminalFieldWrap,
+  TerminalTextareaWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+  terminalTextareaClass,
+} from "@/components/shared/terminal";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
-import { ArrowPathIcon } from "@heroicons/react/24/outline";
 import type { Client, ContractClause, ProposalMilestone, SubscriptionTier } from "@/types";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -52,23 +52,14 @@ type IpTransferTerms = "on_delivery" | "on_payment" | "retained";
 interface ContractFormProps {
   clients: Client[];
   tier?: SubscriptionTier;
-  /** Pre-populated proposal ID — milestones become read-only */
   proposalId?: string | null;
-  /** Pre-populated milestones from the proposal */
   initialMilestones?: ProposalMilestone[];
-  /** Provider/freelancer name from profile */
   providerName?: string;
-  /** Pre-populated client ID (e.g. when launched from a proposal) */
   initialClientId?: string;
-  /** Pre-populated contract title (e.g. when launched from a proposal) */
   initialTitle?: string;
-  /**
-   * Called after the contract is successfully created (and, if `proposalId`
-   * was set, after the proposal is linked). Receives the new contract ID.
-   * When provided, the form will NOT auto-navigate — the caller is
-   * responsible for routing or closing the dialog.
-   */
   onCreated?: (contractId: string) => void;
+  /** When true, render body without outer TerminalCard chrome (for use inside dialogs). */
+  bare?: boolean;
 }
 
 const SERVICE_TYPE_LABELS: Record<string, string> = {
@@ -94,6 +85,20 @@ const IP_TRANSFER_LABELS: Record<IpTransferTerms, string> = {
 const TAB_VALUES = ["scope", "milestones", "terms", "clauses", "review"] as const;
 type TabValue = (typeof TAB_VALUES)[number];
 
+const TAB_NUMBERS: Record<TabValue, string> = {
+  scope: "01",
+  milestones: "02",
+  terms: "03",
+  clauses: "04",
+  review: "05",
+};
+
+// Shared mono button styles
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function ContractForm({
@@ -105,6 +110,7 @@ export function ContractForm({
   initialClientId = "",
   initialTitle = "",
   onCreated,
+  bare = false,
 }: ContractFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -164,14 +170,10 @@ export function ContractForm({
     const t = getTemplate(id);
     if (t && !title) setTitle(t.name);
 
-    // Auto-fill template-specific fields from known values
     if (id === "nda") {
       setNdaDiscloser(providerName);
       const selectedClient = clients.find((c) => c.id === clientId);
       setNdaRecipient(selectedClient?.name ?? "");
-    }
-    if (id === "subcontractor") {
-      // Prime contractor = the user
     }
   }
 
@@ -180,7 +182,6 @@ export function ContractForm({
   }
 
   function validateStep(tab: TabValue): string | null {
-    // Header fields required before any Continue
     if (!clientId) return "Please select a client.";
     if (!title.trim()) return "Please enter a contract title.";
 
@@ -189,7 +190,6 @@ export function ContractForm({
       if (templateId !== "nda" && !providerName.trim())
         return "Please enter your name or business name.";
 
-      // Template-specific required fields
       if (templateId === "freelance-service" || templateId === "project-based") {
         if (!startDate) return "Please enter a start date.";
         if (!endDate) return "Please enter an end date.";
@@ -245,7 +245,6 @@ export function ContractForm({
   function buildFinalContract(): string {
     const t = templateId ? getTemplate(templateId) : null;
 
-    // No template — use scope text as the entire contract
     if (!t) {
       let final = contentMd;
       if (clauses.length > 0) {
@@ -257,43 +256,35 @@ export function ContractForm({
       return final;
     }
 
-    // ── Start from raw template and fill in known values ──
     let final = t.content;
     const selectedClient = clients.find((c) => c.id === clientId);
 
     const values: Record<string, string> = {
-      // Existing
       scope: contentMd || "{{scope}}",
       client_name: selectedClient?.name ?? "{{client_name}}",
       revision_rounds: revisionLimit === "" ? "2" : String(revisionLimit),
       kill_fee_percentage: killFeePercentage === "" ? "25" : String(killFeePercentage),
       late_payment_days: "14",
       late_payment_rate: "1.5",
-      // Common
       provider_name: providerName,
       start_date: startDate,
       end_date: endDate,
       rate,
       payment_terms: paymentTerms,
-      // Project-based
       deliverables,
-      // Retainer
       monthly_fee: monthlyFee,
       hours_included: hoursIncluded,
       overage_rate: overageRate,
-      // NDA
       discloser: ndaDiscloser,
       recipient: ndaRecipient,
       purpose: ndaPurpose,
       duration: ndaDuration,
-      // Subcontractor
       prime_contractor: providerName,
       subcontractor: subcontractorName,
       tasks: contentMd || "{{tasks}}",
       compensation: subCompensation,
     };
 
-    // Format milestones from milestone tab
     if (milestones.length > 0) {
       values.milestones = milestones
         .map(
@@ -303,14 +294,12 @@ export function ContractForm({
         .join("\n");
     }
 
-    // Replace known values; leave unknown {{placeholders}} for the user to fill in the editor
     for (const variable of t.variables) {
       if (variable in values) {
         final = final.replaceAll(`{{${variable}}}`, values[variable]);
       }
     }
 
-    // ── Append NDA clause if enabled and not already in template ──
     if (ndaEnabled && !final.includes("Confidentiality")) {
       final = insertBeforeSignatures(
         final,
@@ -318,7 +307,6 @@ export function ContractForm({
       );
     }
 
-    // ── Insert protection clauses before signatures ──
     if (clauses.length > 0) {
       let clausesMd = "\n\n## Protection Clauses";
       for (const clause of clauses) {
@@ -330,7 +318,6 @@ export function ContractForm({
     return final;
   }
 
-  /** Insert content before the --- signature separator, or append if not found. */
   function insertBeforeSignatures(doc: string, content: string): string {
     const sigIndex = doc.lastIndexOf("\n---\n");
     if (sigIndex !== -1) {
@@ -356,7 +343,6 @@ export function ContractForm({
         return;
       }
 
-      // Insert contract — content_md is the fully assembled contract, not scope-only
       const finalMd = buildFinalContract();
       const { data: contract, error: contractError } = await supabase
         .from("contracts")
@@ -376,7 +362,6 @@ export function ContractForm({
         return;
       }
 
-      // Upsert contract_details
       await supabase.from("contract_details").upsert(
         {
           contract_id: contract.id,
@@ -393,8 +378,6 @@ export function ContractForm({
         { onConflict: "contract_id" }
       );
 
-      // If this contract was launched from a proposal, link them so the
-      // proposal flips to "accepted" and the project + milestones get created.
       if (proposalId) {
         const linkRes = await fetch(
           `/api/proposals/${proposalId}/link-contract`,
@@ -406,8 +389,6 @@ export function ContractForm({
         );
         if (!linkRes.ok) {
           const body = await linkRes.json().catch(() => ({}));
-          // Non-fatal — the contract exists, surface the error so the user
-          // can retry the link from the proposal page if needed.
           toast.error(body.error ?? "Contract created, but failed to link to proposal.");
         } else {
           queryClient.invalidateQueries({ queryKey: queryKeys.proposals.all });
@@ -417,7 +398,6 @@ export function ContractForm({
         }
       }
 
-      // Generate PDF in background
       fetch("/api/contracts/generate-pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -436,10 +416,44 @@ export function ContractForm({
     });
   }
 
-  // ─── Render ────────────────────────────────────────────────────────────────
+  // ─── Render helpers ────────────────────────────────────────────────────────
 
-  return (
-    <div className="space-y-6">
+  const sectionBodyClass = "flex flex-col gap-5 p-5";
+
+  function NavRow({
+    onBack,
+    onContinue,
+    continueLabel = "continue",
+    showBack = true,
+  }: {
+    onBack?: () => void;
+    onContinue: () => void;
+    continueLabel?: string;
+    showBack?: boolean;
+  }) {
+    return (
+      <div className="flex items-center justify-between gap-2 border-t border-dashed border-border/50 pt-4">
+        {showBack ? (
+          <button type="button" onClick={onBack} className={ghostBtnClass}>
+            ← $ back
+          </button>
+        ) : (
+          <span />
+        )}
+        <button type="button" onClick={onContinue} className={primaryBtnClass}>
+          $ {continueLabel}
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        </button>
+      </div>
+    );
+  }
+
+  // ─── Main render ───────────────────────────────────────────────────────────
+
+  const body = (
+    <div className="flex flex-col gap-5">
       <DisclaimerBanner title="Not Legal Advice">
         PayShield provides contract templates as a convenience tool only. These
         templates are NOT legal advice and may not be suitable for your specific
@@ -449,588 +463,603 @@ export function ContractForm({
         recommend having all contracts reviewed by a licensed attorney.
       </DisclaimerBanner>
 
-      {/* Client & Title header */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Contract Details</CardTitle>
-          <CardDescription>
-            Choose a client and give your contract a title.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      {/* Client & Title header card */}
+      <TerminalCard>
+        <WindowChrome title="~/payshield/contracts/new.meta" tag="draft" tagTone="muted" />
+        <div className={sectionBodyClass}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="client">Client</Label>
-              <Select value={clientId} onValueChange={handleClientChange}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a client">
-                    {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {clients.map((client) => (
-                    <SelectItem key={client.id} value={client.id}>
-                      {client.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="flex flex-col gap-1.5">
+              <NumberedFieldLabel index="00" name="client · required" htmlFor="cf-client" />
+              <TerminalFieldWrap>
+                <Select value={clientId} onValueChange={handleClientChange}>
+                  <SelectTrigger id="cf-client" className={cn(terminalSelectTriggerClass, "w-full")}>
+                    <SelectValue placeholder="select a client">
+                      {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {clients.map((client) => (
+                      <SelectItem key={client.id} value={client.id}>
+                        {client.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </TerminalFieldWrap>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="title">Contract Title</Label>
-              <Input
-                id="title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Website Redesign Agreement"
-              />
+            <div className="flex flex-col gap-1.5">
+              <NumberedFieldLabel index="00" name="title · required" htmlFor="cf-title" />
+              <TerminalFieldWrap>
+                <Input
+                  id="cf-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. website_redesign_agreement"
+                  className={terminalInputClass}
+                />
+              </TerminalFieldWrap>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </TerminalCard>
 
       {/* Tabbed wizard */}
-      <Tabs
-        value={activeTab}
-        onValueChange={(v) => setActiveTab(v as TabValue)}
-      >
-        <TabsList className="w-full flex">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
+        <TabsList className="flex w-full gap-1 rounded-md border border-border/60 bg-background/40 p-1">
           {TAB_VALUES.map((tab) => (
-            <TabsTrigger key={tab} value={tab} className="flex-1 capitalize">
+            <TabsTrigger
+              key={tab}
+              value={tab}
+              className="flex-1 rounded-sm font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70 data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
+            >
+              <span className="text-primary/60">{TAB_NUMBERS[tab]}</span>
+              <span className="mx-1 opacity-30">/</span>
               {tab}
             </TabsTrigger>
           ))}
         </TabsList>
 
-        {/* ── Tab 1: Scope ─────────────────────────────────────────────────── */}
+        {/* ── Tab 1: Scope ─────────────────────────────────────── */}
         <TabsContent value="scope" className="mt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Scope</CardTitle>
-              <CardDescription>
-                Select your service type and describe what you are delivering.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="space-y-2">
-                <Label>Service type</Label>
-                <Select
-                  value={serviceType}
-                  onValueChange={(v) => setServiceType(v as ServiceType)}
-                >
-                  <SelectTrigger className="w-full sm:w-64">
-                    <SelectValue placeholder="Select service type">
-                      {serviceType ? SERVICE_TYPE_LABELS[serviceType] : undefined}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(SERVICE_TYPE_LABELS).map(([val, label]) => (
-                      <SelectItem key={val} value={val}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          <TerminalCard>
+            <WindowChrome title="~/contracts/new/01.scope" tag="scope" tagTone="primary" />
+            <div className={sectionBodyClass}>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="01" name="service_type" htmlFor="cf-service" />
+                <TerminalFieldWrap className="sm:max-w-xs">
+                  <Select value={serviceType} onValueChange={(v) => setServiceType(v as ServiceType)}>
+                    <SelectTrigger id="cf-service" className={cn(terminalSelectTriggerClass, "w-full")}>
+                      <SelectValue placeholder="select service type">
+                        {serviceType ? SERVICE_TYPE_LABELS[serviceType] : undefined}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(SERVICE_TYPE_LABELS).map(([val, label]) => (
+                        <SelectItem key={val} value={val}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </TerminalFieldWrap>
               </div>
 
-              <div className="space-y-2">
-                <Label>Template</Label>
-                <TemplateSelector
-                  selected={templateId}
-                  onChange={handleTemplateChange}
-                />
+              <div className="flex flex-col gap-2">
+                <NumberedFieldLabel index="02" name="template · required" />
+                <TemplateSelector selected={templateId} onChange={handleTemplateChange} />
               </div>
 
-              {/* ── Template variable fields (shown after template selection) ── */}
               {templateId && templateId !== "nda" && (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="provider-name">
-                      {templateId === "subcontractor" ? "Prime Contractor" : "Provider / Freelancer name"}
-                    </Label>
-                    <Input
-                      id="provider-name"
-                      value={providerName}
-                      onChange={(e) => setProviderName(e.target.value)}
-                      placeholder="Your name or business name"
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel
+                      index="03"
+                      name={
+                        templateId === "subcontractor"
+                          ? "prime_contractor · required"
+                          : "provider_name · required"
+                      }
+                      htmlFor="cf-provider"
                     />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-provider"
+                        value={providerName}
+                        onChange={(e) => setProviderName(e.target.value)}
+                        placeholder="your name or business name"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="start-date">Start date</Label>
-                      <Input
-                        id="start-date"
-                        type="date"
-                        value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                      />
+                    <div className="flex flex-col gap-1.5">
+                      <NumberedFieldLabel index="04" name="start_date" htmlFor="cf-start" />
+                      <TerminalFieldWrap>
+                        <Input
+                          id="cf-start"
+                          type="date"
+                          value={startDate}
+                          onChange={(e) => setStartDate(e.target.value)}
+                          className={terminalInputClass}
+                        />
+                      </TerminalFieldWrap>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="end-date">End date</Label>
-                      <Input
-                        id="end-date"
-                        type="date"
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                      />
+                    <div className="flex flex-col gap-1.5">
+                      <NumberedFieldLabel index="05" name="end_date" htmlFor="cf-end" />
+                      <TerminalFieldWrap>
+                        <Input
+                          id="cf-end"
+                          type="date"
+                          value={endDate}
+                          onChange={(e) => setEndDate(e.target.value)}
+                          className={terminalInputClass}
+                        />
+                      </TerminalFieldWrap>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Freelance-service & project-based: rate + payment terms */}
               {(templateId === "freelance-service" || templateId === "project-based") && (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="rate">
-                      {templateId === "project-based" ? "Project fee" : "Hourly / fixed rate"}
-                    </Label>
-                    <Input
-                      id="rate"
-                      value={rate}
-                      onChange={(e) => setRate(e.target.value)}
-                      placeholder={templateId === "project-based" ? "e.g. $5,000" : "e.g. $150/hr"}
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel
+                      index="06"
+                      name={templateId === "project-based" ? "project_fee" : "rate"}
+                      htmlFor="cf-rate"
                     />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-rate"
+                        value={rate}
+                        onChange={(e) => setRate(e.target.value)}
+                        placeholder={templateId === "project-based" ? "e.g. $5,000" : "e.g. $150/hr"}
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="payment-terms">Payment terms</Label>
-                    <Input
-                      id="payment-terms"
-                      value={paymentTerms}
-                      onChange={(e) => setPaymentTerms(e.target.value)}
-                      placeholder="e.g. Net 30, 50% upfront"
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel index="07" name="payment_terms" htmlFor="cf-payment" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-payment"
+                        value={paymentTerms}
+                        onChange={(e) => setPaymentTerms(e.target.value)}
+                        placeholder="e.g. net_30, 50% upfront"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
                 </div>
               )}
 
-              {/* Project-based: deliverables */}
               {templateId === "project-based" && (
-                <div className="space-y-2">
-                  <Label htmlFor="deliverables">Deliverables</Label>
-                  <Textarea
-                    id="deliverables"
-                    value={deliverables}
-                    onChange={(e) => setDeliverables(e.target.value)}
-                    placeholder="List the deliverables..."
-                    rows={4}
-                  />
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="08" name="deliverables" htmlFor="cf-deliverables" />
+                  <TerminalTextareaWrap>
+                    <Textarea
+                      id="cf-deliverables"
+                      value={deliverables}
+                      onChange={(e) => setDeliverables(e.target.value)}
+                      placeholder="list the deliverables..."
+                      rows={4}
+                      className={terminalTextareaClass}
+                    />
+                  </TerminalTextareaWrap>
                 </div>
               )}
 
-              {/* Retainer: monthly fee, hours, overage, payment terms */}
               {templateId === "retainer" && (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="monthly-fee">Monthly fee</Label>
-                    <Input
-                      id="monthly-fee"
-                      value={monthlyFee}
-                      onChange={(e) => setMonthlyFee(e.target.value)}
-                      placeholder="e.g. $3,000/month"
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel index="06" name="monthly_fee" htmlFor="cf-monthly" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-monthly"
+                        value={monthlyFee}
+                        onChange={(e) => setMonthlyFee(e.target.value)}
+                        placeholder="e.g. $3,000/month"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="hours-included">Hours included</Label>
-                    <Input
-                      id="hours-included"
-                      value={hoursIncluded}
-                      onChange={(e) => setHoursIncluded(e.target.value)}
-                      placeholder="e.g. 20"
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel index="07" name="hours_included" htmlFor="cf-hours" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-hours"
+                        value={hoursIncluded}
+                        onChange={(e) => setHoursIncluded(e.target.value)}
+                        placeholder="e.g. 20"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="overage-rate">Overage rate</Label>
-                    <Input
-                      id="overage-rate"
-                      value={overageRate}
-                      onChange={(e) => setOverageRate(e.target.value)}
-                      placeholder="e.g. $175/hr"
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel index="08" name="overage_rate" htmlFor="cf-overage" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-overage"
+                        value={overageRate}
+                        onChange={(e) => setOverageRate(e.target.value)}
+                        placeholder="e.g. $175/hr"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="payment-terms-retainer">Payment terms</Label>
-                    <Input
-                      id="payment-terms-retainer"
-                      value={paymentTerms}
-                      onChange={(e) => setPaymentTerms(e.target.value)}
-                      placeholder="e.g. Due on 1st of each month"
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel index="09" name="payment_terms" htmlFor="cf-pay-ret" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-pay-ret"
+                        value={paymentTerms}
+                        onChange={(e) => setPaymentTerms(e.target.value)}
+                        placeholder="e.g. due on 1st of each month"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
                 </div>
               )}
 
-              {/* NDA fields */}
               {templateId === "nda" && (
-                <div className="space-y-4">
+                <div className="flex flex-col gap-4">
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="nda-discloser">Discloser name</Label>
-                      <Input
-                        id="nda-discloser"
-                        value={ndaDiscloser}
-                        onChange={(e) => setNdaDiscloser(e.target.value)}
-                        placeholder="Disclosing party"
-                      />
+                    <div className="flex flex-col gap-1.5">
+                      <NumberedFieldLabel index="03" name="discloser · required" htmlFor="cf-nda-d" />
+                      <TerminalFieldWrap>
+                        <Input
+                          id="cf-nda-d"
+                          value={ndaDiscloser}
+                          onChange={(e) => setNdaDiscloser(e.target.value)}
+                          placeholder="disclosing party"
+                          className={terminalInputClass}
+                        />
+                      </TerminalFieldWrap>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="nda-recipient">Recipient name</Label>
-                      <Input
-                        id="nda-recipient"
-                        value={ndaRecipient}
-                        onChange={(e) => setNdaRecipient(e.target.value)}
-                        placeholder="Receiving party"
-                      />
+                    <div className="flex flex-col gap-1.5">
+                      <NumberedFieldLabel index="04" name="recipient · required" htmlFor="cf-nda-r" />
+                      <TerminalFieldWrap>
+                        <Input
+                          id="cf-nda-r"
+                          value={ndaRecipient}
+                          onChange={(e) => setNdaRecipient(e.target.value)}
+                          placeholder="receiving party"
+                          className={terminalInputClass}
+                        />
+                      </TerminalFieldWrap>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="nda-purpose">Purpose</Label>
-                    <Textarea
-                      id="nda-purpose"
-                      value={ndaPurpose}
-                      onChange={(e) => setNdaPurpose(e.target.value)}
-                      placeholder="Describe the business purpose..."
-                      rows={3}
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel index="05" name="purpose · required" htmlFor="cf-nda-p" />
+                    <TerminalTextareaWrap>
+                      <Textarea
+                        id="cf-nda-p"
+                        value={ndaPurpose}
+                        onChange={(e) => setNdaPurpose(e.target.value)}
+                        placeholder="describe the business purpose..."
+                        rows={3}
+                        className={terminalTextareaClass}
+                      />
+                    </TerminalTextareaWrap>
                   </div>
-                  <div className="space-y-2 max-w-xs">
-                    <Label htmlFor="nda-duration">Duration</Label>
-                    <Input
-                      id="nda-duration"
-                      value={ndaDuration}
-                      onChange={(e) => setNdaDuration(e.target.value)}
-                      placeholder="e.g. 2 years"
-                    />
+                  <div className="flex max-w-xs flex-col gap-1.5">
+                    <NumberedFieldLabel index="06" name="duration · required" htmlFor="cf-nda-dur" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-nda-dur"
+                        value={ndaDuration}
+                        onChange={(e) => setNdaDuration(e.target.value)}
+                        placeholder="e.g. 2 years"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
                 </div>
               )}
 
-              {/* Subcontractor-specific fields */}
               {templateId === "subcontractor" && (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="subcontractor-name">Subcontractor name</Label>
-                    <Input
-                      id="subcontractor-name"
-                      value={subcontractorName}
-                      onChange={(e) => setSubcontractorName(e.target.value)}
-                      placeholder="Subcontractor name"
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel index="06" name="subcontractor · required" htmlFor="cf-sub-name" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-sub-name"
+                        value={subcontractorName}
+                        onChange={(e) => setSubcontractorName(e.target.value)}
+                        placeholder="subcontractor name"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="sub-compensation">Compensation</Label>
-                    <Input
-                      id="sub-compensation"
-                      value={subCompensation}
-                      onChange={(e) => setSubCompensation(e.target.value)}
-                      placeholder="e.g. $50/hr, $2,000 flat"
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <NumberedFieldLabel index="07" name="compensation · required" htmlFor="cf-sub-comp" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-sub-comp"
+                        value={subCompensation}
+                        onChange={(e) => setSubCompensation(e.target.value)}
+                        placeholder="e.g. $50/hr, $2,000 flat"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
-                  <div className="space-y-2 sm:col-span-2">
-                    <Label htmlFor="sub-payment-terms">Payment terms</Label>
-                    <Input
-                      id="sub-payment-terms"
-                      value={paymentTerms}
-                      onChange={(e) => setPaymentTerms(e.target.value)}
-                      placeholder="e.g. Net 15 upon milestone completion"
-                    />
+                  <div className="flex flex-col gap-1.5 sm:col-span-2">
+                    <NumberedFieldLabel index="08" name="payment_terms" htmlFor="cf-sub-pay" />
+                    <TerminalFieldWrap>
+                      <Input
+                        id="cf-sub-pay"
+                        value={paymentTerms}
+                        onChange={(e) => setPaymentTerms(e.target.value)}
+                        placeholder="e.g. net_15 upon milestone completion"
+                        className={terminalInputClass}
+                      />
+                    </TerminalFieldWrap>
                   </div>
                 </div>
               )}
 
-              {/* Scope / tasks textarea — hidden for NDA and when no template selected */}
               {templateId && templateId !== "nda" && (
-                <div className="space-y-2">
-                  <Label htmlFor="content-md">
-                    {templateId === "subcontractor" ? "Tasks / scope of work" : "Scope of work"}
-                  </Label>
-                  <Textarea
-                    id="content-md"
-                    value={contentMd}
-                    onChange={(e) => setContentMd(e.target.value)}
-                    placeholder={
-                      templateId === "subcontractor"
-                        ? "Describe the tasks to be performed..."
-                        : "Describe the overall project scope..."
-                    }
-                    rows={8}
-                    className="font-mono text-sm"
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel
+                    index="10"
+                    name={templateId === "subcontractor" ? "tasks" : "scope_of_work"}
+                    htmlFor="cf-content"
                   />
+                  <TerminalTextareaWrap>
+                    <Textarea
+                      id="cf-content"
+                      value={contentMd}
+                      onChange={(e) => setContentMd(e.target.value)}
+                      placeholder={
+                        templateId === "subcontractor"
+                          ? "describe the tasks to be performed..."
+                          : "describe the overall project scope..."
+                      }
+                      rows={8}
+                      className={terminalTextareaClass}
+                    />
+                  </TerminalTextareaWrap>
                 </div>
               )}
 
-              {/* Show scope textarea when no template selected */}
               {!templateId && (
-                <div className="space-y-2">
-                  <Label htmlFor="content-md">Deliverables &amp; scope</Label>
-                  <Textarea
-                    id="content-md"
-                    value={contentMd}
-                    onChange={(e) => setContentMd(e.target.value)}
-                    placeholder="Describe what you will deliver..."
-                    rows={8}
-                    className="font-mono text-sm"
-                  />
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="10" name="deliverables_and_scope" htmlFor="cf-content" />
+                  <TerminalTextareaWrap>
+                    <Textarea
+                      id="cf-content"
+                      value={contentMd}
+                      onChange={(e) => setContentMd(e.target.value)}
+                      placeholder="describe what you will deliver..."
+                      rows={8}
+                      className={terminalTextareaClass}
+                    />
+                  </TerminalTextareaWrap>
                 </div>
               )}
 
-
-              <div className="flex justify-end">
-                <Button
-                  type="button"
-                  onClick={() => handleContinue("scope", "milestones")}
-                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                >
-                  Continue
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              <NavRow
+                showBack={false}
+                onContinue={() => handleContinue("scope", "milestones")}
+              />
+            </div>
+          </TerminalCard>
         </TabsContent>
 
-        {/* ── Tab 2: Milestones ─────────────────────────────────────────────── */}
+        {/* ── Tab 2: Milestones ───────────────────────────── */}
         <TabsContent value="milestones" className="mt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Milestones</CardTitle>
-              <CardDescription>
+          <TerminalCard>
+            <WindowChrome
+              title="~/contracts/new/02.milestones"
+              tag={`${milestones.length}`}
+              tagTone={milestones.length > 0 ? "primary" : "muted"}
+            />
+            <div className={sectionBodyClass}>
+              <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                //{" "}
                 {proposalId
-                  ? "Milestones imported from proposal."
-                  : "Break your project into payment milestones."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+                  ? "milestones imported from proposal"
+                  : "break your project into payment milestones"}
+              </p>
               <ContractMilestoneList
                 milestones={milestones}
                 onChange={setMilestones}
                 readOnly={!!proposalId}
                 proposalId={proposalId}
               />
-              <div className="flex justify-between pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => { setActiveTab("scope"); }}
-                >
-                  Back
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => handleContinue("milestones", "terms")}
-                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                >
-                  Continue
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              <NavRow
+                onBack={() => setActiveTab("scope")}
+                onContinue={() => handleContinue("milestones", "terms")}
+              />
+            </div>
+          </TerminalCard>
         </TabsContent>
 
-        {/* ── Tab 3: Terms ─────────────────────────────────────────────────── */}
+        {/* ── Tab 3: Terms ────────────────────────────────── */}
         <TabsContent value="terms" className="mt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Terms</CardTitle>
-              <CardDescription>
-                Set your revision policy, kill fee, and IP terms.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
+          <TerminalCard>
+            <WindowChrome title="~/contracts/new/03.terms" tag="terms" tagTone="primary" />
+            <div className={sectionBodyClass}>
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="revision-limit">Revision rounds included</Label>
-                  <Input
-                    id="revision-limit"
-                    type="number"
-                    min={0}
-                    value={revisionLimit}
-                    onChange={(e) =>
-                      setRevisionLimit(
-                        e.target.value === "" ? "" : parseInt(e.target.value, 10)
-                      )
-                    }
-                    placeholder="e.g. 2"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="kill-fee">Kill fee (%)</Label>
-                  <Input
-                    id="kill-fee"
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={1}
-                    value={killFeePercentage}
-                    onChange={(e) =>
-                      setKillFeePercentage(
-                        e.target.value === "" ? "" : parseFloat(e.target.value)
-                      )
-                    }
-                    placeholder="e.g. 25"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="ip-transfer">IP transfer</Label>
-                  <Select
-                    value={ipTransferTerms}
-                    onValueChange={(v) => setIpTransferTerms(v as IpTransferTerms)}
-                  >
-                    <SelectTrigger id="ip-transfer" className="w-full">
-                      <SelectValue placeholder="Select IP transfer terms">
-                        {ipTransferTerms ? IP_TRANSFER_LABELS[ipTransferTerms] : undefined}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.entries(IP_TRANSFER_LABELS) as [IpTransferTerms, string][]).map(
-                        ([val, label]) => (
-                          <SelectItem key={val} value={val}>
-                            {label}
-                          </SelectItem>
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="01" name="revision_rounds" htmlFor="cf-rev" />
+                  <TerminalFieldWrap>
+                    <Input
+                      id="cf-rev"
+                      type="number"
+                      min={0}
+                      value={revisionLimit}
+                      onChange={(e) =>
+                        setRevisionLimit(
+                          e.target.value === "" ? "" : parseInt(e.target.value, 10)
                         )
-                      )}
-                    </SelectContent>
-                  </Select>
+                      }
+                      placeholder="e.g. 2"
+                      className={terminalInputClass}
+                    />
+                  </TerminalFieldWrap>
                 </div>
-                <div className="flex items-center gap-3 pt-5">
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="02" name="kill_fee_percent" htmlFor="cf-kill" />
+                  <TerminalFieldWrap>
+                    <Input
+                      id="cf-kill"
+                      type="number"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={killFeePercentage}
+                      onChange={(e) =>
+                        setKillFeePercentage(
+                          e.target.value === "" ? "" : parseFloat(e.target.value)
+                        )
+                      }
+                      placeholder="e.g. 25"
+                      className={terminalInputClass}
+                    />
+                  </TerminalFieldWrap>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="03" name="ip_transfer" htmlFor="cf-ip" />
+                  <TerminalFieldWrap>
+                    <Select
+                      value={ipTransferTerms}
+                      onValueChange={(v) => setIpTransferTerms(v as IpTransferTerms)}
+                    >
+                      <SelectTrigger id="cf-ip" className={cn(terminalSelectTriggerClass, "w-full")}>
+                        <SelectValue placeholder="select ip transfer">
+                          {ipTransferTerms ? IP_TRANSFER_LABELS[ipTransferTerms] : undefined}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.entries(IP_TRANSFER_LABELS) as [IpTransferTerms, string][]).map(
+                          ([val, label]) => (
+                            <SelectItem key={val} value={val}>
+                              {label}
+                            </SelectItem>
+                          )
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </TerminalFieldWrap>
+                </div>
+                <div className="flex items-end gap-3 pb-1">
                   <button
                     type="button"
                     role="switch"
                     aria-checked={ndaEnabled}
                     onClick={() => setNdaEnabled((v) => !v)}
                     className={cn(
-                      "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                      ndaEnabled ? "bg-primary" : "bg-input"
+                      "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                      ndaEnabled ? "border-primary/60 bg-primary/20" : "border-border/60 bg-background/40"
                     )}
                   >
                     <span
                       className={cn(
-                        "pointer-events-none inline-block size-4 rounded-full bg-background shadow-lg ring-0 transition-transform",
-                        ndaEnabled ? "translate-x-4" : "translate-x-0"
+                        "pointer-events-none absolute top-[2px] inline-block size-3.5 rounded-[2px] transition-transform",
+                        ndaEnabled
+                          ? "translate-x-[18px] bg-primary"
+                          : "translate-x-[2px] bg-muted-foreground/50"
                       )}
                     />
                   </button>
-                  <Label
-                    className="cursor-pointer select-none"
+                  <label
                     onClick={() => setNdaEnabled((v) => !v)}
+                    className="cursor-pointer select-none font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground/80"
                   >
-                    Include NDA / confidentiality clause
-                  </Label>
+                    include_nda_clause
+                  </label>
                 </div>
               </div>
-
-              <div className="flex justify-between pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => { setActiveTab("milestones"); }}
-                >
-                  Back
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => handleContinue("terms", "clauses")}
-                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                >
-                  Continue
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              <NavRow
+                onBack={() => setActiveTab("milestones")}
+                onContinue={() => handleContinue("terms", "clauses")}
+              />
+            </div>
+          </TerminalCard>
         </TabsContent>
 
-        {/* ── Tab 4: Clauses ───────────────────────────────────────────────── */}
+        {/* ── Tab 4: Clauses ──────────────────────────────── */}
         <TabsContent value="clauses" className="mt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Protection Clauses</CardTitle>
-              <CardDescription>
-                Toggle clauses to include in your contract.{" "}
+          <TerminalCard>
+            <WindowChrome
+              title="~/contracts/new/04.clauses"
+              tag={`${clauses.length}`}
+              tagTone={clauses.length > 0 ? "primary" : "muted"}
+            />
+            <div className={sectionBodyClass}>
+              <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                // toggle clauses to include in your contract
                 {!canUseClauseLibrary && (
-                  <span className="text-amber-600 dark:text-amber-400">
-                    Pro plan required to activate clauses.
-                  </span>
+                  <span className="ml-1 text-amber-400">· pro_plan_required</span>
                 )}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+              </p>
               <ClauseLibrary
                 selected={clauses}
                 onChange={setClauses}
                 disabled={!canUseClauseLibrary}
               />
-              <div className="flex justify-between pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => { setActiveTab("terms"); }}
-                >
-                  Back
-                </Button>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setContentHtml(mdToHtml(buildFinalContract()));
-                                       setActiveTab("review");
-                  }}
-                  className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                >
-                  Continue
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              <NavRow
+                onBack={() => setActiveTab("terms")}
+                onContinue={() => {
+                  setContentHtml(mdToHtml(buildFinalContract()));
+                  setActiveTab("review");
+                }}
+              />
+            </div>
+          </TerminalCard>
         </TabsContent>
 
-        {/* ── Tab 5: Review ────────────────────────────────────────────────── */}
+        {/* ── Tab 5: Review ───────────────────────────────── */}
         <TabsContent value="review" className="mt-4">
-          <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Review &amp; Finalise</CardTitle>
-                <CardDescription>
-                  Review and edit the final contract before creating it.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="h-[600px] rounded-lg overflow-hidden border border-border">
-                  <DocumentEditor
-                    initialHtml={contentHtml ?? mdToHtml(buildFinalContract())}
-                    onSave={async (html) => {
-                      setContentHtml(html);
-                    }}
-                    className="h-full"
-                  />
-                </div>
-
-
-                <div className="flex justify-between pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => { setActiveTab("clauses"); }}
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    onClick={handleSubmit}
-                    disabled={isPending || !title.trim()}
-                    className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                  >
-                    {isPending && (
-                      <ArrowPathIcon
-                        className="size-4 animate-spin"
-                        data-icon="inline-start"
-                      />
-                    )}
-                    Create Contract
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-          </div>
+          <TerminalCard>
+            <WindowChrome
+              title="~/contracts/new/05.review"
+              tag={isPending ? "saving" : "review"}
+              tagTone={isPending ? "primary" : "tertiary"}
+              live={isPending}
+            />
+            <div className={sectionBodyClass}>
+              <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                // review and edit the final contract before creating it
+              </p>
+              <div className="h-[600px] overflow-hidden rounded-md border border-border/60">
+                <DocumentEditor
+                  initialHtml={contentHtml ?? mdToHtml(buildFinalContract())}
+                  onSave={async (html) => {
+                    setContentHtml(html);
+                  }}
+                  className="h-full"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-dashed border-border/50 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("clauses")}
+                  className={ghostBtnClass}
+                >
+                  ← $ back
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={isPending || !title.trim()}
+                  className={primaryBtnClass}
+                >
+                  {isPending ? "$ creating..." : "$ create_contract"}
+                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </button>
+              </div>
+            </div>
+          </TerminalCard>
         </TabsContent>
       </Tabs>
     </div>
   );
+
+  if (bare) return body;
+  return body;
 }

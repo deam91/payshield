@@ -8,7 +8,7 @@ import { queryKeys } from "@/lib/query";
 import { fetchClients, fetchPaymentScores } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { ClientTable } from "@/components/clients/client-table";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import type { PaymentScore } from "@/lib/payment-scores";
 
 export function ClientsPageClient() {
@@ -30,7 +30,6 @@ export function ClientsPageClient() {
     enabled: clientIds.length > 0,
   });
 
-  // Convert plain object back to Map for ClientTable
   const scores = useMemo<Map<string, PaymentScore>>(() => {
     if (!scoresRecord) return new Map();
     return new Map(Object.entries(scoresRecord));
@@ -39,26 +38,35 @@ export function ClientsPageClient() {
   useRealtimeInvalidation(["clients"]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Clients</h1>
-          <p className="text-sm text-muted-foreground">
-            {clients.length === 0
-              ? "Manage clients and track payment reliability"
-              : `${clients.length} ${clients.length === 1 ? "client" : "clients"}`}
-          </p>
-        </div>
+    <div className="flex flex-col gap-5">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          // {clients.length === 0
+            ? "no clients · add one to start"
+            : `${clients.length} ${clients.length === 1 ? "client" : "clients"} · last_updated_now`}
+        </p>
         <Link
           href="/clients/new"
-          className="inline-flex items-center gap-2 rounded-md bg-primary-container px-4 py-2 text-sm font-medium text-on-primary-container hover:bg-primary-container/90 transition-colors"
+          className="group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary"
         >
-          <PlusIcon className="size-4" />
-          Add Client
+          $ new_client
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
         </Link>
       </div>
 
-      <ClientTable clients={clients} scores={scores} />
+      {/* Body */}
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/clients"
+          tag={clients.length > 0 ? `${clients.length}` : "empty"}
+          tagTone={clients.length > 0 ? "primary" : "muted"}
+          live={clients.length > 0}
+        />
+        <ClientTable clients={clients} scores={scores} />
+      </TerminalCard>
     </div>
   );
 }

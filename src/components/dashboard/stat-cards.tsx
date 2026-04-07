@@ -1,13 +1,6 @@
 "use client";
 
 import { formatCurrency } from "@/lib/utils";
-import {
-  CurrencyDollarIcon,
-  ExclamationTriangleIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  ArrowTrendingUpIcon,
-} from "@heroicons/react/24/outline";
 import { StaggerList, StaggerItem, CountUp } from "@/components/ui/motion";
 
 interface StatCardsProps {
@@ -24,34 +17,38 @@ interface StatCardsProps {
 const stats = [
   {
     key: "outstanding" as const,
-    label: "Outstanding",
-    icon: CurrencyDollarIcon,
-    accent: "border-primary",
+    index: "01",
+    label: "outstanding",
     valueColor: "text-primary",
+    accentBorder: "border-primary/40",
+    accentGlow: "before:bg-primary",
     showPing: false,
   },
   {
     key: "overdue" as const,
-    label: "Overdue",
-    icon: ExclamationTriangleIcon,
-    accent: "border-destructive",
+    index: "02",
+    label: "overdue",
     valueColor: "text-destructive",
+    accentBorder: "border-destructive/50",
+    accentGlow: "before:bg-destructive",
     showPing: true,
   },
   {
     key: "paidThisMonth" as const,
-    label: "Paid This Month",
-    icon: CheckCircleIcon,
-    accent: "border-tertiary",
+    index: "03",
+    label: "paid_this_month",
     valueColor: "text-tertiary",
+    accentBorder: "border-tertiary/40",
+    accentGlow: "before:bg-tertiary",
     showPing: false,
   },
   {
     key: "hoursThisWeek" as const,
-    label: "Hours This Week",
-    icon: ClockIcon,
-    accent: "border-outline",
+    index: "04",
+    label: "hours_this_week",
     valueColor: "text-foreground",
+    accentBorder: "border-border/60",
+    accentGlow: "before:bg-muted-foreground",
     showPing: false,
   },
 ] as const;
@@ -68,65 +65,89 @@ export function StatCards({
 }: StatCardsProps) {
   const values = { outstanding, overdue, paidThisMonth, hoursThisWeek };
 
-  function getSubtext(key: string) {
+  function getSubtext(key: string): string | null {
     switch (key) {
       case "outstanding":
-        return (
-          <span className="flex items-center gap-1">
-            <ArrowTrendingUpIcon className="size-3" /> 12% from last month
-          </span>
-        );
+        return "// +12% from last month";
       case "overdue":
         return overdueCount > 0
-          ? `${overdueCount} invoice${overdueCount === 1 ? "" : "s"} require attention`
-          : null;
+          ? `// ${overdueCount} invoice${overdueCount === 1 ? "" : "s"} require attention`
+          : "// all clear";
       case "paidThisMonth":
-        return `Target: ${formatCurrency(paidTarget, currency)}`;
+        return `// target: ${formatCurrency(paidTarget, currency)}`;
       case "hoursThisWeek":
-        return billableHours != null ? `Billable: ${billableHours.toFixed(1)}h` : null;
+        return billableHours != null
+          ? `// billable: ${billableHours.toFixed(1)}h`
+          : "// this week";
       default:
         return null;
     }
   }
 
   return (
-    <StaggerList className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <StaggerList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map((stat) => {
-        const Icon = stat.icon;
         const value = values[stat.key];
         const subtext = getSubtext(stat.key);
+        const isOverduePinging = stat.showPing && overdue > 0;
 
         return (
           <StaggerItem key={stat.key}>
             <div
-              className={`bg-card p-6 rounded-xl border border-l-4 ${stat.accent} hover:-translate-y-0.5 hover:shadow-lg`}
-              style={{ transition: "transform 0.2s ease, box-shadow 0.2s ease" }}
+              className={`relative overflow-hidden rounded-xl border ${stat.accentBorder} bg-surface-low/70 backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:shadow-lg ${
+                isOverduePinging ? "glow-destructive" : "glow-primary"
+              } before:absolute before:inset-x-0 before:top-0 before:h-[2px] ${stat.accentGlow}`}
             >
-              <div className="flex justify-between items-start mb-4">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                  {stat.label}
-                </p>
-                {stat.showPing && overdue > 0 ? (
-                  <div className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive" />
+              {/* Window chrome */}
+              <div className="flex items-center gap-2 border-b border-border/50 bg-background/40 px-3 py-2">
+                <div className="flex gap-1">
+                  <span className="size-1.5 rounded-full bg-destructive/50" />
+                  <span className="size-1.5 rounded-full bg-primary/40" />
+                  <span className="size-1.5 rounded-full bg-tertiary/50" />
+                </div>
+                <div className="flex flex-1 items-center gap-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
+                  <span className="text-primary/60">{stat.index}</span>
+                  <span className="opacity-30">/</span>
+                  <span className="text-foreground/80">{stat.label}</span>
+                </div>
+                {isOverduePinging && (
+                  <div className="relative flex size-1.5">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-destructive opacity-75" />
+                    <span className="relative inline-flex size-1.5 rounded-full bg-destructive" />
                   </div>
-                ) : (
-                  <Icon className={`size-5 ${stat.valueColor}`} />
                 )}
               </div>
-              <p className={`text-3xl font-bold tracking-tight ${stat.valueColor}`}>
-                <CountUp
-                  to={value}
-                  duration={0.5}
-                  format={stat.key === "hoursThisWeek" ? (v: number) => `${v.toFixed(1)}h` : (v: number) => formatCurrency(v, currency)}
-                />
-              </p>
-              {subtext && (
-                <p className={`text-[10px] mt-2 ${stat.key === "overdue" ? "text-destructive/80 font-medium" : "text-muted-foreground"}`}>
-                  {subtext}
-                </p>
-              )}
+
+              {/* Body */}
+              <div className="p-5">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-[family-name:var(--font-tech-mono)] text-lg text-primary/60">›</span>
+                  <p
+                    className={`font-[family-name:var(--font-tech-mono)] text-[clamp(1.5rem,2vw,1.875rem)] font-semibold tracking-tight ${stat.valueColor}`}
+                  >
+                    <CountUp
+                      to={value}
+                      duration={0.5}
+                      format={
+                        stat.key === "hoursThisWeek"
+                          ? (v: number) => `${v.toFixed(1)}h`
+                          : (v: number) => formatCurrency(v, currency)
+                      }
+                    />
+                  </p>
+                </div>
+                {subtext && (
+                  <p
+                    className={`mt-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest ${
+                      stat.key === "overdue" && overdueCount > 0
+                        ? "text-destructive/80"
+                        : "text-muted-foreground/70"
+                    }`}
+                  >
+                    {subtext}
+                  </p>
+                )}
+              </div>
             </div>
           </StaggerItem>
         );

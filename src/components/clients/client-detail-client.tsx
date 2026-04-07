@@ -10,31 +10,16 @@ import {
   fetchPaymentScores,
 } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { ClientForm } from "@/components/clients/client-form";
 import { PaymentScoreBadge, SCORE_CONFIG } from "@/components/clients/payment-score-badge";
+import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import { formatDate, formatCurrency } from "@/lib/utils";
 import type { PaymentScore } from "@/lib/payment-scores";
 
 interface ClientDetailClientProps {
   id: string;
 }
-
-const statusColor: Record<string, string> = {
-  draft: "secondary",
-  sent: "outline",
-  viewed: "outline",
-  overdue: "destructive",
-  paid: "default",
-  cancelled: "secondary",
-};
 
 const NO_DATA_SCORE: PaymentScore = {
   label: "no_data",
@@ -43,6 +28,31 @@ const NO_DATA_SCORE: PaymentScore = {
   total_invoices: 0,
   demand_letter_count: 0,
 };
+
+function StatRow({
+  label,
+  value,
+  tone = "default",
+}: {
+  label: string;
+  value: React.ReactNode;
+  tone?: "default" | "destructive";
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-border/30 py-1.5 last:border-b-0">
+      <span className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+        <span className="text-primary/60">$</span> {label} <span className="opacity-30">→</span>
+      </span>
+      <span
+        className={`font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest ${
+          tone === "destructive" ? "text-destructive" : "text-foreground"
+        }`}
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
 
 export function ClientDetailClient({ id }: ClientDetailClientProps) {
   const supabase = createClient();
@@ -70,122 +80,140 @@ export function ClientDetailClient({ id }: ClientDetailClientProps) {
   if (!client) return null;
 
   const score = scoresMap?.[id] ?? NO_DATA_SCORE;
+  const slug = client.name.toLowerCase().replace(/\s+/g, "_");
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{client.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          Added {formatDate(client.created_at)}
-        </p>
+    <div className="flex flex-col gap-5">
+      {/* Breadcrumb strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-border/50 pb-3">
+        <div className="flex flex-col gap-0.5">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground/80">
+            ~/payshield/clients/<span className="text-primary">{client.name}</span>
+          </p>
+          <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            // added {formatDate(client.created_at)}
+          </p>
+        </div>
+        <Link
+          href="/clients"
+          className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground"
+        >
+          ← $ back_to_clients
+        </Link>
       </div>
 
-      {/* Payment Reliability */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Payment Reliability</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center gap-3 mb-3">
-            <PaymentScoreBadge score={score.label} size="md" />
-            <span className="text-sm text-muted-foreground">
-              {SCORE_CONFIG[score.label].description}
-            </span>
-          </div>
-          {score.label !== "no_data" && (
-            <div className="space-y-1 text-sm">
-              <p>
-                <span className="text-muted-foreground">Invoices:</span>{" "}
-                <span className="font-medium">{score.total_invoices}</span>
-              </p>
-              <p>
-                <span className="text-muted-foreground">On-time rate:</span>{" "}
-                <span className="font-medium">{score.on_time_rate}%</span>
-              </p>
-              <p>
-                <span className="text-muted-foreground">Avg days to pay:</span>{" "}
-                <span className="font-medium">{score.avg_days_to_pay}</span>
-              </p>
-              {score.demand_letter_count > 0 && (
-                <p>
-                  <span className="text-muted-foreground">Demand letters:</span>{" "}
-                  <span className="font-medium text-amber-400">
-                    {score.demand_letter_count}
-                  </span>
-                </p>
-              )}
+      {/* Sections A + B side-by-side */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {/* Section A — payment_reliability */}
+        <TerminalCard>
+          <WindowChrome
+            title={`~/clients/${slug}/score`}
+            tag={score.label}
+            tagTone={
+              score.label === "excellent"
+                ? "tertiary"
+                : score.label === "poor"
+                ? "destructive"
+                : score.label === "no_data"
+                ? "muted"
+                : "primary"
+            }
+          />
+          <div className="flex flex-col gap-4 p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <PaymentScoreBadge score={score.label} size="md" />
+              <span className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                // {SCORE_CONFIG[score.label].description}
+              </span>
             </div>
-          )}
-        </CardContent>
-      </Card>
+            {score.label !== "no_data" && (
+              <div className="rounded-md border border-border/60 bg-background/30 px-4 py-2">
+                <StatRow label="invoices" value={score.total_invoices} />
+                <StatRow label="on_time_rate" value={`${score.on_time_rate}%`} />
+                <StatRow label="avg_days_to_pay" value={score.avg_days_to_pay} />
+                {score.demand_letter_count > 0 && (
+                  <StatRow
+                    label="demand_letters"
+                    value={score.demand_letter_count}
+                    tone="destructive"
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        </TerminalCard>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Edit Form */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Edit Client</CardTitle>
-            <CardDescription>Update client information below.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ClientForm client={client} />
-          </CardContent>
-        </Card>
+        {/* Section B — edit */}
+        <TerminalCard>
+          <WindowChrome title={`~/clients/${slug}/edit`} tag="edit" tagTone="primary" />
+          <ClientForm client={client} bare />
+        </TerminalCard>
+      </div>
 
-        {/* Invoices */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Invoices</CardTitle>
-            <CardDescription>
-              {invoices.length}{" "}
-              {invoices.length === 1 ? "invoice" : "invoices"} for this client.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {invoices.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No invoices yet for this client.
-              </p>
-            ) : (
-              <ul className="divide-y">
+      {/* Section C — invoices */}
+      <TerminalCard>
+        <WindowChrome
+          title={`~/clients/${slug}/invoices`}
+          tag={invoices.length > 0 ? `${invoices.length}` : "empty"}
+          tagTone={invoices.length > 0 ? "primary" : "muted"}
+          live={invoices.length > 0}
+        />
+        {invoices.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-12 text-center">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+              $ no_invoices_yet
+            </p>
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // create one for this client to start tracking payments
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse font-[family-name:var(--font-tech-mono)]">
+              <thead>
+                <tr className="border-b border-border/60 bg-background/30">
+                  {["› invoice", "› due_date", "› amount", "› status"].map((h, i) => (
+                    <th
+                      key={h}
+                      className={`px-4 py-2.5 text-[9px] uppercase tracking-widest text-muted-foreground/60 ${
+                        i === 2 ? "text-right" : "text-left"
+                      }`}
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
                 {invoices.map((invoice) => (
-                  <li
+                  <tr
                     key={invoice.id}
-                    className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+                    className="group border-b border-border/30 border-l-2 border-l-transparent transition-colors last:border-b-0 hover:border-l-primary/60 hover:bg-background/40"
                   >
-                    <div className="space-y-0.5">
+                    <td className="px-4 py-3">
                       <Link
                         href={`/invoices/${invoice.id}`}
-                        className="text-sm font-medium text-primary hover:underline"
+                        className="text-[11px] font-semibold uppercase tracking-wider text-primary/90 hover:text-primary"
                       >
                         {invoice.invoice_number}
                       </Link>
-                      <p className="text-xs text-muted-foreground">
-                        Due {formatDate(invoice.due_date)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">
-                        {formatCurrency(invoice.amount, invoice.currency)}
-                      </span>
-                      <Badge
-                        variant={
-                          (statusColor[invoice.status] as
-                            | "default"
-                            | "secondary"
-                            | "outline"
-                            | "destructive") ?? "secondary"
-                        }
-                      >
-                        {invoice.status}
-                      </Badge>
-                    </div>
-                  </li>
+                    </td>
+                    <td className="px-4 py-3 text-[11px] uppercase tracking-widest text-muted-foreground/80">
+                      {formatDate(invoice.due_date)}
+                    </td>
+                    <td className="px-4 py-3 text-right text-[11px] font-semibold text-foreground">
+                      {formatCurrency(invoice.amount, invoice.currency)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <InvoiceStatusBadge status={invoice.status} />
+                    </td>
+                  </tr>
                 ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+              </tbody>
+            </table>
+          </div>
+        )}
+      </TerminalCard>
     </div>
   );
 }

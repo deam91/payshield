@@ -2,15 +2,6 @@
 
 import { cn } from "@/lib/utils";
 import { contractTemplates } from "@/lib/contracts/templates";
-import { DocumentTextIcon, BriefcaseIcon, ArrowPathIcon, ShieldCheckIcon, UserGroupIcon } from "@heroicons/react/24/outline";
-
-const templateIcons: Record<string, React.ElementType> = {
-  "freelance-service": DocumentTextIcon,
-  "project-based": BriefcaseIcon,
-  retainer: ArrowPathIcon,
-  nda: ShieldCheckIcon,
-  subcontractor: UserGroupIcon,
-};
 
 interface TemplateSelectorProps {
   selected: string | null;
@@ -20,9 +11,9 @@ interface TemplateSelectorProps {
 export function TemplateSelector({ selected, onChange }: TemplateSelectorProps) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {contractTemplates.map((template) => {
-        const Icon = templateIcons[template.id] ?? DocumentTextIcon;
+      {contractTemplates.map((template, idx) => {
         const isSelected = selected === template.id;
+        const num = String(idx + 1).padStart(2, "0");
 
         return (
           <button
@@ -30,23 +21,37 @@ export function TemplateSelector({ selected, onChange }: TemplateSelectorProps) 
             type="button"
             onClick={() => onChange(template.id)}
             className={cn(
-              "flex flex-col gap-2 rounded-xl border p-4 text-left transition-all hover:border-primary/50 hover:shadow-sm",
+              "group flex flex-col gap-2 rounded-md border bg-background/30 p-4 text-left font-[family-name:var(--font-tech-mono)] transition-all",
               isSelected
-                ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                : "border-border bg-card"
+                ? "border-primary/60 bg-primary/5 shadow-[0_0_24px_-8px] shadow-primary"
+                : "border-border/60 hover:border-primary/40 hover:bg-background/50"
             )}
           >
-            <div className="flex items-center gap-2">
-              <Icon
+            <div className="flex items-center justify-between gap-2">
+              <span
                 className={cn(
-                  "size-4",
-                  isSelected ? "text-primary" : "text-muted-foreground"
+                  "text-[9px] uppercase tracking-widest",
+                  isSelected ? "text-primary" : "text-muted-foreground/60"
                 )}
-              />
-              <span className="text-sm font-medium">{template.name}</span>
+              >
+                [{num}]
+              </span>
+              {isSelected && (
+                <span className="text-[9px] uppercase tracking-widest text-primary">
+                  ● selected
+                </span>
+              )}
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {template.description}
+            <span
+              className={cn(
+                "text-[12px] font-semibold uppercase tracking-wider",
+                isSelected ? "text-primary" : "text-foreground"
+              )}
+            >
+              {template.name.toLowerCase().replace(/\s+/g, "_")}
+            </span>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // {template.description}
             </p>
           </button>
         );

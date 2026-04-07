@@ -1,13 +1,20 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import type { SpecialtyStack } from "@/types";
 import { LockClosedIcon, XMarkIcon } from "@heroicons/react/16/solid";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  TerminalCard,
+  TerminalFieldWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+} from "@/components/shared/terminal";
 
 interface SpecialtyStackEditorProps {
   tags: SpecialtyStack[];
@@ -16,16 +23,16 @@ interface SpecialtyStackEditorProps {
   isAtLimit?: boolean;
 }
 
-const CATEGORY_LABELS: Record<SpecialtyStack["category"], string> = {
-  tech: "Tech",
-  industry: "Industry",
-  "service-type": "Service",
+const CATEGORY_PREFIX: Record<SpecialtyStack["category"], string> = {
+  tech: "#tech",
+  industry: "#industry",
+  "service-type": "#service",
 };
 
-const CATEGORY_COLORS: Record<SpecialtyStack["category"], string> = {
-  tech: "bg-primary/10 text-primary",
-  industry: "bg-tertiary/15 text-tertiary",
-  "service-type": "bg-muted text-muted-foreground",
+const CATEGORY_TONE: Record<SpecialtyStack["category"], string> = {
+  tech: "border-l-primary/70 text-primary",
+  industry: "border-l-tertiary/70 text-tertiary",
+  "service-type": "border-l-amber-500/70 text-amber-500",
 };
 
 const CATEGORY_OPTIONS: Record<SpecialtyStack["category"], string[]> = {
@@ -72,100 +79,146 @@ export function SpecialtyStackEditor({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Existing tags */}
-      {tags.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {tags.map((t) => (
-            <span
-              key={t.id}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium ${CATEGORY_COLORS[t.category]}`}
-            >
-              <span className="text-[10px] font-bold uppercase opacity-60">
-                {CATEGORY_LABELS[t.category]}
-              </span>
-              {t.tag}
-              <button
-                type="button"
-                onClick={() => handleDelete(t.id)}
-                disabled={deletingId === t.id}
-                aria-label={`Remove ${t.tag}`}
-                className="ml-0.5 opacity-60 hover:opacity-100 transition-opacity"
+    <TerminalCard className="max-w-3xl">
+      <WindowChrome title="~/payshield/profile/specialty.stack" tag={`${tags.length} tags`} />
+      <div className="flex flex-col gap-5 p-5">
+        {/* Existing tags */}
+        {tags.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {tags.map((t) => (
+              <span
+                key={t.id}
+                className={cn(
+                  "group/tag inline-flex items-center gap-2 rounded-sm border border-border/60 border-l-2 bg-background/40 px-2 py-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest",
+                  CATEGORY_TONE[t.category]
+                )}
               >
-                <XMarkIcon className="size-3" />
-              </button>
+                <span className="opacity-60">{CATEGORY_PREFIX[t.category]}</span>
+                <span className="text-foreground">{t.tag.toLowerCase()}</span>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(t.id)}
+                  disabled={deletingId === t.id}
+                  aria-label={`Remove ${t.tag}`}
+                  className="text-muted-foreground/60 opacity-0 transition-opacity hover:text-destructive group-hover/tag:opacity-100"
+                >
+                  <XMarkIcon className="size-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] text-muted-foreground">
+            <span className="text-primary/60">$</span> no_tags_yet
+            <span className="mt-1 block text-[10px] text-muted-foreground/60">
+              // add your first specialty below
             </span>
-          ))}
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">No tags yet. Add your first specialty below.</p>
-      )}
-
-      {/* Add new tag */}
-      {isAtLimit ? (
-        <div className="flex items-center gap-2 rounded-lg border border-dashed border-border bg-surface-low px-4 py-3">
-          <LockClosedIcon className="size-4 text-muted-foreground shrink-0" />
-          <p className="text-sm text-muted-foreground">
-            Free plan limit reached (10 tags).{" "}
-            <a href="/upgrade" className="text-primary underline-offset-2 hover:underline">
-              Upgrade to Pro
-            </a>{" "}
-            to add unlimited tags.
           </p>
-        </div>
-      ) : (
-        <form onSubmit={handleAdd} className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex flex-col gap-1.5 flex-1">
-            <Label htmlFor="new-tag">Add tag</Label>
-            <Select value={newTag} onValueChange={(v) => { setNewTag(v ?? ""); if (v !== "__custom") setCustomTag(""); }}>
-              <SelectTrigger id="new-tag" className="w-full">
-                <SelectValue placeholder="Select a tag">
-                  {newTag === "__custom" ? (customTag || "Custom...") : newTag || undefined}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORY_OPTIONS[newCategory]
-                  .filter((opt) => !tags.some((t) => t.tag === opt && t.category === newCategory))
-                  .map((opt) => (
-                    <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                  ))}
-                <SelectItem value="__custom">Custom...</SelectItem>
-              </SelectContent>
-            </Select>
-            {newTag === "__custom" && (
-              <Input
-                value={customTag}
-                onChange={(e) => setCustomTag(e.target.value)}
-                placeholder="Enter custom tag"
-                maxLength={40}
-                className="mt-1"
-              />
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5 w-40">
-            <Label htmlFor="new-category">Category</Label>
-            <Select
-              value={newCategory}
-              onValueChange={(v) => { if (v) setNewCategory(v as SpecialtyStack["category"]); }}
-            >
-              <SelectTrigger id="new-category">
-                <SelectValue>
-                  {{ tech: "Tech", industry: "Industry", "service-type": "Service type" }[newCategory] ?? newCategory}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="tech">Tech</SelectItem>
-                <SelectItem value="industry">Industry</SelectItem>
-                <SelectItem value="service-type">Service type</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <Button type="submit" disabled={adding || (!newTag || (newTag === "__custom" && !customTag.trim()))} className="shrink-0">
-            {adding ? "Adding…" : "Add tag"}
-          </Button>
-        </form>
-      )}
+        )}
 
-    </div>
+        {/* Add new tag */}
+        {isAtLimit ? (
+          <div className="flex items-start gap-2.5 rounded-md border border-dashed border-border/60 bg-background/30 px-3 py-2.5">
+            <LockClosedIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+            <div className="flex-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="text-destructive/80">// tag_limit_reached</span>
+              <span className="mt-0.5 block text-muted-foreground/60">
+                free plan caps at 10 tags
+              </span>
+              <Link
+                href="/upgrade"
+                className="glow-primary mt-2 inline-flex items-center gap-1.5 rounded-sm border border-primary/40 bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
+              >
+                $ upgrade_to_pro
+                <span aria-hidden>→</span>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleAdd}
+            className="flex flex-col gap-3 border-t border-dashed border-border/50 pt-4 sm:flex-row sm:items-end"
+          >
+            <div className="flex flex-1 flex-col gap-1.5">
+              <label
+                htmlFor="new-tag"
+                className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/70"
+              >
+                <span className="text-primary/60">$</span> new_tag
+              </label>
+              <TerminalFieldWrap>
+                <Select
+                  value={newTag}
+                  onValueChange={(v) => {
+                    setNewTag(v ?? "");
+                    if (v !== "__custom") setCustomTag("");
+                  }}
+                >
+                  <SelectTrigger id="new-tag" className={`w-full ${terminalSelectTriggerClass}`}>
+                    <SelectValue placeholder="select a tag">
+                      {newTag === "__custom" ? customTag || "custom..." : newTag || undefined}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORY_OPTIONS[newCategory]
+                      .filter((opt) => !tags.some((t) => t.tag === opt && t.category === newCategory))
+                      .map((opt) => (
+                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                      ))}
+                    <SelectItem value="__custom">Custom...</SelectItem>
+                  </SelectContent>
+                </Select>
+              </TerminalFieldWrap>
+              {newTag === "__custom" && (
+                <TerminalFieldWrap className="mt-1">
+                  <Input
+                    value={customTag}
+                    onChange={(e) => setCustomTag(e.target.value)}
+                    placeholder="enter custom tag"
+                    maxLength={40}
+                    className={terminalInputClass}
+                  />
+                </TerminalFieldWrap>
+              )}
+            </div>
+            <div className="flex w-full flex-col gap-1.5 sm:w-44">
+              <label
+                htmlFor="new-category"
+                className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/70"
+              >
+                <span className="text-primary/60">$</span> category
+              </label>
+              <TerminalFieldWrap>
+                <Select
+                  value={newCategory}
+                  onValueChange={(v) => {
+                    if (v) setNewCategory(v as SpecialtyStack["category"]);
+                  }}
+                >
+                  <SelectTrigger id="new-category" className={terminalSelectTriggerClass}>
+                    <SelectValue>
+                      {{ tech: "tech", industry: "industry", "service-type": "service" }[newCategory] ?? newCategory}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="tech">Tech</SelectItem>
+                    <SelectItem value="industry">Industry</SelectItem>
+                    <SelectItem value="service-type">Service type</SelectItem>
+                  </SelectContent>
+                </Select>
+              </TerminalFieldWrap>
+            </div>
+            <button
+              type="submit"
+              disabled={adding || !newTag || (newTag === "__custom" && !customTag.trim())}
+              className="group inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {adding ? "$ adding..." : "$ add"}
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+            </button>
+          </form>
+        )}
+      </div>
+    </TerminalCard>
   );
 }

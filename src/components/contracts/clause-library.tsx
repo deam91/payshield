@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { QuestionMarkCircleIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { TerminalFieldWrap, terminalInputClass } from "@/components/shared/terminal";
 import { cn } from "@/lib/utils";
 import type { ContractClause } from "@/types";
 
@@ -153,56 +153,76 @@ export function ClauseLibrary({
   return (
     <div className="relative">
       {disabled && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl bg-background/80 backdrop-blur-sm">
-          <LockClosedIcon className="mb-2 size-6 text-muted-foreground" />
-          <p className="text-sm font-medium">Pro plan required</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Upgrade to add protection clauses to your contracts.
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-md border border-dashed border-border/60 bg-background/85 backdrop-blur-sm">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+            $ pro_plan_required
+          </p>
+          <p className="mt-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // upgrade to add protection clauses
           </p>
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        {BUILT_IN_CLAUSES.map((clause) => {
+        {BUILT_IN_CLAUSES.map((clause, idx) => {
           const active = isSelected(clause.type);
           const params = localParams[clause.type] ?? clause.parameters;
           const paramKeys = Object.keys(clause.parameters);
+          const num = String(idx + 1).padStart(2, "0");
           return (
             <div
               key={clause.type}
               className={cn(
-                "rounded-xl border p-4 transition-colors",
+                "rounded-md border bg-background/30 p-4 font-[family-name:var(--font-tech-mono)] transition-colors",
                 active
-                  ? "border-primary/40 bg-primary/5"
-                  : "bg-surface-low hover:border-border/80",
+                  ? "border-primary/60 bg-primary/5"
+                  : "border-border/60 hover:border-primary/40 hover:bg-background/50",
                 disabled && "pointer-events-none opacity-60"
               )}
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 mb-0.5">
-                    <span className="text-sm font-medium">{clause.label}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        "text-[9px] uppercase tracking-widest",
+                        active ? "text-primary" : "text-muted-foreground/60"
+                      )}
+                    >
+                      [{num}]
+                    </span>
+                    <span
+                      className={cn(
+                        "text-[11px] font-semibold uppercase tracking-wider",
+                        active ? "text-primary" : "text-foreground"
+                      )}
+                    >
+                      {clause.label.toLowerCase().replace(/\s+/g, "_")}
+                    </span>
                     <Popover>
                       <PopoverTrigger
                         render={
                           <button
                             type="button"
-                            className="text-muted-foreground hover:text-foreground transition-colors"
+                            className="text-[10px] uppercase tracking-widest text-muted-foreground/60 transition-colors hover:text-foreground"
                             aria-label={`Why ${clause.label} matters`}
                           >
-                            <QuestionMarkCircleIcon className="size-3.5" />
+                            [?]
                           </button>
                         }
                       />
-                      <PopoverContent side="top" className="w-64 text-xs text-muted-foreground">
-                        <p className="font-medium text-foreground mb-1">
-                          Why this matters
+                      <PopoverContent
+                        side="top"
+                        className="w-64 rounded-md border border-border/60 bg-surface-low/95 p-3 text-[10px] uppercase tracking-widest text-muted-foreground backdrop-blur-sm"
+                      >
+                        <p className="mb-1 font-semibold text-foreground">
+                          // why this matters
                         </p>
-                        <p>{clause.why}</p>
+                        <p className="normal-case tracking-normal">{clause.why}</p>
                       </PopoverContent>
                     </Popover>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {clause.description}
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                    // {clause.description}
                   </p>
                 </div>
                 {/* Toggle */}
@@ -213,14 +233,14 @@ export function ClauseLibrary({
                   onClick={() => toggleClause(clause)}
                   disabled={disabled}
                   className={cn(
-                    "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-                    active ? "bg-primary" : "bg-input"
+                    "relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50",
+                    active ? "border-primary/60 bg-primary/20" : "border-border/60 bg-background/40"
                   )}
                 >
                   <span
                     className={cn(
-                      "pointer-events-none inline-block size-4 rounded-full bg-background shadow-lg ring-0 transition-transform",
-                      active ? "translate-x-4" : "translate-x-0"
+                      "pointer-events-none absolute top-[2px] inline-block size-3.5 rounded-[2px] transition-transform",
+                      active ? "translate-x-[18px] bg-primary" : "translate-x-[2px] bg-muted-foreground/50"
                     )}
                   />
                 </button>
@@ -228,29 +248,25 @@ export function ClauseLibrary({
 
               {active && (
                 <div className="mt-3 space-y-2">
-                  {/* Filled-in text preview */}
-                  <p className="text-xs text-foreground/70 rounded-md bg-muted px-2.5 py-2 leading-relaxed">
+                  <p className="rounded-md border border-border/40 bg-background/40 px-2.5 py-2 text-[10px] uppercase tracking-widest leading-relaxed text-foreground/70">
                     {interpolate(clause.defaultText, params)}
                   </p>
-                  {/* Editable parameters */}
                   {paramKeys.length > 0 && (
                     <div className="grid gap-1.5">
                       {paramKeys.map((key) => (
-                        <div
-                          key={key}
-                          className="flex items-center gap-2"
-                        >
-                          <label className="text-xs text-muted-foreground w-24 shrink-0 capitalize">
-                            {key.replace(/_/g, " ")}
+                        <div key={key} className="flex items-center gap-2">
+                          <label className="w-24 shrink-0 text-[9px] uppercase tracking-widest text-muted-foreground/70">
+                            $ {key.replace(/_/g, "_")} →
                           </label>
-                          <Input
-                            value={String(params[key] ?? "")}
-                            onChange={(e) =>
-                              updateParam(clause, key, e.target.value)
-                            }
-                            className="h-6 text-xs"
-                            size={8}
-                          />
+                          <TerminalFieldWrap className="flex-1">
+                            <Input
+                              value={String(params[key] ?? "")}
+                              onChange={(e) =>
+                                updateParam(clause, key, e.target.value)
+                              }
+                              className={cn(terminalInputClass, "h-7 text-[11px]")}
+                            />
+                          </TerminalFieldWrap>
                         </div>
                       ))}
                     </div>

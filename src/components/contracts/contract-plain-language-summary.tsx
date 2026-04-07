@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import Markdown from "react-markdown";
-import { SparklesIcon, LockClosedIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 
 export interface ContractPlainLanguageSummaryProps {
   contractId: string | null;
@@ -48,53 +47,120 @@ export function ContractPlainLanguageSummary({
 
   if (disabled) {
     return (
-      <div className="rounded-xl border bg-surface-low p-6 flex flex-col items-center justify-center gap-3 text-center min-h-[120px]">
-        <LockClosedIcon className="size-5 text-muted-foreground" />
-        <div>
-          <p className="text-sm font-medium">Plain language summary</p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Upgrade to Pro to generate an AI-powered plain language summary of
-            your contract.
+      <TerminalCard>
+        <WindowChrome
+          title="~/contracts/ai.summary"
+          tag="locked"
+          tagTone="muted"
+        />
+        <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+            $ pro_plan_required
+          </p>
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // upgrade to generate an ai-powered plain language summary
           </p>
         </div>
-      </div>
+      </TerminalCard>
     );
   }
 
   return (
-    <div className="rounded-xl border bg-surface-low p-5 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <SparklesIcon className="size-4 text-primary shrink-0" />
-          <span className="text-sm font-medium">Plain language summary</span>
+    <TerminalCard>
+      <WindowChrome
+        title="~/contracts/ai.summary"
+        tag={loading ? "generating" : summary ? "ready" : "empty"}
+        tagTone={loading ? "primary" : summary ? "tertiary" : "muted"}
+        live={loading}
+      />
+      <div className="flex flex-col gap-3 p-5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // plain_language_summary · ai_powered
+          </p>
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={loading || !contractId}
+            className="group inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary transition-all hover:border-primary/60 hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading
+              ? "$ generating..."
+              : summary
+              ? "$ regenerate"
+              : "$ generate_summary"}
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </button>
         </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={handleGenerate}
-          disabled={loading || !contractId}
-        >
-          {loading ? (
-            <ArrowPathIcon className="size-3.5 animate-spin" data-icon="inline-start" />
-          ) : (
-            <SparklesIcon className="size-3.5" data-icon="inline-start" />
-          )}
-          {summary ? "Regenerate" : "Generate summary"}
-        </Button>
+
+        {!contractId && !summary && (
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // save the contract first, then generate a summary
+          </p>
+        )}
+
+        {summary && (
+          <div className="rounded-md border border-border/40 bg-background/30 p-5 text-[13px] leading-relaxed text-foreground/85">
+            <Markdown
+              components={{
+                h1: ({ children }) => (
+                  <h1 className="mt-6 mb-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest text-primary first:mt-0">
+                    {children}
+                  </h1>
+                ),
+                h2: ({ children }) => (
+                  <h2 className="mt-6 mb-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest text-primary first:mt-0">
+                    // {children}
+                  </h2>
+                ),
+                h3: ({ children }) => (
+                  <h3 className="mt-5 mb-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-semibold uppercase tracking-widest text-foreground first:mt-0">
+                    {children}
+                  </h3>
+                ),
+                p: ({ children }) => (
+                  <p className="mb-3 last:mb-0">{children}</p>
+                ),
+                ul: ({ children }) => (
+                  <ul className="mb-3 ml-4 list-disc space-y-1 last:mb-0 marker:text-primary/60">
+                    {children}
+                  </ul>
+                ),
+                ol: ({ children }) => (
+                  <ol className="mb-3 ml-4 list-decimal space-y-1 last:mb-0 marker:text-primary/60">
+                    {children}
+                  </ol>
+                ),
+                li: ({ children }) => <li className="pl-1">{children}</li>,
+                strong: ({ children }) => (
+                  <strong className="font-semibold text-foreground">{children}</strong>
+                ),
+                em: ({ children }) => <em className="italic">{children}</em>,
+                code: ({ children }) => (
+                  <code className="rounded-sm border border-border/40 bg-background/60 px-1 py-0.5 font-[family-name:var(--font-tech-mono)] text-[11px]">
+                    {children}
+                  </code>
+                ),
+                a: ({ children, href }) => (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary underline-offset-2 hover:underline"
+                  >
+                    {children}
+                  </a>
+                ),
+                hr: () => <hr className="my-5 border-border/40" />,
+              }}
+            >
+              {summary}
+            </Markdown>
+          </div>
+        )}
       </div>
-
-      {!contractId && !summary && (
-        <p className="text-xs text-muted-foreground">
-          Save the contract first, then generate a plain language summary.
-        </p>
-      )}
-
-      {summary && (
-        <div className="prose prose-sm max-w-none text-sm text-foreground/80">
-          <Markdown>{summary}</Markdown>
-        </div>
-      )}
-    </div>
+    </TerminalCard>
   );
 }
