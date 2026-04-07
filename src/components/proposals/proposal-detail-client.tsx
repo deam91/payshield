@@ -6,33 +6,52 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import { ProposalStatusBadge } from "./proposal-status-badge";
 import { ContractWizardDialog } from "@/components/contracts/contract-wizard-dialog";
 import { formatDate, formatCurrency } from "@/lib/utils";
-import {
-  ArrowLeftIcon,
-  PaperAirplaneIcon,
-  CheckIcon,
-  TrashIcon,
-  ArrowPathIcon,
-  LinkIcon,
-  ArrowDownTrayIcon,
-} from "@heroicons/react/24/outline";
 import type { Proposal, CaseStudy } from "@/types";
 import { toast } from "sonner";
 
 interface ProposalDetailClientProps {
   id: string;
+}
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
+const destructiveBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-destructive transition-all hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50";
+
+function StatRow({
+  label,
+  value,
+  tone = "default",
+}: {
+  label: string;
+  value: React.ReactNode;
+  tone?: "default" | "primary" | "muted";
+}) {
+  return (
+    <div className="flex flex-col gap-0.5 border-b border-border/30 py-2 last:border-b-0">
+      <span className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+        <span className="text-primary/60">$</span> {label}{" "}
+        <span className="opacity-30">→</span>
+      </span>
+      <span
+        className={`font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest ${
+          tone === "primary"
+            ? "text-primary"
+            : tone === "muted"
+            ? "text-muted-foreground/70"
+            : "text-foreground"
+        }`}
+      >
+        {value}
+      </span>
+    </div>
+  );
 }
 
 export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
@@ -45,6 +64,27 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
   const [isRotating, setIsRotating] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+
+  const { data: proposal } = useQuery<Proposal>({
+    queryKey: queryKeys.proposals.detail(id),
+    queryFn: async () => {
+      const res = await fetch(`/api/proposals/${id}`);
+      if (!res.ok) throw new Error("Failed to load proposal");
+      return res.json();
+    },
+  });
+
+  const { data: caseStudies = [] } = useQuery<CaseStudy[]>({
+    queryKey: queryKeys.caseStudies.current(),
+    queryFn: async () => {
+      const res = await fetch("/api/case-studies");
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!proposal?.case_study_refs?.length,
+  });
+
+  useRealtimeInvalidation(["proposals"]);
 
   async function handleDownloadPdf() {
     if (!proposal) return;
@@ -91,9 +131,14 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
     if (!proposal) return;
     setIsRotating(true);
     try {
-      const res = await fetch(`/api/proposals/${proposal.id}/rotate-token`, { method: "POST" });
+      const res = await fetch(`/api/proposals/${proposal.id}/rotate-token`, {
+        method: "POST",
+      });
       const json = await res.json();
-      if (!res.ok) { toast.error(json.error ?? "Failed to generate link"); return; }
+      if (!res.ok) {
+        toast.error(json.error ?? "Failed to generate link");
+        return;
+      }
       const url = `${window.location.origin}/proposals/view/${json.view_token}`;
       await navigator.clipboard.writeText(url);
       setLinkCopied(true);
@@ -103,31 +148,6 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
       setIsRotating(false);
     }
   }
-
-  const { data: proposal } = useQuery<Proposal>({
-    queryKey: queryKeys.proposals.detail(id),
-    queryFn: async () => {
-      const res = await fetch(`/api/proposals/${id}`);
-      if (!res.ok) throw new Error("Failed to load proposal");
-      return res.json();
-    },
-  });
-
-  const { data: caseStudies = [] } = useQuery<CaseStudy[]>({
-    queryKey: queryKeys.caseStudies.current(),
-    queryFn: async () => {
-      const res = await fetch("/api/case-studies");
-      if (!res.ok) return [];
-      return res.json();
-    },
-    enabled: !!proposal?.case_study_refs?.length,
-  });
-
-  useRealtimeInvalidation(["proposals"]);
-
-  const attachedCaseStudies = caseStudies.filter((cs) =>
-    proposal?.case_study_refs?.includes(cs.id)
-  );
 
   async function handleSend() {
     setIsSending(true);
@@ -164,282 +184,318 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
 
   if (!proposal) return null;
 
-  const totalAmount = proposal.milestones?.reduce(
-    (sum, m) => sum + (m.amount ?? 0),
-    0
-  ) ?? 0;
+  const attachedCaseStudies = caseStudies.filter((cs) =>
+    proposal.case_study_refs?.includes(cs.id)
+  );
+
+  const totalAmount =
+    proposal.milestones?.reduce((sum, m) => sum + (m.amount ?? 0), 0) ?? 0;
+
+  const slug = proposal.title.toLowerCase().replace(/\s+/g, "_");
+
+  const showAnalytics =
+    proposal.status === "sent" ||
+    proposal.status === "viewed" ||
+    proposal.status === "accepted";
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/proposals"
-            className="inline-flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-          >
-            <ArrowLeftIcon className="size-4" />
-          </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight">
-                {proposal.title}
-              </h1>
-              <ProposalStatusBadge status={proposal.status} />
-            </div>
-            <p className="text-sm text-muted-foreground ml-0.5 mt-0.5">
-              Created {formatDate(proposal.created_at)}
-              {proposal.client && (
-                <>
-                  {" · "}
-                  <Link
-                    href={`/clients/${proposal.client.id}`}
-                    className="text-primary hover:underline"
-                  >
-                    {proposal.client.name}
-                  </Link>
-                </>
-              )}
-            </p>
-          </div>
+    <div className="flex flex-col gap-5">
+      {/* Breadcrumb strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-border/50 pb-3">
+        <div className="flex flex-col gap-0.5">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground/80">
+            ~/payshield/proposals/<span className="text-primary">{slug}</span>
+          </p>
+          <p className="flex items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            // created {formatDate(proposal.created_at)}
+          </p>
         </div>
-
-        {/* Action bar */}
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <Button
-            variant="outline"
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/proposals" className={ghostBtnClass}>
+            ← $ back
+          </Link>
+          <ProposalStatusBadge status={proposal.status} />
+          <button
+            type="button"
             onClick={handleCopyLink}
             disabled={isRotating}
-            title="Generate and copy client link"
+            className={ghostBtnClass}
           >
-            {isRotating ? (
-              <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-            ) : (
-              <LinkIcon className="size-4" data-icon="inline-start" />
-            )}
-            {linkCopied ? "Copied!" : "Copy Link"}
-          </Button>
-          {proposal.status === "draft" && (
-            <Button
-              onClick={handleSend}
-              disabled={isSending}
-              className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-            >
-              {isSending ? (
-                <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-              ) : (
-                <PaperAirplaneIcon className="size-4" data-icon="inline-start" />
-              )}
-              Send Proposal
-            </Button>
-          )}
-          {(proposal.status === "sent" || proposal.status === "viewed") && (
-            <Button
-              onClick={() => setWizardOpen(true)}
-              className="bg-tertiary/20 text-tertiary hover:bg-tertiary/30 border-0"
-            >
-              <CheckIcon className="size-4" data-icon="inline-start" />
-              Accept & Create Contract
-            </Button>
-          )}
-          {proposal.status === "accepted" &&
-            proposal.auto_generated_contract_id && (
-              <Button
-                variant="outline"
-                render={
-                  <Link
-                    href={`/contracts/${proposal.auto_generated_contract_id}`}
-                  />
-                }
-              >
-                View Contract
-              </Button>
-            )}
-          <Button
-            variant="outline"
+            {isRotating
+              ? "$ rotating..."
+              : linkCopied
+              ? "$ copied ✓"
+              : "$ copy_link"}
+          </button>
+          <button
+            type="button"
             onClick={handleDownloadPdf}
             disabled={isDownloading}
-            title="Download PDF"
+            className={ghostBtnClass}
           >
-            {isDownloading ? (
-              <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-            ) : (
-              <ArrowDownTrayIcon className="size-4" data-icon="inline-start" />
-            )}
-            PDF
-          </Button>
-          <Button
-            variant="ghost"
-            disabled={isDeleting}
+            {isDownloading ? "$ generating..." : "$ download_pdf ↓"}
+          </button>
+          {proposal.status === "draft" && (
+            <button
+              type="button"
+              onClick={handleSend}
+              disabled={isSending}
+              className={primaryBtnClass}
+            >
+              {isSending ? "$ sending..." : "$ send_to_client"}
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </button>
+          )}
+          {(proposal.status === "sent" || proposal.status === "viewed") && (
+            <button
+              type="button"
+              onClick={() => setWizardOpen(true)}
+              className={primaryBtnClass}
+            >
+              $ convert_to_contract
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </button>
+          )}
+          {proposal.status === "accepted" && proposal.auto_generated_contract_id && (
+            <Link
+              href={`/contracts/${proposal.auto_generated_contract_id}`}
+              className={ghostBtnClass}
+            >
+              $ view_contract →
+            </Link>
+          )}
+          <button
+            type="button"
             onClick={handleDelete}
-            className="text-muted-foreground hover:text-destructive"
+            disabled={isDeleting}
+            className={destructiveBtnClass}
           >
-            <TrashIcon className="size-4" />
-          </Button>
+            {isDeleting ? "$ deleting..." : "$ delete"}
+          </button>
         </div>
       </div>
 
-      {/* Analytics row for sent proposals */}
-      {(proposal.status === "sent" ||
-        proposal.status === "viewed" ||
-        proposal.status === "accepted") && (
-        <div className="flex items-center gap-4 rounded-lg border bg-muted/30 px-4 py-2.5 text-sm text-muted-foreground">
-          {proposal.viewed_at ? (
-            <>
-              <span>Viewed · Last viewed {formatDate(proposal.viewed_at)}</span>
-              {proposal.time_spent_seconds && proposal.time_spent_seconds > 0 && (
-                <span>
-                  · {Math.round(proposal.time_spent_seconds / 60)} min spent
-                </span>
+      {/* Title */}
+      <h1 className="text-[clamp(1.25rem,2.4vw,1.75rem)] font-semibold leading-[1.1] tracking-[-0.02em]">
+        {proposal.title}
+        <span className="text-muted-foreground">.</span>
+      </h1>
+
+      {/* Bento grid */}
+      <div className="grid gap-5 lg:grid-cols-6">
+        {/* Client — small */}
+        <TerminalCard className="lg:col-span-2">
+          <WindowChrome
+            title={`~/proposals/${slug}/client`}
+            tag="client"
+            tagTone="primary"
+          />
+          <div className="p-5">
+            {proposal.client ? (
+              <div className="flex flex-col gap-1.5">
+                <Link
+                  href={`/clients/${proposal.client.id}`}
+                  className="font-[family-name:var(--font-tech-mono)] text-[12px] font-semibold uppercase tracking-wider text-primary/90 hover:text-primary"
+                >
+                  {proposal.client.name}
+                </Link>
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                  // {proposal.client.email}
+                </p>
+              </div>
+            ) : (
+              <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                // no client linked
+              </p>
+            )}
+          </div>
+        </TerminalCard>
+
+        {/* Timeline — wide */}
+        <TerminalCard className="lg:col-span-4">
+          <WindowChrome
+            title={`~/proposals/${slug}/timeline`}
+            tag="timeline"
+            tagTone="tertiary"
+          />
+          <div className="p-5">
+            {showAnalytics ||
+            proposal.timeline_weeks ||
+            proposal.expires_at ? (
+              <div className="rounded-md border border-border/60 bg-background/30 px-4 py-2">
+                {proposal.sent_at && (
+                  <StatRow label="sent" value={formatDate(proposal.sent_at)} />
+                )}
+                {proposal.viewed_at && (
+                  <StatRow
+                    label="viewed"
+                    value={formatDate(proposal.viewed_at)}
+                    tone="primary"
+                  />
+                )}
+                {proposal.time_spent_seconds &&
+                  proposal.time_spent_seconds > 0 && (
+                    <StatRow
+                      label="time_spent"
+                      value={`${Math.round(proposal.time_spent_seconds / 60)} min`}
+                      tone="muted"
+                    />
+                  )}
+                {proposal.timeline_weeks && (
+                  <StatRow
+                    label="duration"
+                    value={`${proposal.timeline_weeks} ${proposal.timeline_weeks === 1 ? "week" : "weeks"}`}
+                  />
+                )}
+                {proposal.expires_at && (
+                  <StatRow
+                    label="expires_at"
+                    value={formatDate(proposal.expires_at)}
+                    tone="muted"
+                  />
+                )}
+              </div>
+            ) : (
+              <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                // no activity yet
+              </p>
+            )}
+          </div>
+        </TerminalCard>
+
+        {/* Scope — wide */}
+        {(proposal.intro || proposal.scope) && (
+          <TerminalCard className="lg:col-span-6">
+            <WindowChrome
+              title={`~/proposals/${slug}/scope`}
+              tag="scope"
+              tagTone="primary"
+            />
+            <div className="flex flex-col gap-4 p-5">
+              {proposal.intro && (
+                <div className="flex flex-col gap-2">
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-primary/70">
+                    // introduction
+                  </p>
+                  <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground/85">
+                    {proposal.intro}
+                  </p>
+                </div>
               )}
-            </>
-          ) : (
-            <span>Not viewed yet</span>
-          )}
-          {proposal.sent_at && (
-            <span>· Sent {formatDate(proposal.sent_at)}</span>
-          )}
-        </div>
-      )}
+              {proposal.scope && (
+                <div className="flex flex-col gap-2">
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-primary/70">
+                    // scope_of_work
+                  </p>
+                  <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground/85">
+                    {proposal.scope}
+                  </p>
+                </div>
+              )}
+            </div>
+          </TerminalCard>
+        )}
 
-      {/* Intro */}
-      {proposal.intro && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Introduction</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-              {proposal.intro}
-            </p>
-          </CardContent>
-        </Card>
-      )}
+        {/* Milestones — wide */}
+        {proposal.milestones && proposal.milestones.length > 0 && (
+          <TerminalCard
+            className={attachedCaseStudies.length > 0 ? "lg:col-span-4" : "lg:col-span-6"}
+          >
+            <WindowChrome
+              title={`~/proposals/${slug}/milestones`}
+              tag={`${proposal.milestones.length}`}
+              tagTone="primary"
+            />
+            <div className="p-5">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse font-[family-name:var(--font-tech-mono)]">
+                  <thead>
+                    <tr className="border-b border-border/60 bg-background/30">
+                      {["› title", "› deliverable", "› due", "› amount"].map((h) => (
+                        <th
+                          key={h}
+                          className="px-3 py-2 text-left text-[9px] uppercase tracking-widest text-muted-foreground/60"
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {proposal.milestones.map((m, i) => (
+                      <tr
+                        key={i}
+                        className="border-b border-border/30 last:border-b-0"
+                      >
+                        <td className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-foreground/90">
+                          [#{String(i + 1).padStart(2, "0")}] {m.title}
+                        </td>
+                        <td className="px-3 py-2.5 text-[10px] uppercase tracking-widest text-muted-foreground/80">
+                          {m.deliverable || "--"}
+                        </td>
+                        <td className="px-3 py-2.5 text-[10px] uppercase tracking-widest text-muted-foreground/80">
+                          {m.due_date ? formatDate(m.due_date) : "--"}
+                        </td>
+                        <td className="px-3 py-2.5 text-right text-[11px] font-semibold text-primary">
+                          {formatCurrency(m.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="border-t border-border/60 bg-background/30">
+                      <td
+                        colSpan={3}
+                        className="px-3 py-2.5 text-right text-[10px] uppercase tracking-widest text-muted-foreground/70"
+                      >
+                        // total
+                      </td>
+                      <td className="px-3 py-2.5 text-right text-[12px] font-semibold text-foreground">
+                        {formatCurrency(totalAmount)}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </TerminalCard>
+        )}
 
-      {/* Scope */}
-      {proposal.scope && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Scope of Work</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-              {proposal.scope}
-            </p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Milestones */}
-      {proposal.milestones && proposal.milestones.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Milestones</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Deliverable</TableHead>
-                  <TableHead>Due Date</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {proposal.milestones.map((m, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="font-medium">{m.title}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {m.deliverable}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {m.due_date ? formatDate(m.due_date) : "--"}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {formatCurrency(m.amount)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-                <TableRow>
-                  <TableCell
-                    colSpan={3}
-                    className="font-semibold text-right pr-4"
-                  >
-                    Total
-                  </TableCell>
-                  <TableCell className="font-semibold text-right">
-                    {formatCurrency(totalAmount)}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Case Studies */}
-      {attachedCaseStudies.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Case Studies</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-3 sm:grid-cols-2">
+        {/* Case Studies — small */}
+        {attachedCaseStudies.length > 0 && (
+          <TerminalCard className="lg:col-span-2">
+            <WindowChrome
+              title={`~/proposals/${slug}/case_studies`}
+              tag={`${attachedCaseStudies.length}`}
+              tagTone="muted"
+            />
+            <div className="flex flex-col gap-3 p-5">
               {attachedCaseStudies.map((cs) => (
                 <div
                   key={cs.id}
-                  className="rounded-lg border bg-surface-low p-4 space-y-1"
+                  className="rounded-md border border-border/60 bg-background/30 p-3"
                 >
-                  <p className="text-sm font-medium">{cs.title}</p>
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-wider text-foreground">
+                    {cs.title}
+                  </p>
                   {cs.result_metric && (
-                    <p className="text-xs text-tertiary font-medium">
-                      {cs.result_metric}
+                    <p className="mt-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-tertiary">
+                      // {cs.result_metric}
                     </p>
                   )}
                   {cs.client_industry && (
-                    <p className="text-xs text-muted-foreground capitalize">
-                      {cs.client_industry}
+                    <p className="mt-0.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                      // {cs.client_industry}
                     </p>
                   )}
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Timeline */}
-      {(proposal.timeline_weeks || proposal.expires_at) && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Timeline</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-3 sm:grid-cols-2 text-sm">
-              {proposal.timeline_weeks && (
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-0.5">
-                    Duration
-                  </p>
-                  <p>
-                    {proposal.timeline_weeks}{" "}
-                    {proposal.timeline_weeks === 1 ? "week" : "weeks"}
-                  </p>
-                </div>
-              )}
-              {proposal.expires_at && (
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-0.5">
-                    Expires
-                  </p>
-                  <p>{formatDate(proposal.expires_at)}</p>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+          </TerminalCard>
+        )}
+      </div>
 
       <ContractWizardDialog
         open={wizardOpen}

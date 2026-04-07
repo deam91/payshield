@@ -6,11 +6,9 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -18,8 +16,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  NumberedFieldLabel,
+  TerminalCard,
+  TerminalFieldWrap,
+  TerminalTextareaWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+  terminalTextareaClass,
+} from "@/components/shared/terminal";
 import { ProposalMilestoneEditor } from "./proposal-milestone-editor";
-import { ArrowPathIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import type { Client, CaseStudy, ProposalMilestone, SubscriptionTier } from "@/types";
 import { toast } from "sonner";
 
@@ -28,9 +36,27 @@ interface ProposalFormProps {
   tier: SubscriptionTier;
 }
 
+const TAB_VALUES = ["client", "scope", "milestones", "terms"] as const;
+type TabValue = (typeof TAB_VALUES)[number];
+
+const TAB_NUMBERS: Record<TabValue, string> = {
+  client: "01",
+  scope: "02",
+  milestones: "03",
+  terms: "04",
+};
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
+const sectionBodyClass = "flex flex-col gap-5 p-5";
+
 export function ProposalForm({ clients, tier }: ProposalFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [activeTab, setActiveTab] = useState<TabValue>("client");
 
   const [clientId, setClientId] = useState("");
   const [projectId, setProjectId] = useState("");
@@ -80,6 +106,7 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
     if (isLocked) return;
     if (!title.trim()) {
       toast.error("Title is required.");
+      setActiveTab("client");
       return;
     }
 
@@ -118,231 +145,325 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
 
   if (isLocked) {
     return (
-      <div className="rounded-xl border bg-surface-low p-8 text-center space-y-4">
-        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted">
-          <LockClosedIcon className="size-6 text-muted-foreground" />
-        </div>
-        <div className="space-y-1">
-          <h3 className="font-semibold">Proposals require Pro plan</h3>
-          <p className="text-sm text-muted-foreground">
-            Upgrade to Pro to create and send proposals to your clients.
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/proposals/new"
+          tag="locked"
+          tagTone="muted"
+        />
+        <div className="flex flex-col items-center gap-3 py-16 text-center">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+            $ pro_plan_required
           </p>
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // upgrade to create and send proposals to your clients
+          </p>
+          <Link href="/upgrade" className={`${primaryBtnClass} mt-3`}>
+            $ upgrade_to_pro
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </Link>
         </div>
-        <Button
-          className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-          render={<Link href="/upgrade" />}
+      </TerminalCard>
+    );
+  }
+
+  function NavRow({
+    onBack,
+    onContinue,
+    continueLabel = "continue",
+    showBack = true,
+    loading = false,
+  }: {
+    onBack?: () => void;
+    onContinue: () => void;
+    continueLabel?: string;
+    showBack?: boolean;
+    loading?: boolean;
+  }) {
+    return (
+      <div className="flex items-center justify-between gap-2 border-t border-dashed border-border/50 pt-4">
+        {showBack ? (
+          <button type="button" onClick={onBack} className={ghostBtnClass}>
+            ← $ back
+          </button>
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          onClick={onContinue}
+          disabled={loading}
+          className={primaryBtnClass}
         >
-          Upgrade to Pro
-        </Button>
+          $ {loading ? "saving..." : continueLabel}
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        </button>
       </div>
     );
   }
 
+  const nextTab = (current: TabValue): TabValue => {
+    const idx = TAB_VALUES.indexOf(current);
+    return TAB_VALUES[Math.min(idx + 1, TAB_VALUES.length - 1)];
+  };
+  const prevTab = (current: TabValue): TabValue => {
+    const idx = TAB_VALUES.indexOf(current);
+    return TAB_VALUES[Math.max(idx - 1, 0)];
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Section 1: Client & Project */}
-      <section>
-        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-          Client &amp; Project
-        </p>
-        <Card>
-          <CardContent className="space-y-4 pt-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="client">Client</Label>
-                <Select value={clientId} onValueChange={(v) => setClientId(v ?? "")}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select a client">
-                      {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {clients.map((client) => (
-                      <SelectItem key={client.id} value={client.id}>
-                        {client.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="project">Project (optional)</Label>
-                <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Link a project">
-                      {projectId ? projects.find((p: { id: string; name: string }) => p.id === projectId)?.name : undefined}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {projects.map((project: { id: string; name: string }) => (
-                      <SelectItem key={project.id} value={project.id}>
-                        {project.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+    <div className="flex flex-col gap-5">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
+        <TabsList className="flex w-full gap-1 rounded-md border border-border/60 bg-background/40 p-1">
+          {TAB_VALUES.map((tab) => (
+            <TabsTrigger
+              key={tab}
+              value={tab}
+              className="flex-1 rounded-sm font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70 data-[state=active]:bg-primary/10 data-[state=active]:text-primary"
+            >
+              <span className="text-primary/60">{TAB_NUMBERS[tab]}</span>
+              <span className="mx-1 opacity-30">/</span>
+              {tab}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      {/* Section 2: Overview */}
-      <section>
-        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-          Overview
-        </p>
-        <Card>
-          <CardContent className="space-y-4 pt-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="title">Title *</Label>
-              <Input
-                id="title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Website Redesign Proposal"
+        {/* ── Tab 1: Client ─────────────────────────────────── */}
+        <TabsContent value="client" className="mt-4">
+          <TerminalCard>
+            <WindowChrome title="~/proposals/new/01.client" tag="meta" tagTone="primary" />
+            <div className={sectionBodyClass}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="00" name="client" htmlFor="pf-client" />
+                  <TerminalFieldWrap>
+                    <Select value={clientId} onValueChange={(v) => setClientId(v ?? "")}>
+                      <SelectTrigger id="pf-client" className={cn(terminalSelectTriggerClass, "w-full")}>
+                        <SelectValue placeholder="select a client">
+                          {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {clients.map((client) => (
+                          <SelectItem key={client.id} value={client.id}>
+                            {client.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </TerminalFieldWrap>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="01" name="project · optional" htmlFor="pf-project" />
+                  <TerminalFieldWrap>
+                    <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
+                      <SelectTrigger id="pf-project" className={cn(terminalSelectTriggerClass, "w-full")}>
+                        <SelectValue placeholder="link a project">
+                          {projectId
+                            ? projects.find((p: { id: string; name: string }) => p.id === projectId)?.name
+                            : undefined}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {projects.map((project: { id: string; name: string }) => (
+                          <SelectItem key={project.id} value={project.id}>
+                            {project.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </TerminalFieldWrap>
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="02" name="title · required" htmlFor="pf-title" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="pf-title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. website_redesign_proposal"
+                    className={terminalInputClass}
+                  />
+                </TerminalFieldWrap>
+              </div>
+              <NavRow
+                showBack={false}
+                onContinue={() => setActiveTab(nextTab("client"))}
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="intro">Introduction</Label>
-              <Textarea
-                id="intro"
-                value={intro}
-                onChange={(e) => setIntro(e.target.value)}
-                placeholder="Brief introduction to your proposal..."
-                rows={3}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="scope">Scope of Work</Label>
-              <Textarea
-                id="scope"
-                value={scope}
-                onChange={(e) => setScope(e.target.value)}
-                placeholder="Describe the scope of work..."
-                rows={5}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+          </TerminalCard>
+        </TabsContent>
 
-      {/* Section 3: Milestones */}
-      <section>
-        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-          Milestones
-        </p>
-        <Card>
-          <CardContent className="pt-4">
-            <ProposalMilestoneEditor
-              milestones={milestones}
-              onChange={setMilestones}
+        {/* ── Tab 2: Scope ──────────────────────────────────── */}
+        <TabsContent value="scope" className="mt-4">
+          <TerminalCard>
+            <WindowChrome title="~/proposals/new/02.scope" tag="scope" tagTone="primary" />
+            <div className={sectionBodyClass}>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="01" name="introduction" htmlFor="pf-intro" />
+                <TerminalTextareaWrap>
+                  <Textarea
+                    id="pf-intro"
+                    value={intro}
+                    onChange={(e) => setIntro(e.target.value)}
+                    placeholder="brief introduction to your proposal..."
+                    rows={3}
+                    className={terminalTextareaClass}
+                  />
+                </TerminalTextareaWrap>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="02" name="scope_of_work" htmlFor="pf-scope" />
+                <TerminalTextareaWrap>
+                  <Textarea
+                    id="pf-scope"
+                    value={scope}
+                    onChange={(e) => setScope(e.target.value)}
+                    placeholder="describe the scope of work..."
+                    rows={6}
+                    className={terminalTextareaClass}
+                  />
+                </TerminalTextareaWrap>
+              </div>
+              <NavRow
+                onBack={() => setActiveTab(prevTab("scope"))}
+                onContinue={() => setActiveTab(nextTab("scope"))}
+              />
+            </div>
+          </TerminalCard>
+        </TabsContent>
+
+        {/* ── Tab 3: Milestones ─────────────────────────────── */}
+        <TabsContent value="milestones" className="mt-4">
+          <TerminalCard>
+            <WindowChrome
+              title="~/proposals/new/03.milestones"
+              tag={`${milestones.length}`}
+              tagTone={milestones.length > 0 ? "primary" : "muted"}
             />
-          </CardContent>
-        </Card>
-      </section>
+            <div className={sectionBodyClass}>
+              <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                // break your project into payment milestones
+              </p>
+              <ProposalMilestoneEditor
+                milestones={milestones}
+                onChange={setMilestones}
+              />
+              <NavRow
+                onBack={() => setActiveTab(prevTab("milestones"))}
+                onContinue={() => setActiveTab(nextTab("milestones"))}
+              />
+            </div>
+          </TerminalCard>
+        </TabsContent>
 
-      {/* Section 4: Case Studies */}
-      {caseStudies.length > 0 && (
-        <section>
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-            Case Studies
-          </p>
-          <Card>
-            <CardContent className="pt-4">
-              <div className="space-y-2">
-                {caseStudies.map((cs) => (
-                  <label
-                    key={cs.id}
-                    className="flex items-start gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted/50 transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedCaseStudyIds.includes(cs.id)}
-                      onChange={() => toggleCaseStudy(cs.id)}
-                      className="mt-0.5 accent-primary"
+        {/* ── Tab 4: Terms ──────────────────────────────────── */}
+        <TabsContent value="terms" className="mt-4">
+          <TerminalCard>
+            <WindowChrome title="~/proposals/new/04.terms" tag="terms" tagTone="tertiary" />
+            <div className={sectionBodyClass}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="01" name="timeline_weeks" htmlFor="pf-weeks" />
+                  <TerminalFieldWrap>
+                    <Input
+                      id="pf-weeks"
+                      type="number"
+                      min={1}
+                      value={timelineWeeks}
+                      onChange={(e) => setTimelineWeeks(e.target.value)}
+                      placeholder="e.g. 4"
+                      className={terminalInputClass}
                     />
-                    <div className="space-y-0.5">
-                      <p className="text-sm font-medium">{cs.title}</p>
-                      {cs.result_metric && (
-                        <p className="text-xs text-muted-foreground">
-                          {cs.result_metric}
-                        </p>
-                      )}
-                    </div>
-                  </label>
-                ))}
+                  </TerminalFieldWrap>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="02" name="expires_at" htmlFor="pf-expires" />
+                  <TerminalFieldWrap>
+                    <Input
+                      id="pf-expires"
+                      type="date"
+                      value={expiresAt}
+                      onChange={(e) => setExpiresAt(e.target.value)}
+                      className={terminalInputClass}
+                    />
+                  </TerminalFieldWrap>
+                </div>
               </div>
-            </CardContent>
-          </Card>
-        </section>
-      )}
 
-      {/* Section 5: Timeline */}
-      <section>
-        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-          Timeline
-        </p>
-        <Card>
-          <CardContent className="pt-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="timeline-weeks">Timeline (weeks)</Label>
-                <Input
-                  id="timeline-weeks"
-                  type="number"
-                  min={1}
-                  value={timelineWeeks}
-                  onChange={(e) => setTimelineWeeks(e.target.value)}
-                  placeholder="e.g. 4"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="expires-at">Proposal Expires</Label>
-                <Input
-                  id="expires-at"
-                  type="date"
-                  value={expiresAt}
-                  onChange={(e) => setExpiresAt(e.target.value)}
-                />
+              {caseStudies.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <NumberedFieldLabel index="03" name="case_studies · optional" />
+                  <div className="flex flex-col gap-2">
+                    {caseStudies.map((cs) => {
+                      const checked = selectedCaseStudyIds.includes(cs.id);
+                      return (
+                        <label
+                          key={cs.id}
+                          className={`flex items-start gap-3 rounded-md border px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest transition-all cursor-pointer ${
+                            checked
+                              ? "border-primary/60 bg-primary/10 text-primary"
+                              : "border-border/60 bg-background/30 text-muted-foreground hover:border-border hover:text-foreground"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleCaseStudy(cs.id)}
+                            className="mt-0.5 accent-primary"
+                          />
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-[11px] font-semibold">{cs.title}</span>
+                            {cs.result_metric && (
+                              <span className="opacity-70">// {cs.result_metric}</span>
+                            )}
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-border/50 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(prevTab("terms"))}
+                  className={ghostBtnClass}
+                >
+                  ← $ back
+                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSave(false)}
+                    disabled={isPending}
+                    className={ghostBtnClass}
+                  >
+                    {isPending ? "$ saving..." : "$ save_as_draft"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSave(true)}
+                    disabled={isPending}
+                    className={primaryBtnClass}
+                  >
+                    {isPending ? "$ saving..." : "$ save_and_preview"}
+                    <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* Actions */}
-      <div className="flex items-center justify-end gap-3 pt-2">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => router.push("/proposals")}
-        >
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isPending}
-          onClick={() => handleSave(false)}
-        >
-          {isPending && (
-            <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-          )}
-          Save as Draft
-        </Button>
-        <Button
-          type="button"
-          disabled={isPending}
-          className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-          onClick={() => handleSave(true)}
-        >
-          {isPending && (
-            <ArrowPathIcon className="size-4 animate-spin" data-icon="inline-start" />
-          )}
-          Save &amp; Preview
-        </Button>
-      </div>
+          </TerminalCard>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

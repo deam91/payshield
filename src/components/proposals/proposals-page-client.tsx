@@ -1,37 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import { ProposalStatusBadge } from "./proposal-status-badge";
 import { formatDate } from "@/lib/utils";
-import { PlusIcon, TrashIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import type { Proposal, ProposalStatus, SubscriptionTier } from "@/types";
 
 const STATUS_TABS: { label: string; value: ProposalStatus | "all" }[] = [
-  { label: "All", value: "all" },
-  { label: "Draft", value: "draft" },
-  { label: "Sent", value: "sent" },
-  { label: "Accepted", value: "accepted" },
-  { label: "Declined", value: "declined" },
+  { label: "all", value: "all" },
+  { label: "draft", value: "draft" },
+  { label: "sent", value: "sent" },
+  { label: "accepted", value: "accepted" },
+  { label: "declined", value: "declined" },
 ];
 
 interface ProposalsPageClientProps {
   tier: SubscriptionTier;
 }
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const destructiveBtnClass =
+  "inline-flex items-center gap-1 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-destructive transition-all hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function ProposalsPageClient({ tier }: ProposalsPageClientProps) {
   const [activeTab, setActiveTab] = useState<ProposalStatus | "all">("all");
@@ -71,135 +66,153 @@ export function ProposalsPageClient({ tier }: ProposalsPageClientProps) {
 
   if (tier === "free") {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Proposals</h1>
-            <p className="text-sm text-muted-foreground">
-              Create and send professional proposals to your clients
-            </p>
-          </div>
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/proposals"
+          tag="locked"
+          tagTone="muted"
+        />
+        <div className="flex flex-col items-center gap-3 py-16 text-center">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+            $ pro_plan_required
+          </p>
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // upgrade to create proposals · track views · auto-generate contracts
+          </p>
+          <Link href="/upgrade" className={`${primaryBtnClass} mt-3`}>
+            $ upgrade_to_pro
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </Link>
         </div>
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center gap-4">
-          <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-            <LockClosedIcon className="size-6 text-muted-foreground" />
-          </div>
-          <div className="space-y-1">
-            <p className="font-semibold">Proposals are a Pro feature</p>
-            <p className="text-sm text-muted-foreground">
-              Upgrade to Pro to create proposals, track views, and auto-generate
-              contracts.
-            </p>
-          </div>
-          <Button
-            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-            render={<Link href="/upgrade" />}
-          >
-            Upgrade to Pro
-          </Button>
-        </div>
-      </div>
+      </TerminalCard>
     );
   }
 
+  const hasActive = proposals.some(
+    (p) => p.status === "sent" || p.status === "viewed"
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Proposals</h1>
-          <p className="text-sm text-muted-foreground">
-            {proposals.length}{" "}
-            {proposals.length === 1 ? "proposal" : "proposals"}
-          </p>
-        </div>
-        <Button
-          className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-          render={<Link href="/proposals/new" />}
-        >
-          <PlusIcon className="size-4" data-icon="inline-start" />
-          New Proposal
-        </Button>
+    <div className="flex flex-col gap-5">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          //{" "}
+          {proposals.length === 0
+            ? "no proposals · draft your first pitch"
+            : `${proposals.length} ${proposals.length === 1 ? "proposal" : "proposals"} · last_updated_now`}
+        </p>
+        <Link href="/proposals/new" className={primaryBtnClass}>
+          $ new_proposal
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        </Link>
       </div>
 
-      {/* Status tabs */}
-      <div className="flex gap-1 border-b">
-        {STATUS_TABS.map((tab) => (
-          <button
-            key={tab.value}
-            onClick={() => setActiveTab(tab.value)}
-            className={`px-3 py-2 text-sm font-medium transition-colors border-b-2 -mb-px ${
-              activeTab === tab.value
-                ? "border-primary text-primary"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Tab filter */}
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {STATUS_TABS.map((tab) => {
+          const selected = activeTab === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              onClick={() => setActiveTab(tab.value)}
+              className={`shrink-0 rounded-md border px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest transition-all ${
+                selected
+                  ? "border-primary/60 bg-primary/10 text-primary"
+                  : "border-border/60 bg-background/40 text-muted-foreground hover:border-border hover:text-foreground"
+              }`}
+            >
+              $ {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      {proposals.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center gap-3">
-          <p className="text-sm text-muted-foreground">No proposals yet.</p>
-          <Button
-            variant="outline"
-            size="sm"
-            render={<Link href="/proposals/new" />}
-          >
-            Create your first proposal
-          </Button>
-        </div>
-      ) : (
-        <div className="rounded-xl border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Title</TableHead>
-                <TableHead>Client</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Created</TableHead>
-                <TableHead className="w-20" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {proposals.map((proposal) => (
-                <TableRow key={proposal.id}>
-                  <TableCell>
-                    <Link
-                      href={`/proposals/${proposal.id}`}
-                      className="font-medium text-primary hover:underline"
+      {/* Body */}
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/proposals"
+          tag={proposals.length > 0 ? `${proposals.length}` : "empty"}
+          tagTone={proposals.length > 0 ? "primary" : "muted"}
+          live={hasActive}
+        />
+        {proposals.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-14 text-center">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+              $ no_proposals_yet
+            </p>
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // start your first pitch
+            </p>
+            <Link href="/proposals/new" className={`${primaryBtnClass} mt-3`}>
+              $ new_proposal
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse font-[family-name:var(--font-tech-mono)]">
+              <thead>
+                <tr className="border-b border-border/60 bg-background/30">
+                  {["› title", "› client", "› status", "› created", "› actions"].map((h) => (
+                    <th
+                      key={h}
+                      className="px-4 py-2.5 text-left text-[9px] uppercase tracking-widest text-muted-foreground/60"
                     >
-                      {proposal.title}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    {proposal.client?.name ?? (
-                      <span className="text-muted-foreground">--</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <ProposalStatusBadge status={proposal.status} />
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {formatDate(proposal.created_at)}
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={deletingId === proposal.id}
-                      onClick={() => handleDelete(proposal.id)}
-                      className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-                    >
-                      <TrashIcon className="size-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {proposals.map((proposal) => (
+                  <tr
+                    key={proposal.id}
+                    className="group border-b border-border/30 border-l-2 border-l-transparent transition-colors last:border-b-0 hover:border-l-primary/60 hover:bg-background/40"
+                  >
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/proposals/${proposal.id}`}
+                        className="text-[11px] font-semibold uppercase tracking-wider text-primary/90 hover:text-primary"
+                      >
+                        {proposal.title}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-[11px] uppercase tracking-widest text-foreground/85">
+                      {proposal.client?.name ?? (
+                        <span className="text-muted-foreground/50">--</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <ProposalStatusBadge status={proposal.status} />
+                    </td>
+                    <td className="px-4 py-3 text-[11px] uppercase tracking-widest text-muted-foreground/80">
+                      {formatDate(proposal.created_at)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        disabled={deletingId === proposal.id}
+                        onClick={() => handleDelete(proposal.id)}
+                        className={destructiveBtnClass}
+                      >
+                        {deletingId === proposal.id ? "$ deleting..." : "$ del"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </TerminalCard>
     </div>
   );
 }

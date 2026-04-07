@@ -1,9 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import {
+  TerminalFieldWrap,
+  terminalInputClass,
+} from "@/components/shared/terminal";
 import type { ProposalMilestone } from "@/types";
 
 interface ProposalMilestoneEditorProps {
@@ -17,6 +18,13 @@ const emptyMilestone = (): ProposalMilestone => ({
   due_date: null,
   amount: 0,
 });
+
+const fieldLabelClass =
+  "font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/70";
+const rowCard =
+  "rounded-md border border-border/60 bg-background/30 p-4 font-[family-name:var(--font-tech-mono)] space-y-3";
+const destructiveActionClass =
+  "inline-flex items-center gap-1 rounded-md border border-destructive/40 bg-destructive/5 px-2 py-1 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-destructive transition-all hover:bg-destructive/10";
 
 export function ProposalMilestoneEditor({
   milestones,
@@ -41,96 +49,108 @@ export function ProposalMilestoneEditor({
     onChange(milestones.filter((_, i) => i !== index));
   }
 
+  const totalAmount = milestones.reduce((sum, m) => sum + (m.amount ?? 0), 0);
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {milestones.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          No milestones yet. Add one below.
+        <p className="py-6 text-center font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          // no milestones yet
         </p>
       )}
 
       {milestones.map((milestone, index) => (
-        <div
-          key={index}
-          className="rounded-lg border bg-surface-low p-4 space-y-3"
-        >
+        <div key={index} className={rowCard}>
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              Milestone {index + 1}
-            </p>
-            <Button
+            <span className="text-[9px] uppercase tracking-widest text-muted-foreground/60">
+              [#{String(index + 1).padStart(2, "0")}] milestone
+            </span>
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
               onClick={() => removeMilestone(index)}
-              className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+              aria-label="Remove milestone"
+              className={destructiveActionClass}
             >
-              <TrashIcon className="size-4" />
-            </Button>
+              $ del
+            </button>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor={`milestone-title-${index}`}>Title</Label>
-              <Input
-                id={`milestone-title-${index}`}
-                value={milestone.title}
-                onChange={(e) => updateMilestone(index, "title", e.target.value)}
-                placeholder="e.g. Design Phase"
-              />
+              <label className={fieldLabelClass}>$ title →</label>
+              <TerminalFieldWrap>
+                <Input
+                  value={milestone.title}
+                  onChange={(e) => updateMilestone(index, "title", e.target.value)}
+                  placeholder="e.g. design_phase"
+                  className={terminalInputClass}
+                />
+              </TerminalFieldWrap>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`milestone-deliverable-${index}`}>
-                Deliverable
-              </Label>
-              <Input
-                id={`milestone-deliverable-${index}`}
-                value={milestone.deliverable}
-                onChange={(e) =>
-                  updateMilestone(index, "deliverable", e.target.value)
-                }
-                placeholder="e.g. Figma mockups"
-              />
+              <label className={fieldLabelClass}>$ deliverable →</label>
+              <TerminalFieldWrap>
+                <Input
+                  value={milestone.deliverable}
+                  onChange={(e) =>
+                    updateMilestone(index, "deliverable", e.target.value)
+                  }
+                  placeholder="e.g. figma_mockups"
+                  className={terminalInputClass}
+                />
+              </TerminalFieldWrap>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`milestone-due-${index}`}>Due Date</Label>
-              <Input
-                id={`milestone-due-${index}`}
-                type="date"
-                value={milestone.due_date ?? ""}
-                onChange={(e) =>
-                  updateMilestone(index, "due_date", e.target.value || null)
-                }
-              />
+              <label className={fieldLabelClass}>$ due_date →</label>
+              <TerminalFieldWrap>
+                <Input
+                  type="date"
+                  value={milestone.due_date ?? ""}
+                  onChange={(e) =>
+                    updateMilestone(index, "due_date", e.target.value || null)
+                  }
+                  className={terminalInputClass}
+                />
+              </TerminalFieldWrap>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`milestone-amount-${index}`}>Amount ($)</Label>
-              <Input
-                id={`milestone-amount-${index}`}
-                type="number"
-                min={0}
-                step={0.01}
-                value={milestone.amount}
-                onChange={(e) =>
-                  updateMilestone(index, "amount", parseFloat(e.target.value) || 0)
-                }
-                placeholder="0.00"
-              />
+              <label className={fieldLabelClass}>$ amount_eur →</label>
+              <TerminalFieldWrap>
+                <Input
+                  type="number"
+                  min={0}
+                  step={0.01}
+                  value={milestone.amount}
+                  onChange={(e) =>
+                    updateMilestone(index, "amount", parseFloat(e.target.value) || 0)
+                  }
+                  placeholder="0.00"
+                  className={terminalInputClass}
+                />
+              </TerminalFieldWrap>
             </div>
           </div>
         </div>
       ))}
 
-      <Button
+      <button
         type="button"
-        variant="outline"
-        size="sm"
         onClick={addMilestone}
-        className="w-full"
+        className="w-full rounded-md border border-dashed border-border/60 bg-background/30 py-2.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-primary/40 hover:bg-background/50 hover:text-foreground"
       >
-        <PlusIcon className="size-4" data-icon="inline-start" />
-        Add Milestone
-      </Button>
+        $ + add_milestone
+      </button>
+
+      {milestones.length > 0 && (
+        <div className="flex justify-end pt-1">
+          <span className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // total{" "}
+            <span className="ml-1 text-[11px] font-semibold text-foreground">
+              €{totalAmount.toLocaleString()}
+            </span>
+          </span>
+        </div>
+      )}
     </div>
   );
 }
