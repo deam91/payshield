@@ -48,16 +48,16 @@ const TOOLS: Tool[] = [
   },
   {
     code: "late_fee.ts",
-    href: "#",
+    href: "/tools/late-fee-calculator",
     title: "Late-Fee Calculator",
     description:
-      "Calculate statutory late-payment interest under EU and US rules. See exactly what your client owes.",
+      "Calculate statutory late-payment interest under EU, UK, or common US rules. See exactly what your client owes.",
     bullets: [
       "EU Directive 2011/7 compliant",
-      "Per-jurisdiction US statutes",
-      "Compounding & flat-fee modes",
+      "UK LPCDA 1998 + tiered fees",
+      "Simple or daily-compounding",
     ],
-    status: "soon",
+    status: "live",
   },
 ];
 
@@ -218,7 +218,7 @@ export default function ToolsIndexPage() {
                 <div className="text-muted-foreground">
                   ↳{" "}
                   <span className="text-foreground">late_fee.ts</span>{" "}
-                  <span className="text-muted-foreground/60">[soon]</span>
+                  <span className="text-tertiary">[live]</span>
                 </div>
                 <div className="text-muted-foreground">
                   <span className="text-primary/80">$</span> cat ./tools/cost.txt
