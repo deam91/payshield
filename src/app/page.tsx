@@ -1,4 +1,5 @@
 import { FREE_FEATURES, PRO_FEATURES } from "@/lib/pricing";
+import { JsonLd } from "@/lib/seo/JsonLd";
 import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
@@ -8,6 +9,34 @@ import { Reveal } from "./(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "./(marketing)/_components/stagger";
 import { TechPricingCta } from "./(marketing)/_components/tech-pricing-cta";
 import { TechWaitlist } from "./(marketing)/_components/tech-waitlist";
+
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "PayShield",
+  url: SITE_URL,
+  logo: `${SITE_URL}/favicon.ico`,
+  description:
+    "The operating system for independent professionals — invoicing, contracts, proposals, projects, and client portals.",
+};
+
+const softwareApplicationSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "PayShield",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  url: SITE_URL,
+  description:
+    "Invoicing, contracts, proposals, projects, and client portals for freelancers. Zero platform fees.",
+  offers: {
+    "@type": "Offer",
+    price: "19",
+    priceCurrency: "USD",
+  },
+};
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -255,10 +284,23 @@ export default async function LandingPage() {
     redirect("/dashboard");
   }
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+
   return (
     <div
       className={`dark ${techMono.variable} relative min-h-screen overflow-x-hidden bg-background text-foreground antialiased`}
     >
+      <JsonLd id="ld-organization" data={organizationSchema} />
+      <JsonLd id="ld-software-application" data={softwareApplicationSchema} />
+      <JsonLd id="ld-faq" data={faqSchema} />
       <style>{`
         .tech-grid {
           background-image:

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import { PostHogProvider, PostHogPageView } from "@posthog/next";
@@ -10,9 +10,51 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
+
 export const metadata: Metadata = {
-  title: "PayShield — Freelancer Business Platform",
-  description: "Invoicing, contracts, time tracking, and payment reminders for freelancers.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "PayShield — The OS for freelancers",
+    template: "%s · PayShield",
+  },
+  description:
+    "Invoicing, contracts, proposals, projects, and client portals for independent professionals. One platform. Zero platform fees.",
+  applicationName: "PayShield",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-icon.png",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "PayShield",
+    locale: "en_US",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

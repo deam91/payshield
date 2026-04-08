@@ -28,8 +28,12 @@ interface JurisdictionInfo {
 
 export const RATES = {
   lastUpdated: "2026-04-08",
-  ecbMainRate: 4.5,
-  boeBaseRate: 5.25,
+  // ECB main refinancing rate held at 2.15% by the Governing Council on 2026-03-19.
+  // Verify next on ECB decision date before PH launch.
+  ecbMainRate: 2.15,
+  // BoE base rate held at 3.75% by the MPC on 2026-03-18.
+  // Next MPC decision 2026-04-30 — re-verify after that.
+  boeBaseRate: 3.75,
   usCommonMonthly: 1.5,
 } as const;
 

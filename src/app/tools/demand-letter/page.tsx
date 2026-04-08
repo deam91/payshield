@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JetBrains_Mono } from "next/font/google";
 import { DemandLetterTool } from "./_components/demand-letter-tool";
+import { JsonLd } from "@/lib/seo/JsonLd";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -10,15 +11,19 @@ const techMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
+
 export const metadata: Metadata = {
   title: "Free Demand Letter Generator for Freelancers — PayShield",
   description:
     "Generate a professional demand letter for an unpaid freelance invoice in 60 seconds. Free, no signup, downloadable PDF. Built for freelancers chasing late payments.",
+  alternates: { canonical: "/tools/demand-letter" },
   openGraph: {
     title: "Free Demand Letter Generator for Freelancers",
     description:
       "Get a professional demand letter for an unpaid invoice in 60 seconds. Free, no signup, downloadable PDF.",
     type: "website",
+    url: "/tools/demand-letter",
   },
   twitter: {
     card: "summary_large_image",
@@ -26,6 +31,69 @@ export const metadata: Metadata = {
     description:
       "Get a professional demand letter for an unpaid invoice in 60 seconds. Free, no signup.",
   },
+};
+
+const softwareApplicationSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "PayShield Demand Letter Generator",
+  url: `${SITE_URL}/tools/demand-letter`,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  description:
+    "Free demand letter generator for freelancers chasing unpaid invoices. Produces a professional, downloadable PDF in 60 seconds.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "PayShield",
+    url: SITE_URL,
+  },
+};
+
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to write a demand letter for an unpaid freelance invoice",
+  description:
+    "Draft a professional demand letter for a late or unpaid invoice in under two minutes.",
+  totalTime: "PT2M",
+  tool: [{ "@type": "HowToTool", name: "PayShield Demand Letter Generator" }],
+  step: [
+    {
+      "@type": "HowToStep",
+      position: 1,
+      name: "Enter your details",
+      text: "Add your name, business name, and contact information so the letter identifies you as the sender.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 2,
+      name: "Enter the client's details",
+      text: "Add the client's legal name and address so the letter is correctly addressed.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 3,
+      name: "Enter the invoice details",
+      text: "Add the invoice number, amount owed, original due date, and how many days overdue the payment is.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 4,
+      name: "Set a new payment deadline",
+      text: "Choose a firm deadline — typically 7 to 14 days — by which the client must pay before further action.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 5,
+      name: "Download the PDF",
+      text: "Review the generated letter and download it as a PDF to email or send by registered mail.",
+    },
+  ],
 };
 
 export default function DemandLetterPage() {
@@ -121,7 +189,24 @@ export default function DemandLetterPage() {
         </div>
       </header>
 
+      <JsonLd id="ld-demand-letter-software" data={softwareApplicationSchema} />
+      <JsonLd id="ld-demand-letter-howto" data={howToSchema} />
+
       <DemandLetterTool />
+
+      <section className="relative border-t border-border/60 bg-background/60">
+        <div className="mx-auto max-w-3xl px-6 py-10 text-sm text-muted-foreground">
+          <p>
+            Already know the client owes you — but not how much the late fees add up to?{" "}
+            <Link
+              href="/tools/late-fee-calculator"
+              className="text-foreground underline underline-offset-4 hover:text-primary"
+            >
+              Calculate the exact statutory late fee your client owes →
+            </Link>
+          </p>
+        </div>
+      </section>
 
       <footer className="relative border-t border-border/60 bg-background/80">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-6 py-6 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">

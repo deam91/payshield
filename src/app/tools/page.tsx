@@ -3,6 +3,7 @@ import Link from "next/link";
 import { JetBrains_Mono } from "next/font/google";
 import { Reveal } from "@/app/(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "@/app/(marketing)/_components/stagger";
+import { JsonLd } from "@/lib/seo/JsonLd";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -11,16 +12,53 @@ const techMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
+
 export const metadata: Metadata = {
-  title: "Free Tools for Freelancers — PayShield",
+  title: "Free Demand Letter Generator & Late-Fee Calculator for Freelancers",
   description:
-    "Free tools for freelancers chasing late payments. Demand letter generator, late-fee calculator, and more. No signup required.",
+    "Free tools for freelancers chasing late payments: a demand letter generator and a statutory late-fee calculator. No signup, no email, no catch.",
+  alternates: { canonical: "/tools" },
   openGraph: {
-    title: "Free Tools for Freelancers — PayShield",
+    title: "Free Demand Letter Generator & Late-Fee Calculator for Freelancers",
     description:
-      "Free tools for freelancers chasing late payments. Demand letters, late-fee math, and more. No signup.",
+      "Free tools for freelancers chasing late payments. Demand letters, late-fee math, no signup.",
     type: "website",
+    url: "/tools",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Demand Letter Generator & Late-Fee Calculator for Freelancers",
+    description:
+      "Free tools for freelancers chasing late payments. Demand letters, late-fee math, no signup.",
+  },
+};
+
+const collectionSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Free Tools for Freelancers",
+  url: `${SITE_URL}/tools`,
+  description:
+    "Free tools for freelancers chasing late payments: demand letter generator and late-fee calculator.",
+  hasPart: [
+    {
+      "@type": "SoftwareApplication",
+      name: "Free Demand Letter Generator",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: `${SITE_URL}/tools/demand-letter`,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Free Late-Fee Calculator",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: `${SITE_URL}/tools/late-fee-calculator`,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  ],
 };
 
 interface Tool {
@@ -30,6 +68,7 @@ interface Tool {
   description: string;
   bullets: string[];
   status: "live" | "soon";
+  cta: string;
 }
 
 const TOOLS: Tool[] = [
@@ -45,6 +84,7 @@ const TOOLS: Tool[] = [
       "PDF in one click",
     ],
     status: "live",
+    cta: "Open the demand letter generator →",
   },
   {
     code: "late_fee.ts",
@@ -58,6 +98,7 @@ const TOOLS: Tool[] = [
       "Simple or daily-compounding",
     ],
     status: "live",
+    cta: "Open the late-fee calculator →",
   },
 ];
 
@@ -66,6 +107,7 @@ export default function ToolsIndexPage() {
     <div
       className={`dark ${techMono.variable} relative min-h-screen overflow-x-hidden bg-background text-foreground antialiased`}
     >
+      <JsonLd id="ld-tools-collection" data={collectionSchema} />
       <style>{`
         .tech-grid {
           background-image:
@@ -173,8 +215,8 @@ export default function ToolsIndexPage() {
             className="fade-up mx-auto mt-8 max-w-4xl text-center text-[clamp(2.25rem,6vw,5rem)] font-semibold leading-[1] tracking-[-0.03em]"
             style={{ animationDelay: "120ms" }}
           >
-            Tools for freelancers <br />
-            who got <span className="text-primary">ghosted</span>
+            Free demand letter generator <br />
+            &amp; <span className="text-primary">late-fee calculator</span>
             <span className="text-muted-foreground">.</span>
           </h1>
 
@@ -182,9 +224,10 @@ export default function ToolsIndexPage() {
             className="fade-up mx-auto mt-7 max-w-2xl text-center text-base text-muted-foreground sm:text-lg"
             style={{ animationDelay: "240ms" }}
           >
-            We built the operating system for independent professionals. These
-            are the pieces we ripped out and made free, because nobody should
-            pay to chase money they&apos;re already owed.
+            Tools for freelancers who got ghosted. We built the operating
+            system for independent professionals — these are the pieces we
+            ripped out and made free, because nobody should pay to chase money
+            they&apos;re already owed.
           </p>
 
           {/* Terminal status block */}
@@ -298,7 +341,7 @@ export default function ToolsIndexPage() {
                           ready
                         </span>
                         <span className="text-primary transition-transform group-hover:translate-x-0.5">
-                          open tool →
+                          {tool.cta}
                         </span>
                       </>
                     ) : (

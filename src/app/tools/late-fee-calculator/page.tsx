@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JetBrains_Mono } from "next/font/google";
 import { LateFeeCalculatorTool } from "./_components/late-fee-calculator-tool";
+import { JsonLd } from "@/lib/seo/JsonLd";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -10,15 +11,19 @@ const techMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
+
 export const metadata: Metadata = {
   title: "Free Late-Fee Calculator for Freelancers — PayShield",
   description:
     "Calculate statutory late-payment interest under EU Directive 2011/7, UK LPCDA 1998, or common US contractual rules. Free, no signup. See exactly what your client owes.",
+  alternates: { canonical: "/tools/late-fee-calculator" },
   openGraph: {
     title: "Free Late-Fee Calculator for Freelancers",
     description:
       "Statutory late-payment interest for unpaid freelance invoices. EU / UK / US. Free, no signup.",
     type: "website",
+    url: "/tools/late-fee-calculator",
   },
   twitter: {
     card: "summary_large_image",
@@ -26,6 +31,63 @@ export const metadata: Metadata = {
     description:
       "Statutory late-payment interest for unpaid freelance invoices. EU / UK / US. Free, no signup.",
   },
+};
+
+const softwareApplicationSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "PayShield Late-Fee Calculator",
+  url: `${SITE_URL}/tools/late-fee-calculator`,
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Web",
+  description:
+    "Free late-payment interest calculator for freelancers. Computes statutory interest under EU Directive 2011/7, UK LPCDA 1998, and common US contractual rules.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "PayShield",
+    url: SITE_URL,
+  },
+};
+
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to calculate statutory late-payment interest on an unpaid invoice",
+  description:
+    "Calculate the exact statutory late-payment interest owed on an overdue freelance invoice under EU, UK, or US rules.",
+  totalTime: "PT1M",
+  tool: [{ "@type": "HowToTool", name: "PayShield Late-Fee Calculator" }],
+  step: [
+    {
+      "@type": "HowToStep",
+      position: 1,
+      name: "Pick the jurisdiction",
+      text: "Choose the legal framework that applies to your contract: EU Directive 2011/7, UK LPCDA 1998, or US contractual.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 2,
+      name: "Enter the invoice amount",
+      text: "Enter the unpaid invoice amount in its original currency.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 3,
+      name: "Enter the due date",
+      text: "Enter the date the invoice was originally due so the calculator can count the days overdue.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 4,
+      name: "Review the breakdown",
+      text: "See the statutory interest rate, the daily interest accrual, any fixed recovery fee, and the total owed.",
+    },
+  ],
 };
 
 export default function LateFeeCalculatorPage() {
@@ -121,7 +183,24 @@ export default function LateFeeCalculatorPage() {
         </div>
       </header>
 
+      <JsonLd id="ld-late-fee-software" data={softwareApplicationSchema} />
+      <JsonLd id="ld-late-fee-howto" data={howToSchema} />
+
       <LateFeeCalculatorTool />
+
+      <section className="relative border-t border-border/60 bg-background/60">
+        <div className="mx-auto max-w-3xl px-6 py-10 text-sm text-muted-foreground">
+          <p>
+            Know what you&apos;re owed — now chase it.{" "}
+            <Link
+              href="/tools/demand-letter"
+              className="text-foreground underline underline-offset-4 hover:text-primary"
+            >
+              Generate a free demand letter for this invoice →
+            </Link>
+          </p>
+        </div>
+      </section>
 
       <footer className="relative border-t border-border/60 bg-background/80">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-6 py-6 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
