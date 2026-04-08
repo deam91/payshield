@@ -9,31 +9,33 @@ import {
   fetchTaskTimeEntries,
 } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import {
+  TerminalCard,
+  WindowChrome,
+} from "@/components/shared/terminal";
 import { TaskDetailClient } from "@/components/tasks/task-detail-client";
 import { formatDate } from "@/lib/utils";
-import {
-  ClockIcon,
-  ClipboardDocumentCheckIcon,
-  ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/24/outline";
 
 interface TaskDetailPageClientProps {
   id: string;
   userId: string;
 }
 
-const statusStyles: Record<string, string> = {
-  todo: "bg-muted text-muted-foreground",
-  in_progress: "bg-primary/20 text-primary",
-  done: "bg-tertiary/20 text-tertiary",
+const statusPillTone: Record<string, string> = {
+  todo: "border-border/60 bg-background/40 text-muted-foreground",
+  in_progress: "border-primary/40 bg-primary/10 text-primary",
+  done: "border-tertiary/40 bg-tertiary/10 text-tertiary",
 };
 
-const priorityStyles: Record<string, string> = {
-  high: "bg-destructive/20 text-destructive",
-  medium: "bg-amber-500/20 text-amber-400",
-  low: "bg-tertiary/20 text-tertiary",
+const priorityPillTone: Record<string, string> = {
+  high: "border-destructive/40 bg-destructive/10 text-destructive",
+  medium: "border-amber-500/40 bg-amber-500/10 text-amber-400",
+  low: "border-tertiary/40 bg-tertiary/10 text-tertiary",
 };
+
+const pillBase =
+  "inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest";
 
 function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
@@ -80,169 +82,171 @@ export function TaskDetailPageClient({ id, userId }: TaskDetailPageClientProps) 
   );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-          <Link href="/tasks" className="hover:text-primary transition-colors">
-            Tasks
-          </Link>
-          <span>/</span>
-          {task.project && (
-            <>
-              <Link
-                href={`/projects/${task.project_id}`}
-                className="hover:text-primary transition-colors"
-              >
-                {task.project.name}
-              </Link>
-              <span>/</span>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight mb-2">
-              {task.title}
-            </h1>
-            <div className="flex items-center gap-2">
-              <Badge
-                variant="secondary"
-                className={`border-0 capitalize ${statusStyles[task.status]}`}
-              >
-                {task.status.replace("_", " ")}
-              </Badge>
-              <Badge
-                variant="secondary"
-                className={`border-0 capitalize ${priorityStyles[task.priority]}`}
-              >
-                {task.priority}
-              </Badge>
-              {task.due_date && (
-                <span className="text-xs text-muted-foreground">
-                  Due {formatDate(task.due_date)}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
+    <div className="flex flex-col gap-5">
+      {/* Breadcrumbs + title pill row */}
+      <div className="flex flex-wrap items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/80">
+        <Link href="/tasks" className="hover:text-primary transition-colors">
+          $ tasks
+        </Link>
+        <span className="text-muted-foreground/40">/</span>
+        {task.project && (
+          <>
+            <Link
+              href={`/projects/${task.project_id}`}
+              className="hover:text-primary transition-colors"
+            >
+              {task.project.name}
+            </Link>
+            <span className="text-muted-foreground/40">/</span>
+          </>
+        )}
+        <span className="truncate text-foreground/90">{task.title}</span>
       </div>
 
-      {/* Editable form */}
-      <TaskDetailClient id={id} userId={userId} />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className={cn(pillBase, statusPillTone[task.status])}>
+          {task.status.replace("_", "_")}
+        </span>
+        <span className={cn(pillBase, priorityPillTone[task.priority])}>
+          {task.priority}
+        </span>
+        {task.due_date && (
+          <span
+            className={cn(
+              pillBase,
+              "border-border/60 bg-background/40 text-muted-foreground"
+            )}
+          >
+            due {formatDate(task.due_date)}
+          </span>
+        )}
+      </div>
 
-      {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-card p-5 rounded-xl border border-l-4 border-primary">
-          <div className="flex justify-between items-start mb-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              Time Logged
-            </p>
-            <ClockIcon className="size-4 text-primary" />
-          </div>
-          <p className="text-2xl font-bold tracking-tight text-primary">
-            {totalMinutes > 0 ? formatDuration(totalMinutes) : "0m"}
-          </p>
+      {/* Bento layout */}
+      <div className="grid gap-5 lg:grid-cols-6">
+        <div className="lg:col-span-4">
+          <TaskDetailClient id={id} userId={userId} />
         </div>
 
-        <div className="bg-card p-5 rounded-xl border border-l-4 border-tertiary">
-          <div className="flex justify-between items-start mb-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              Status
-            </p>
-            <ClipboardDocumentCheckIcon className="size-4 text-tertiary" />
-          </div>
-          <p className="text-2xl font-bold tracking-tight text-tertiary capitalize">
-            {task.status.replace("_", " ")}
-          </p>
-          {task.status_changed_at && (
-            <p className="text-[10px] text-muted-foreground mt-1">
-              Changed {getRelativeTime(task.status_changed_at)}
-            </p>
-          )}
+        <div className="flex flex-col gap-5 lg:col-span-2">
+          {/* Stats */}
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/tasks/stats"
+              tag="metrics"
+              tagTone="primary"
+            />
+            <div className="flex flex-col gap-3 p-5 font-[family-name:var(--font-tech-mono)]">
+              <div>
+                <p className="text-[9px] uppercase tracking-widest text-muted-foreground/70">
+                  // time_logged
+                </p>
+                <p className="mt-1 text-[clamp(1.25rem,3vw,1.5rem)] font-semibold tabular-nums leading-none text-primary">
+                  {totalMinutes > 0 ? formatDuration(totalMinutes) : "0m"}
+                </p>
+              </div>
+              <div className="border-t border-dashed border-border/40 pt-3">
+                <p className="text-[9px] uppercase tracking-widest text-muted-foreground/70">
+                  // status
+                </p>
+                <p className="mt-1 text-[11px] uppercase tracking-wider text-tertiary">
+                  {task.status.replace("_", " ")}
+                </p>
+                {task.status_changed_at && (
+                  <p className="mt-1 text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                    {getRelativeTime(task.status_changed_at)}
+                  </p>
+                )}
+              </div>
+            </div>
+          </TerminalCard>
+
+          {/* Activity */}
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/tasks/activity"
+              tag="log"
+              tagTone="muted"
+            />
+            <div className="flex flex-col gap-2 p-5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest">
+              {task.status_changed_at && (
+                <div className="flex items-center gap-2">
+                  <span className="size-1.5 shrink-0 rounded-full bg-primary" />
+                  <span className="text-foreground/90">
+                    status → {task.status.replace("_", " ")}
+                  </span>
+                  <span className="ml-auto text-muted-foreground/70">
+                    {getRelativeTime(task.status_changed_at)}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/60" />
+                <span className="text-foreground/90">task created</span>
+                <span className="ml-auto text-muted-foreground/70">
+                  {getRelativeTime(task.created_at)}
+                </span>
+              </div>
+            </div>
+          </TerminalCard>
         </div>
       </div>
 
       {/* Time Log */}
-      <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold tracking-tight">Time Log</h2>
-          <Link
-            href="/time"
-            className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
-          >
-            View All <ArrowTopRightOnSquareIcon className="size-3" />
-          </Link>
-        </div>
-        {timeEntries.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">
-            No time logged for this task yet.
-          </p>
-        ) : (
-          <div className="bg-surface-low rounded-xl border overflow-hidden">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-surface-high text-muted-foreground text-[10px] uppercase tracking-widest">
-                <tr>
-                  <th className="px-6 py-3 font-semibold">Date</th>
-                  <th className="px-6 py-3 font-semibold">Description</th>
-                  <th className="px-6 py-3 font-semibold text-right">Duration</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {timeEntries.map((entry) => (
-                  <tr
-                    key={entry.id}
-                    className="hover:bg-white/5 transition-colors"
-                  >
-                    <td className="px-6 py-3 text-muted-foreground">
-                      {formatDate(entry.start_time)}
-                    </td>
-                    <td className="px-6 py-3 text-foreground">
-                      {entry.description || "—"}
-                    </td>
-                    <td className="px-6 py-3 text-right font-mono">
-                      {entry.duration_minutes
-                        ? formatDuration(entry.duration_minutes)
-                        : entry.is_running
-                          ? "running..."
-                          : "0m"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/tasks/time_log"
+          tag={
+            timeEntries.length > 0 ? formatDuration(totalMinutes) : "empty"
+          }
+          tagTone={timeEntries.length > 0 ? "primary" : "muted"}
+        />
+        <div className="p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // date · description · duration
+            </p>
+            <Link
+              href="/time"
+              className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary/80 hover:text-primary"
+            >
+              $ view_all →
+            </Link>
           </div>
-        )}
-      </section>
-
-      {/* Activity */}
-      <section>
-        <h2 className="text-xl font-semibold tracking-tight mb-4">Activity</h2>
-        <div className="space-y-3">
-          {task.status_changed_at && (
-            <div className="flex items-center gap-3 text-sm">
-              <span className="size-2 rounded-full bg-primary" />
-              <span className="text-foreground">
-                Status changed to{" "}
-                <span className="font-medium capitalize">
-                  {task.status.replace("_", " ")}
-                </span>
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {getRelativeTime(task.status_changed_at)}
-              </span>
+          {timeEntries.length === 0 ? (
+            <p className="py-6 text-center font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/50">
+              // no_entries_logged
+            </p>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              {timeEntries.map((entry, i) => {
+                const rowIndex = String(i + 1).padStart(2, "0");
+                return (
+                  <div
+                    key={entry.id}
+                    className="flex items-center gap-2 rounded-md border border-border/60 bg-background/30 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest"
+                  >
+                    <span className="text-primary/60">[#{rowIndex}]</span>
+                    <span className="shrink-0 text-muted-foreground/80">
+                      {formatDate(entry.start_time)}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate normal-case tracking-normal text-muted-foreground/70">
+                      {entry.description ? `· ${entry.description}` : ""}
+                    </span>
+                    <span className="shrink-0 tabular-nums text-primary/80">
+                      {entry.is_running
+                        ? "running..."
+                        : entry.duration_minutes
+                          ? formatDuration(entry.duration_minutes)
+                          : "0m"}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           )}
-          <div className="flex items-center gap-3 text-sm">
-            <span className="size-2 rounded-full bg-muted-foreground" />
-            <span className="text-foreground">Task created</span>
-            <span className="text-xs text-muted-foreground">
-              {getRelativeTime(task.created_at)}
-            </span>
-          </div>
         </div>
-      </section>
+      </TerminalCard>
     </div>
   );
 }

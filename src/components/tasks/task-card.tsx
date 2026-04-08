@@ -38,7 +38,7 @@ export function TaskCard({
   onStartTimer,
 }: {
   task: Task;
-  onStartTimer?: (projectId: string) => void;
+  onStartTimer?: (task: Task) => void;
 }) {
   const supabase = createClient();
   const queryClient = useQueryClient();
@@ -99,7 +99,7 @@ export function TaskCard({
       {status !== "done" && onStartTimer && (
         <button
           type="button"
-          onClick={() => onStartTimer(task.project_id)}
+          onClick={() => onStartTimer(task)}
           className={timerBtnClass}
           title="Start timer for this task"
         >

@@ -7,10 +7,15 @@ import {
   closestCorners,
   PointerSensor,
   KeyboardSensor,
+  useDroppable,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
+import type {
+  DragEndEvent,
+  DragOverEvent,
+  DragStartEvent,
+} from "@dnd-kit/core";
 import {
   SortableContext,
   sortableKeyboardCoordinates,
@@ -19,13 +24,32 @@ import {
 import { motion } from "framer-motion";
 import { slideInRight, staggerContainer, noMotionContainer } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { SortableTaskCard, TaskBoardCard } from "./task-board-card";
+import {
+  DropPlaceholder,
+  SortableTaskCard,
+  TaskBoardCard,
+} from "./task-board-card";
 import type { Task } from "@/types";
 
 const columns = [
-  { key: "todo" as const, label: "To Do", color: "text-muted-foreground" },
-  { key: "in_progress" as const, label: "In Progress", color: "text-primary" },
-  { key: "done" as const, label: "Done", color: "text-tertiary" },
+  {
+    key: "todo" as const,
+    label: "todo",
+    dot: "bg-muted-foreground/60",
+    live: false,
+  },
+  {
+    key: "in_progress" as const,
+    label: "in_progress",
+    dot: "bg-primary",
+    live: true,
+  },
+  {
+    key: "done" as const,
+    label: "done",
+    dot: "bg-tertiary",
+    live: false,
+  },
 ];
 
 interface TaskBoardProps {
@@ -34,8 +58,81 @@ interface TaskBoardProps {
   onTaskMove?: (taskId: string, newStatus: string) => void;
 }
 
+interface BoardColumnProps {
+  col: (typeof columns)[number];
+  index: number;
+  colTasks: Task[];
+  showCrossColumnPlaceholder: boolean;
+  onTaskClick: (task: Task) => void;
+  itemVariants: ReturnType<typeof Object> | unknown;
+}
+
+function BoardColumn({
+  col,
+  index,
+  colTasks,
+  showCrossColumnPlaceholder,
+  onTaskClick,
+  itemVariants,
+}: BoardColumnProps) {
+  const taskIds = colTasks.map((t) => t.id);
+  const rowIndex = String(index + 1).padStart(2, "0");
+  const { setNodeRef, isOver } = useDroppable({ id: col.key });
+
+  return (
+    <motion.div
+      variants={itemVariants as never}
+      ref={setNodeRef}
+      className={`flex flex-col rounded-md border bg-background/30 p-3 font-[family-name:var(--font-tech-mono)] transition-colors ${
+        isOver ? "border-primary/40 bg-primary/[0.03]" : "border-border/60"
+      }`}
+    >
+      {/* Column header */}
+      <div className="flex items-center justify-between gap-2 border-b border-dashed border-border/40 pb-2 text-[10px] uppercase tracking-widest">
+        <div className="flex items-center gap-2">
+          <span className="text-primary/60">[#{rowIndex}]</span>
+          <span className="relative flex size-1.5">
+            {col.live && (
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/60 opacity-75" />
+            )}
+            <span
+              className={`relative inline-flex size-1.5 rounded-full ${col.dot}`}
+            />
+          </span>
+          <span className="text-foreground/90">{col.label}</span>
+        </div>
+        <span className="tabular-nums text-muted-foreground/70">
+          {colTasks.length}
+        </span>
+      </div>
+
+      <SortableContext
+        items={taskIds}
+        strategy={verticalListSortingStrategy}
+      >
+        <div className="mt-2 flex flex-1 flex-col gap-2">
+          {colTasks.map((task) => (
+            <SortableTaskCard
+              key={task.id}
+              task={task}
+              onClick={() => onTaskClick(task)}
+            />
+          ))}
+          {showCrossColumnPlaceholder && <DropPlaceholder />}
+          {colTasks.length === 0 && !showCrossColumnPlaceholder && (
+            <p className="py-8 text-center text-[9px] uppercase tracking-widest text-muted-foreground/50">
+              // no_tasks
+            </p>
+          )}
+        </div>
+      </SortableContext>
+    </motion.div>
+  );
+}
+
 export function TaskBoard({ tasks, onTaskClick, onTaskMove }: TaskBoardProps) {
   const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const [overColumn, setOverColumn] = useState<string | null>(null);
   const { prefersReduced } = useReducedMotion();
 
   const sensors = useSensors(
@@ -52,9 +149,26 @@ export function TaskBoard({ tasks, onTaskClick, onTaskMove }: TaskBoardProps) {
     setActiveTask(task ?? null);
   }
 
+  function handleDragOver(event: DragOverEvent) {
+    const { over } = event;
+    if (!over) {
+      setOverColumn(null);
+      return;
+    }
+    const overId = String(over.id);
+    const directColumn = columns.find((c) => c.key === overId)?.key;
+    if (directColumn) {
+      setOverColumn(directColumn);
+      return;
+    }
+    const targetTask = tasks.find((t) => t.id === overId);
+    setOverColumn(targetTask?.status ?? null);
+  }
+
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     setActiveTask(null);
+    setOverColumn(null);
 
     if (!over || !onTaskMove) return;
 
@@ -87,55 +201,36 @@ export function TaskBoard({ tasks, onTaskClick, onTaskMove }: TaskBoardProps) {
       sensors={sensors}
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
+      onDragCancel={() => {
+        setActiveTask(null);
+        setOverColumn(null);
+      }}
     >
       <motion.div
-        className="grid grid-cols-3 gap-4 min-h-[400px]"
+        className="grid min-h-[400px] grid-cols-1 gap-3 sm:grid-cols-3"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        {columns.map((col) => {
+        {columns.map((col, i) => {
           const colTasks = tasks.filter((t) => t.status === col.key);
-          const taskIds = colTasks.map((t) => t.id);
+          const showCrossColumnPlaceholder =
+            !!activeTask &&
+            overColumn === col.key &&
+            activeTask.status !== col.key;
 
           return (
-            <motion.div
+            <BoardColumn
               key={col.key}
-              variants={itemVariants}
-              className="bg-surface-low rounded-xl border p-3 flex flex-col"
-              id={col.key}
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span
-                  className={`text-xs font-bold uppercase tracking-widest ${col.color}`}
-                >
-                  {col.label}
-                </span>
-                <span className="text-[10px] bg-surface-highest text-muted-foreground px-2 py-0.5 rounded-full">
-                  {colTasks.length}
-                </span>
-              </div>
-              <SortableContext
-                items={taskIds}
-                strategy={verticalListSortingStrategy}
-              >
-                <div className="flex flex-col gap-2 flex-1">
-                  {colTasks.map((task) => (
-                    <SortableTaskCard
-                      key={task.id}
-                      task={task}
-                      onClick={() => onTaskClick(task)}
-                    />
-                  ))}
-                  {colTasks.length === 0 && (
-                    <p className="text-xs text-muted-foreground/50 text-center py-8">
-                      No tasks
-                    </p>
-                  )}
-                </div>
-              </SortableContext>
-            </motion.div>
+              col={col}
+              index={i}
+              colTasks={colTasks}
+              showCrossColumnPlaceholder={showCrossColumnPlaceholder}
+              onTaskClick={onTaskClick}
+              itemVariants={itemVariants}
+            />
           );
         })}
       </motion.div>

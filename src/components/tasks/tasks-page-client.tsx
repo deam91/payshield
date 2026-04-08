@@ -7,8 +7,14 @@ import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import { fetchTasksWithProjects, fetchAllProjects } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import {
+  TerminalCard,
+  TerminalFieldWrap,
+  WindowChrome,
+  terminalInputClass,
+} from "@/components/shared/terminal";
 import {
   TaskFilters,
   loadFilters,
@@ -18,8 +24,10 @@ import {
 import { TaskBoard } from "./task-board";
 import { TaskGroupedList } from "./task-grouped-list";
 import { TaskSheet } from "./task-sheet";
-import { PlusIcon, RectangleGroupIcon } from "@heroicons/react/24/outline";
 import type { Task } from "@/types";
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
 
 export function TasksPageClient() {
   const supabase = createClient();
@@ -89,11 +97,17 @@ export function TasksPageClient() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setAdding(false);
+      return;
+    }
 
     // Use first project or filtered project
     const projectId = filters.projectId || projects[0]?.id;
-    if (!projectId) return;
+    if (!projectId) {
+      setAdding(false);
+      return;
+    }
 
     await supabase.from("tasks").insert({
       user_id: user.id,
@@ -110,66 +124,75 @@ export function TasksPageClient() {
 
   if (projects.length === 0) {
     return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tasks</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage tasks across all projects
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/tasks/empty"
+          tag="noop"
+          tagTone="muted"
+        />
+        <div className="flex flex-col items-center gap-3 py-14 text-center">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground">
+            $ no_projects
           </p>
-        </div>
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
-          <RectangleGroupIcon className="size-10 text-muted-foreground/40 mb-3" />
-          <p className="text-sm text-muted-foreground mb-4">
-            Create a project first to start adding tasks.
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // create a project to start adding tasks
           </p>
-          <Link
-            href="/projects/new"
-            className="text-sm text-primary font-medium hover:underline"
-          >
-            Go to Projects
+          <Link href="/projects/new" className={cn(primaryBtnClass, "mt-2")}>
+            $ go_to_projects
+            <span
+              aria-hidden
+              className="transition-transform group-hover:translate-x-0.5"
+            >
+              →
+            </span>
           </Link>
         </div>
-      </div>
+      </TerminalCard>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tasks</h1>
-          <p className="text-sm text-muted-foreground">
-            {filteredTasks.length} {filteredTasks.length === 1 ? "task" : "tasks"}
-            {filters.projectId && " (filtered)"}
-          </p>
-        </div>
+    <div className="flex flex-col gap-5">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          // {filteredTasks.length}{" "}
+          {filteredTasks.length === 1 ? "task" : "tasks"} · view: {view}
+          {filters.projectId && " · filtered"}
+        </p>
+        <TaskFilters
+          projects={projects}
+          filters={filters}
+          onFiltersChange={setFilters}
+          view={view}
+          onViewChange={setView}
+        />
       </div>
 
-      <TaskFilters
-        projects={projects}
-        filters={filters}
-        onFiltersChange={setFilters}
-        view={view}
-        onViewChange={setView}
-      />
-
       {/* Quick add */}
-      <form onSubmit={handleAddTask} className="flex gap-2">
-        <Input
-          placeholder="Add a task and press Enter..."
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          disabled={adding}
-        />
-        <Button
+      <form onSubmit={handleAddTask} className="flex flex-wrap items-center gap-2">
+        <TerminalFieldWrap className="min-w-0 flex-1">
+          <Input
+            placeholder="add_task..."
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            disabled={adding}
+            className={cn(terminalInputClass, "w-full")}
+          />
+        </TerminalFieldWrap>
+        <button
           type="submit"
-          size="sm"
-          className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
           disabled={adding || !newTitle.trim()}
+          className={primaryBtnClass}
         >
-          <PlusIcon className="size-3.5" data-icon="inline-start" />
-          Add
-        </Button>
+          $ {adding ? "adding..." : "add"}
+          <span
+            aria-hidden
+            className="transition-transform group-hover:translate-x-0.5"
+          >
+            →
+          </span>
+        </button>
       </form>
 
       {/* Board or List view */}

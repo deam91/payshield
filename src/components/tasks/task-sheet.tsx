@@ -6,16 +6,13 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -25,10 +22,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  PlayIcon,
-  TrashIcon,
-  ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/24/outline";
+  NumberedFieldLabel,
+  TerminalFieldWrap,
+  TerminalTextareaWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+  terminalTextareaClass,
+} from "@/components/shared/terminal";
 import type { Task, Project } from "@/types";
 
 interface TaskSheetProps {
@@ -39,25 +40,30 @@ interface TaskSheetProps {
 }
 
 const STATUS_LABELS: Record<string, string> = {
-  todo: "To Do",
-  in_progress: "In Progress",
-  done: "Done",
+  todo: "todo",
+  in_progress: "in_progress",
+  done: "done",
 };
-const STATUS_COLORS: Record<string, string> = {
-  todo: "bg-muted text-muted-foreground",
-  in_progress: "bg-primary/15 text-primary",
-  done: "bg-tertiary/15 text-tertiary",
+
+const statusPillTone: Record<string, string> = {
+  todo: "border-border/60 bg-background/40 text-muted-foreground",
+  in_progress: "border-primary/40 bg-primary/10 text-primary",
+  done: "border-tertiary/40 bg-tertiary/10 text-tertiary",
 };
-const PRIORITY_LABELS: Record<string, string> = {
-  high: "High",
-  medium: "Medium",
-  low: "Low",
+
+const priorityPillTone: Record<string, string> = {
+  high: "border-destructive/40 bg-destructive/10 text-destructive",
+  medium: "border-amber-500/40 bg-amber-500/10 text-amber-400",
+  low: "border-tertiary/40 bg-tertiary/10 text-tertiary",
 };
-const PRIORITY_COLORS: Record<string, string> = {
-  high: "bg-destructive/15 text-destructive",
-  medium: "bg-warning/15 text-warning",
-  low: "bg-muted text-muted-foreground",
-};
+
+const pillBase =
+  "inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest";
+
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
+const destructiveBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-destructive transition-all hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function TaskSheet({
   task,
@@ -125,163 +131,212 @@ export function TaskSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="sm:max-w-lg overflow-y-auto p-0">
-        {/* Header: Title */}
-        <SheetHeader className="px-6 pt-6 pb-4 border-b border-border">
-          <div className="flex items-start gap-2">
-            <SheetTitle className="flex-1">
-              <Input
-                defaultValue={task.title}
-                onBlur={(e) => {
-                  if (e.target.value !== task.title) save("title", e.target.value);
-                }}
-                className="text-lg font-semibold border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 h-auto"
-              />
-            </SheetTitle>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="overflow-y-auto border-border/60 bg-surface-low/95 p-0 backdrop-blur-xl sm:max-w-lg data-[side=right]:sm:max-w-lg"
+      >
+        <WindowChrome
+          title="~/payshield/tasks/edit"
+          tag={STATUS_LABELS[task.status] ?? task.status}
+          tagTone={
+            task.status === "in_progress"
+              ? "primary"
+              : task.status === "done"
+                ? "tertiary"
+                : "muted"
+          }
+        />
+
+        {/* Title + meta */}
+        <div className="space-y-3 border-b border-border/60 px-5 py-4">
+          <SheetTitle className="sr-only">{task.title}</SheetTitle>
+          <TerminalFieldWrap>
+            <Input
+              defaultValue={task.title}
+              onBlur={(e) => {
+                if (e.target.value !== task.title) save("title", e.target.value);
+              }}
+              className={cn(terminalInputClass, "h-10 w-full text-[13px]")}
+            />
+          </TerminalFieldWrap>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className={cn(pillBase, statusPillTone[task.status])}>
+              {STATUS_LABELS[task.status] ?? task.status}
+            </span>
+            <span className={cn(pillBase, priorityPillTone[task.priority])}>
+              {task.priority}
+            </span>
+            {projectName && (
+              <span
+                className={cn(
+                  pillBase,
+                  "border-border/60 bg-background/40 text-muted-foreground"
+                )}
+              >
+                {projectName}
+              </span>
+            )}
             <Link
               href={`/tasks/${task.id}`}
-              className="text-muted-foreground hover:text-primary mt-1 shrink-0"
+              className="ml-auto font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary/80 hover:text-primary"
             >
-              <ArrowTopRightOnSquareIcon className="size-4" />
+              $ open →
             </Link>
           </div>
-
-          {/* Status & Priority badges */}
-          <div className="flex items-center gap-2 mt-2">
-            <Badge className={`border-0 text-xs ${STATUS_COLORS[task.status]}`}>
-              {STATUS_LABELS[task.status] ?? task.status}
-            </Badge>
-            <Badge className={`border-0 text-xs ${PRIORITY_COLORS[task.priority]}`}>
-              {PRIORITY_LABELS[task.priority] ?? task.priority}
-            </Badge>
-            {projectName && (
-              <Badge variant="outline" className="text-xs">
-                {projectName}
-              </Badge>
-            )}
-          </div>
-        </SheetHeader>
+        </div>
 
         {/* Body */}
-        <div className="px-6 py-5 space-y-6">
+        <div className="space-y-4 px-5 py-5">
           {/* Description */}
-          <div className="space-y-2">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              Description
-            </Label>
-            <Textarea
-              defaultValue={task.description ?? ""}
-              placeholder="Add a description..."
-              rows={6}
-              className="text-sm"
-              onBlur={(e) => {
-                const val = e.target.value || null;
-                if (val !== task.description) save("description", val);
-              }}
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel
+              index="01"
+              name="description"
+              htmlFor="ts-desc"
             />
+            <TerminalTextareaWrap>
+              <Textarea
+                id="ts-desc"
+                defaultValue={task.description ?? ""}
+                placeholder="add_description..."
+                rows={5}
+                className={cn(terminalTextareaClass, "w-full")}
+                onBlur={(e) => {
+                  const val = e.target.value || null;
+                  if (val !== task.description) save("description", val);
+                }}
+              />
+            </TerminalTextareaWrap>
           </div>
 
-          {/* Metadata */}
-          <div className="space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-              Details
-            </p>
-            <div className="divide-y divide-border rounded-lg border">
-              {/* Status */}
-              <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-sm text-muted-foreground">Status</span>
-                <Select
-                  value={task.status}
-                  onValueChange={(v) => { if (v) save("status", v); }}
-                >
-                  <SelectTrigger className="w-auto border-0 bg-transparent shadow-none h-7 px-2 text-sm">
-                    <SelectValue>
-                      {STATUS_LABELS[task.status] ?? task.status}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="todo">To Do</SelectItem>
-                    <SelectItem value="in_progress">In Progress</SelectItem>
-                    <SelectItem value="done">Done</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+          <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            // details
+          </p>
 
-              {/* Priority */}
-              <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-sm text-muted-foreground">Priority</span>
-                <Select
-                  value={task.priority}
-                  onValueChange={(v) => { if (v) save("priority", v); }}
+          {/* Status */}
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel index="02" name="status" htmlFor="ts-status" />
+            <TerminalFieldWrap>
+              <Select
+                value={task.status}
+                onValueChange={(v) => {
+                  if (v) save("status", v);
+                }}
+              >
+                <SelectTrigger
+                  id="ts-status"
+                  className={cn(terminalSelectTriggerClass, "w-full")}
                 >
-                  <SelectTrigger className="w-auto border-0 bg-transparent shadow-none h-7 px-2 text-sm">
-                    <SelectValue>
-                      {PRIORITY_LABELS[task.priority] ?? task.priority}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="high">High</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="low">Low</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                  <SelectValue>
+                    {STATUS_LABELS[task.status] ?? task.status}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todo">todo</SelectItem>
+                  <SelectItem value="in_progress">in_progress</SelectItem>
+                  <SelectItem value="done">done</SelectItem>
+                </SelectContent>
+              </Select>
+            </TerminalFieldWrap>
+          </div>
 
-              {/* Project */}
-              <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-sm text-muted-foreground">Project</span>
-                <Select
-                  value={task.project_id}
-                  onValueChange={(v) => { if (v) save("project_id", v); }}
+          {/* Priority */}
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel
+              index="03"
+              name="priority"
+              htmlFor="ts-priority"
+            />
+            <TerminalFieldWrap>
+              <Select
+                value={task.priority}
+                onValueChange={(v) => {
+                  if (v) save("priority", v);
+                }}
+              >
+                <SelectTrigger
+                  id="ts-priority"
+                  className={cn(terminalSelectTriggerClass, "w-full")}
                 >
-                  <SelectTrigger className="w-auto border-0 bg-transparent shadow-none h-7 px-2 text-sm max-w-48">
-                    <SelectValue placeholder="None">
-                      {projectName ?? "None"}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {projects.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                  <SelectValue>{task.priority}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="high">high</SelectItem>
+                  <SelectItem value="medium">medium</SelectItem>
+                  <SelectItem value="low">low</SelectItem>
+                </SelectContent>
+              </Select>
+            </TerminalFieldWrap>
+          </div>
 
-              {/* Due Date */}
-              <div className="flex items-center justify-between px-3 py-2">
-                <span className="text-sm text-muted-foreground">Due date</span>
-                <Input
-                  type="date"
-                  defaultValue={task.due_date ?? ""}
-                  onChange={(e) => save("due_date", e.target.value || null)}
-                  className="w-auto border-0 bg-transparent shadow-none h-7 px-2 text-sm text-right"
-                />
-              </div>
-            </div>
+          {/* Project */}
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel
+              index="04"
+              name="project"
+              htmlFor="ts-project"
+            />
+            <TerminalFieldWrap>
+              <Select
+                value={task.project_id}
+                onValueChange={(v) => {
+                  if (v) save("project_id", v);
+                }}
+              >
+                <SelectTrigger
+                  id="ts-project"
+                  className={cn(terminalSelectTriggerClass, "w-full")}
+                >
+                  <SelectValue placeholder="select_project">
+                    {projectName ?? "select_project"}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </TerminalFieldWrap>
+          </div>
+
+          {/* Due Date */}
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel index="05" name="due_date" htmlFor="ts-due" />
+            <TerminalFieldWrap>
+              <Input
+                id="ts-due"
+                type="date"
+                defaultValue={task.due_date ?? ""}
+                onChange={(e) => save("due_date", e.target.value || null)}
+                className={cn(terminalInputClass, "w-full")}
+              />
+            </TerminalFieldWrap>
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2 pt-2 border-t border-border">
-            <Button
-              variant="outline"
-              size="sm"
+          <div className="flex items-center gap-2 border-t border-dashed border-border/50 pt-4">
+            <button
+              type="button"
               onClick={handleStartTimer}
+              className={ghostBtnClass}
             >
-              <PlayIcon className="size-3.5" data-icon="inline-start" />
-              Start Timer
-            </Button>
+              $ start_timer
+              <span aria-hidden>→</span>
+            </button>
             <div className="flex-1" />
-            <Button
-              variant="destructive"
-              size="sm"
+            <button
+              type="button"
               onClick={handleDelete}
               disabled={deleting}
+              className={destructiveBtnClass}
             >
-              <TrashIcon className="size-3.5" data-icon="inline-start" />
-              {deleting ? "Deleting..." : "Delete"}
-            </Button>
+              $ {deleting ? "deleting..." : "delete"}
+            </button>
           </div>
         </div>
       </SheetContent>

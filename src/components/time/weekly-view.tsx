@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { format, startOfWeek, addDays, isSameDay } from "date-fns";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import type { TimeEntry, Project } from "@/types";
 
 function formatDuration(minutes: number, seconds?: number | null): string {
@@ -41,16 +40,19 @@ export function WeeklyView({
   const weekRemainderSeconds = weekTotalSeconds % 60;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">This Week</h2>
-        <Badge variant="secondary">
-          {formatDuration(weekTotal, weekRemainderSeconds)} total
-        </Badge>
-      </div>
-
-      <div className="grid gap-3">
-        {entriesByDay.map(({ date, entries: dayEntries }) => {
+    <TerminalCard>
+      <WindowChrome
+        title="~/payshield/time/week"
+        tag={
+          weekTotal > 0 || weekRemainderSeconds > 0
+            ? formatDuration(weekTotal, weekRemainderSeconds)
+            : "empty"
+        }
+        tagTone={weekTotal > 0 ? "primary" : "muted"}
+        live={weekTotal > 0}
+      />
+      <div className="flex flex-col gap-3 p-4">
+        {entriesByDay.map(({ date, entries: dayEntries }, i) => {
           const dayTotalMinutes = dayEntries.reduce(
             (sum, e) => sum + (e.duration_minutes ?? 0),
             0
@@ -62,82 +64,91 @@ export function WeeklyView({
           const dayTotal = dayTotalMinutes + Math.floor(dayTotalSeconds / 60);
           const dayRemainderSeconds = dayTotalSeconds % 60;
           const isToday = isSameDay(date, new Date());
+          const rowIndex = String(i + 1).padStart(2, "0");
+          const hasDuration = dayTotal > 0 || dayRemainderSeconds > 0;
 
           return (
-            <Card
+            <div
               key={date.toISOString()}
-              size="sm"
-              className={isToday ? "ring-2 ring-primary/30" : ""}
+              className={`rounded-md border p-3 font-[family-name:var(--font-tech-mono)] transition-colors ${
+                isToday
+                  ? "border-primary/60 bg-primary/[0.04]"
+                  : "border-border/60 bg-background/30"
+              }`}
             >
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <span>
-                    {format(date, "EEEE, MMM d")}
-                    {isToday && (
-                      <span className="ml-2 text-xs text-primary">
-                        Today
-                      </span>
-                    )}
+              {/* Day header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest">
+                  <span className="text-primary/60">[#{rowIndex}]</span>
+                  <span className="text-foreground/90">
+                    {format(date, "EEE · MMM d")}
                   </span>
-                  <span className="text-sm font-normal text-muted-foreground">
-                    {dayTotal > 0 || dayRemainderSeconds > 0
-                      ? formatDuration(dayTotal, dayRemainderSeconds)
-                      : "--"}
-                  </span>
-                </CardTitle>
-              </CardHeader>
+                  {isToday && (
+                    <span className="text-[9px] text-primary">// today</span>
+                  )}
+                </div>
+                <span className="text-[10px] uppercase tracking-widest tabular-nums text-muted-foreground/80">
+                  {hasDuration
+                    ? formatDuration(dayTotal, dayRemainderSeconds)
+                    : "--"}
+                </span>
+              </div>
 
-              {dayEntries.length > 0 && (
-                <CardContent>
-                  <div className="space-y-2">
-                    {dayEntries.map((entry) => {
-                      const project = projectMap.get(entry.project_id);
-                      return (
-                        <div
-                          key={entry.id}
-                          className="flex items-center justify-between text-sm"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium">
-                              {project?.name ?? "Unknown"}
-                            </span>
-                            {entry.task && (
-                              <Link
-                                href={`/tasks/${entry.task.id}`}
-                                className="text-primary text-xs hover:underline"
-                              >
-                                {entry.task.title}
-                              </Link>
-                            )}
-                            {entry.description && (
-                              <span className="text-muted-foreground">
-                                {entry.description}
-                              </span>
-                            )}
-                            {entry.is_billable && (
-                              <Badge variant="outline" className="text-xs">
-                                $
-                              </Badge>
-                            )}
-                          </div>
-                          <span className="tabular-nums text-muted-foreground">
-                            {entry.is_running
-                              ? "running..."
-                              : formatDuration(
-                                  entry.duration_minutes ?? 0,
-                                  entry.duration_seconds
-                                )}
+              {/* Entry sub-rows */}
+              {dayEntries.length === 0 ? (
+                <p className="pt-1 text-[9px] uppercase tracking-widest text-muted-foreground/50">
+                  // no_entries
+                </p>
+              ) : (
+                <div className="flex flex-col gap-1.5 border-t border-dashed border-border/40 pt-2">
+                  {dayEntries.map((entry) => {
+                    const project = projectMap.get(entry.project_id);
+                    return (
+                      <div
+                        key={entry.id}
+                        className="flex items-center gap-2 text-[10px] uppercase tracking-widest"
+                      >
+                        <span
+                          className={`size-1.5 shrink-0 rounded-full ${
+                            entry.is_billable
+                              ? "bg-tertiary/70"
+                              : "bg-muted-foreground/40"
+                          }`}
+                          title={entry.is_billable ? "billable" : "non-billable"}
+                        />
+                        <span className="min-w-0 truncate text-foreground/90">
+                          {project?.name ?? "unknown"}
+                        </span>
+                        {entry.task && (
+                          <Link
+                            href={`/tasks/${entry.task.id}`}
+                            className="shrink-0 text-primary/80 hover:text-primary hover:underline"
+                          >
+                            $ {entry.task.title}
+                          </Link>
+                        )}
+                        {entry.description && (
+                          <span className="min-w-0 truncate normal-case tracking-normal text-muted-foreground/70">
+                            · {entry.description}
                           </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
+                        )}
+                        <span className="ml-auto shrink-0 tabular-nums text-primary/80">
+                          {entry.is_running
+                            ? "running..."
+                            : formatDuration(
+                                entry.duration_minutes ?? 0,
+                                entry.duration_seconds
+                              )}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
-            </Card>
+            </div>
           );
         })}
       </div>
-    </div>
+    </TerminalCard>
   );
 }

@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -17,20 +16,39 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  NumberedFieldLabel,
+  TerminalCard,
+  TerminalFieldWrap,
+  TerminalTextareaWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+  terminalTextareaClass,
+} from "@/components/shared/terminal";
 import { canCreateExpense } from "@/lib/tier-limits";
-import type { Project, Client, ExpenseCategory, SubscriptionTier } from "@/types";
+import type {
+  Project,
+  Client,
+  ExpenseCategory,
+  SubscriptionTier,
+} from "@/types";
 import { toast } from "sonner";
 
 const categories: { value: ExpenseCategory; label: string }[] = [
-  { value: "software", label: "Software" },
-  { value: "travel", label: "Travel" },
-  { value: "equipment", label: "Equipment" },
-  { value: "office", label: "Office" },
-  { value: "marketing", label: "Marketing" },
-  { value: "meals", label: "Meals" },
-  { value: "other", label: "Other" },
+  { value: "software", label: "software" },
+  { value: "travel", label: "travel" },
+  { value: "equipment", label: "equipment" },
+  { value: "office", label: "office" },
+  { value: "marketing", label: "marketing" },
+  { value: "meals", label: "meals" },
+  { value: "other", label: "other" },
 ];
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 export function ExpenseForm({
   projects,
@@ -82,20 +100,38 @@ export function ExpenseForm({
       }
     }
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setSaving(false);
+      return;
+    }
 
     // Check tier limit before insert
     const [profileRes, countRes] = await Promise.all([
-      supabase.from("subscription_details").select("subscription_tier").eq("user_id", user.id).single(),
-      supabase.from("expenses").select("id", { count: "exact", head: true })
+      supabase
+        .from("subscription_details")
+        .select("subscription_tier")
         .eq("user_id", user.id)
-        .gte("date", new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split("T")[0]),
+        .single(),
+      supabase
+        .from("expenses")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte(
+          "date",
+          new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+            .toISOString()
+            .split("T")[0]
+        ),
     ]);
     const tier = (profileRes.data?.subscription_tier ?? "free") as SubscriptionTier;
     if (!canCreateExpense(tier, countRes.count ?? 0)) {
       setSaving(false);
-      toast.error("You've reached your monthly expense limit. Upgrade to Pro for unlimited expenses.");
+      toast.error(
+        "You've reached your monthly expense limit. Upgrade to Pro for unlimited expenses."
+      );
       return;
     }
 
@@ -119,15 +155,17 @@ export function ExpenseForm({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Log Expense</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="exp-amount">Amount (USD)</Label>
+    <TerminalCard>
+      <WindowChrome
+        title="~/payshield/expenses/new"
+        tag="form"
+        tagTone="primary"
+      />
+      <form onSubmit={handleSubmit} className="space-y-4 p-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel index="01" name="amount_usd" htmlFor="exp-amount" />
+            <TerminalFieldWrap>
               <Input
                 id="exp-amount"
                 type="number"
@@ -137,27 +175,39 @@ export function ExpenseForm({
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
                 required
+                className={cn(terminalInputClass, "w-full")}
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="exp-date">Date</Label>
+            </TerminalFieldWrap>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel index="02" name="date" htmlFor="exp-date" />
+            <TerminalFieldWrap>
               <Input
                 id="exp-date"
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
+                className={cn(terminalInputClass, "w-full")}
               />
-            </div>
+            </TerminalFieldWrap>
           </div>
+        </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="exp-category">Category</Label>
+        <div className="flex flex-col gap-1.5">
+          <NumberedFieldLabel index="03" name="category" htmlFor="exp-category" />
+          <TerminalFieldWrap>
             <Select
               value={category}
-              onValueChange={(v) => { if (v) setCategory(v as ExpenseCategory); }}
+              onValueChange={(v) => {
+                if (v) setCategory(v as ExpenseCategory);
+              }}
             >
-              <SelectTrigger className="w-full" id="exp-category">
+              <SelectTrigger
+                id="exp-category"
+                className={cn(terminalSelectTriggerClass, "w-full")}
+              >
                 <SelectValue>
                   {categories.find((c) => c.value === category)?.label}
                 </SelectValue>
@@ -170,30 +220,48 @@ export function ExpenseForm({
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </TerminalFieldWrap>
+        </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="exp-desc">Description</Label>
+        <div className="flex flex-col gap-1.5">
+          <NumberedFieldLabel index="04" name="description" htmlFor="exp-desc" />
+          <TerminalTextareaWrap>
             <Textarea
               id="exp-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What was this expense for?"
+              placeholder="what_was_this_expense_for..."
               required
+              rows={4}
+              className={cn(terminalTextareaClass, "w-full")}
             />
-          </div>
+          </TerminalTextareaWrap>
+        </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="exp-project">Project (optional)</Label>
-              <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
-                <SelectTrigger className="w-full" id="exp-project">
-                  <SelectValue placeholder="None">
-                    {projectId ? projects.find((p) => p.id === projectId)?.name : undefined}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel
+              index="05"
+              name="project_optional"
+              htmlFor="exp-project"
+            />
+            <TerminalFieldWrap>
+              <Select
+                value={projectId}
+                onValueChange={(v) => setProjectId(v ?? "")}
+              >
+                <SelectTrigger
+                  id="exp-project"
+                  className={cn(terminalSelectTriggerClass, "w-full")}
+                >
+                  <SelectValue placeholder="none">
+                    {projectId
+                      ? projects.find((p) => p.id === projectId)?.name
+                      : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="">none</SelectItem>
                   {projects.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.name}
@@ -201,17 +269,32 @@ export function ExpenseForm({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="exp-client">Client (optional)</Label>
-              <Select value={clientId} onValueChange={(v) => setClientId(v ?? "")}>
-                <SelectTrigger className="w-full" id="exp-client">
-                  <SelectValue placeholder="None">
-                    {clientId ? clients.find((c) => c.id === clientId)?.name : undefined}
+            </TerminalFieldWrap>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel
+              index="06"
+              name="client_optional"
+              htmlFor="exp-client"
+            />
+            <TerminalFieldWrap>
+              <Select
+                value={clientId}
+                onValueChange={(v) => setClientId(v ?? "")}
+              >
+                <SelectTrigger
+                  id="exp-client"
+                  className={cn(terminalSelectTriggerClass, "w-full")}
+                >
+                  <SelectValue placeholder="none">
+                    {clientId
+                      ? clients.find((c) => c.id === clientId)?.name
+                      : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None</SelectItem>
+                  <SelectItem value="">none</SelectItem>
                   {clients.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name}
@@ -219,46 +302,67 @@ export function ExpenseForm({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </TerminalFieldWrap>
           </div>
+        </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="exp-receipt">Receipt (optional)</Label>
+        <div className="flex flex-col gap-1.5">
+          <NumberedFieldLabel
+            index="07"
+            name="receipt_optional"
+            htmlFor="exp-receipt"
+          />
+          <TerminalFieldWrap>
             <Input
               id="exp-receipt"
               type="file"
               accept="image/*,.pdf"
               onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
+              className={cn(terminalInputClass, "w-full pl-6 pt-1.5")}
             />
-          </div>
+          </TerminalFieldWrap>
+        </div>
 
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-1.5">
+          <NumberedFieldLabel index="08" name="billable" htmlFor="exp-billable" />
+          <label
+            htmlFor="exp-billable"
+            className="flex cursor-pointer items-center gap-2.5 rounded-md border border-border/60 bg-background/40 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-border hover:bg-background/60"
+          >
             <Checkbox
               id="exp-billable"
               checked={billable}
               onCheckedChange={(val) => setBillable(val === true)}
             />
-            <Label htmlFor="exp-billable">Billable to client</Label>
-          </div>
+            <span className="text-foreground/80">
+              // billable_to_client
+            </span>
+          </label>
+        </div>
 
-          <div className="flex gap-3">
-            <Button
-              type="submit"
-              className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-              disabled={saving}
+        <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-border/50 pt-4">
+          <button
+            type="submit"
+            disabled={saving}
+            className={primaryBtnClass}
+          >
+            $ {saving ? "saving..." : "save_expense"}
+            <span
+              aria-hidden
+              className="transition-transform group-hover:translate-x-0.5"
             >
-              {saving ? "Saving..." : "Save Expense"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/expenses")}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+              →
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push("/expenses")}
+            className={ghostBtnClass}
+          >
+            $ cancel
+          </button>
+        </div>
+      </form>
+    </TerminalCard>
   );
 }

@@ -65,7 +65,7 @@ export function TaskList({
   }
 
   const handleStartTimer = useCallback(
-    async (projId: string) => {
+    async (task: Task) => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -73,14 +73,16 @@ export function TaskList({
       const now = new Date().toISOString();
       await supabase.from("time_entries").insert({
         user_id: user.id,
-        project_id: projId,
+        project_id: task.project_id,
+        task_id: task.id,
         start_time: now,
         is_running: true,
         is_billable: true,
       });
       const timer = {
         entryId: "", // Will be set on timer page
-        projectId: projId,
+        projectId: task.project_id,
+        taskId: task.id,
         startTime: now,
       };
       localStorage.setItem("payshield_running_timer", JSON.stringify(timer));

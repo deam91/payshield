@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectTrigger,
@@ -8,6 +9,10 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import {
+  TerminalFieldWrap,
+  terminalSelectTriggerClass,
+} from "@/components/shared/terminal";
 import type { Project } from "@/types";
 
 export function TaskProjectSelector({
@@ -30,19 +35,23 @@ export function TaskProjectSelector({
   if (projects.length === 0) return null;
 
   return (
-    <Select value={selectedProjectId} onValueChange={handleChange}>
-      <SelectTrigger className="w-64">
-        <SelectValue placeholder="Select project">
-          {selectedProjectId ? projects.find((p) => p.id === selectedProjectId)?.name : undefined}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {projects.map((p) => (
-          <SelectItem key={p.id} value={p.id}>
-            {p.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <TerminalFieldWrap className="w-64">
+      <Select value={selectedProjectId} onValueChange={handleChange}>
+        <SelectTrigger className={cn(terminalSelectTriggerClass, "w-full")}>
+          <SelectValue placeholder="select_project">
+            {selectedProjectId
+              ? projects.find((p) => p.id === selectedProjectId)?.name
+              : undefined}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {projects.map((p) => (
+            <SelectItem key={p.id} value={p.id}>
+              {p.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </TerminalFieldWrap>
   );
 }

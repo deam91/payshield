@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectTrigger,
@@ -12,7 +11,14 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { PlayIcon, StopIcon } from "@heroicons/react/24/outline";
+import { cn } from "@/lib/utils";
+import {
+  NumberedFieldLabel,
+  TerminalCard,
+  TerminalFieldWrap,
+  WindowChrome,
+  terminalSelectTriggerClass,
+} from "@/components/shared/terminal";
 import type { Project, TimeEntry } from "@/types";
 import { motion, AnimatePresence } from "framer-motion";
 import { duration, easing } from "@/lib/motion";
@@ -33,6 +39,11 @@ function formatElapsed(seconds: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const destructiveBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-destructive transition-all hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50";
+
 export function TimerWidget({
   projects,
   initialRunning,
@@ -47,7 +58,9 @@ export function TimerWidget({
   );
   const [runningEntry, setRunningEntry] = useState<StoredTimer | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [isStarting, setIsStarting] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startingRef = useRef(false);
 
   // Initialize from DB running entry or localStorage
   useEffect(() => {
@@ -96,32 +109,43 @@ export function TimerWidget({
 
   const handleStart = useCallback(async () => {
     if (!selectedProjectId) return;
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const now = new Date().toISOString();
-    const { data, error } = await supabase
-      .from("time_entries")
-      .insert({
-        user_id: user.id,
-        project_id: selectedProjectId,
-        start_time: now,
-        is_running: true,
-        is_billable: true,
-      })
-      .select()
-      .single();
+    // Guard against double-clicks racing ahead of React state updates.
+    if (startingRef.current || runningEntry) return;
+    startingRef.current = true;
+    setIsStarting(true);
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const now = new Date().toISOString();
+      const { data, error } = await supabase
+        .from("time_entries")
+        .insert({
+          user_id: user.id,
+          project_id: selectedProjectId,
+          start_time: now,
+          is_running: true,
+          is_billable: true,
+        })
+        .select()
+        .single();
 
-    if (error || !data) return;
+      if (error || !data) return;
 
-    const timer: StoredTimer = {
-      entryId: data.id,
-      projectId: selectedProjectId,
-      taskId: null,
-      startTime: now,
-    };
-    setRunningEntry(timer);
-    localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timer));
-  }, [selectedProjectId, supabase]);
+      const timer: StoredTimer = {
+        entryId: data.id,
+        projectId: selectedProjectId,
+        taskId: null,
+        startTime: now,
+      };
+      setRunningEntry(timer);
+      localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timer));
+    } finally {
+      startingRef.current = false;
+      setIsStarting(false);
+    }
+  }, [selectedProjectId, runningEntry, supabase]);
 
   const handleStop = useCallback(async () => {
     if (!runningEntry) return;
@@ -150,80 +174,110 @@ export function TimerWidget({
     (p) => p.id === runningEntry?.projectId
   );
 
+  const isRunning = !!runningEntry;
+
   return (
-    <div className="flex items-center gap-4 rounded-xl border bg-card p-4">
-      <AnimatePresence mode="wait">
-        {runningEntry ? (
-          <motion.div
-            key="running"
-            className="flex flex-1 items-center gap-4"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: duration.normal, ease: easing.smooth }}
-          >
-            <div className="flex-1">
-              <p className="text-xs text-muted-foreground">Tracking time for</p>
-              <p className="font-medium">{runningProject?.name ?? "Project"}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-tertiary" />
-              </span>
-              <span className="font-mono text-2xl tabular-nums text-primary">
-                {formatElapsed(elapsed)}
-              </span>
-            </div>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleStop}
+    <TerminalCard>
+      <WindowChrome
+        title="~/payshield/time/tracker"
+        tag={isRunning ? "live" : "idle"}
+        tagTone={isRunning ? "primary" : "muted"}
+        live={isRunning}
+      />
+      <div className="p-5">
+        <AnimatePresence mode="wait">
+          {runningEntry ? (
+            <motion.div
+              key="running"
+              className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: duration.normal, ease: easing.smooth }}
             >
-              <StopIcon className="size-3.5" data-icon="inline-start" />
-              Stop
-            </Button>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="idle"
-            className="flex flex-1 items-center gap-4"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: duration.normal, ease: easing.smooth }}
-          >
-            <div className="flex-1">
-              <Select
-                value={selectedProjectId}
-                onValueChange={(v) => setSelectedProjectId(v ?? "")}
+              <div className="flex flex-col gap-1">
+                <span className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  // tracking_time_for
+                </span>
+                <span className="font-[family-name:var(--font-tech-mono)] text-[12px] font-semibold uppercase tracking-wider text-primary">
+                  {runningProject?.name ?? "project"}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/60 opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-primary" />
+                </span>
+                <span className="font-[family-name:var(--font-tech-mono)] text-[clamp(1.5rem,4vw,2rem)] font-semibold tabular-nums leading-none text-primary">
+                  {formatElapsed(elapsed)}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleStop}
+                className={destructiveBtnClass}
               >
-                <SelectTrigger className="w-60">
-                  <SelectValue placeholder="Select project">
-                    {selectedProjectId ? projects.find((p) => p.id === selectedProjectId)?.name : undefined}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Button
-              className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-              size="sm"
-              onClick={handleStart}
-              disabled={!selectedProjectId}
+                $ stop_timer
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="idle"
+              className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: duration.normal, ease: easing.smooth }}
             >
-              <PlayIcon className="size-3.5" data-icon="inline-start" />
-              Start Timer
-            </Button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+              <div className="flex flex-1 flex-col gap-1.5">
+                <NumberedFieldLabel
+                  index="01"
+                  name="project"
+                  htmlFor="tw-project"
+                />
+                <TerminalFieldWrap className="w-full sm:max-w-sm">
+                  <Select
+                    value={selectedProjectId}
+                    onValueChange={(v) => setSelectedProjectId(v ?? "")}
+                  >
+                    <SelectTrigger
+                      id="tw-project"
+                      className={cn(terminalSelectTriggerClass, "w-full")}
+                    >
+                      <SelectValue placeholder="select_project">
+                        {selectedProjectId
+                          ? projects.find((p) => p.id === selectedProjectId)?.name
+                          : undefined}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {projects.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </TerminalFieldWrap>
+              </div>
+              <button
+                type="button"
+                onClick={handleStart}
+                disabled={!selectedProjectId || isStarting}
+                className={primaryBtnClass}
+              >
+                $ {isStarting ? "starting..." : "start_timer"}
+                <span
+                  aria-hidden
+                  className="transition-transform group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </TerminalCard>
   );
 }

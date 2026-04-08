@@ -33,22 +33,26 @@ export function TaskBoardCard({
       layout={!prefersReduced}
       whileHover={!prefersReduced ? { y: -2 } : undefined}
       whileTap={!prefersReduced ? { scale: 0.98 } : undefined}
-      className={`w-full text-left bg-card rounded-lg border p-3 border-l-[3px] ${
+      className={`w-full text-left rounded-md border border-l-2 border-border/60 bg-background/40 p-2.5 font-[family-name:var(--font-tech-mono)] transition-colors hover:border-border hover:bg-background/60 ${
         priorityBorders[task.priority]
-      } hover:bg-accent/50 transition-colors ${
+      } ${
         isDragOverlay
-          ? "shadow-xl scale-[1.03] rotate-[2deg] cursor-grabbing"
+          ? "rotate-[2deg] scale-[1.03] border-primary/40 bg-primary/[0.04] shadow-xl cursor-grabbing"
           : ""
       }`}
     >
-      <p className="text-sm font-medium text-foreground leading-snug">
+      <p className="text-[11px] uppercase tracking-wider text-foreground/90 leading-snug">
         {task.title}
       </p>
-      <div className="flex items-center gap-2 mt-1.5 text-[10px] text-muted-foreground">
-        {task.project && <span>{task.project.name}</span>}
-        {task.project && task.due_date && <span>&middot;</span>}
-        {task.due_date && <span>{formatDate(task.due_date)}</span>}
-      </div>
+      {(task.project || task.due_date) && (
+        <div className="mt-1.5 flex items-center gap-1.5 text-[9px] uppercase tracking-widest text-muted-foreground/70">
+          {task.project && <span className="truncate">{task.project.name}</span>}
+          {task.project && task.due_date && (
+            <span className="text-muted-foreground/40">·</span>
+          )}
+          {task.due_date && <span>{formatDate(task.due_date)}</span>}
+        </div>
+      )}
     </motion.button>
   );
 }
@@ -69,12 +73,27 @@ export function SortableTaskCard({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.4 : 1,
   };
+
+  if (isDragging) {
+    return (
+      <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+        <DropPlaceholder />
+      </div>
+    );
+  }
 
   return (
     <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <TaskBoardCard task={task} onClick={onClick} />
+    </div>
+  );
+}
+
+export function DropPlaceholder() {
+  return (
+    <div className="flex h-[58px] w-full items-center justify-center rounded-md border border-dashed border-primary/50 bg-primary/[0.04] font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-primary/60">
+      // drop_here
     </div>
   );
 }

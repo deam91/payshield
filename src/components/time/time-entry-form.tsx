@@ -5,9 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -19,13 +18,23 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import {
+  NumberedFieldLabel,
+  TerminalFieldWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+} from "@/components/shared/terminal";
 import type { Project } from "@/types";
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground";
+const triggerBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground";
 
 export function TimeEntryForm({ projects }: { projects: Project[] }) {
   const supabase = createClient();
@@ -35,7 +44,9 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
   const [description, setDescription] = useState("");
   const [hours, setHours] = useState("");
   const [minutes, setMinutes] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(
+    () => new Date().toISOString().split("T")[0]
+  );
   const [billable, setBillable] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -50,8 +61,13 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
 
     setSaving(true);
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setSaving(false);
+      return;
+    }
 
     const endTime = new Date(`${date}T17:00:00`);
     const startTime = new Date(endTime.getTime() - totalMinutes * 60000);
@@ -87,99 +103,163 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button variant="outline" size="sm">
-            <PlusIcon className="size-3.5" data-icon="inline-start" />
-            Log Time
-          </Button>
+          <button type="button" className={triggerBtnClass}>
+            <span className="text-primary/60">›</span>
+            <span>$ log_time</span>
+          </button>
         }
       />
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Log Time Entry</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="te-project">Project</Label>
-            <Select value={projectId} onValueChange={(v) => setProjectId(v ?? "")}>
-              <SelectTrigger className="w-full" id="te-project">
-                <SelectValue placeholder="Select project">
-                  {projectId ? projects.find((p) => p.id === projectId)?.name : undefined}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {p.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      <DialogContent
+        showCloseButton={false}
+        className="flex w-[92vw] max-w-lg flex-col overflow-hidden rounded-xl border border-border/60 bg-surface-low/95 p-0 backdrop-blur-xl ring-0"
+      >
+        <WindowChrome
+          title="~/payshield/time/log_entry"
+          tag="log"
+          tagTone="primary"
+        />
+
+        <form onSubmit={handleSubmit} className="space-y-4 p-5">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // record time after the fact · for sessions you didn&apos;t track live
+          </p>
+
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel
+              index="01"
+              name="project"
+              htmlFor="te-project"
+            />
+            <TerminalFieldWrap>
+              <Select
+                value={projectId}
+                onValueChange={(v) => setProjectId(v ?? "")}
+              >
+                <SelectTrigger
+                  id="te-project"
+                  className={cn(terminalSelectTriggerClass, "w-full")}
+                >
+                  <SelectValue placeholder="select_project">
+                    {projectId
+                      ? projects.find((p) => p.id === projectId)?.name
+                      : undefined}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </TerminalFieldWrap>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="te-desc">Description</Label>
-            <Input
-              id="te-desc"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="What did you work on?"
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel
+              index="02"
+              name="description"
+              htmlFor="te-desc"
             />
+            <TerminalFieldWrap>
+              <Input
+                id="te-desc"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="what did you work on?"
+                className={terminalInputClass}
+              />
+            </TerminalFieldWrap>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="te-date">Date</Label>
-            <Input
-              id="te-date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+          <div className="flex flex-col gap-1.5">
+            <NumberedFieldLabel index="03" name="date" htmlFor="te-date" />
+            <TerminalFieldWrap>
+              <Input
+                id="te-date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className={terminalInputClass}
+              />
+            </TerminalFieldWrap>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label htmlFor="te-hours">Hours</Label>
-              <Input
-                id="te-hours"
-                type="number"
-                min="0"
-                value={hours}
-                onChange={(e) => setHours(e.target.value)}
-                placeholder="0"
+            <div className="flex flex-col gap-1.5">
+              <NumberedFieldLabel
+                index="04"
+                name="hours"
+                htmlFor="te-hours"
               />
+              <TerminalFieldWrap>
+                <Input
+                  id="te-hours"
+                  type="number"
+                  min="0"
+                  value={hours}
+                  onChange={(e) => setHours(e.target.value)}
+                  placeholder="0"
+                  className={terminalInputClass}
+                />
+              </TerminalFieldWrap>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="te-mins">Minutes</Label>
-              <Input
-                id="te-mins"
-                type="number"
-                min="0"
-                max="59"
-                value={minutes}
-                onChange={(e) => setMinutes(e.target.value)}
-                placeholder="0"
+            <div className="flex flex-col gap-1.5">
+              <NumberedFieldLabel
+                index="05"
+                name="minutes"
+                htmlFor="te-mins"
               />
+              <TerminalFieldWrap>
+                <Input
+                  id="te-mins"
+                  type="number"
+                  min="0"
+                  max="59"
+                  value={minutes}
+                  onChange={(e) => setMinutes(e.target.value)}
+                  placeholder="0"
+                  className={terminalInputClass}
+                />
+              </TerminalFieldWrap>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <label className="flex cursor-pointer items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
             <Checkbox
               id="te-billable"
               checked={billable}
               onCheckedChange={(val) => setBillable(val === true)}
+              className="size-3.5 rounded-sm"
             />
-            <Label htmlFor="te-billable">Billable</Label>
-          </div>
+            <span>
+              <span className="text-primary/60">›</span> billable
+            </span>
+          </label>
 
-          <DialogFooter>
-            <Button
-              type="submit"
-              className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-              disabled={saving || !projectId}
+          <div className="flex items-center justify-end gap-2 border-t border-dashed border-border/50 pt-4">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className={ghostBtnClass}
             >
-              {saving ? "Saving..." : "Save Entry"}
-            </Button>
-          </DialogFooter>
+              $ cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving || !projectId}
+              className={primaryBtnClass}
+            >
+              $ {saving ? "saving..." : "save_entry"}
+              <span
+                aria-hidden
+                className="transition-transform group-hover:translate-x-0.5"
+              >
+                →
+              </span>
+            </button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

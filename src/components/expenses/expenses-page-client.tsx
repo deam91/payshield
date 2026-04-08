@@ -8,11 +8,15 @@ import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import { fetchExpenses } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { Button } from "@/components/ui/button";
 import { ExpenseTable } from "@/components/expenses/expense-table";
 import { CategoryChart } from "@/components/expenses/category-chart";
-import { PlusIcon, ArrowDownTrayIcon } from "@heroicons/react/24/outline";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import { formatCurrency } from "@/lib/utils";
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 export function ExpensesPageClient() {
   const supabase = createClient();
@@ -36,42 +40,70 @@ export function ExpensesPageClient() {
     return { monthlyExpenses, monthTotal };
   }, [expenses]);
 
+  const hasChart = monthlyExpenses.length > 0;
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Expenses</h1>
-          <p className="text-sm text-muted-foreground">
-            {expenses.length === 0
-              ? "Track business expenses and deductions"
-              : `${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"} · ${formatCurrency(monthTotal)} this month`}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            render={<a href="/api/export?type=expenses" download />}
+    <div className="flex flex-col gap-5">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+          //{" "}
+          {expenses.length === 0
+            ? "no entries · log your first expense"
+            : `${expenses.length} ${
+                expenses.length === 1 ? "expense" : "expenses"
+              } · ${formatCurrency(monthTotal)} this month`}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/export?type=expenses"
+            download
+            className={ghostBtnClass}
           >
-            <ArrowDownTrayIcon className="size-3.5" data-icon="inline-start" />
-            Export CSV
-          </Button>
-          <Button
-            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-            render={<Link href="/expenses/new" />}
-          >
-            <PlusIcon className="size-4" data-icon="inline-start" />
-            Log Expense
-          </Button>
+            $ export_csv
+            <span aria-hidden>↓</span>
+          </a>
+          <Link href="/expenses/new" className={primaryBtnClass}>
+            $ log_expense
+            <span
+              aria-hidden
+              className="transition-transform group-hover:translate-x-0.5"
+            >
+              →
+            </span>
+          </Link>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      {/* Bento */}
+      <div className="grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <ExpenseTable expenses={expenses} />
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/expenses/ledger"
+              tag={
+                expenses.length > 0
+                  ? `${expenses.length} ${expenses.length === 1 ? "entry" : "entries"}`
+                  : "empty"
+              }
+              tagTone={expenses.length > 0 ? "primary" : "muted"}
+            />
+            <div className="p-5">
+              <ExpenseTable expenses={expenses} />
+            </div>
+          </TerminalCard>
         </div>
         <div>
-          <CategoryChart expenses={monthlyExpenses} />
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/expenses/breakdown"
+              tag={hasChart ? "chart" : "empty"}
+              tagTone={hasChart ? "tertiary" : "muted"}
+            />
+            <div className="p-5">
+              <CategoryChart expenses={monthlyExpenses} />
+            </div>
+          </TerminalCard>
         </div>
       </div>
     </div>

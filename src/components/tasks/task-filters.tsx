@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -8,6 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  TerminalFieldWrap,
+  terminalSelectTriggerClass,
+} from "@/components/shared/terminal";
 import type { Project } from "@/types";
 
 const STORAGE_KEY = "payshield_tasks_filters";
@@ -27,7 +31,7 @@ interface TaskFiltersProps {
   onViewChange: (view: "board" | "list") => void;
 }
 
-function loadFilters(): TaskFiltersState {
+function loadFiltersImpl(): TaskFiltersState {
   if (typeof window === "undefined") return { projectId: "", status: "", priority: "" };
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -49,7 +53,10 @@ export function saveView(view: "board" | "list") {
   localStorage.setItem(VIEW_KEY, view);
 }
 
-export { loadFilters };
+export { loadFiltersImpl as loadFilters };
+
+const toggleBtnBase =
+  "rounded-sm px-3 py-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest transition-colors";
 
 export function TaskFilters({
   projects,
@@ -65,76 +72,94 @@ export function TaskFilters({
   }
 
   return (
-    <div className="flex items-center gap-3 flex-wrap">
+    <div className="flex flex-wrap items-center gap-2">
       {/* View toggle */}
-      <div className="flex gap-1 bg-card rounded-lg p-1">
+      <div className="flex gap-1 rounded-md border border-border/60 bg-background/60 p-1">
         <button
+          type="button"
           onClick={() => {
             onViewChange("board");
             saveView("board");
           }}
-          className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+          className={cn(
+            toggleBtnBase,
             view === "board"
-              ? "bg-accent text-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
+              ? "border border-primary/40 bg-primary/15 text-primary"
+              : "border border-transparent text-muted-foreground hover:text-foreground"
+          )}
         >
-          Board
+          $ board
         </button>
         <button
+          type="button"
           onClick={() => {
             onViewChange("list");
             saveView("list");
           }}
-          className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+          className={cn(
+            toggleBtnBase,
             view === "list"
-              ? "bg-accent text-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
+              ? "border border-primary/40 bg-primary/15 text-primary"
+              : "border border-transparent text-muted-foreground hover:text-foreground"
+          )}
         >
-          List
+          $ list
         </button>
       </div>
 
-      <div className="h-4 w-px bg-border" />
+      <span className="font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground/40">
+        ·
+      </span>
 
       {/* Project filter */}
-      <Select
-        value={filters.projectId}
-        onValueChange={(v) => update({ projectId: v ?? "" })}
-      >
-        <SelectTrigger className="w-44 h-8 text-xs">
-          <SelectValue placeholder="All Projects">
-            {filters.projectId ? projects.find((p) => p.id === filters.projectId)?.name : undefined}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="">All Projects</SelectItem>
-          {projects.map((p) => (
-            <SelectItem key={p.id} value={p.id}>
-              {p.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <TerminalFieldWrap className="w-44">
+        <Select
+          value={filters.projectId}
+          onValueChange={(v) => update({ projectId: v ?? "" })}
+        >
+          <SelectTrigger
+            className={cn(terminalSelectTriggerClass, "h-8 w-full")}
+          >
+            <SelectValue placeholder="all_projects">
+              {filters.projectId
+                ? projects.find((p) => p.id === filters.projectId)?.name
+                : "all_projects"}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="">all_projects</SelectItem>
+            {projects.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </TerminalFieldWrap>
 
       {/* Priority filter */}
-      <Select
-        value={filters.priority}
-        onValueChange={(v) => update({ priority: v ?? "" })}
-      >
-        <SelectTrigger className="w-36 h-8 text-xs">
-          <SelectValue placeholder="All Priorities">
-            {filters.priority ? { high: "High", medium: "Medium", low: "Low" }[filters.priority] : undefined}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="">All Priorities</SelectItem>
-          <SelectItem value="high">High</SelectItem>
-          <SelectItem value="medium">Medium</SelectItem>
-          <SelectItem value="low">Low</SelectItem>
-        </SelectContent>
-      </Select>
+      <TerminalFieldWrap className="w-40">
+        <Select
+          value={filters.priority}
+          onValueChange={(v) => update({ priority: v ?? "" })}
+        >
+          <SelectTrigger
+            className={cn(terminalSelectTriggerClass, "h-8 w-full")}
+          >
+            <SelectValue placeholder="all_priorities">
+              {filters.priority
+                ? { high: "high", medium: "medium", low: "low" }[filters.priority]
+                : "all_priorities"}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="">all_priorities</SelectItem>
+            <SelectItem value="high">high</SelectItem>
+            <SelectItem value="medium">medium</SelectItem>
+            <SelectItem value="low">low</SelectItem>
+          </SelectContent>
+        </Select>
+      </TerminalFieldWrap>
     </div>
   );
 }
