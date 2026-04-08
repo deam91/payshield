@@ -1,6 +1,6 @@
 /**
  * Triggers the generate-embeddings Supabase edge function asynchronously.
- * Fire-and-forget — does not block the calling request.
+ * Fire-and-forget - does not block the calling request.
  */
 export async function triggerEmbedding(params: {
   type: "profile" | "case_study" | "project";

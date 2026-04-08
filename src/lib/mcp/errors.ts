@@ -54,7 +54,7 @@ export function tierLimitError(
         text: JSON.stringify({
           error: "tier_limit",
           message: `Free plan allows ${limit} ${feature}. You've used ${used}.`,
-          upgrade_hint: `Upgrade to Pro for unlimited ${feature} — $12.99/mo`,
+          upgrade_hint: `Upgrade to Pro for unlimited ${feature} - $12.99/mo`,
           current_tier: "free",
           limit,
           used,

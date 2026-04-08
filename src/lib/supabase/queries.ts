@@ -1,24 +1,24 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type {
-  Invoice,
-  Client,
-  Contract,
-  Project,
-  Task,
-  TimeEntry,
-  Expense,
-  Profile,
-  Promotion,
-  SubscriptionTier,
-  ReminderStageRecord,
-  ReminderStage,
-} from "@/types";
-import { startOfWeek, endOfWeek } from "date-fns";
-import { getClientPaymentScores } from "@/lib/payment-scores-server";
 import type { PaymentScore } from "@/lib/payment-scores";
+import { getClientPaymentScores } from "@/lib/payment-scores-server";
+import type {
+    Client,
+    Contract,
+    Expense,
+    Invoice,
+    Profile,
+    Project,
+    Promotion,
+    ReminderStage,
+    ReminderStageRecord,
+    SubscriptionTier,
+    Task,
+    TimeEntry,
+} from "@/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { endOfWeek } from "date-fns";
 
 // ---------------------------------------------------------------------------
-// Flatten helpers — satellite data is joined then merged into the flat type
+// Flatten helpers - satellite data is joined then merged into the flat type
 // ---------------------------------------------------------------------------
 
 function flattenProfile(row: Record<string, unknown>): Profile {
@@ -583,7 +583,7 @@ export async function fetchActivePromotion(
   return dismissal ? null : (promotion as Promotion);
 }
 
-/** Records that a user dismissed a promotion. Idempotent — safe to call multiple times. */
+/** Records that a user dismissed a promotion. Idempotent - safe to call multiple times. */
 export async function dismissPromotion(
   supabase: SupabaseClient,
   userId: string,

@@ -1,22 +1,35 @@
-# PayShield Motion System & Heroicons Migration — Implementation Plan
+# PayShield Motion System & Heroicons Migration - Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use
+> superpowers:subagent-driven-development (recommended) or
+> superpowers:executing-plans to implement this plan task-by-task. Steps use
+> checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add a comprehensive Framer Motion animation system and migrate all icons from Lucide React to Heroicons across the entire PayShield app.
+**Goal:** Add a comprehensive Framer Motion animation system and migrate all
+icons from Lucide React to Heroicons across the entire PayShield app.
 
-**Architecture:** Centralized motion config (`lib/motion.ts`) with shared easing/duration/variant presets, reusable animated wrapper components (`components/ui/motion/`), and a `useReducedMotion` hook. Heroicons replace Lucide React with outline/solid/mini style rules. Task board gains drag-and-drop via `@dnd-kit`.
+**Architecture:** Centralized motion config (`lib/motion.ts`) with shared
+easing/duration/variant presets, reusable animated wrapper components
+(`components/ui/motion/`), and a `useReducedMotion` hook. Heroicons replace
+Lucide React with outline/solid/mini style rules. Task board gains drag-and-drop
+via `@dnd-kit`.
 
-**Tech Stack:** Next.js 16, React 19, Framer Motion, Heroicons, @dnd-kit, Tailwind CSS v4, Base UI
+**Tech Stack:** Next.js 16, React 19, Framer Motion, Heroicons, @dnd-kit,
+Tailwind CSS v4, Base UI
 
-**Important:** The project's AGENTS.md warns: "This is NOT the Next.js you know." Before writing any Next.js code, check `node_modules/next/dist/docs/` for current API conventions.
+**Important:** The project's AGENTS.md warns: "This is NOT the Next.js you
+know." Before writing any Next.js code, check `node_modules/next/dist/docs/` for
+current API conventions.
 
-**Base path:** All file paths are relative to `payshield/` (full path: `/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield/`)
+**Base path:** All file paths are relative to `payshield/` (full path:
+`/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield/`)
 
 ---
 
 ## Task 1: Install Dependencies
 
 **Files:**
+
 - Modify: `package.json`
 
 - [ ] **Step 1: Install new packages**
@@ -54,9 +67,10 @@ git commit -m "chore: install framer-motion, heroicons, and dnd-kit"
 
 ---
 
-## Task 2: Motion System Foundation — Config & Hook
+## Task 2: Motion System Foundation - Config & Hook
 
 **Files:**
+
 - Create: `src/lib/motion.ts`
 - Create: `src/hooks/use-reduced-motion.ts`
 
@@ -213,6 +227,7 @@ git commit -m "feat: add centralized motion config and reduced motion hook"
 ## Task 3: Animated Wrapper Components
 
 **Files:**
+
 - Create: `src/components/ui/motion/fade-in.tsx`
 - Create: `src/components/ui/motion/slide-in.tsx`
 - Create: `src/components/ui/motion/stagger-list.tsx`
@@ -228,8 +243,8 @@ Create `src/components/ui/motion/fade-in.tsx`:
 ```typescript
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { fadeIn, noMotion, duration, easing } from "@/lib/motion";
+import { type HTMLMotionProps, motion } from "framer-motion";
+import { duration, easing, fadeIn, noMotion } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 interface FadeInProps extends Omit<HTMLMotionProps<"div">, "variants"> {
@@ -245,19 +260,17 @@ export function FadeIn({
 }: FadeInProps) {
   const { prefersReduced } = useReducedMotion();
 
-  const variants = prefersReduced
-    ? noMotion
-    : {
-        hidden: { opacity: 0 },
-        visible: {
-          opacity: 1,
-          transition: {
-            duration: customDuration ?? duration.normal,
-            ease: easing.smooth,
-            delay,
-          },
-        },
-      };
+  const variants = prefersReduced ? noMotion : {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: customDuration ?? duration.normal,
+        ease: easing.smooth,
+        delay,
+      },
+    },
+  };
 
   return (
     <motion.div
@@ -279,8 +292,8 @@ Create `src/components/ui/motion/slide-in.tsx`:
 ```typescript
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { noMotion, duration as dur, easing } from "@/lib/motion";
+import { type HTMLMotionProps, motion } from "framer-motion";
+import { duration as dur, easing, noMotion } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 type Direction = "up" | "down" | "left" | "right";
@@ -315,21 +328,19 @@ export function SlideIn({
       : { y: distance ?? offset.y }),
   };
 
-  const variants = prefersReduced
-    ? noMotion
-    : {
-        hidden,
-        visible: {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          transition: {
-            duration: dur.normal,
-            ease: easing.smooth,
-            delay,
-          },
-        },
-      };
+  const variants = prefersReduced ? noMotion : {
+    hidden,
+    visible: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      transition: {
+        duration: dur.normal,
+        ease: easing.smooth,
+        delay,
+      },
+    },
+  };
 
   return (
     <motion.div
@@ -351,13 +362,13 @@ Create `src/components/ui/motion/stagger-list.tsx`:
 ```typescript
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
+import { type HTMLMotionProps, motion } from "framer-motion";
 import {
-  staggerContainer,
-  listItem,
-  noMotionContainer,
-  noMotion,
   duration,
+  listItem,
+  noMotion,
+  noMotionContainer,
+  staggerContainer,
 } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
@@ -374,18 +385,16 @@ export function StaggerList({
 }: StaggerListProps) {
   const { prefersReduced } = useReducedMotion();
 
-  const containerVariants = prefersReduced
-    ? noMotionContainer
-    : {
-        hidden: { opacity: 0 },
-        visible: {
-          opacity: 1,
-          transition: {
-            staggerChildren: stagger,
-            delayChildren: delay,
-          },
-        },
-      };
+  const containerVariants = prefersReduced ? noMotionContainer : {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: stagger,
+        delayChildren: delay,
+      },
+    },
+  };
 
   return (
     <motion.div
@@ -420,8 +429,8 @@ Create `src/components/ui/motion/page-transition.tsx`:
 ```typescript
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { noMotion, duration, easing } from "@/lib/motion";
+import { type HTMLMotionProps, motion } from "framer-motion";
+import { duration, easing, noMotion } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 interface PageTransitionProps extends Omit<HTMLMotionProps<"div">, "variants"> {
@@ -436,19 +445,17 @@ export function PageTransition({
 }: PageTransitionProps) {
   const { prefersReduced } = useReducedMotion();
 
-  const variants = prefersReduced
-    ? noMotion
-    : {
-        hidden: { opacity: 0, y: 8 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: {
-            duration: duration.slow,
-            ease: easing.smooth,
-          },
-        },
-      };
+  const variants = prefersReduced ? noMotion : {
+    hidden: { opacity: 0, y: 8 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: duration.slow,
+        ease: easing.smooth,
+      },
+    },
+  };
 
   return (
     <motion.div
@@ -471,8 +478,8 @@ Create `src/components/ui/motion/animated-card.tsx`:
 ```typescript
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { spring as springConfig, duration, easing } from "@/lib/motion";
+import { type HTMLMotionProps, motion } from "framer-motion";
+import { duration, easing, spring as springConfig } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 interface AnimatedCardProps extends HTMLMotionProps<"div"> {}
@@ -482,24 +489,17 @@ export function AnimatedCard({ children, ...props }: AnimatedCardProps) {
 
   return (
     <motion.div
-      whileHover={
-        prefersReduced
-          ? undefined
-          : {
-              y: -2,
-              boxShadow:
-                "0 4px 12px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06)",
-              transition: {
-                duration: duration.normal,
-                ease: easing.smooth,
-              },
-            }
-      }
-      whileTap={
-        prefersReduced
-          ? undefined
-          : { scale: 0.98, transition: springConfig.default }
-      }
+      whileHover={prefersReduced ? undefined : {
+        y: -2,
+        boxShadow: "0 4px 12px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06)",
+        transition: {
+          duration: duration.normal,
+          ease: easing.smooth,
+        },
+      }}
+      whileTap={prefersReduced
+        ? undefined
+        : { scale: 0.98, transition: springConfig.default }}
       {...props}
     >
       {children}
@@ -574,7 +574,7 @@ Create `src/components/ui/motion/index.ts`:
 ```typescript
 export { FadeIn } from "./fade-in";
 export { SlideIn } from "./slide-in";
-export { StaggerList, StaggerItem } from "./stagger-list";
+export { StaggerItem, StaggerList } from "./stagger-list";
 export { PageTransition } from "./page-transition";
 export { AnimatedCard } from "./animated-card";
 export { CountUp } from "./count-up";
@@ -599,9 +599,10 @@ git commit -m "feat: add animated wrapper components (FadeIn, SlideIn, StaggerLi
 
 ---
 
-## Task 4: Heroicons Migration — Icon Map & Layout Components
+## Task 4: Heroicons Migration - Icon Map & Layout Components
 
 **Files:**
+
 - Create: `src/lib/icon-map.ts`
 - Modify: `src/components/layout/nav-items.ts`
 - Modify: `src/components/layout/sidebar.tsx`
@@ -612,16 +613,17 @@ git commit -m "feat: add animated wrapper components (FadeIn, SlideIn, StaggerLi
 
 - [ ] **Step 1: Create the icon mapping reference**
 
-Create `src/lib/icon-map.ts` (reference file documenting the complete Lucide → Heroicons mapping):
+Create `src/lib/icon-map.ts` (reference file documenting the complete Lucide →
+Heroicons mapping):
 
 ```typescript
 /**
  * Lucide React → Heroicons mapping reference.
  *
  * Style rules:
- *   Outline (24px) — @heroicons/react/24/outline — nav, topbar, form icons, table actions
- *   Solid (24px)   — @heroicons/react/24/solid   — active nav, status indicators, emphasis
- *   Mini (20px)    — @heroicons/react/20/solid    — badges, table cells, dropdown items
+ *   Outline (24px) - @heroicons/react/24/outline - nav, topbar, form icons, table actions
+ *   Solid (24px)   - @heroicons/react/24/solid   - active nav, status indicators, emphasis
+ *   Mini (20px)    - @heroicons/react/20/solid    - badges, table cells, dropdown items
  *
  * This file is a reference only. Each component imports directly from @heroicons/react.
  */
@@ -689,46 +691,92 @@ Replace the entire content of `src/components/layout/nav-items.ts`:
 
 ```typescript
 import {
-  Squares2x2Icon,
-  DocumentTextIcon,
-  UserGroupIcon,
-  ClockIcon,
-  ClipboardDocumentCheckIcon,
-  ReceiptPercentIcon,
-  Cog6ToothIcon,
   BoltIcon,
+  ClipboardDocumentCheckIcon,
+  ClockIcon,
+  Cog6ToothIcon,
+  DocumentTextIcon,
+  ReceiptPercentIcon,
   RectangleGroupIcon,
+  Squares2x2Icon,
+  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 
 import {
-  Squares2x2Icon as Squares2x2SolidIcon,
-  DocumentTextIcon as DocumentTextSolidIcon,
-  UserGroupIcon as UserGroupSolidIcon,
-  ClockIcon as ClockSolidIcon,
-  ClipboardDocumentCheckIcon as ClipboardDocumentCheckSolidIcon,
-  ReceiptPercentIcon as ReceiptPercentSolidIcon,
-  Cog6ToothIcon as Cog6ToothSolidIcon,
   BoltIcon as BoltSolidIcon,
+  ClipboardDocumentCheckIcon as ClipboardDocumentCheckSolidIcon,
+  ClockIcon as ClockSolidIcon,
+  Cog6ToothIcon as Cog6ToothSolidIcon,
+  DocumentTextIcon as DocumentTextSolidIcon,
+  ReceiptPercentIcon as ReceiptPercentSolidIcon,
   RectangleGroupIcon as RectangleGroupSolidIcon,
+  Squares2x2Icon as Squares2x2SolidIcon,
+  UserGroupIcon as UserGroupSolidIcon,
 } from "@heroicons/react/24/solid";
 
 export const navItems = [
-  { label: "Dashboard", href: "/", icon: Squares2x2Icon, activeIcon: Squares2x2SolidIcon },
-  { label: "Invoices", href: "/invoices", icon: DocumentTextIcon, activeIcon: DocumentTextSolidIcon },
-  { label: "Clients", href: "/clients", icon: UserGroupIcon, activeIcon: UserGroupSolidIcon },
-  { label: "Contracts", href: "/contracts", icon: DocumentTextIcon, activeIcon: DocumentTextSolidIcon },
-  { label: "Projects", href: "/projects", icon: RectangleGroupIcon, activeIcon: RectangleGroupSolidIcon },
+  {
+    label: "Dashboard",
+    href: "/",
+    icon: Squares2x2Icon,
+    activeIcon: Squares2x2SolidIcon,
+  },
+  {
+    label: "Invoices",
+    href: "/invoices",
+    icon: DocumentTextIcon,
+    activeIcon: DocumentTextSolidIcon,
+  },
+  {
+    label: "Clients",
+    href: "/clients",
+    icon: UserGroupIcon,
+    activeIcon: UserGroupSolidIcon,
+  },
+  {
+    label: "Contracts",
+    href: "/contracts",
+    icon: DocumentTextIcon,
+    activeIcon: DocumentTextSolidIcon,
+  },
+  {
+    label: "Projects",
+    href: "/projects",
+    icon: RectangleGroupIcon,
+    activeIcon: RectangleGroupSolidIcon,
+  },
   { label: "Time", href: "/time", icon: ClockIcon, activeIcon: ClockSolidIcon },
-  { label: "Tasks", href: "/tasks", icon: ClipboardDocumentCheckIcon, activeIcon: ClipboardDocumentCheckSolidIcon },
-  { label: "Expenses", href: "/expenses", icon: ReceiptPercentIcon, activeIcon: ReceiptPercentSolidIcon },
-  { label: "Settings", href: "/settings", icon: Cog6ToothIcon, activeIcon: Cog6ToothSolidIcon },
-  { label: "Upgrade", href: "/upgrade", icon: BoltIcon, activeIcon: BoltSolidIcon },
+  {
+    label: "Tasks",
+    href: "/tasks",
+    icon: ClipboardDocumentCheckIcon,
+    activeIcon: ClipboardDocumentCheckSolidIcon,
+  },
+  {
+    label: "Expenses",
+    href: "/expenses",
+    icon: ReceiptPercentIcon,
+    activeIcon: ReceiptPercentSolidIcon,
+  },
+  {
+    label: "Settings",
+    href: "/settings",
+    icon: Cog6ToothIcon,
+    activeIcon: Cog6ToothSolidIcon,
+  },
+  {
+    label: "Upgrade",
+    href: "/upgrade",
+    icon: BoltIcon,
+    activeIcon: BoltSolidIcon,
+  },
 ] as const;
 ```
 
 - [ ] **Step 3: Migrate sidebar.tsx**
 
-Replace the Lucide import and update the icon rendering in `src/components/layout/sidebar.tsx`. Change the `Shield` import:
+Replace the Lucide import and update the icon rendering in
+`src/components/layout/sidebar.tsx`. Change the `Shield` import:
 
 ```typescript
 // Replace: import { Shield } from "lucide-react";
@@ -736,7 +784,8 @@ Replace the Lucide import and update the icon rendering in `src/components/layou
 import { ShieldCheckIcon } from "@heroicons/react/24/solid";
 ```
 
-And update the logo area — change `<Shield className="size-6 text-primary" />` to `<ShieldCheckIcon className="size-6 text-primary" />`.
+And update the logo area - change `<Shield className="size-6 text-primary" />`
+to `<ShieldCheckIcon className="size-6 text-primary" />`.
 
 Also update the nav item rendering to use `activeIcon` when active:
 
@@ -744,11 +793,11 @@ Also update the nav item rendering to use `activeIcon` when active:
 // In the map callback, change:
 //   <item.icon className="size-4" />
 // To:
-{isActive ? (
-  <item.activeIcon className="size-4" />
-) : (
-  <item.icon className="size-4" />
-)}
+{
+  isActive
+    ? <item.activeIcon className="size-4" />
+    : <item.icon className="size-4" />;
+}
 ```
 
 - [ ] **Step 4: Migrate topbar.tsx**
@@ -761,7 +810,8 @@ In `src/components/layout/topbar.tsx`, replace:
 import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 ```
 
-Change `<HelpCircle className="size-5" />` to `<QuestionMarkCircleIcon className="size-5" />`.
+Change `<HelpCircle className="size-5" />` to
+`<QuestionMarkCircleIcon className="size-5" />`.
 
 - [ ] **Step 5: Migrate user-menu.tsx**
 
@@ -770,10 +820,15 @@ In `src/components/layout/user-menu.tsx`, replace:
 ```typescript
 // Replace: import { User, Settings, LogOut } from "lucide-react";
 // With:
-import { UserIcon, Cog6ToothIcon, ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowRightStartOnRectangleIcon,
+  Cog6ToothIcon,
+  UserIcon,
+} from "@heroicons/react/24/outline";
 ```
 
-Replace all usages: `<User` → `<UserIcon`, `<Settings` → `<Cog6ToothIcon`, `<LogOut` → `<ArrowRightStartOnRectangleIcon`.
+Replace all usages: `<User` → `<UserIcon`, `<Settings` → `<Cog6ToothIcon`,
+`<LogOut` → `<ArrowRightStartOnRectangleIcon`.
 
 - [ ] **Step 6: Migrate notification-dropdown.tsx**
 
@@ -796,16 +851,17 @@ In `src/components/layout/command-search.tsx`, replace:
 // import { Receipt, Users, FileSignature, FolderKanban, CheckSquare, CreditCard } from "lucide-react";
 // With:
 import {
-  ReceiptPercentIcon,
-  UserGroupIcon,
-  DocumentTextIcon,
-  RectangleGroupIcon,
   ClipboardDocumentCheckIcon,
   CreditCardIcon,
+  DocumentTextIcon,
+  ReceiptPercentIcon,
+  RectangleGroupIcon,
+  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 ```
 
-Replace all icon usages to match (e.g. `<Receipt` → `<ReceiptPercentIcon`, etc.).
+Replace all icon usages to match (e.g. `<Receipt` → `<ReceiptPercentIcon`,
+etc.).
 
 - [ ] **Step 8: Verify build**
 
@@ -826,9 +882,10 @@ git commit -m "feat: migrate layout components from Lucide React to Heroicons"
 
 ---
 
-## Task 5: Heroicons Migration — UI Components
+## Task 5: Heroicons Migration - UI Components
 
 **Files:**
+
 - Modify: `src/components/ui/dialog.tsx`
 - Modify: `src/components/ui/sheet.tsx`
 - Modify: `src/components/ui/accordion.tsx`
@@ -841,35 +898,46 @@ git commit -m "feat: migrate layout components from Lucide React to Heroicons"
 
 - [ ] **Step 1: Migrate dialog.tsx**
 
-Replace `import { XIcon } from "lucide-react"` with `import { XMarkIcon } from "@heroicons/react/24/outline"`. Replace all `<XIcon` with `<XMarkIcon`.
+Replace `import { XIcon } from "lucide-react"` with
+`import { XMarkIcon } from "@heroicons/react/24/outline"`. Replace all `<XIcon`
+with `<XMarkIcon`.
 
 - [ ] **Step 2: Migrate sheet.tsx**
 
-Same as dialog: replace `XIcon` from lucide-react with `XMarkIcon` from `@heroicons/react/24/outline`.
+Same as dialog: replace `XIcon` from lucide-react with `XMarkIcon` from
+`@heroicons/react/24/outline`.
 
 - [ ] **Step 3: Migrate accordion.tsx**
 
 Replace:
+
 ```typescript
 // Replace: import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 // With:
 import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
 ```
 
-Note: Heroicons uses the same names for these chevrons, only the import source changes.
+Note: Heroicons uses the same names for these chevrons, only the import source
+changes.
 
 - [ ] **Step 4: Migrate calendar.tsx**
 
 Replace:
+
 ```typescript
 // Replace: import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "lucide-react";
 // With:
-import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "@heroicons/react/24/outline";
 ```
 
 - [ ] **Step 5: Migrate checkbox.tsx**
 
 Replace:
+
 ```typescript
 // Replace: import { CheckIcon } from "lucide-react";
 // With:
@@ -879,10 +947,11 @@ import { CheckIcon } from "@heroicons/react/24/outline";
 - [ ] **Step 6: Migrate command.tsx**
 
 Replace:
+
 ```typescript
 // Replace: import { SearchIcon, CheckIcon } from "lucide-react";
 // With:
-import { MagnifyingGlassIcon, CheckIcon } from "@heroicons/react/24/outline";
+import { CheckIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 ```
 
 Replace `<SearchIcon` with `<MagnifyingGlassIcon`.
@@ -890,32 +959,48 @@ Replace `<SearchIcon` with `<MagnifyingGlassIcon`.
 - [ ] **Step 7: Migrate dropdown-menu.tsx**
 
 Replace:
+
 ```typescript
 // Replace: import { ChevronRightIcon, CheckIcon } from "lucide-react";
 // With:
-import { ChevronRightIcon, CheckIcon } from "@heroicons/react/24/outline";
+import { CheckIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 ```
 
 - [ ] **Step 8: Migrate select.tsx**
 
 Replace:
+
 ```typescript
 // Replace: import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 // With:
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+} from "@heroicons/react/24/outline";
 ```
 
 - [ ] **Step 9: Migrate sonner.tsx**
 
 Replace:
+
 ```typescript
 // Replace:
 // import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react";
 // With:
-import { CheckCircleIcon, InformationCircleIcon, ExclamationTriangleIcon, XCircleIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowPathIcon,
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+  InformationCircleIcon,
+  XCircleIcon,
+} from "@heroicons/react/24/outline";
 ```
 
-Update all icon usages: `CircleCheckIcon` → `CheckCircleIcon`, `InfoIcon` → `InformationCircleIcon`, `TriangleAlertIcon` → `ExclamationTriangleIcon`, `OctagonXIcon` → `XCircleIcon`, `Loader2Icon` → `ArrowPathIcon` (add `animate-spin` class to ArrowPathIcon where Loader2Icon was used).
+Update all icon usages: `CircleCheckIcon` → `CheckCircleIcon`, `InfoIcon` →
+`InformationCircleIcon`, `TriangleAlertIcon` → `ExclamationTriangleIcon`,
+`OctagonXIcon` → `XCircleIcon`, `Loader2Icon` → `ArrowPathIcon` (add
+`animate-spin` class to ArrowPathIcon where Loader2Icon was used).
 
 - [ ] **Step 10: Verify build**
 
@@ -934,72 +1019,125 @@ git commit -m "feat: migrate UI components from Lucide React to Heroicons"
 
 ---
 
-## Task 6: Heroicons Migration — Feature Components & Pages
+## Task 6: Heroicons Migration - Feature Components & Pages
 
-Migrate all remaining feature components and page-level files. After this task, remove `lucide-react`.
+Migrate all remaining feature components and page-level files. After this task,
+remove `lucide-react`.
 
-**Files:** All files in `src/components/dashboard/`, `src/components/invoices/`, `src/components/contracts/`, `src/components/tasks/`, `src/components/time/`, `src/components/projects/`, `src/components/expenses/`, `src/components/disclaimers/`, `src/components/account/`, `src/components/settings/`, and all page files in `src/app/(dashboard)/`.
+**Files:** All files in `src/components/dashboard/`, `src/components/invoices/`,
+`src/components/contracts/`, `src/components/tasks/`, `src/components/time/`,
+`src/components/projects/`, `src/components/expenses/`,
+`src/components/disclaimers/`, `src/components/account/`,
+`src/components/settings/`, and all page files in `src/app/(dashboard)/`.
 
 - [ ] **Step 1: Migrate dashboard components**
 
-**stat-cards.tsx:** Replace `import { DollarSign, AlertTriangle, CheckCircle, Clock, TrendingUp } from "lucide-react"` with:
-```typescript
-import { CurrencyDollarIcon, ExclamationTriangleIcon, CheckCircleIcon, ClockIcon, ArrowTrendingUpIcon } from "@heroicons/react/24/outline";
-```
-Update all usages: `DollarSign` → `CurrencyDollarIcon`, `AlertTriangle` → `ExclamationTriangleIcon`, `CheckCircle` → `CheckCircleIcon`, `Clock` → `ClockIcon`, `TrendingUp` → `ArrowTrendingUpIcon`.
+**stat-cards.tsx:** Replace
+`import { DollarSign, AlertTriangle, CheckCircle, Clock, TrendingUp } from "lucide-react"`
+with:
 
-**activity-feed.tsx:** Replace `import { Send, Eye, CheckCircle } from "lucide-react"` with:
 ```typescript
-import { PaperAirplaneIcon, EyeIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowTrendingUpIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  CurrencyDollarIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
 ```
-Update `Send` → `PaperAirplaneIcon`, `Eye` → `EyeIcon`, `CheckCircle` → `CheckCircleIcon`. Also update the `icon` property type from `typeof Send` to `React.ComponentType<React.SVGProps<SVGSVGElement>>`.
 
-**send-reminder-button.tsx:** Replace `import { Send, Check, Loader2 } from "lucide-react"` with:
+Update all usages: `DollarSign` → `CurrencyDollarIcon`, `AlertTriangle` →
+`ExclamationTriangleIcon`, `CheckCircle` → `CheckCircleIcon`, `Clock` →
+`ClockIcon`, `TrendingUp` → `ArrowTrendingUpIcon`.
+
+**activity-feed.tsx:** Replace
+`import { Send, Eye, CheckCircle } from "lucide-react"` with:
+
 ```typescript
-import { PaperAirplaneIcon, CheckIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import {
+  CheckCircleIcon,
+  EyeIcon,
+  PaperAirplaneIcon,
+} from "@heroicons/react/24/outline";
+```
+
+Update `Send` → `PaperAirplaneIcon`, `Eye` → `EyeIcon`, `CheckCircle` →
+`CheckCircleIcon`. Also update the `icon` property type from `typeof Send` to
+`React.ComponentType<React.SVGProps<SVGSVGElement>>`.
+
+**send-reminder-button.tsx:** Replace
+`import { Send, Check, Loader2 } from "lucide-react"` with:
+
+```typescript
+import {
+  ArrowPathIcon,
+  CheckIcon,
+  PaperAirplaneIcon,
+} from "@heroicons/react/24/outline";
 ```
 
 - [ ] **Step 2: Migrate invoice components**
 
-For each file, replace Lucide imports with Heroicons equivalents using the mapping from `icon-map.ts`:
+For each file, replace Lucide imports with Heroicons equivalents using the
+mapping from `icon-map.ts`:
 
 - **line-item-editor.tsx:** `Plus` → `PlusIcon`, `Trash2` → `TrashIcon`
-- **invoice-actions.tsx:** `Send` → `PaperAirplaneIcon`, `CheckCircle` → `CheckCircleIcon`
-- **invoice-download-button.tsx:** `Download` → `ArrowDownTrayIcon`, `Loader2` → `ArrowPathIcon`
-- **demand-letter-dialog.tsx:** `FileText` → `DocumentTextIcon`, `Download` → `ArrowDownTrayIcon`, `Mail` → `EnvelopeIcon`, `Copy` → `DocumentDuplicateIcon`, `Check` → `CheckIcon`
-- **escalation-actions.tsx:** `AlertTriangle` → `ExclamationTriangleIcon`, `FileText` → `DocumentTextIcon`, `SkipForward` → `ForwardIcon`
+- **invoice-actions.tsx:** `Send` → `PaperAirplaneIcon`, `CheckCircle` →
+  `CheckCircleIcon`
+- **invoice-download-button.tsx:** `Download` → `ArrowDownTrayIcon`, `Loader2` →
+  `ArrowPathIcon`
+- **demand-letter-dialog.tsx:** `FileText` → `DocumentTextIcon`, `Download` →
+  `ArrowDownTrayIcon`, `Mail` → `EnvelopeIcon`, `Copy` →
+  `DocumentDuplicateIcon`, `Check` → `CheckIcon`
+- **escalation-actions.tsx:** `AlertTriangle` → `ExclamationTriangleIcon`,
+  `FileText` → `DocumentTextIcon`, `SkipForward` → `ForwardIcon`
 - **apply-late-fee-button.tsx:** `AlertTriangle` → `ExclamationTriangleIcon`
 
 - [ ] **Step 3: Migrate contract components**
 
-- **contract-download-button.tsx:** `Download` → `ArrowDownTrayIcon`, `Loader2` → `ArrowPathIcon`
-- **contract-form.tsx:** `ArrowLeft` → `ArrowLeftIcon`, `ArrowRight` → `ArrowRightIcon`, `Eye` → `EyeIcon`, `Loader2` → `ArrowPathIcon`
-- **contract-send-button.tsx:** `Send` → `PaperAirplaneIcon`, `Loader2` → `ArrowPathIcon`
-- **contract-status-actions.tsx:** `ArrowRight` → `ArrowRightIcon`, `Loader2` → `ArrowPathIcon`
-- **signing-options.tsx:** `ExternalLink` → `ArrowTopRightOnSquareIcon`, `Upload` → `ArrowUpTrayIcon`, `Loader2` → `ArrowPathIcon`, `Clock` → `ClockIcon`, `Check` → `CheckIcon`
-- **template-selector.tsx:** `FileText` → `DocumentTextIcon`, `Briefcase` → `BriefcaseIcon`, `RefreshCw` → `ArrowPathIcon`, `ShieldCheck` → `ShieldCheckIcon`, `Users` → `UserGroupIcon`
+- **contract-download-button.tsx:** `Download` → `ArrowDownTrayIcon`, `Loader2`
+  → `ArrowPathIcon`
+- **contract-form.tsx:** `ArrowLeft` → `ArrowLeftIcon`, `ArrowRight` →
+  `ArrowRightIcon`, `Eye` → `EyeIcon`, `Loader2` → `ArrowPathIcon`
+- **contract-send-button.tsx:** `Send` → `PaperAirplaneIcon`, `Loader2` →
+  `ArrowPathIcon`
+- **contract-status-actions.tsx:** `ArrowRight` → `ArrowRightIcon`, `Loader2` →
+  `ArrowPathIcon`
+- **signing-options.tsx:** `ExternalLink` → `ArrowTopRightOnSquareIcon`,
+  `Upload` → `ArrowUpTrayIcon`, `Loader2` → `ArrowPathIcon`, `Clock` →
+  `ClockIcon`, `Check` → `CheckIcon`
+- **template-selector.tsx:** `FileText` → `DocumentTextIcon`, `Briefcase` →
+  `BriefcaseIcon`, `RefreshCw` → `ArrowPathIcon`, `ShieldCheck` →
+  `ShieldCheckIcon`, `Users` → `UserGroupIcon`
 
 - [ ] **Step 4: Migrate task, project, time, expense, and remaining components**
 
 - **task-card.tsx:** `Play` → `PlayIcon`, `Calendar` → `CalendarIcon`
 - **task-detail-client.tsx:** `Play` → `PlayIcon`
-- **task-grouped-list.tsx:** `ChevronDown` → `ChevronDownIcon`, `ChevronRight` → `ChevronRightIcon`
+- **task-grouped-list.tsx:** `ChevronDown` → `ChevronDownIcon`, `ChevronRight` →
+  `ChevronRightIcon`
 - **task-sheet.tsx:** `Play` → `PlayIcon`, `Trash2` → `TrashIcon`
-- **tasks-page-client.tsx:** `Plus` → `PlusIcon`, `FolderKanban` → `RectangleGroupIcon`
+- **tasks-page-client.tsx:** `Plus` → `PlusIcon`, `FolderKanban` →
+  `RectangleGroupIcon`
 - **timer-widget.tsx:** `Play` → `PlayIcon`, `Square` → `StopIcon`
 - **time-entry-form.tsx:** `Plus` → `PlusIcon`
 - **expense-table.tsx:** `ExternalLink` → `ArrowTopRightOnSquareIcon`
 - **project-quick-create.tsx:** `Plus` → `PlusIcon`
-- **project-status-actions.tsx:** `CheckCircle` → `CheckCircleIcon`, `RotateCcw` → `ArrowUturnLeftIcon`, `Archive` → `ArchiveBoxIcon`, `Loader2` → `ArrowPathIcon`
+- **project-status-actions.tsx:** `CheckCircle` → `CheckCircleIcon`, `RotateCcw`
+  → `ArrowUturnLeftIcon`, `Archive` → `ArchiveBoxIcon`, `Loader2` →
+  `ArrowPathIcon`
 - **disclaimer-banner.tsx:** `AlertTriangle` → `ExclamationTriangleIcon`
 
-All imports come from `@heroicons/react/24/outline` unless the icon is used for emphasis/active state (then use `@heroicons/react/24/solid`).
+All imports come from `@heroicons/react/24/outline` unless the icon is used for
+emphasis/active state (then use `@heroicons/react/24/solid`).
 
 - [ ] **Step 5: Migrate page-level files**
 
-For all page files in `src/app/(dashboard)/` that import from `lucide-react`, update the imports using the same mapping. Key files:
+For all page files in `src/app/(dashboard)/` that import from `lucide-react`,
+update the imports using the same mapping. Key files:
 
-- **page.tsx (dashboard):** `Plus` → `PlusIcon`, `Play` → `PlayIcon`, `Receipt` → `ReceiptPercentIcon`
+- **page.tsx (dashboard):** `Plus` → `PlusIcon`, `Play` → `PlayIcon`, `Receipt`
+  → `ReceiptPercentIcon`
 - **clients/page.tsx:** `Plus` → `PlusIcon`
 - **contracts/page.tsx:** `Plus` → `PlusIcon`
 - **contracts/[id]/page.tsx:** `ArrowLeft` → `ArrowLeftIcon`
@@ -1007,9 +1145,12 @@ For all page files in `src/app/(dashboard)/` that import from `lucide-react`, up
 - **help/page.tsx:** `HelpCircle` → `QuestionMarkCircleIcon`
 - **invoices/page.tsx:** `Plus` → `PlusIcon`, `Download` → `ArrowDownTrayIcon`
 - **invoices/[id]/page.tsx:** `ArrowLeft` → `ArrowLeftIcon`, `Eye` → `EyeIcon`
-- **projects/page.tsx:** `Plus` → `PlusIcon`, `FolderKanban` → `RectangleGroupIcon`
-- **tasks/[id]/page.tsx:** `Clock` → `ClockIcon`, `CheckSquare` → `ClipboardDocumentCheckIcon`, `ExternalLink` → `ArrowTopRightOnSquareIcon`
-- **time/page.tsx:** `Download` → `ArrowDownTrayIcon`, `FolderKanban` → `RectangleGroupIcon`
+- **projects/page.tsx:** `Plus` → `PlusIcon`, `FolderKanban` →
+  `RectangleGroupIcon`
+- **tasks/[id]/page.tsx:** `Clock` → `ClockIcon`, `CheckSquare` →
+  `ClipboardDocumentCheckIcon`, `ExternalLink` → `ArrowTopRightOnSquareIcon`
+- **time/page.tsx:** `Download` → `ArrowDownTrayIcon`, `FolderKanban` →
+  `RectangleGroupIcon`
 - **upgrade/page.tsx:** `Check` → `CheckIcon`, `Zap` → `BoltIcon`
 
 - [ ] **Step 6: Verify no lucide-react imports remain**
@@ -1050,13 +1191,15 @@ git commit -m "feat: complete Heroicons migration, remove lucide-react"
 ## Task 7: Page Transitions & Sidebar Animations
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/layout.tsx`
 - Create: `src/components/layout/dashboard-shell.tsx` (client component wrapper)
 - Modify: `src/components/layout/sidebar.tsx`
 
 - [ ] **Step 1: Create client-side dashboard shell**
 
-The layout is a Server Component, so we need a client wrapper for animations. Create `src/components/layout/dashboard-shell.tsx`:
+The layout is a Server Component, so we need a client wrapper for animations.
+Create `src/components/layout/dashboard-shell.tsx`:
 
 ```typescript
 "use client";
@@ -1084,26 +1227,30 @@ import { DashboardShell } from "@/components/layout/dashboard-shell";
 ```
 
 Change:
+
 ```tsx
-<main className="p-6">{children}</main>
+<main className="p-6">{children}</main>;
 ```
+
 To:
+
 ```tsx
 <main className="p-6">
   <DashboardShell>{children}</DashboardShell>
-</main>
+</main>;
 ```
 
 - [ ] **Step 3: Add sidebar active indicator animation**
 
-Modify `src/components/layout/sidebar.tsx`. Add Framer Motion import and animated active indicator:
+Modify `src/components/layout/sidebar.tsx`. Add Framer Motion import and
+animated active indicator:
 
 ```typescript
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ShieldCheckIcon } from "@heroicons/react/24/solid";
 import { cn } from "@/lib/utils";
 import { duration, easing, spring } from "@/lib/motion";
@@ -1130,10 +1277,9 @@ export function Sidebar() {
 
       <nav className="flex-1 space-y-1 px-3 py-2">
         {navItems.map((item) => {
-          const isActive =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+          const isActive = item.href === "/"
+            ? pathname === "/"
+            : pathname.startsWith(item.href);
 
           const Icon = isActive ? item.activeIcon : item.icon;
 
@@ -1145,14 +1291,16 @@ export function Sidebar() {
                 "relative flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors",
                 isActive
                   ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent",
               )}
             >
               {isActive && (
                 <motion.div
                   layoutId={prefersReduced ? undefined : "nav-indicator"}
                   className="absolute inset-0 rounded-lg bg-card shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
-                  transition={prefersReduced ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 30 }}
+                  transition={prefersReduced
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 300, damping: 30 }}
                 />
               )}
               <span className="relative z-10 flex items-center gap-3">
@@ -1208,26 +1356,28 @@ git commit -m "feat: add page transitions and animated sidebar active indicator"
 ## Task 8: Dashboard Animations
 
 **Files:**
+
 - Modify: `src/components/dashboard/stat-cards.tsx`
 - Modify: `src/components/dashboard/overdue-list.tsx`
 - Modify: `src/components/dashboard/activity-feed.tsx`
 
 - [ ] **Step 1: Animate stat cards with stagger + CountUp**
 
-Replace `src/components/dashboard/stat-cards.tsx` content. Add `"use client"` directive, import motion components, and wrap each card:
+Replace `src/components/dashboard/stat-cards.tsx` content. Add `"use client"`
+directive, import motion components, and wrap each card:
 
 ```typescript
 "use client";
 
 import { formatCurrency } from "@/lib/utils";
 import {
-  CurrencyDollarIcon,
-  ExclamationTriangleIcon,
+  ArrowTrendingUpIcon,
   CheckCircleIcon,
   ClockIcon,
-  ArrowTrendingUpIcon,
+  CurrencyDollarIcon,
+  ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
-import { StaggerList, StaggerItem, CountUp } from "@/components/ui/motion";
+import { CountUp, StaggerItem, StaggerList } from "@/components/ui/motion";
 
 interface StatCardsProps {
   outstanding: number;
@@ -1300,12 +1450,16 @@ export function StatCards({
         );
       case "overdue":
         return overdueCount > 0
-          ? `${overdueCount} invoice${overdueCount === 1 ? "" : "s"} require attention`
+          ? `${overdueCount} invoice${
+            overdueCount === 1 ? "" : "s"
+          } require attention`
           : null;
       case "paidThisMonth":
         return `Target: ${formatCurrency(paidTarget, currency)}`;
       case "hoursThisWeek":
-        return billableHours != null ? `Billable: ${billableHours.toFixed(1)}h` : null;
+        return billableHours != null
+          ? `Billable: ${billableHours.toFixed(1)}h`
+          : null;
       default:
         return null;
     }
@@ -1328,24 +1482,34 @@ export function StatCards({
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
                 {stat.label}
               </p>
-              {stat.showPing && overdue > 0 ? (
-                <div className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive" />
-                </div>
-              ) : (
-                <Icon className={`size-5 ${stat.valueColor}`} />
-              )}
+              {stat.showPing && overdue > 0
+                ? (
+                  <div className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive" />
+                  </div>
+                )
+                : <Icon className={`size-5 ${stat.valueColor}`} />}
             </div>
-            <p className={`text-3xl font-bold tracking-tight ${stat.valueColor}`}>
+            <p
+              className={`text-3xl font-bold tracking-tight ${stat.valueColor}`}
+            >
               <CountUp
                 to={value}
                 duration={0.5}
-                format={stat.key === "hoursThisWeek" ? hoursFormatter : currencyFormatter}
+                format={stat.key === "hoursThisWeek"
+                  ? hoursFormatter
+                  : currencyFormatter}
               />
             </p>
             {subtext && (
-              <p className={`text-[10px] mt-2 ${stat.key === "overdue" ? "text-destructive/80 font-medium" : "text-muted-foreground"}`}>
+              <p
+                className={`text-[10px] mt-2 ${
+                  stat.key === "overdue"
+                    ? "text-destructive/80 font-medium"
+                    : "text-muted-foreground"
+                }`}
+              >
                 {subtext}
               </p>
             )}
@@ -1359,17 +1523,28 @@ export function StatCards({
 
 - [ ] **Step 2: Animate overdue list rows**
 
-Add stagger animation to `src/components/dashboard/overdue-list.tsx`. Add `"use client"` directive, import `StaggerList` and `StaggerItem` from motion components. Wrap `<tbody>` with `StaggerList` using `as="tbody"` approach — since `StaggerList` renders a `div`, instead wrap the row mapping with `motion.tr` variants directly:
+Add stagger animation to `src/components/dashboard/overdue-list.tsx`. Add
+`"use client"` directive, import `StaggerList` and `StaggerItem` from motion
+components. Wrap `<tbody>` with `StaggerList` using `as="tbody"` approach -
+since `StaggerList` renders a `div`, instead wrap the row mapping with
+`motion.tr` variants directly:
 
 Import at top:
+
 ```typescript
 "use client";
 import { motion } from "framer-motion";
-import { listItem, staggerContainer, noMotion, noMotionContainer } from "@/lib/motion";
+import {
+  listItem,
+  noMotion,
+  noMotionContainer,
+  staggerContainer,
+} from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 ```
 
 Wrap the `<tbody>` with a `motion.tbody` using `staggerContainer` variants:
+
 ```tsx
 <motion.tbody
   className="divide-y divide-white/5"
@@ -1379,21 +1554,32 @@ Wrap the `<tbody>` with a `motion.tbody` using `staggerContainer` variants:
 >
 ```
 
-Replace each `<tr>` with `<motion.tr variants={prefersReduced ? noMotion : listItem}>`.
+Replace each `<tr>` with
+`<motion.tr variants={prefersReduced ? noMotion : listItem}>`.
 
 - [ ] **Step 3: Animate activity feed items**
 
-Add stagger animation to `src/components/dashboard/activity-feed.tsx`. Add `"use client"` directive (it's a Server Component currently used from a Server Component page). Import motion components and wrap the activities list:
+Add stagger animation to `src/components/dashboard/activity-feed.tsx`. Add
+`"use client"` directive (it's a Server Component currently used from a Server
+Component page). Import motion components and wrap the activities list:
 
 Import:
+
 ```typescript
 "use client";
 import { motion } from "framer-motion";
-import { slideInLeft, staggerContainer, noMotion, noMotionContainer, duration } from "@/lib/motion";
+import {
+  duration,
+  noMotion,
+  noMotionContainer,
+  slideInLeft,
+  staggerContainer,
+} from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 ```
 
-Wrap the activity items container with `motion.div` using stagger, and each item with `motion.div` using `slideInLeft` variants.
+Wrap the activity items container with `motion.div` using stagger, and each item
+with `motion.div` using `slideInLeft` variants.
 
 - [ ] **Step 4: Verify build**
 
@@ -1415,6 +1601,7 @@ git commit -m "feat: add dashboard animations (stat card stagger, CountUp, overd
 ## Task 9: Dialog, Sheet & Overlay Animations
 
 **Files:**
+
 - Modify: `src/components/ui/dialog.tsx`
 - Modify: `src/components/ui/sheet.tsx`
 - Modify: `src/components/ui/popover.tsx`
@@ -1422,24 +1609,31 @@ git commit -m "feat: add dashboard animations (stat card stagger, CountUp, overd
 
 - [ ] **Step 1: Add Framer Motion to dialog overlay and content**
 
-In `src/components/ui/dialog.tsx`, add `motion` and `AnimatePresence` imports from `framer-motion`. Replace the `DialogOverlay` background `div` with `motion.div` that has `fadeIn` animation. Replace `DialogContent` popup with `motion.div` inside the `DialogPrimitive.Popup` that animates with `scaleIn`:
+In `src/components/ui/dialog.tsx`, add `motion` and `AnimatePresence` imports
+from `framer-motion`. Replace the `DialogOverlay` background `div` with
+`motion.div` that has `fadeIn` animation. Replace `DialogContent` popup with
+`motion.div` inside the `DialogPrimitive.Popup` that animates with `scaleIn`:
 
 Add import:
+
 ```typescript
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { duration, easing } from "@/lib/motion";
 ```
 
-Update `DialogOverlay` — remove the Tailwind `data-open:animate-in` classes and add Framer Motion props:
+Update `DialogOverlay` - remove the Tailwind `data-open:animate-in` classes and
+add Framer Motion props:
 
 ```tsx
-function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+function DialogOverlay(
+  { className, ...props }: DialogPrimitive.Backdrop.Props,
+) {
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
         "fixed inset-0 isolate z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs",
-        className
+        className,
       )}
       {...props}
     />
@@ -1447,9 +1641,17 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
 }
 ```
 
-Update `DialogContent` — remove `data-open:animate-in` / `data-closed:animate-out` Tailwind animation classes from the Popup className. The Base UI `data-open`/`data-closed` still control mount/unmount; the animations are now handled by CSS transition on the popup itself. For a smooth approach, keep the existing CSS transitions but refine the timing to match our motion config by updating `duration-100` to `duration-200` and ensuring `zoom-in-95`/`zoom-out-95` + `fade-in-0`/`fade-out-0` remain.
+Update `DialogContent` - remove `data-open:animate-in` /
+`data-closed:animate-out` Tailwind animation classes from the Popup className.
+The Base UI `data-open`/`data-closed` still control mount/unmount; the
+animations are now handled by CSS transition on the popup itself. For a smooth
+approach, keep the existing CSS transitions but refine the timing to match our
+motion config by updating `duration-100` to `duration-200` and ensuring
+`zoom-in-95`/`zoom-out-95` + `fade-in-0`/`fade-out-0` remain.
 
-Actually, since Base UI handles its own open/close lifecycle, it's cleaner to keep using CSS transitions for these primitives and just refine them. Update the classes:
+Actually, since Base UI handles its own open/close lifecycle, it's cleaner to
+keep using CSS transitions for these primitives and just refine them. Update the
+classes:
 
 In `DialogOverlay`, change `duration-100` to `duration-200`.
 
@@ -1457,24 +1659,32 @@ In `DialogContent` popup, change `duration-100` to `duration-200`.
 
 - [ ] **Step 2: Refine sheet animations**
 
-In `src/components/ui/sheet.tsx`, update the `SheetOverlay` duration from `duration-150` to `duration-200`, and `SheetContent` from `duration-200` to `duration-300` with the `ease-[cubic-bezier(0.25,0.1,0.25,1)]` class to match our smooth easing.
+In `src/components/ui/sheet.tsx`, update the `SheetOverlay` duration from
+`duration-150` to `duration-200`, and `SheetContent` from `duration-200` to
+`duration-300` with the `ease-[cubic-bezier(0.25,0.1,0.25,1)]` class to match
+our smooth easing.
 
 In `SheetContent`, change:
+
 ```
 transition duration-200 ease-in-out
 ```
+
 To:
+
 ```
 transition duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]
 ```
 
 - [ ] **Step 3: Refine popover animations**
 
-In `src/components/ui/popover.tsx`, change `duration-100` to `duration-150` in the `PopoverContent` className.
+In `src/components/ui/popover.tsx`, change `duration-100` to `duration-150` in
+the `PopoverContent` className.
 
 - [ ] **Step 4: Refine dropdown menu animations**
 
-In `src/components/ui/dropdown-menu.tsx`, find the Popup component and update `duration-100` to `duration-150`.
+In `src/components/ui/dropdown-menu.tsx`, find the Popup component and update
+`duration-100` to `duration-150`.
 
 - [ ] **Step 5: Verify build**
 
@@ -1496,37 +1706,52 @@ git commit -m "feat: refine overlay animations with smoother easing and timing"
 ## Task 10: Tabs & Accordion Animations
 
 **Files:**
+
 - Modify: `src/components/ui/tabs.tsx`
 - Modify: `src/components/ui/accordion.tsx`
 
 - [ ] **Step 1: Add animated tab indicator**
 
-In `src/components/ui/tabs.tsx`, add a `motion.div` with `layoutId="tab-indicator"` inside the active tab trigger. Add `"use client"` is already present. Import:
+In `src/components/ui/tabs.tsx`, add a `motion.div` with
+`layoutId="tab-indicator"` inside the active tab trigger. Add `"use client"` is
+already present. Import:
 
 ```typescript
 import { motion } from "framer-motion";
 import { spring } from "@/lib/motion";
 ```
 
-In `TabsTrigger`, add an absolutely positioned `motion.div` that renders when the tab is active (using data attribute). Since Base UI uses `data-active` attribute, we can use a ref + state approach. However, the simplest approach is to add the `motion.div` inside the trigger and show it conditionally via CSS — but `layoutId` needs React conditional rendering.
+In `TabsTrigger`, add an absolutely positioned `motion.div` that renders when
+the tab is active (using data attribute). Since Base UI uses `data-active`
+attribute, we can use a ref + state approach. However, the simplest approach is
+to add the `motion.div` inside the trigger and show it conditionally via CSS -
+but `layoutId` needs React conditional rendering.
 
-Alternative approach: Keep the existing CSS `after:` pseudo-element for the line variant indicator, and add a `transition-all duration-200` to make the CSS indicator slide smoothly. The pseudo-element approach is actually cleaner for this case since we can't easily access the active state in a composable way.
+Alternative approach: Keep the existing CSS `after:` pseudo-element for the line
+variant indicator, and add a `transition-all duration-200` to make the CSS
+indicator slide smoothly. The pseudo-element approach is actually cleaner for
+this case since we can't easily access the active state in a composable way.
 
-Update `TabsTrigger` className — add `after:transition-all after:duration-200` to the existing after pseudo-element classes.
+Update `TabsTrigger` className - add `after:transition-all after:duration-200`
+to the existing after pseudo-element classes.
 
 - [ ] **Step 2: Add Framer Motion height animation to accordion**
 
-In `src/components/ui/accordion.tsx`, replace the CSS `data-open:animate-accordion-down data-closed:animate-accordion-up` with Framer Motion animated height. Import:
+In `src/components/ui/accordion.tsx`, replace the CSS
+`data-open:animate-accordion-down data-closed:animate-accordion-up` with Framer
+Motion animated height. Import:
 
 ```typescript
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { duration, easing } from "@/lib/motion";
 ```
 
-Remove the `ChevronUpIcon` import — we'll rotate a single `ChevronDownIcon` instead.
+Remove the `ChevronUpIcon` import - we'll rotate a single `ChevronDownIcon`
+instead.
 
 Replace `AccordionTrigger` icon section:
+
 ```tsx
 <motion.span
   data-slot="accordion-trigger-icon"
@@ -1537,17 +1762,22 @@ Replace `AccordionTrigger` icon section:
 </motion.span>
 ```
 
-Since Base UI accordion manages expanded state via `data-open`/`data-closed` attributes and CSS, the simplest approach is to use CSS rotation:
+Since Base UI accordion manages expanded state via `data-open`/`data-closed`
+attributes and CSS, the simplest approach is to use CSS rotation:
 
 Replace the two chevron icons with a single one that rotates:
+
 ```tsx
 <ChevronDownIcon
   data-slot="accordion-trigger-icon"
   className="pointer-events-none shrink-0 size-4 text-muted-foreground transition-transform duration-200 group-aria-expanded/accordion-trigger:rotate-180"
-/>
+/>;
 ```
 
-For the content panel, keep the existing Base UI height animation (it uses `--accordion-panel-height` CSS variable) but ensure smooth timing by adding `transition-[height] duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]` to the panel.
+For the content panel, keep the existing Base UI height animation (it uses
+`--accordion-panel-height` CSS variable) but ensure smooth timing by adding
+`transition-[height] duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1)]` to the
+panel.
 
 - [ ] **Step 3: Verify build**
 
@@ -1569,34 +1799,45 @@ git commit -m "feat: add smooth tab indicator and accordion height animations"
 ## Task 11: Button Press & Loading Animations
 
 **Files:**
+
 - Modify: `src/components/ui/button.tsx`
 - Modify: `src/components/dashboard/send-reminder-button.tsx`
 
 - [ ] **Step 1: Add press animation to button**
 
-In `src/components/ui/button.tsx`, the button already has `active:not-aria-[haspopup]:translate-y-px` for a press effect. Enhance it with a scale transform. Add to the base CVA class:
+In `src/components/ui/button.tsx`, the button already has
+`active:not-aria-[haspopup]:translate-y-px` for a press effect. Enhance it with
+a scale transform. Add to the base CVA class:
 
 Change:
+
 ```
 active:not-aria-[haspopup]:translate-y-px
 ```
+
 To:
+
 ```
 active:not-aria-[haspopup]:translate-y-px active:not-aria-[haspopup]:scale-[0.97]
 ```
 
-This gives the button a subtle press-down + scale effect using pure CSS, which is more performant than Framer Motion for this micro-interaction.
+This gives the button a subtle press-down + scale effect using pure CSS, which
+is more performant than Framer Motion for this micro-interaction.
 
 - [ ] **Step 2: Add loading/success animation to send-reminder-button**
 
-Read the current `send-reminder-button.tsx`, then update it with animated loading and success states using Framer Motion's `AnimatePresence`:
+Read the current `send-reminder-button.tsx`, then update it with animated
+loading and success states using Framer Motion's `AnimatePresence`:
 
 Import:
+
 ```typescript
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 ```
 
-Wrap the button content (icon + text) with `AnimatePresence mode="wait"` and render different `motion.span` elements based on state (idle/loading/success), each with fadeIn/fadeOut transitions.
+Wrap the button content (icon + text) with `AnimatePresence mode="wait"` and
+render different `motion.span` elements based on state (idle/loading/success),
+each with fadeIn/fadeOut transitions.
 
 - [ ] **Step 3: Verify build**
 
@@ -1618,22 +1859,27 @@ git commit -m "feat: add button press scale and loading/success state animations
 ## Task 12: Line Item Editor Animations
 
 **Files:**
+
 - Modify: `src/components/invoices/line-item-editor.tsx`
 
 - [ ] **Step 1: Add AnimatePresence for line item add/remove**
 
-Read the current `line-item-editor.tsx` and wrap the line items list with `AnimatePresence`. Each line item row gets `motion.div` (or `motion.tr` if table-based) with:
+Read the current `line-item-editor.tsx` and wrap the line items list with
+`AnimatePresence`. Each line item row gets `motion.div` (or `motion.tr` if
+table-based) with:
 
 - Enter: `slideUp` variant (opacity 0→1, y: 12→0)
 - Exit: fade out + height collapse
 
 Import:
+
 ```typescript
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { duration, easing } from "@/lib/motion";
 ```
 
 Wrap the items mapping:
+
 ```tsx
 <AnimatePresence initial={false}>
   {lineItems.map((item, index) => (
@@ -1648,7 +1894,7 @@ Wrap the items mapping:
       {/* existing row content */}
     </motion.div>
   ))}
-</AnimatePresence>
+</AnimatePresence>;
 ```
 
 - [ ] **Step 2: Verify build**
@@ -1671,6 +1917,7 @@ git commit -m "feat: add line item add/remove animations with AnimatePresence"
 ## Task 13: Task Board Drag & Drop
 
 **Files:**
+
 - Modify: `src/components/tasks/task-board.tsx`
 - Modify: `src/components/tasks/task-board-card.tsx`
 
@@ -1681,33 +1928,33 @@ Rewrite `src/components/tasks/task-board.tsx` to use `@dnd-kit`:
 ```typescript
 "use client";
 
-import { useState, useCallback } from "react";
+import { useCallback, useState } from "react";
 import {
-  DndContext,
-  DragOverlay,
   closestCorners,
+  DndContext,
+  type DragEndEvent,
+  type DragOverEvent,
+  DragOverlay,
+  type DragStartEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
-  type DragStartEvent,
-  type DragEndEvent,
-  type DragOverEvent,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { motion } from "framer-motion";
-import { TaskBoardCard, SortableTaskCard } from "./task-board-card";
-import { StaggerList, StaggerItem } from "@/components/ui/motion";
+import { SortableTaskCard, TaskBoardCard } from "./task-board-card";
+import { StaggerItem, StaggerList } from "@/components/ui/motion";
 import {
-  staggerContainer,
+  duration,
   listItem,
-  slideInRight,
   noMotion,
   noMotionContainer,
-  duration,
+  slideInRight,
+  staggerContainer,
 } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { Task } from "@/types";
@@ -1730,7 +1977,7 @@ export function TaskBoard({ tasks, onTaskClick, onTaskMove }: TaskBoardProps) {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor)
+    useSensor(KeyboardSensor),
   );
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
@@ -1747,8 +1994,8 @@ export function TaskBoard({ tasks, onTaskClick, onTaskMove }: TaskBoardProps) {
     const overId = over.id as string;
 
     // Determine target column
-    const targetColumn = columns.find((c) => c.key === overId)?.key
-      ?? tasks.find((t) => t.id === overId)?.status;
+    const targetColumn = columns.find((c) => c.key === overId)?.key ??
+      tasks.find((t) => t.id === overId)?.status;
 
     if (targetColumn && onTaskMove) {
       onTaskMove(taskId, targetColumn);
@@ -1783,7 +2030,9 @@ export function TaskBoard({ tasks, onTaskClick, onTaskMove }: TaskBoardProps) {
               className="bg-surface-low rounded-xl p-3 flex flex-col"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className={`text-xs font-bold uppercase tracking-widest ${col.color}`}>
+                <span
+                  className={`text-xs font-bold uppercase tracking-widest ${col.color}`}
+                >
                   {col.label}
                 </span>
                 <span className="text-[10px] bg-surface-highest text-muted-foreground px-2 py-0.5 rounded-full">
@@ -1836,7 +2085,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { motion } from "framer-motion";
 import { formatDate } from "@/lib/utils";
-import { spring, duration, easing } from "@/lib/motion";
+import { duration, easing, spring } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { Task } from "@/types";
 
@@ -1852,16 +2101,26 @@ interface TaskBoardCardProps {
   isDragOverlay?: boolean;
 }
 
-export function TaskBoardCard({ task, onClick, isDragOverlay }: TaskBoardCardProps) {
+export function TaskBoardCard(
+  { task, onClick, isDragOverlay }: TaskBoardCardProps,
+) {
   const { prefersReduced } = useReducedMotion();
 
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      className={`w-full text-left bg-card rounded-lg p-3 border-l-[3px] ${priorityBorders[task.priority]} hover:bg-accent/50 transition-colors ${isDragOverlay ? "shadow-xl scale-[1.03] rotate-[2deg] cursor-grabbing" : ""}`}
+      className={`w-full text-left bg-card rounded-lg p-3 border-l-[3px] ${
+        priorityBorders[task.priority]
+      } hover:bg-accent/50 transition-colors ${
+        isDragOverlay
+          ? "shadow-xl scale-[1.03] rotate-[2deg] cursor-grabbing"
+          : ""
+      }`}
       layout={!prefersReduced}
-      whileHover={prefersReduced ? undefined : { y: -2, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
+      whileHover={prefersReduced
+        ? undefined
+        : { y: -2, boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}
       whileTap={prefersReduced ? undefined : { scale: 0.98 }}
       transition={{ duration: duration.normal, ease: easing.smooth }}
     >
@@ -1877,7 +2136,9 @@ export function TaskBoardCard({ task, onClick, isDragOverlay }: TaskBoardCardPro
   );
 }
 
-export function SortableTaskCard({ task, onClick }: Omit<TaskBoardCardProps, "isDragOverlay">) {
+export function SortableTaskCard(
+  { task, onClick }: Omit<TaskBoardCardProps, "isDragOverlay">,
+) {
   const {
     attributes,
     listeners,
@@ -1903,17 +2164,22 @@ export function SortableTaskCard({ task, onClick }: Omit<TaskBoardCardProps, "is
 
 - [ ] **Step 3: Update tasks-page-client.tsx to pass onTaskMove**
 
-Read `src/components/tasks/tasks-page-client.tsx` and add the `onTaskMove` prop to the `TaskBoard` component call. Implement it to update the task status via Supabase:
+Read `src/components/tasks/tasks-page-client.tsx` and add the `onTaskMove` prop
+to the `TaskBoard` component call. Implement it to update the task status via
+Supabase:
 
 ```typescript
-const handleTaskMove = useCallback(async (taskId: string, newStatus: string) => {
-  const supabase = createClient();
-  await supabase
-    .from("tasks")
-    .update({ status: newStatus })
-    .eq("id", taskId);
-  router.refresh();
-}, [router]);
+const handleTaskMove = useCallback(
+  async (taskId: string, newStatus: string) => {
+    const supabase = createClient();
+    await supabase
+      .from("tasks")
+      .update({ status: newStatus })
+      .eq("id", taskId);
+    router.refresh();
+  },
+  [router],
+);
 ```
 
 Pass `onTaskMove={handleTaskMove}` to `<TaskBoard>`.
@@ -1938,14 +2204,16 @@ git commit -m "feat: add drag-and-drop task board with @dnd-kit and motion anima
 ## Task 14: Timer Widget Animations
 
 **Files:**
+
 - Modify: `src/components/time/timer-widget.tsx`
 
 - [ ] **Step 1: Add motion to timer widget**
 
-In `src/components/time/timer-widget.tsx`, add Framer Motion for start/stop transitions. Import:
+In `src/components/time/timer-widget.tsx`, add Framer Motion for start/stop
+transitions. Import:
 
 ```typescript
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { duration, easing } from "@/lib/motion";
 ```
 
@@ -1954,42 +2222,46 @@ Wrap the running/idle states with `AnimatePresence mode="wait"`:
 ```tsx
 <div className="flex items-center gap-4 rounded-xl border bg-card p-4 ring-1 ring-foreground/10">
   <AnimatePresence mode="wait">
-    {runningEntry ? (
-      <motion.div
-        key="running"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: duration.normal, ease: easing.smooth }}
-        className="flex items-center gap-4 flex-1"
-      >
-        {/* running state content */}
-      </motion.div>
-    ) : (
-      <motion.div
-        key="idle"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: duration.normal, ease: easing.smooth }}
-        className="flex items-center gap-4 flex-1"
-      >
-        {/* idle state content */}
-      </motion.div>
-    )}
+    {runningEntry
+      ? (
+        <motion.div
+          key="running"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: duration.normal, ease: easing.smooth }}
+          className="flex items-center gap-4 flex-1"
+        >
+          {/* running state content */}
+        </motion.div>
+      )
+      : (
+        <motion.div
+          key="idle"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: duration.normal, ease: easing.smooth }}
+          className="flex items-center gap-4 flex-1"
+        >
+          {/* idle state content */}
+        </motion.div>
+      )}
   </AnimatePresence>
-</div>
+</div>;
 ```
 
 Add a pulsing green dot next to the timer when running:
 
 ```tsx
-{runningEntry && (
-  <span className="relative flex h-2 w-2">
-    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75" />
-    <span className="relative inline-flex rounded-full h-2 w-2 bg-tertiary" />
-  </span>
-)}
+{
+  runningEntry && (
+    <span className="relative flex h-2 w-2">
+      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75" />
+      <span className="relative inline-flex rounded-full h-2 w-2 bg-tertiary" />
+    </span>
+  );
+}
 ```
 
 - [ ] **Step 2: Verify build**
@@ -2012,20 +2284,24 @@ git commit -m "feat: add timer widget start/stop transition animations"
 ## Task 15: Notification Bell & Dropdown Animations
 
 **Files:**
+
 - Modify: `src/components/layout/notification-dropdown.tsx`
 
 - [ ] **Step 1: Add bell wiggle and unread badge animations**
 
-In `src/components/layout/notification-dropdown.tsx`, add Framer Motion for the bell wiggle when notifications change and a spring animation on the unread badge:
+In `src/components/layout/notification-dropdown.tsx`, add Framer Motion for the
+bell wiggle when notifications change and a spring animation on the unread
+badge:
 
 ```typescript
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { BellIcon } from "@heroicons/react/24/outline";
-import { spring as springConfig, duration, easing } from "@/lib/motion";
+import { duration, easing, spring as springConfig } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 ```
 
-Add a `bellKey` state that changes when new notifications arrive (triggers re-animation):
+Add a `bellKey` state that changes when new notifications arrive (triggers
+re-animation):
 
 ```typescript
 const [bellKey, setBellKey] = useState(0);
@@ -2065,12 +2341,13 @@ Replace the bell trigger:
       </motion.span>
     )}
   </AnimatePresence>
-</PopoverTrigger>
+</PopoverTrigger>;
 ```
 
 - [ ] **Step 2: Add stagger to notification items**
 
-Wrap the notification list with a stagger container. Each notification item becomes a `motion.button`:
+Wrap the notification list with a stagger container. Each notification item
+becomes a `motion.button`:
 
 ```tsx
 <motion.div
@@ -2113,6 +2390,7 @@ git commit -m "feat: add notification bell wiggle and dropdown stagger animation
 ## Task 16: Final Build Verification & Cleanup
 
 **Files:**
+
 - Potentially any file with build errors
 
 - [ ] **Step 1: Full build check**
@@ -2140,7 +2418,8 @@ cd /Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield
 grep -rn "from ['\"]framer-motion" src/ --include="*.tsx" --include="*.ts" | head -30
 ```
 
-Verify every file that imports `framer-motion` has `"use client"` directive at the top.
+Verify every file that imports `framer-motion` has `"use client"` directive at
+the top.
 
 - [ ] **Step 4: Run linter**
 
@@ -2163,21 +2442,42 @@ git commit -m "chore: fix build and lint issues from motion/heroicons migration"
 
 ## Spec Coverage Notes
 
-The following spec requirements are covered by using the wrapper components from Task 3 (StaggerList, FadeIn, SlideIn, PageTransition) in each page. These are mechanical applications of the same pattern:
+The following spec requirements are covered by using the wrapper components from
+Task 3 (StaggerList, FadeIn, SlideIn, PageTransition) in each page. These are
+mechanical applications of the same pattern:
 
 **Covered by the foundation but not explicitly tasked as separate steps:**
 
-- **Form entry stagger (spec 6.1):** Wrap form section groups with `<StaggerList>` and each group with `<StaggerItem>`. Apply to invoice-form, client-form, contract-form, expense-form, time-entry-form.
-- **Validation error animations (spec 6.3):** Add `<AnimatePresence>` around error messages with `slideDown` variant. Apply to any form using inline validation.
-- **Checkbox spring (spec 6.7):** Add `transition: { type: "spring" }` to the checkmark SVG in `checkbox.tsx`.
-- **Detail page stagger (spec 4.6):** Wrap content sections in detail pages (`invoices/[id]`, `clients/[id]`, `contracts/[id]`, `projects/[id]`) with `<StaggerList>` and `<StaggerItem>`.
-- **Sorting/filtering transitions (spec 4.4):** Add `<AnimatePresence>` around table bodies so rows fade in/out on filter changes.
-- **Weekly view bar animations (spec 8.2):** Animate bar widths from 0 using `motion.div` with `initial={{ width: 0 }}` and `animate={{ width: actualWidth }}`.
-- **Expense chart animations (spec 8.3):** Animate chart segments on mount using `motion.div` or SVG path transitions.
-- **Mobile sidebar (spec 2.4):** Add Framer Motion `slideInLeft` to the mobile sidebar toggle with `AnimatePresence`, plus a scale-down effect on the content.
-- **Real-time update animations (spec 9.3):** Wrap realtime-inserted list items with `motion.div` using `slideInLeft` + highlight flash.
-- **Sonner toast alignment (spec 5.5):** Configure Sonner's `toastOptions` in `sonner.tsx` to match the motion config durations.
+- **Form entry stagger (spec 6.1):** Wrap form section groups with
+  `<StaggerList>` and each group with `<StaggerItem>`. Apply to invoice-form,
+  client-form, contract-form, expense-form, time-entry-form.
+- **Validation error animations (spec 6.3):** Add `<AnimatePresence>` around
+  error messages with `slideDown` variant. Apply to any form using inline
+  validation.
+- **Checkbox spring (spec 6.7):** Add `transition: { type: "spring" }` to the
+  checkmark SVG in `checkbox.tsx`.
+- **Detail page stagger (spec 4.6):** Wrap content sections in detail pages
+  (`invoices/[id]`, `clients/[id]`, `contracts/[id]`, `projects/[id]`) with
+  `<StaggerList>` and `<StaggerItem>`.
+- **Sorting/filtering transitions (spec 4.4):** Add `<AnimatePresence>` around
+  table bodies so rows fade in/out on filter changes.
+- **Weekly view bar animations (spec 8.2):** Animate bar widths from 0 using
+  `motion.div` with `initial={{ width: 0 }}` and
+  `animate={{ width: actualWidth }}`.
+- **Expense chart animations (spec 8.3):** Animate chart segments on mount using
+  `motion.div` or SVG path transitions.
+- **Mobile sidebar (spec 2.4):** Add Framer Motion `slideInLeft` to the mobile
+  sidebar toggle with `AnimatePresence`, plus a scale-down effect on the
+  content.
+- **Real-time update animations (spec 9.3):** Wrap realtime-inserted list items
+  with `motion.div` using `slideInLeft` + highlight flash.
+- **Sonner toast alignment (spec 5.5):** Configure Sonner's `toastOptions` in
+  `sonner.tsx` to match the motion config durations.
 
 **Requires a separate plan:**
 
-- **Pagination (spec 4.5):** Adding default 10-item pagination with configurable page size across all list views (invoices, clients, contracts, projects, expenses) requires data layer changes (query limits, offset/cursor params, API updates). This is a feature addition beyond the animation scope and should be planned separately.
+- **Pagination (spec 4.5):** Adding default 10-item pagination with configurable
+  page size across all list views (invoices, clients, contracts, projects,
+  expenses) requires data layer changes (query limits, offset/cursor params, API
+  updates). This is a feature addition beyond the animation scope and should be
+  planned separately.

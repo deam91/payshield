@@ -1,13 +1,13 @@
-import { z } from "zod/v4";
+import { generateDemandLetterPdf } from "@/lib/demand-letters/pdf";
+import { fillTemplate } from "@/lib/demand-letters/templates";
+import { sendEmail } from "@/lib/resend";
+import { daysOverdue, formatCurrency, formatDate } from "@/lib/utils";
+import type { Client, Invoice, Profile } from "@/types";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod/v4";
 import { getRequestContext } from "../context";
 import { toolError, toolResult } from "../errors";
-import { fillTemplate } from "@/lib/demand-letters/templates";
-import { generateDemandLetterPdf } from "@/lib/demand-letters/pdf";
-import { sendEmail } from "@/lib/resend";
-import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
-import type { Invoice, Profile, Client } from "@/types";
 
 // --- Schemas ---
 
@@ -144,7 +144,7 @@ export async function handleDemandLettersSendEmail(
   try {
     await sendEmail({
       to: clientEmail,
-      subject: `Demand for Payment — Invoice ${invoice?.invoice_number}`,
+      subject: `Demand for Payment - Invoice ${invoice?.invoice_number}`,
       html: letter.content_html,
       attachments: [
         {

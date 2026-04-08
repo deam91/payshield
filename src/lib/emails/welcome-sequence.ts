@@ -18,19 +18,19 @@ const btn = (href: string, label: string) =>
 export const WELCOME_SEQUENCE: WelcomeEmail[] = [
   {
     dayOffset: 0,
-    subject: "Welcome to PayShield — let's get you set up",
+    subject: "Welcome to PayShield - let's get you set up",
     html: (name, url) => `
       <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#1C1B1F">
         <h1 style="font-size:24px">Welcome${name ? `, ${name}` : ""}!</h1>
         <p>Thanks for joining PayShield. We built this platform so freelancers like you can spend less time chasing payments and more time doing great work.</p>
         <p>Here are three things you can do right now:</p>
         <ol>
-          <li><strong>Add a client</strong> — it takes 30 seconds</li>
-          <li><strong>Create your first invoice</strong> — we auto-generate the number</li>
-          <li><strong>Set up a contract</strong> — choose a template and customize</li>
+          <li><strong>Add a client</strong> - it takes 30 seconds</li>
+          <li><strong>Create your first invoice</strong> - we auto-generate the number</li>
+          <li><strong>Set up a contract</strong> - choose a template and customize</li>
         </ol>
         <p style="margin-top:24px">${btn(`${url}/clients/new`, "Add Your First Client")}</p>
-        <p style="margin-top:32px;font-size:13px;color:#79747E">Questions? Reply to this email — we read every message.</p>
+        <p style="margin-top:32px;font-size:13px;color:#79747E">Questions? Reply to this email - we read every message.</p>
       </div>`,
   },
   {
@@ -74,14 +74,14 @@ export const WELCOME_SEQUENCE: WelcomeEmail[] = [
         <p>You've been using PayShield for over a week. Here's what Pro users get on top of the free plan:</p>
         <ul>
           <li><strong>Unlimited</strong> invoices, contracts, and projects</li>
-          <li><strong>5-stage reminder escalation</strong> — from friendly nudge to formal demand</li>
-          <li><strong>Proposal builder</strong> — auto-flows into contracts and projects</li>
-          <li><strong>AI contract summaries</strong> — plain-language explanations</li>
-          <li><strong>Clause library</strong> — reusable legal clauses</li>
+          <li><strong>5-stage reminder escalation</strong> - from friendly nudge to formal demand</li>
+          <li><strong>Proposal builder</strong> - auto-flows into contracts and projects</li>
+          <li><strong>AI contract summaries</strong> - plain-language explanations</li>
+          <li><strong>Clause library</strong> - reusable legal clauses</li>
           <li><strong>CSV and PDF export</strong> for tax time</li>
         </ul>
         <p style="margin-top:24px">${btn(`${url}/upgrade`, "See Pro Plans")}</p>
-        <p style="margin-top:32px;font-size:13px;color:#79747E">Not ready to upgrade? No pressure — the free plan covers the essentials.</p>
+        <p style="margin-top:32px;font-size:13px;color:#79747E">Not ready to upgrade? No pressure - the free plan covers the essentials.</p>
       </div>`,
   },
 ];

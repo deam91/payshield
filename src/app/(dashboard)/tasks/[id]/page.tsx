@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { TaskDetailPageClient } from "@/components/tasks/task-detail-page-client";
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
 export default async function TaskDetailPage({
   params,
@@ -23,7 +23,7 @@ export default async function TaskDetailPage({
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §08.detail — tasks.view
+          §08.detail - tasks.view
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Task <span className="text-primary">detail</span>

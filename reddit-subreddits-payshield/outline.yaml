@@ -1,0 +1,104 @@
+topic: Reddit subreddits for PayShield distribution
+description: >
+  Subreddits where PayShield can post or seed value to reach freelancers,
+  solo operators, and creatives suffering from late payments. Wedge =
+  late-payment escalation engine + free demand letter generator + free
+  late-fee calculator. Goal = funnel traffic to /tools/* and waitlist.
+
+execution:
+  batch_size: 5
+  items_per_agent: 8
+  output_dir: ./results
+
+items:
+  # ==========================================================
+  # Tier A - Direct freelancer audiences (highest fit)
+  # ==========================================================
+  - name: r/freelance
+    tier: A
+  - name: r/Freelancers
+    tier: A
+  - name: r/forhire
+    tier: A
+  - name: r/freelanceWriters
+    tier: A
+  - name: r/graphic_design
+    tier: A
+  - name: r/web_design
+    tier: A
+  - name: r/webdev
+    tier: A
+  - name: r/Upwork
+    tier: A
+  - name: r/Fiverr
+    tier: A
+  - name: r/digitalnomad
+    tier: A
+  - name: r/WorkOnline
+    tier: A
+  - name: r/agency
+    tier: A
+  - name: r/consulting
+    tier: A
+  - name: r/virtualassistants
+    tier: A
+  - name: r/juststart
+    tier: A
+  - name: r/Invoicing
+    tier: A
+
+  # ==========================================================
+  # Tier B - SMB / ops adjacent
+  # ==========================================================
+  - name: r/Entrepreneur
+    tier: B
+  - name: r/smallbusiness
+    tier: B
+  - name: r/Accounting
+    tier: B
+  - name: r/sidehustle
+    tier: B
+  - name: r/EntrepreneurRideAlong
+    tier: B
+  - name: r/SaaS
+    tier: B
+  - name: r/indiehackers
+    tier: B
+  - name: r/bookkeeping
+    tier: B
+  - name: r/taxpros
+    tier: B
+  - name: r/startups
+    tier: B
+  - name: r/marketing
+    tier: B
+
+  # ==========================================================
+  # Tier C - Vertical creative niches
+  # ==========================================================
+  - name: r/Illustration
+    tier: C
+  - name: r/photography
+    tier: C
+  - name: r/wedding_photography
+    tier: C
+  - name: r/videography
+    tier: C
+  - name: r/editors
+    tier: C
+  - name: r/3Dmodeling
+    tier: C
+  - name: r/translator
+    tier: C
+  - name: r/Copywriting
+    tier: C
+  - name: r/userexperience
+    tier: C
+  - name: r/VoiceActing
+    tier: C
+  - name: r/artcommissions
+    tier: C
+  - name: r/musicproduction
+    tier: C
+  - name: r/Screenwriting
+    tier: C

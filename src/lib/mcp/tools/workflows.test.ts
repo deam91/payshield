@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import {
-  handleClientHealthReport,
-  handleEndOfDay,
-  handleInvoiceFromTime,
-  handleMonthlySummary,
-  handleNewProjectSetup,
-  handleOverdueOverview,
-  handleProfitabilityReport,
-} from "./workflows";
 import { createMockSupabase, TEST_PROFILE } from "../test-helpers";
+import {
+    handleClientHealthReport,
+    handleEndOfDay,
+    handleInvoiceFromTime,
+    handleMonthlySummary,
+    handleNewProjectSetup,
+    handleOverdueOverview,
+    handleProfitabilityReport,
+} from "./workflows";
 
 describe("workflow_monthly_summary", () => {
   it("aggregates monthly data", async () => {
@@ -118,7 +118,7 @@ describe("workflow_new_project_setup", () => {
   it("creates a project with a contract", async () => {
     const supabase = createMockSupabase({
       projects: { data: { id: "p-1", name: "New Project" }, error: null },
-      contracts: { data: { id: "ct-1", title: "New Project — retainer" }, error: null },
+      contracts: { data: { id: "ct-1", title: "New Project - retainer" }, error: null },
     });
     const result = await handleNewProjectSetup(supabase as any, TEST_PROFILE, {
       project_name: "New Project",

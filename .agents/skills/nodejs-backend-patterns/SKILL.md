@@ -5,7 +5,9 @@ description: Build production-ready Node.js backend services with Express/Fastif
 
 # Node.js Backend Patterns
 
-Comprehensive guidance for building scalable, maintainable, and production-ready Node.js backend applications with modern frameworks, architectural patterns, and best practices.
+Comprehensive guidance for building scalable, maintainable, and production-ready
+Node.js backend applications with modern frameworks, architectural patterns, and
+best practices.
 
 ## When to Use This Skill
 
@@ -25,7 +27,7 @@ Comprehensive guidance for building scalable, maintainable, and production-ready
 **Basic Setup:**
 
 ```typescript
-import express, { Request, Response, NextFunction } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import helmet from "helmet";
 import cors from "cors";
 import compression from "compression";
@@ -128,7 +130,7 @@ src/
 
 ```typescript
 // controllers/user.controller.ts
-import { Request, Response, NextFunction } from "express";
+import { NextFunction, Request, Response } from "express";
 import { UserService } from "../services/user.service";
 import { CreateUserDTO, UpdateUserDTO } from "../types/user.types";
 
@@ -305,7 +307,9 @@ export class UserRepository {
 
 ### Pattern 2: Dependency Injection
 
-Use a DI container to wire up repositories, services, and controllers. For a full container implementation, see [references/advanced-patterns.md](references/advanced-patterns.md).
+Use a DI container to wire up repositories, services, and controllers. For a
+full container implementation, see
+[references/advanced-patterns.md](references/advanced-patterns.md).
 
 ## Middleware Patterns
 
@@ -313,7 +317,7 @@ Use a DI container to wire up repositories, services, and controllers. For a ful
 
 ```typescript
 // middleware/auth.middleware.ts
-import { Request, Response, NextFunction } from "express";
+import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { UnauthorizedError } from "../utils/errors";
 
@@ -373,7 +377,7 @@ export const authorize = (...roles: string[]) => {
 
 ```typescript
 // middleware/validation.middleware.ts
-import { Request, Response, NextFunction } from "express";
+import { NextFunction, Request, Response } from "express";
 import { AnyZodObject, ZodError } from "zod";
 import { ValidationError } from "../utils/errors";
 
@@ -454,7 +458,7 @@ export const authLimiter = rateLimit({
 
 ```typescript
 // middleware/logger.middleware.ts
-import { Request, Response, NextFunction } from "express";
+import { NextFunction, Request, Response } from "express";
 import pino from "pino";
 
 const logger = pino({
@@ -547,7 +551,7 @@ export class ConflictError extends AppError {
 
 ```typescript
 // middleware/error-handler.ts
-import { Request, Response, NextFunction } from "express";
+import { NextFunction, Request, Response } from "express";
 import { AppError } from "../utils/errors";
 import { logger } from "./logger.middleware";
 
@@ -574,10 +578,9 @@ export const errorHandler = (
   });
 
   // Don't leak error details in production
-  const message =
-    process.env.NODE_ENV === "production"
-      ? "Internal server error"
-      : err.message;
+  const message = process.env.NODE_ENV === "production"
+    ? "Internal server error"
+    : err.message;
 
   res.status(500).json({
     status: "error",
@@ -597,24 +600,34 @@ export const asyncHandler = (
 
 ## Database Patterns
 
-Node.js supports both SQL and NoSQL databases. Use connection pooling for all production databases.
+Node.js supports both SQL and NoSQL databases. Use connection pooling for all
+production databases.
 
-Key patterns covered in [references/advanced-patterns.md](references/advanced-patterns.md):
-- **PostgreSQL with connection pool** — `pg` Pool configuration and graceful shutdown
-- **MongoDB with Mongoose** — connection management and schema definition
-- **Transaction pattern** — `BEGIN`/`COMMIT`/`ROLLBACK` with `pg` client
+Key patterns covered in
+[references/advanced-patterns.md](references/advanced-patterns.md):
+
+- **PostgreSQL with connection pool** - `pg` Pool configuration and graceful
+  shutdown
+- **MongoDB with Mongoose** - connection management and schema definition
+- **Transaction pattern** - `BEGIN`/`COMMIT`/`ROLLBACK` with `pg` client
 
 ## Authentication & Authorization
 
-JWT-based auth with access tokens (short-lived, 15m) and refresh tokens (7d). Full `AuthService` implementation with `bcrypt` password comparison in [references/advanced-patterns.md](references/advanced-patterns.md).
+JWT-based auth with access tokens (short-lived, 15m) and refresh tokens (7d).
+Full `AuthService` implementation with `bcrypt` password comparison in
+[references/advanced-patterns.md](references/advanced-patterns.md).
 
 ## Caching Strategies
 
-Redis-backed `CacheService` with get/set/delete/invalidatePattern, plus a `@Cacheable` decorator for method-level caching. See [references/advanced-patterns.md](references/advanced-patterns.md).
+Redis-backed `CacheService` with get/set/delete/invalidatePattern, plus a
+`@Cacheable` decorator for method-level caching. See
+[references/advanced-patterns.md](references/advanced-patterns.md).
 
 ## API Response Format
 
-Standardized `ApiResponse` helper with `success`, `error`, and `paginated` static methods. See [references/advanced-patterns.md](references/advanced-patterns.md).
+Standardized `ApiResponse` helper with `success`, `error`, and `paginated`
+static methods. See
+[references/advanced-patterns.md](references/advanced-patterns.md).
 
 ## Best Practices
 

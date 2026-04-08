@@ -1,32 +1,32 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/query";
-import { createClient } from "@/lib/supabase/client";
+import {
+    NumberedFieldLabel,
+    TerminalFieldWrap,
+    WindowChrome,
+    terminalInputClass,
+    terminalSelectTriggerClass,
+} from "@/components/shared/terminal";
+import {
+    Dialog,
+    DialogContent,
+    DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
 } from "@/components/ui/select";
-import {
-  NumberedFieldLabel,
-  TerminalFieldWrap,
-  WindowChrome,
-  terminalInputClass,
-  terminalSelectTriggerClass,
-} from "@/components/shared/terminal";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
 import { canCreateProject } from "@/lib/tier-limits";
 import type { Client, SubscriptionTier } from "@/types";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
 interface ProjectQuickCreateProps {
@@ -34,9 +34,9 @@ interface ProjectQuickCreateProps {
   tier: SubscriptionTier;
   projectCount: number;
   triggerLabel?: string;
-  /** @deprecated — button is now styled dense-tech; kept for API compatibility. */
+  /** @deprecated - button is now styled dense-tech; kept for API compatibility. */
   triggerVariant?: "default" | "outline" | "ghost";
-  /** @deprecated — button is now styled dense-tech; kept for API compatibility. */
+  /** @deprecated - button is now styled dense-tech; kept for API compatibility. */
   triggerSize?: "default" | "sm" | "xs" | "icon-xs";
 }
 

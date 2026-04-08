@@ -1,10 +1,20 @@
 # Contract Templates & Review Tab Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use
+> superpowers:subagent-driven-development (recommended) or
+> superpowers:executing-plans to implement this plan task-by-task. Steps use
+> checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make contract templates robust for tech/creative freelancers, aggregate all wizard state into the Review tab, and replace the raw markdown textarea with a Google Docs-style rich editor.
+**Goal:** Make contract templates robust for tech/creative freelancers,
+aggregate all wizard state into the Review tab, and replace the raw markdown
+textarea with a Google Docs-style rich editor.
 
-**Architecture:** Three independent changes to the contract creation flow: (1) rewrite template content strings in `templates.ts`, (2) add a `buildFinalContract()` function in `contract-form.tsx` that merges scope + terms + clauses into final markdown, (3) extract `mdToHtml()` to a shared utility and swap the Review tab's `<Textarea>` for the existing `DocumentEditor` TipTap component.
+**Architecture:** Three independent changes to the contract creation flow: (1)
+rewrite template content strings in `templates.ts`, (2) add a
+`buildFinalContract()` function in `contract-form.tsx` that merges scope +
+terms + clauses into final markdown, (3) extract `mdToHtml()` to a shared
+utility and swap the Review tab's `<Textarea>` for the existing `DocumentEditor`
+TipTap component.
 
 **Tech Stack:** TypeScript, React, TipTap (already installed), Next.js
 
@@ -12,20 +22,22 @@
 
 ## File Map
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `src/lib/contracts/templates.ts` | Modify | Rewrite all 5 template content strings with robust protective language |
-| `src/lib/contracts/md-to-html.ts` | Create | Shared `mdToHtml()` utility extracted from `contract-detail-client.tsx` |
-| `src/components/contracts/contract-form.tsx` | Modify | Add `buildFinalContract()`, add `contentHtml` state, replace Review textarea with `DocumentEditor` |
-| `src/components/contracts/contract-detail-client.tsx` | Modify | Import `mdToHtml` from shared utility, delete local copy |
+| File                                                  | Action | Responsibility                                                                                     |
+| ----------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
+| `src/lib/contracts/templates.ts`                      | Modify | Rewrite all 5 template content strings with robust protective language                             |
+| `src/lib/contracts/md-to-html.ts`                     | Create | Shared `mdToHtml()` utility extracted from `contract-detail-client.tsx`                            |
+| `src/components/contracts/contract-form.tsx`          | Modify | Add `buildFinalContract()`, add `contentHtml` state, replace Review textarea with `DocumentEditor` |
+| `src/components/contracts/contract-detail-client.tsx` | Modify | Import `mdToHtml` from shared utility, delete local copy                                           |
 
 ---
 
 ### Task 1: Extract `mdToHtml` to shared utility
 
 **Files:**
+
 - Create: `src/lib/contracts/md-to-html.ts`
-- Modify: `src/components/contracts/contract-detail-client.tsx:24-32` (delete local `mdToHtml`, add import)
+- Modify: `src/components/contracts/contract-detail-client.tsx:24-32` (delete
+  local `mdToHtml`, add import)
 
 - [ ] **Step 1: Create the shared utility**
 
@@ -45,8 +57,11 @@ export function mdToHtml(md: string): string {
       if (line.startsWith("### ")) return `<h3>${line.slice(4)}</h3>`;
       if (line.trim() === "---") return "<hr>";
       if (line.trim() === "") return "";
-      if (line.startsWith("- "))
-        return `<li>${line.slice(2).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</li>`;
+      if (line.startsWith("- ")) {
+        return `<li>${
+          line.slice(2).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        }</li>`;
+      }
       return `<p>${line.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`;
     })
     .join("\n")
@@ -54,28 +69,33 @@ export function mdToHtml(md: string): string {
 }
 ```
 
-Note: This adds `### ` (H3) support and `- ` list item support that the original lacked. It also wraps consecutive `<li>` runs in `<ul>` tags. Empty lines produce empty strings instead of `<p></p>` to avoid blank paragraph nodes in TipTap.
+Note: This adds `###` (H3) support and `-` list item support that the original
+lacked. It also wraps consecutive `<li>` runs in `<ul>` tags. Empty lines
+produce empty strings instead of `<p></p>` to avoid blank paragraph nodes in
+TipTap.
 
 - [ ] **Step 2: Update `contract-detail-client.tsx` to use shared utility**
 
 In `src/components/contracts/contract-detail-client.tsx`:
 
 1. Add import at line 22 (after the `DocumentEditor` import):
+
 ```ts
 import { mdToHtml } from "@/lib/contracts/md-to-html";
 ```
 
 2. Delete the local `mdToHtml` function (lines 24-32):
+
 ```ts
 // DELETE this entire block:
 function mdToHtml(md: string): string {
   return md.split("\n").map((line) => {
-    if (line.startsWith("# ")) return `<h1>${line.slice(2)}</h1>`
-    if (line.startsWith("## ")) return `<h2>${line.slice(3)}</h2>`
-    if (line.trim() === "---") return "<hr>"
-    if (line.trim() === "") return "<p></p>"
-    return `<p>${line.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`
-  }).join("")
+    if (line.startsWith("# ")) return `<h1>${line.slice(2)}</h1>`;
+    if (line.startsWith("## ")) return `<h2>${line.slice(3)}</h2>`;
+    if (line.trim() === "---") return "<hr>";
+    if (line.trim() === "") return "<p></p>";
+    return `<p>${line.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}</p>`;
+  }).join("");
 }
 ```
 
@@ -97,11 +117,14 @@ git commit -m "refactor: extract mdToHtml to shared utility for contract renderi
 ### Task 2: Rewrite Freelance Service Agreement template
 
 **Files:**
-- Modify: `src/lib/contracts/templates.ts` (the `freelance-service` entry, lines 9-75)
+
+- Modify: `src/lib/contracts/templates.ts` (the `freelance-service` entry, lines
+  9-75)
 
 - [ ] **Step 1: Replace the freelance-service template content**
 
-In `src/lib/contracts/templates.ts`, replace the first template object (id: `"freelance-service"`, lines 10-75) with:
+In `src/lib/contracts/templates.ts`, replace the first template object (id:
+`"freelance-service"`, lines 10-75) with:
 
 ```ts
   {
@@ -206,7 +229,11 @@ This Agreement constitutes the entire understanding between the parties and supe
 
 - [ ] **Step 2: Update the variables array references**
 
-Make sure `handleTemplateChange` in `contract-form.tsx` (line 133) still works — `renderTemplate(t, {})` will render with empty placeholders, which is correct. The new variables (`revision_rounds`, `kill_fee_percentage`, `late_payment_days`, `late_payment_rate`) will show as empty `{{...}}` until the aggregation function fills them in Task 6.
+Make sure `handleTemplateChange` in `contract-form.tsx` (line 133) still works -
+`renderTemplate(t, {})` will render with empty placeholders, which is correct.
+The new variables (`revision_rounds`, `kill_fee_percentage`,
+`late_payment_days`, `late_payment_rate`) will show as empty `{{...}}` until the
+aggregation function fills them in Task 6.
 
 - [ ] **Step 3: Verify the app compiles**
 
@@ -224,7 +251,9 @@ git commit -m "feat: rewrite freelance service agreement template with robust pr
 ### Task 3: Rewrite Project-Based Contract template
 
 **Files:**
-- Modify: `src/lib/contracts/templates.ts` (the `project-based` entry, lines 76-145)
+
+- Modify: `src/lib/contracts/templates.ts` (the `project-based` entry, lines
+  76-145)
 
 - [ ] **Step 1: Replace the project-based template content**
 
@@ -355,6 +384,7 @@ git commit -m "feat: rewrite project-based contract template with robust protect
 ### Task 4: Rewrite Retainer Agreement template
 
 **Files:**
+
 - Modify: `src/lib/contracts/templates.ts` (the `retainer` entry)
 
 - [ ] **Step 1: Replace the retainer template content**
@@ -479,7 +509,9 @@ git commit -m "feat: rewrite retainer agreement template with robust protective 
 ### Task 5: Rewrite NDA and Subcontractor templates
 
 **Files:**
-- Modify: `src/lib/contracts/templates.ts` (the `nda` and `subcontractor` entries)
+
+- Modify: `src/lib/contracts/templates.ts` (the `nda` and `subcontractor`
+  entries)
 
 - [ ] **Step 1: Replace the NDA template content**
 
@@ -703,50 +735,58 @@ git commit -m "feat: rewrite NDA and subcontractor templates with robust protect
 ### Task 6: Add `buildFinalContract()` aggregation to contract form
 
 **Files:**
+
 - Modify: `src/components/contracts/contract-form.tsx`
 
-This function merges the base template content (from the Scope tab) with Terms values and selected Clauses into a single markdown document, called when navigating to the Review tab.
+This function merges the base template content (from the Scope tab) with Terms
+values and selected Clauses into a single markdown document, called when
+navigating to the Review tab.
 
 - [ ] **Step 1: Add the `buildFinalContract` function**
 
-In `src/components/contracts/contract-form.tsx`, add this function after `handleClientChange` (after line 141) and before `handleSubmit`:
+In `src/components/contracts/contract-form.tsx`, add this function after
+`handleClientChange` (after line 141) and before `handleSubmit`:
 
 ```ts
-  function buildFinalContract(): string {
-    let final = contentMd;
+function buildFinalContract(): string {
+  let final = contentMd;
 
-    // ── Inject Terms values into template placeholders ──
-    const replacements: Record<string, string> = {
-      revision_rounds: revisionLimit === "" ? "2" : String(revisionLimit),
-      kill_fee_percentage: killFeePercentage === "" ? "25" : String(killFeePercentage),
-      late_payment_days: "14",
-      late_payment_rate: "1.5",
-    };
-    for (const [key, value] of Object.entries(replacements)) {
-      final = final.replaceAll(`{{${key}}}`, value);
-    }
-
-    // ── Append IP transfer terms if not already in template ──
-    const ipLabel = IP_TRANSFER_LABELS[ipTransferTerms];
-    if (!final.includes("Intellectual Property")) {
-      final += `\n\n## Intellectual Property\n\nAll intellectual property created under this Agreement transfers to the Client **${ipLabel.toLowerCase()}**. Until transfer, all IP rights remain with the Service Provider.`;
-    }
-
-    // ── Append NDA clause if enabled and not in template ──
-    if (ndaEnabled && !final.includes("Confidentiality")) {
-      final += `\n\n## Confidentiality\n\nBoth parties agree to keep confidential any proprietary or sensitive information exchanged during the term of this Agreement. This obligation survives termination for a period of two (2) years.`;
-    }
-
-    // ── Append selected protection clauses ──
-    if (clauses.length > 0) {
-      final += `\n\n## Protection Clauses`;
-      for (const clause of clauses) {
-        final += `\n\n### ${clause.label}\n\n${clause.text}`;
-      }
-    }
-
-    return final;
+  // ── Inject Terms values into template placeholders ──
+  const replacements: Record<string, string> = {
+    revision_rounds: revisionLimit === "" ? "2" : String(revisionLimit),
+    kill_fee_percentage: killFeePercentage === ""
+      ? "25"
+      : String(killFeePercentage),
+    late_payment_days: "14",
+    late_payment_rate: "1.5",
+  };
+  for (const [key, value] of Object.entries(replacements)) {
+    final = final.replaceAll(`{{${key}}}`, value);
   }
+
+  // ── Append IP transfer terms if not already in template ──
+  const ipLabel = IP_TRANSFER_LABELS[ipTransferTerms];
+  if (!final.includes("Intellectual Property")) {
+    final +=
+      `\n\n## Intellectual Property\n\nAll intellectual property created under this Agreement transfers to the Client **${ipLabel.toLowerCase()}**. Until transfer, all IP rights remain with the Service Provider.`;
+  }
+
+  // ── Append NDA clause if enabled and not in template ──
+  if (ndaEnabled && !final.includes("Confidentiality")) {
+    final +=
+      `\n\n## Confidentiality\n\nBoth parties agree to keep confidential any proprietary or sensitive information exchanged during the term of this Agreement. This obligation survives termination for a period of two (2) years.`;
+  }
+
+  // ── Append selected protection clauses ──
+  if (clauses.length > 0) {
+    final += `\n\n## Protection Clauses`;
+    for (const clause of clauses) {
+      final += `\n\n### ${clause.label}\n\n${clause.text}`;
+    }
+  }
+
+  return final;
+}
 ```
 
 - [ ] **Step 2: Call `buildFinalContract` when navigating to Review tab**
@@ -754,16 +794,18 @@ In `src/components/contracts/contract-form.tsx`, add this function after `handle
 Replace the Clauses tab "Continue" button `onClick` (line 523-524):
 
 Old:
+
 ```tsx
-                  onClick={() => setActiveTab("review")}
+onClick={() => setActiveTab("review")}
 ```
 
 New:
+
 ```tsx
-                  onClick={() => {
-                    setContentMd(buildFinalContract());
-                    setActiveTab("review");
-                  }}
+onClick={() => {
+  setContentMd(buildFinalContract());
+  setActiveTab("review");
+}}
 ```
 
 - [ ] **Step 3: Verify the app compiles**
@@ -782,13 +824,18 @@ git commit -m "feat: aggregate terms and clauses into contract text when enterin
 ### Task 7: Replace Review tab textarea with DocumentEditor
 
 **Files:**
-- Modify: `src/components/contracts/contract-form.tsx` — add imports, add `contentHtml` state, replace textarea with `DocumentEditor`, update `handleSubmit` to save `content_html`
+
+- Modify: `src/components/contracts/contract-form.tsx` - add imports, add
+  `contentHtml` state, replace textarea with `DocumentEditor`, update
+  `handleSubmit` to save `content_html`
 
 - [ ] **Step 1: Add imports**
 
 At the top of `src/components/contracts/contract-form.tsx`, add these imports:
 
-After the existing `import { ContractPlainLanguageSummary }` line (line 14), add:
+After the existing `import { ContractPlainLanguageSummary }` line (line 14),
+add:
+
 ```ts
 import { DocumentEditor } from "@/components/ui/document-editor";
 import { mdToHtml } from "@/lib/contracts/md-to-html";
@@ -797,21 +844,23 @@ import { mdToHtml } from "@/lib/contracts/md-to-html";
 - [ ] **Step 2: Add `contentHtml` state**
 
 After the `savedContractId` state (line 116), add:
+
 ```ts
-  const [contentHtml, setContentHtml] = useState<string | null>(null);
+const [contentHtml, setContentHtml] = useState<string | null>(null);
 ```
 
 - [ ] **Step 3: Update `buildFinalContract` call to also set HTML**
 
-Update the Clauses tab "Continue" button `onClick` (from Task 6) to also set the HTML:
+Update the Clauses tab "Continue" button `onClick` (from Task 6) to also set the
+HTML:
 
 ```tsx
-                  onClick={() => {
-                    const finalMd = buildFinalContract();
-                    setContentMd(finalMd);
-                    setContentHtml(mdToHtml(finalMd));
-                    setActiveTab("review");
-                  }}
+onClick={() => {
+  const finalMd = buildFinalContract();
+  setContentMd(finalMd);
+  setContentHtml(mdToHtml(finalMd));
+  setActiveTab("review");
+}}
 ```
 
 - [ ] **Step 4: Replace the Review tab textarea with DocumentEditor**
@@ -819,99 +868,100 @@ Update the Clauses tab "Continue" button `onClick` (from Task 6) to also set the
 Replace the Review tab content (lines 534-592) with:
 
 ```tsx
-        {/* ── Tab 5: Review ────────────────────────────────────────────────── */}
-        <TabsContent value="review" className="mt-4">
-          <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Review &amp; Finalise</CardTitle>
-                <CardDescription>
-                  Review and edit the final contract before creating it.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="h-[600px] rounded-lg overflow-hidden border border-border">
-                  <DocumentEditor
-                    initialHtml={contentHtml ?? mdToHtml(contentMd)}
-                    onSave={async (html) => {
-                      setContentHtml(html);
-                    }}
-                    className="h-full"
-                  />
-                </div>
+{/* ── Tab 5: Review ────────────────────────────────────────────────── */}
+<TabsContent value="review" className="mt-4">
+  <div className="space-y-4">
+    <Card>
+      <CardHeader>
+        <CardTitle>Review &amp; Finalise</CardTitle>
+        <CardDescription>
+          Review and edit the final contract before creating it.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="h-[600px] rounded-lg overflow-hidden border border-border">
+          <DocumentEditor
+            initialHtml={contentHtml ?? mdToHtml(contentMd)}
+            onSave={async (html) => {
+              setContentHtml(html);
+            }}
+            className="h-full"
+          />
+        </div>
 
-                {error && (
-                  <p className="text-sm text-destructive">{error}</p>
-                )}
+        {error && <p className="text-sm text-destructive">{error}</p>}
 
-                <div className="flex justify-between pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setActiveTab("clauses")}
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    onClick={handleSubmit}
-                    disabled={isPending || !title.trim()}
-                    className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                  >
-                    {isPending && (
-                      <ArrowPathIcon
-                        className="size-4 animate-spin"
-                        data-icon="inline-start"
-                      />
-                    )}
-                    Create Contract
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+        <div className="flex justify-between pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setActiveTab("clauses")}
+          >
+            Back
+          </Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={isPending || !title.trim()}
+            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+          >
+            {isPending && (
+              <ArrowPathIcon
+                className="size-4 animate-spin"
+                data-icon="inline-start"
+              />
+            )}
+            Create Contract
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
 
-            {/* AI plain language summary — only shown after saving */}
-            <ContractPlainLanguageSummary
-              contractId={savedContractId}
-              initialSummary={null}
-              disabled={!canUseAiSummary}
-            />
-          </div>
-        </TabsContent>
+    {/* AI plain language summary - only shown after saving */}
+    <ContractPlainLanguageSummary
+      contractId={savedContractId}
+      initialSummary={null}
+      disabled={!canUseAiSummary}
+    />
+  </div>
+</TabsContent>;
 ```
 
 - [ ] **Step 5: Update `handleSubmit` to include `content_html`**
 
-In the `handleSubmit` function, update the contracts insert (around line 163-173) to include `content_html`:
+In the `handleSubmit` function, update the contracts insert (around line
+163-173) to include `content_html`:
 
 Old:
+
 ```ts
-      const { data: contract, error: contractError } = await supabase
-        .from("contracts")
-        .insert({
-          user_id: user.id,
-          client_id: clientId || null,
-          title: title.trim(),
-          template_used: templateId ?? null,
-          content_md: contentMd,
-        })
-        .select("id")
-        .single();
+const { data: contract, error: contractError } = await supabase
+  .from("contracts")
+  .insert({
+    user_id: user.id,
+    client_id: clientId || null,
+    title: title.trim(),
+    template_used: templateId ?? null,
+    content_md: contentMd,
+  })
+  .select("id")
+  .single();
 ```
 
 New:
+
 ```ts
-      const { data: contract, error: contractError } = await supabase
-        .from("contracts")
-        .insert({
-          user_id: user.id,
-          client_id: clientId || null,
-          title: title.trim(),
-          template_used: templateId ?? null,
-          content_md: contentMd,
-          content_html: contentHtml,
-        })
-        .select("id")
-        .single();
+const { data: contract, error: contractError } = await supabase
+  .from("contracts")
+  .insert({
+    user_id: user.id,
+    client_id: clientId || null,
+    title: title.trim(),
+    template_used: templateId ?? null,
+    content_md: contentMd,
+    content_html: contentHtml,
+  })
+  .select("id")
+  .single();
 ```
 
 - [ ] **Step 6: Verify the app compiles**
@@ -937,15 +987,17 @@ Run: `pnpm dev`
 
 1. Navigate to `/contracts/new`
 2. For each of the 5 templates, select it from the Template dropdown
-3. Verify the Scope textarea populates with comprehensive content (~1,200+ words)
+3. Verify the Scope textarea populates with comprehensive content (~1,200+
+   words)
 4. Verify all `{{variable}}` placeholders are present and correctly named
 
 - [ ] **Step 3: Test aggregation**
 
 1. Select "Freelance Service Agreement" template
-2. Go to Milestones tab — add a milestone
-3. Go to Terms tab — set revision rounds to 3, kill fee to 30%, IP to "On delivery", enable NDA
-4. Go to Clauses tab — toggle "Late Payment" and "Scope Lock" clauses
+2. Go to Milestones tab - add a milestone
+3. Go to Terms tab - set revision rounds to 3, kill fee to 30%, IP to "On
+   delivery", enable NDA
+4. Go to Clauses tab - toggle "Late Payment" and "Scope Lock" clauses
 5. Click Continue to Review
 6. Verify the contract text in the rich editor includes:
    - `3 rounds` (from revision setting)
@@ -956,21 +1008,25 @@ Run: `pnpm dev`
 
 - [ ] **Step 4: Test rich editor**
 
-1. On the Review tab, verify the contract renders as a white document on grey background (Google Docs style)
+1. On the Review tab, verify the contract renders as a white document on grey
+   background (Google Docs style)
 2. Test the toolbar: select text → bold, add a heading, add a list
 3. Verify auto-save works (the "Saving..." / "Saved ✓" indicator appears)
-4. Click Back to Clauses, then Continue to Review again — verify content is preserved
+4. Click Back to Clauses, then Continue to Review again - verify content is
+   preserved
 
 - [ ] **Step 5: Test contract creation**
 
 1. Fill in client and title
 2. Click "Create Contract"
 3. Verify redirect to `/contracts/[id]`
-4. Verify the detail page shows the same rendered document with all terms and clauses
+4. Verify the detail page shows the same rendered document with all terms and
+   clauses
 
 - [ ] **Step 6: Test edge cases**
 
 1. Create a contract without selecting a template (just type in Scope textarea)
 2. Verify Review tab still works with the typed content
-3. Create a contract with no clauses selected — verify no "Protection Clauses" section appears
-4. Navigate Back and Forward between tabs — verify no content duplication
+3. Create a contract with no clauses selected - verify no "Protection Clauses"
+   section appears
+4. Navigate Back and Forward between tabs - verify no content duplication

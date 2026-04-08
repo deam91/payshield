@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ClientPortalPage from "./_client";
 
-// Token-gated route — the URL contains a secret. Must never be indexed.
+// Token-gated route - the URL contains a secret. Must never be indexed.
 export const metadata: Metadata = {
   robots: {
     index: false,

@@ -1,5 +1,5 @@
 -- ============================================================================
--- 019: Waitlist — public signup capture for closed beta launch
+-- 019: Waitlist - public signup capture for closed beta launch
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS public.waitlist (

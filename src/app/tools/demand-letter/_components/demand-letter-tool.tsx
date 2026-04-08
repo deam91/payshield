@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
 import { trackEvent } from "@/components/analytics/track";
 import { DEMAND_LETTER_TEMPLATES } from "@/lib/demand-letters/templates";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 const TEMPLATE_KEYS = Object.keys(DEMAND_LETTER_TEMPLATES);
 
@@ -175,7 +175,7 @@ function FormView({ form, update, onSubmit, generating }: FormViewProps) {
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
           <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
         </span>
-        §01 — demand_letter.ts · live
+        §01 - demand_letter.ts · live
       </div>
 
       {/* Headline */}
@@ -197,7 +197,14 @@ function FormView({ form, update, onSubmit, generating }: FormViewProps) {
         XSS-safe.
       </p>
 
-      {/* The form — terminal window */}
+      <p
+        className="fade-up mx-auto mt-4 max-w-xl text-center font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground"
+        style={{ animationDelay: "300ms" }}
+      >
+        Built by the <a href="/about" className="text-foreground underline underline-offset-4 hover:text-primary">PayShield team</a> - freelancers tired of chasing late invoices · Last reviewed April 2026
+      </p>
+
+      {/* The form - terminal window */}
       <form
         onSubmit={onSubmit}
         className="fade-up glow-primary relative mt-12 overflow-hidden rounded-xl border border-border/60 bg-surface-low/80 backdrop-blur-xl"
@@ -234,7 +241,7 @@ function FormView({ form, update, onSubmit, generating }: FormViewProps) {
                 const t = DEMAND_LETTER_TEMPLATES[key];
                 return (
                   <option key={key} value={key}>
-                    {t.name} — {t.description}
+                    {t.name} - {t.description}
                   </option>
                 );
               })}
@@ -386,7 +393,7 @@ function ResultView({
       <div className="text-center">
         <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-tertiary">
           <span className="inline-block h-px w-8 bg-tertiary/60" />
-          §02 — output · ready
+          §02 - output · ready
           <span className="inline-block h-px w-8 bg-tertiary/60" />
         </div>
         <h1 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
@@ -423,7 +430,7 @@ function ResultView({
       {/*
         Sandboxed iframe with srcDoc isolates the rendered letter from the
         parent document. The API also escapes user input before template
-        substitution, so scripts cannot reach this iframe — and even if they
+        substitution, so scripts cannot reach this iframe - and even if they
         did, sandbox="" blocks script execution and same-origin access.
       */}
       <div className="glow-primary overflow-hidden rounded-xl border border-border/60 bg-surface-low/80 backdrop-blur-xl">
@@ -476,7 +483,7 @@ function WaitlistCta() {
       }
       trackEvent("waitlist_signup", "tools", "demand_letter");
       if (data.already_subscribed) {
-        toast.success("You're already on the list — we'll be in touch.");
+        toast.success("You're already on the list - we'll be in touch.");
       } else {
         toast.success("You're on the list. Check your inbox.");
       }
@@ -498,7 +505,7 @@ function WaitlistCta() {
       <div className="relative">
         <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
           <span className="inline-block h-px w-8 bg-primary/60" />
-          §03 — the catch
+          §03 - the catch
         </div>
         <h2 className="text-2xl font-semibold leading-[1.1] tracking-tight sm:text-3xl">
           This is letter <span className="text-primary">#4 of 5</span>.
@@ -514,7 +521,7 @@ function WaitlistCta() {
 
         {done ? (
           <div className="mt-6 inline-flex items-center gap-2 rounded-md border border-tertiary/30 bg-tertiary/10 px-4 py-3 font-[family-name:var(--font-tech-mono)] text-[12px] text-tertiary">
-            <span className="text-tertiary/70">$</span> waitlist.add —&nbsp;
+            <span className="text-tertiary/70">$</span> waitlist.add -&nbsp;
             <span className="text-foreground">ok</span>
             <span className="ml-2 text-muted-foreground">
               // we&apos;ll email when your seat opens

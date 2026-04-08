@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createNotification } from "@/lib/notifications";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { Proposal } from "@/types";
+import { NextResponse } from "next/server";
 
-// Public endpoint — client accepts via token link, no login required.
+// Public endpoint - client accepts via token link, no login required.
 export async function POST(
   _request: Request,
   { params }: { params: Promise<{ token: string }> }

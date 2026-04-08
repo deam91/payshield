@@ -67,7 +67,7 @@ export function SigningOptions({
         throw new Error(data?.error || "Failed to upload to DocuSign");
       }
       const data = await res.json();
-      toast.success("Contract uploaded to DocuSign — opening DocuSign...");
+      toast.success("Contract uploaded to DocuSign - opening DocuSign...");
       queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
 
       if (data.docusignUrl) {

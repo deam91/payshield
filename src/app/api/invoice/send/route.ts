@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createReminderSchedule } from "@/lib/reminders";
+import { createClient } from "@/lib/supabase/server";
 import type { Invoice, SubscriptionTier } from "@/types";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invoice has no client" }, { status: 400 });
     }
 
-    // Update status to "sent" — the DB trigger (pg_net) calls the Edge Function to send email
+    // Update status to "sent" - the DB trigger (pg_net) calls the Edge Function to send email
     const { error: updateError } = await supabase
       .from("invoices")
       .update({ status: "sent" })

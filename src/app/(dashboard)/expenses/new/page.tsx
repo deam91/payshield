@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
 import { ExpenseForm } from "@/components/expenses/expense-form";
-import type { Project, Client } from "@/types";
+import { createClient } from "@/lib/supabase/server";
+import type { Client, Project } from "@/types";
 
 export const metadata = {
   title: "Log Expense",
@@ -25,7 +25,7 @@ export default async function NewExpensePage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §09.new — expenses.create
+          §09.new - expenses.create
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Log <span className="text-primary">expense</span>

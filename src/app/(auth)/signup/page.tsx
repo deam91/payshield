@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { JetBrains_Mono } from "next/font/google";
-import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/components/analytics/track";
+import { createClient } from "@/lib/supabase/client";
+import { JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -138,7 +138,7 @@ export default function SignupPage() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            §00 — account.create
+            §00 - account.create
           </div>
 
           <h1
@@ -240,7 +240,7 @@ export default function SignupPage() {
               <div className="flex items-center justify-center gap-2 border-t border-dashed border-border/60 pt-4 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
                 <span className="text-primary/60">$</span>
                 <span>workspace.init</span>
-                <span className="text-foreground">—</span>
+                <span className="text-foreground">-</span>
                 <span className="text-tertiary">no card required</span>
                 <span className="caret inline-block h-[1em] w-[6px] align-text-bottom bg-primary" />
               </div>

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { JetBrains_Mono } from "next/font/google";
-import { LateFeeCalculatorTool } from "./_components/late-fee-calculator-tool";
 import { JsonLd } from "@/lib/seo/JsonLd";
+import type { Metadata } from "next";
+import { JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
+import { LateFeeCalculatorTool } from "./_components/late-fee-calculator-tool";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -14,7 +14,7 @@ const techMono = JetBrains_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 export const metadata: Metadata = {
-  title: "Free Late-Fee Calculator for Freelancers — PayShield",
+  title: "Free Late-Fee Calculator for Freelancers - PayShield",
   description:
     "Calculate statutory late-payment interest under EU Directive 2011/7, UK LPCDA 1998, or common US contractual rules. Free, no signup. See exactly what your client owes.",
   alternates: { canonical: "/tools/late-fee-calculator" },
@@ -56,7 +56,7 @@ const softwareApplicationSchema = {
 
 // ISO date when the statute summaries and FAQ content on this page were
 // last human-reviewed. Late-payment law changes rarely but when it does
-// the impact is material — update on any change to rates, fees, or scope.
+// the impact is material - update on any change to rates, fees, or scope.
 const LAST_REVIEWED_ISO = "2026-04-08";
 const LAST_REVIEWED_HUMAN = "April 2026";
 
@@ -298,7 +298,7 @@ export default function LateFeeCalculatorPage() {
 
           <article className="mb-10">
             <h3 className="mb-3 text-xl font-semibold tracking-tight">
-              EU — Directive 2011/7
+              EU - Directive 2011/7
             </h3>
             <p className="mb-3 text-base leading-relaxed text-muted-foreground">
               Directive 2011/7/EU on combating late payment in commercial
@@ -322,7 +322,7 @@ export default function LateFeeCalculatorPage() {
 
           <article className="mb-10">
             <h3 className="mb-3 text-xl font-semibold tracking-tight">
-              UK — Late Payment of Commercial Debts (Interest) Act 1998
+              UK - Late Payment of Commercial Debts (Interest) Act 1998
             </h3>
             <p className="mb-3 text-base leading-relaxed text-muted-foreground">
               LPCDA 1998 governs B2B late payments in the United Kingdom. The
@@ -346,7 +346,7 @@ export default function LateFeeCalculatorPage() {
 
           <article className="mb-10">
             <h3 className="mb-3 text-xl font-semibold tracking-tight">
-              US — Contractual late fees
+              US - Contractual late fees
             </h3>
             <p className="text-base leading-relaxed text-muted-foreground">
               The United States has no single federal statute equivalent to
@@ -376,7 +376,7 @@ export default function LateFeeCalculatorPage() {
               Last reviewed: {LAST_REVIEWED_HUMAN}
             </strong>{" "}
             by the PayShield team. This reference is for general information
-            only and is not legal advice — consult a lawyer in your jurisdiction
+            only and is not legal advice - consult a lawyer in your jurisdiction
             before charging late fees or pursuing legal action.
           </p>
         </div>
@@ -416,7 +416,7 @@ export default function LateFeeCalculatorPage() {
       <section className="relative border-t border-border/60 bg-background/60">
         <div className="mx-auto max-w-3xl px-6 py-10 text-sm text-muted-foreground">
           <p>
-            Know what you&apos;re owed — now chase it.{" "}
+            Know what you&apos;re owed - now chase it.{" "}
             <Link
               href="/tools/demand-letter"
               className="text-foreground underline underline-offset-4 hover:text-primary"

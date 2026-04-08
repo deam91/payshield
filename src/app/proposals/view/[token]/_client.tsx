@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
 import {
-  TerminalCard,
-  WindowChrome,
-  SectionLabel,
+    SectionLabel,
+    TerminalCard,
+    WindowChrome,
 } from "@/components/shared/terminal";
 import type { ProposalMilestone } from "@/types";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface FreelancerDetails {
   display_name: string | null;
@@ -181,7 +181,7 @@ export default function ProposalViewPage() {
         <header className="space-y-3">
           <div className={`${microMono} flex items-center gap-3`}>
             <span className="inline-block h-px w-8 bg-primary/60" />
-            <span className="text-primary">§01 — proposal.{proposalRef}</span>
+            <span className="text-primary">§01 - proposal.{proposalRef}</span>
           </div>
           <h1 className="text-3xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-4xl">
             {proposal.title}

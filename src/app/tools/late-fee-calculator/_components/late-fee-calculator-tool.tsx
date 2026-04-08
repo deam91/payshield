@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 import { trackEvent } from "@/components/analytics/track";
 import {
   JURISDICTIONS,
@@ -11,6 +9,8 @@ import {
   type LateFeeResult,
 } from "@/lib/tools/late-fee-calculator";
 import { formatCurrency } from "@/lib/utils";
+import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 
 interface FormState {
   jurisdiction: Jurisdiction;
@@ -70,7 +70,7 @@ export function LateFeeCalculatorTool() {
       compounding: form.compounding,
     });
 
-    // Brief processing window — sells the "real computation" feel and matches
+    // Brief processing window - sells the "real computation" feel and matches
     // the demand letter tool's perceived latency.
     await new Promise((r) => setTimeout(r, 700));
 
@@ -151,7 +151,7 @@ function FormView({ form, update, onSubmit, computing }: FormViewProps) {
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
           <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
         </span>
-        §01 — late_fee.ts · live
+        §01 - late_fee.ts · live
       </div>
 
       <h1
@@ -169,6 +169,13 @@ function FormView({ form, update, onSubmit, computing }: FormViewProps) {
       >
         Statutory late-payment interest under EU Directive 2011/7, UK LPCDA
         1998, or common US contractual rules. See exactly what your client owes.
+      </p>
+
+      <p
+        className="fade-up mx-auto mt-4 max-w-xl text-center font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground"
+        style={{ animationDelay: "300ms" }}
+      >
+        Built by the <a href="/about" className="text-foreground underline underline-offset-4 hover:text-primary">PayShield team</a> - freelancers tired of chasing late invoices · Last reviewed April 2026
       </p>
 
       <form
@@ -353,7 +360,7 @@ function ResultView({ result, currency, onStartOver }: ResultViewProps) {
       <div className="fade-up text-center">
         <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-tertiary">
           <span className="inline-block h-px w-8 bg-tertiary/60" />
-          §02 — output · ready
+          §02 - output · ready
           <span className="inline-block h-px w-8 bg-tertiary/60" />
         </div>
         <h1 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
@@ -471,7 +478,7 @@ function WaitlistCta() {
       }
       trackEvent("waitlist_signup", "tools", "late_fee_calculator");
       if (data.already_subscribed) {
-        toast.success("You're already on the list — we'll be in touch.");
+        toast.success("You're already on the list - we'll be in touch.");
       } else {
         toast.success("You're on the list. Check your inbox.");
       }
@@ -490,7 +497,7 @@ function WaitlistCta() {
       <div className="relative">
         <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
           <span className="inline-block h-px w-8 bg-primary/60" />
-          §03 — the catch
+          §03 - the catch
         </div>
         <h2 className="text-2xl font-semibold leading-[1.1] tracking-tight sm:text-3xl">
           Knowing the math is <span className="text-primary">step one</span>.
@@ -505,7 +512,7 @@ function WaitlistCta() {
 
         {done ? (
           <div className="mt-6 inline-flex items-center gap-2 rounded-md border border-tertiary/30 bg-tertiary/10 px-4 py-3 font-[family-name:var(--font-tech-mono)] text-[12px] text-tertiary">
-            <span className="text-tertiary/70">$</span> waitlist.add —&nbsp;
+            <span className="text-tertiary/70">$</span> waitlist.add -&nbsp;
             <span className="text-foreground">ok</span>
             <span className="ml-2 text-muted-foreground">
               // we&apos;ll email when your seat opens

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { JetBrains_Mono } from "next/font/google";
-import { DemandLetterTool } from "./_components/demand-letter-tool";
 import { JsonLd } from "@/lib/seo/JsonLd";
+import type { Metadata } from "next";
+import { JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
+import { DemandLetterTool } from "./_components/demand-letter-tool";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -14,7 +14,7 @@ const techMono = JetBrains_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 export const metadata: Metadata = {
-  title: "Free Demand Letter Generator for Freelancers — PayShield",
+  title: "Free Demand Letter Generator for Freelancers - PayShield",
   description:
     "Generate a professional demand letter for an unpaid freelance invoice in 60 seconds. Free, no signup, downloadable PDF. Built for freelancers chasing late payments.",
   alternates: { canonical: "/tools/demand-letter" },
@@ -82,7 +82,7 @@ const DEMAND_LETTER_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do demand letters actually work for freelancers?",
-    a: "In most cases, yes. Credit-management research consistently puts formal demand-letter recovery rates well above informal reminders alone. A demand letter signals you are serious, creates a documented paper trail, and shifts the conversation from 'friendly chasing' to 'pre-legal notice' — which is often enough to trigger payment.",
+    a: "In most cases, yes. Credit-management research consistently puts formal demand-letter recovery rates well above informal reminders alone. A demand letter signals you are serious, creates a documented paper trail, and shifts the conversation from 'friendly chasing' to 'pre-legal notice' - which is often enough to trigger payment.",
   },
   {
     q: "Is a demand letter legally binding?",
@@ -90,7 +90,7 @@ const DEMAND_LETTER_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "How much should I charge in late fees on the demand letter?",
-    a: "Charge what the law or your contract allows. In the EU, Directive 2011/7 entitles you to at least 8 percentage points above the ECB reference rate plus a €40 fixed fee. In the UK, LPCDA 1998 allows the Bank of England base rate plus 8 percentage points plus a tiered fixed fee. In the US, the contract governs — check your state's usury cap.",
+    a: "Charge what the law or your contract allows. In the EU, Directive 2011/7 entitles you to at least 8 percentage points above the ECB reference rate plus a €40 fixed fee. In the UK, LPCDA 1998 allows the Bank of England base rate plus 8 percentage points plus a tiered fixed fee. In the US, the contract governs - check your state's usury cap.",
   },
   {
     q: "How long should I give the client to pay?",
@@ -98,7 +98,7 @@ const DEMAND_LETTER_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is a demand letter legally required before suing?",
-    a: "In many US states and most of Europe, a formal demand is required — or at least strongly expected — before filing a small-claims or commercial case. Even where it is not strictly required, sending one first is usually cheaper, faster, and creates evidence a court will want to see later.",
+    a: "In many US states and most of Europe, a formal demand is required - or at least strongly expected - before filing a small-claims or commercial case. Even where it is not strictly required, sending one first is usually cheaper, faster, and creates evidence a court will want to see later.",
   },
 ];
 
@@ -172,7 +172,7 @@ const howToSchema = {
       "@type": "HowToStep",
       position: 4,
       name: "Set a new payment deadline",
-      text: "Choose a firm deadline — typically 7 to 14 days — by which the client must pay before further action.",
+      text: "Choose a firm deadline - typically 7 to 14 days - by which the client must pay before further action.",
     },
     {
       "@type": "HowToStep",
@@ -346,7 +346,7 @@ export default function DemandLetterPage() {
             </li>
             <li>A firm new deadline (typically 7–14 calendar days)</li>
             <li>
-              A statement of consequences if payment is not received — late
+              A statement of consequences if payment is not received - late
               fees, collections, or legal action
             </li>
           </ol>
@@ -356,7 +356,7 @@ export default function DemandLetterPage() {
               Last reviewed: {LAST_REVIEWED_HUMAN}
             </strong>{" "}
             by the PayShield team. This reference is for general information
-            only and is not legal advice — consult a lawyer in your jurisdiction
+            only and is not legal advice - consult a lawyer in your jurisdiction
             before taking legal action.
           </p>
         </div>
@@ -396,7 +396,7 @@ export default function DemandLetterPage() {
       <section className="relative border-t border-border/60 bg-background/60">
         <div className="mx-auto max-w-3xl px-6 py-10 text-sm text-muted-foreground">
           <p>
-            Already know the client owes you — but not how much the late fees add up to?{" "}
+            Already know the client owes you - but not how much the late fees add up to?{" "}
             <Link
               href="/tools/late-fee-calculator"
               className="text-foreground underline underline-offset-4 hover:text-primary"

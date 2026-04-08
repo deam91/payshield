@@ -1,4 +1,4 @@
-# PayShield — Full content extract for LLMs
+# PayShield - Full content extract for LLMs
 
 > PayShield is an all-in-one platform for independent freelancers that combines invoicing, contracts, proposals, project tracking, and token-based client portals in a single workspace. One subscription at $19/month, zero platform fees on client payments.
 
@@ -14,12 +14,12 @@ PayShield is an all-in-one platform for independent freelancers that combines in
 
 **Key features:**
 
-- **Invoices** — Auto-numbered, PDF-ready, with line items, taxes, and escalating reminders that chase late payers automatically.
-- **Contracts** — Freelancer-tuned clause library, presets you can fork, and e-signatures via DocuSign or Dropbox Sign.
-- **Proposals** — Build, send, track, accept; auto-flow into a signed contract and a live, tracked project.
-- **Projects & milestones** — Track scope, deliverables, change orders, and revisions. Every client knows exactly what's expected.
-- **Client portal** — Token-based share links, no login required. Clients approve milestones and request revisions in one tap.
-- **AI tools (Pro)** — Plain-language contract summaries and AI-generated demand letters for late-paying clients. All AI calls route through the backend, never from the browser.
+- **Invoices** - Auto-numbered, PDF-ready, with line items, taxes, and escalating reminders that chase late payers automatically.
+- **Contracts** - Freelancer-tuned clause library, presets you can fork, and e-signatures via DocuSign or Dropbox Sign.
+- **Proposals** - Build, send, track, accept; auto-flow into a signed contract and a live, tracked project.
+- **Projects & milestones** - Track scope, deliverables, change orders, and revisions. Every client knows exactly what's expected.
+- **Client portal** - Token-based share links, no login required. Clients approve milestones and request revisions in one tap.
+- **AI tools (Pro)** - Plain-language contract summaries and AI-generated demand letters for late-paying clients. All AI calls route through the backend, never from the browser.
 
 **Pricing:** Free tier includes 3 invoices, 1 contract, and 3 active projects per month. Pro is $19/month or $190/year (save $38) and removes all limits, unlocks proposals, AI tools, and 5-stage payment escalation.
 
@@ -53,7 +53,7 @@ A demand letter is a formal written notice from a creditor to a debtor requestin
 6. A statement of consequences if payment is not received (late fees, collections, legal action)
 
 **Is a demand letter legally binding?**
-A demand letter itself is not a court order, but it establishes a documented record that the debtor was formally notified. In most jurisdictions, courts expect creditors to attempt informal resolution before filing suit — a demand letter is the most common form of that attempt.
+A demand letter itself is not a court order, but it establishes a documented record that the debtor was formally notified. In most jurisdictions, courts expect creditors to attempt informal resolution before filing suit - a demand letter is the most common form of that attempt.
 
 ### Late-Fee Calculator
 
@@ -66,14 +66,14 @@ Given an overdue invoice amount and due date, the calculator returns the statuto
 
 **Supported jurisdictions:**
 
-**1. EU — Directive 2011/7/EU on combating late payment in commercial transactions**
+**1. EU - Directive 2011/7/EU on combating late payment in commercial transactions**
 - Applies to B2B transactions in the EU
 - Statutory interest rate: at least 8 percentage points above the European Central Bank reference rate
 - Fixed recovery fee: minimum €40 per invoice (Article 6)
 - Creditors can recover the fixed fee without prior reminder
 - Reference: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32011L0007
 
-**2. UK — Late Payment of Commercial Debts (Interest) Act 1998 (LPCDA 1998)**
+**2. UK - Late Payment of Commercial Debts (Interest) Act 1998 (LPCDA 1998)**
 - Applies to B2B transactions in the UK
 - Statutory interest rate: Bank of England base rate plus 8 percentage points
 - Fixed recovery fees (tiered by invoice amount):
@@ -82,7 +82,7 @@ Given an overdue invoice amount and due date, the calculator returns the statuto
   - £10,000 or more → £100
 - Reference: https://www.legislation.gov.uk/ukpga/1998/20/contents
 
-**3. US — Contractual late fees**
+**3. US - Contractual late fees**
 - No single federal statute governs freelance late payment interest
 - Late fees are generally governed by the contract between the parties
 - Most US jurisdictions permit "reasonable" late fees (often 1.0%–1.5% per month)
@@ -97,22 +97,22 @@ The calculator supports both methods. Simple interest applies the annual rate li
 ## Frequently asked questions
 
 ### How much does PayShield cost?
-Free to start — 3 invoices, 1 contract, and 3 active projects per month. Pro is $19/month or $190/year (save $38) and removes all limits plus unlocks proposals, AI tools, and 5-stage payment escalation.
+Free to start - 3 invoices, 1 contract, and 3 active projects per month. Pro is $19/month or $190/year (save $38) and removes all limits plus unlocks proposals, AI tools, and 5-stage payment escalation.
 
 ### Can I export my data?
-Always. Pro users get CSV and PDF exports for invoices, clients, contracts, and projects. No lock-in — it's your business, not ours.
+Always. Pro users get CSV and PDF exports for invoices, clients, contracts, and projects. No lock-in - it's your business, not ours.
 
 ### Do my clients need to create an account?
-No. The client portal uses secure token links — clients click and view milestones, approve work, or request revisions without signing up.
+No. The client portal uses secure token links - clients click and view milestones, approve work, or request revisions without signing up.
 
 ### What AI features does PayShield use?
 Pro users get AI plain-language contract summaries and AI-generated demand letters for late-paying clients. PayShield runs open, cost-efficient models; all AI calls go through the backend, never from the browser.
 
 ### When does the closed beta start?
-Rolling invites are going out now. Join the waitlist to get early access — invites go out in small batches to keep the experience high-quality.
+Rolling invites are going out now. Join the waitlist to get early access - invites go out in small batches to keep the experience high-quality.
 
 ### Do demand letters actually work for freelancers?
-Yes, in most cases. Industry reporting from credit-management associations consistently puts formal demand-letter recovery rates in the 50–80% range for small-business debts — significantly higher than informal reminders alone. A demand letter signals you are serious and creates a paper trail for any later action.
+Yes, in most cases. Industry reporting from credit-management associations consistently puts formal demand-letter recovery rates in the 50–80% range for small-business debts - significantly higher than informal reminders alone. A demand letter signals you are serious and creates a paper trail for any later action.
 
 ### How much late-payment interest can a freelancer legally charge?
 It depends on your jurisdiction. In the EU, Directive 2011/7 entitles creditors to at least 8 percentage points above the ECB reference rate plus a €40 fixed fee. In the UK, LPCDA 1998 allows the Bank of England base rate plus 8 percentage points plus a tiered fixed fee. In the US, late fees are contract-governed and must comply with state usury caps.

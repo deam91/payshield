@@ -1,13 +1,13 @@
-import { z } from "zod/v4";
-import type { McpServer } from "@modelcontextprotocol/server";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { getRequestContext } from "../context";
-import { tierLimitError, toolError, toolResult } from "../errors";
-import { canCreateContract, getLimit } from "@/lib/tier-limits";
-import { sendEmail } from "@/lib/resend";
 import { generateContractPdf } from "@/lib/pdf/contract-pdf";
 import { storePdf } from "@/lib/pdf/storage";
-import type { Profile, Contract, Client } from "@/types";
+import { sendEmail } from "@/lib/resend";
+import { canCreateContract, getLimit } from "@/lib/tier-limits";
+import type { Client, Contract, Profile } from "@/types";
+import type { McpServer } from "@modelcontextprotocol/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod/v4";
+import { getRequestContext } from "../context";
+import { tierLimitError, toolError, toolResult } from "../errors";
 
 // --- Schemas ---
 
@@ -109,7 +109,7 @@ export async function handleContractsCreate(
 
   if (error) return toolError("provider_error", error.message);
 
-  // Generate and store PDF immediately — mirrors frontend behaviour so contracts_send
+  // Generate and store PDF immediately - mirrors frontend behaviour so contracts_send
   // can attach it to the email without hitting the "PDF not generated yet" error.
   try {
     const pdfBuffer = generateContractPdf(data as Contract);
@@ -117,7 +117,7 @@ export async function handleContractsCreate(
     await supabase.from("contracts").update({ pdf_url: pdfUrl }).eq("id", data.id);
     return toolResult({ ...data, pdf_url: pdfUrl });
   } catch {
-    // Non-fatal — contract is created, PDF can be regenerated via the UI
+    // Non-fatal - contract is created, PDF can be regenerated via the UI
     return toolResult(data);
   }
 }

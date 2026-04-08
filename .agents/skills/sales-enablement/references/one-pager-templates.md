@@ -1,10 +1,12 @@
 # One-Pager Templates
 
-Templates for different one-pager use cases, with layout guidance and copy prompts.
+Templates for different one-pager use cases, with layout guidance and copy
+prompts.
 
 ## Product Overview One-Pager
 
-The default one-pager. Introduces your product to someone who knows nothing about you.
+The default one-pager. Introduces your product to someone who knows nothing
+about you.
 
 ### Structure
 
@@ -20,12 +22,12 @@ THE SOLUTION
 2-3 sentences describing how your product solves it.
 
 WHY [YOUR PRODUCT]
-• Differentiator 1 — One sentence explaining the benefit
-• Differentiator 2 — One sentence explaining the benefit
-• Differentiator 3 — One sentence explaining the benefit
+• Differentiator 1 - One sentence explaining the benefit
+• Differentiator 2 - One sentence explaining the benefit
+• Differentiator 3 - One sentence explaining the benefit
 
 PROOF
-"Customer quote with specific result." — Name, Title, Company
+"Customer quote with specific result." - Name, Title, Company
 [Optional: 2-3 metric callouts: "X% improvement", "Y hours saved"]
 
 [CTA Button/Link]                    [Contact: name@company.com]
@@ -33,15 +35,18 @@ PROOF
 
 ### Copy Prompts
 
-- Headline: "What do you do, in one sentence, that makes someone say 'tell me more'?"
+- Headline: "What do you do, in one sentence, that makes someone say 'tell me
+  more'?"
 - Problem: "What is your buyer struggling with before they find you?"
-- Differentiators: "If you could only tell them 3 things, what would make them choose you?"
+- Differentiators: "If you could only tell them 3 things, what would make them
+  choose you?"
 
 ---
 
 ## Use-Case Specific One-Pager
 
-Tailored to a specific workflow, vertical, or problem. More targeted than the product overview.
+Tailored to a specific workflow, vertical, or problem. More targeted than the
+product overview.
 
 ### Structure
 
@@ -55,9 +60,9 @@ When [persona] needs to [task], they face [specific pain].
 This leads to [consequence]: [time wasted / money lost / risk].
 
 HOW IT WORKS
-1. [Step 1] — What happens and why it matters
-2. [Step 2] — What happens and why it matters
-3. [Step 3] — What happens and why it matters
+1. [Step 1] - What happens and why it matters
+2. [Step 2] - What happens and why it matters
+3. [Step 3] - What happens and why it matters
 
 RESULTS
 • [Metric 1]: Before → After
@@ -65,7 +70,7 @@ RESULTS
 • [Metric 3]: Before → After
 
 CUSTOMER SPOTLIGHT
-"Quote about this specific use case." — Name, Title, Company
+"Quote about this specific use case." - Name, Title, Company
 
 [CTA: "See it in action" or "Start a pilot"]       [Contact info]
 ```
@@ -80,7 +85,8 @@ CUSTOMER SPOTLIGHT
 
 ## Post-Meeting Leave-Behind
 
-Designed to reinforce a conversation that already happened. Summarizes what you discussed and proposes next steps.
+Designed to reinforce a conversation that already happened. Summarizes what you
+discussed and proposes next steps.
 
 ### Structure
 
@@ -95,12 +101,12 @@ WHAT WE DISCUSSED
 • [Goal they're trying to achieve]
 
 HOW [YOUR PRODUCT] HELPS
-• [Solution to pain 1] — [Specific capability or workflow]
-• [Solution to pain 2] — [Specific capability or workflow]
+• [Solution to pain 1] - [Specific capability or workflow]
+• [Solution to pain 2] - [Specific capability or workflow]
 • [How you help them reach their goal]
 
 RELEVANT PROOF
-"Quote from a similar customer." — Name, Title, Company
+"Quote from a similar customer." - Name, Title, Company
 [1-2 metrics from a similar customer]
 
 PROPOSED NEXT STEPS
@@ -122,7 +128,8 @@ PROPOSED NEXT STEPS
 
 ## Champion Enablement One-Pager
 
-Designed specifically for your internal champion to share with their team and leadership. Written to make them look smart.
+Designed specifically for your internal champion to share with their team and
+leadership. Written to make them look smart.
 
 ### Structure
 
@@ -139,9 +146,9 @@ WHAT [YOUR PRODUCT] DOES
 [1-2 sentences. Plain language, no jargon.]
 
 WHY THIS SOLUTION
-• [Reason 1] — How it solves our specific problem
-• [Reason 2] — How it compares to what we do today
-• [Reason 3] — How it compares to alternatives we evaluated
+• [Reason 1] - How it solves our specific problem
+• [Reason 2] - How it compares to what we do today
+• [Reason 3] - How it compares to alternatives we evaluated
 
 EXPECTED IMPACT
 • [Metric]: Current state → Expected state
@@ -150,7 +157,7 @@ EXPECTED IMPACT
 
 WHO ELSE USES IT
 [2-3 recognizable company names in their industry]
-"Relevant customer quote." — Name, Title, Company
+"Relevant customer quote." - Name, Title, Company
 
 NEXT STEPS
 • [What we're doing next]
@@ -173,11 +180,12 @@ Questions? Talk to [Champion name] or [Your name at email].
 
 ### Visual Hierarchy
 
-1. **Headline** — Largest text, top of page, immediately communicates value
-2. **Section headers** — Bold, clear, act as scannable anchors
-3. **Body text** — Short sentences, bullet points preferred over paragraphs
-4. **Proof elements** — Metrics and quotes should visually stand out (larger font, color, or callout box)
-5. **CTA** — Prominent placement, bottom of page or bottom-right
+1. **Headline** - Largest text, top of page, immediately communicates value
+2. **Section headers** - Bold, clear, act as scannable anchors
+3. **Body text** - Short sentences, bullet points preferred over paragraphs
+4. **Proof elements** - Metrics and quotes should visually stand out (larger
+   font, color, or callout box)
+5. **CTA** - Prominent placement, bottom of page or bottom-right
 
 ### Whitespace
 
@@ -187,12 +195,12 @@ Questions? Talk to [Champion name] or [Your name at email].
 
 ### Font Sizing
 
-| Element | Suggested Size |
-|---------|---------------|
-| Headline | 18-24pt |
-| Section headers | 12-14pt bold |
-| Body text | 10-11pt |
-| Fine print / footer | 8-9pt |
+| Element             | Suggested Size |
+| ------------------- | -------------- |
+| Headline            | 18-24pt        |
+| Section headers     | 12-14pt bold   |
+| Body text           | 10-11pt        |
+| Fine print / footer | 8-9pt          |
 
 ### Color
 
@@ -205,4 +213,4 @@ Questions? Talk to [Champion name] or [Your name at email].
 
 - **PDF** for email attachments and leave-behinds
 - **Google Slides / PowerPoint** for editable versions reps can customize
-- Always include both — reps will customize, prospects want clean PDFs
+- Always include both - reps will customize, prospects want clean PDFs

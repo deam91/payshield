@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { SparklesIcon } from "@heroicons/react/24/outline";
+import { cn } from "@/lib/utils";
 import type { Match } from "@/types";
+import { SparklesIcon } from "@heroicons/react/24/outline";
+import { useState } from "react";
 import { toast } from "sonner";
 
 interface MatchesPageClientProps {
@@ -104,7 +104,7 @@ export function MatchesPageClient({ initialMatches }: MatchesPageClientProps) {
                     matchScoreColor(match.match_score)
                   )}
                 >
-                  {match.match_score ?? "—"}
+                  {match.match_score ?? "-"}
                 </span>
                 <p className="text-xs text-muted-foreground">match</p>
               </div>

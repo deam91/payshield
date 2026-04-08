@@ -1,9 +1,9 @@
-import { z } from "zod/v4";
+import type { Profile } from "@/types";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod/v4";
 import { getRequestContext } from "../context";
 import { toolError, toolResult } from "../errors";
-import type { Profile } from "@/types";
 
 // --- Schemas ---
 
@@ -193,7 +193,7 @@ export function registerTaskTools(server: McpServer) {
 
   server.registerTool("tasks_create", {
     description:
-      "Create a task. Requires project_id (NOT client_id — tasks belong to projects, not clients directly). Also accepts: title (required), description, status (todo|in_progress|done, default: todo), priority (low|medium|high, default: medium), due_date, estimated_hours.",
+      "Create a task. Requires project_id (NOT client_id - tasks belong to projects, not clients directly). Also accepts: title (required), description, status (todo|in_progress|done, default: todo), priority (low|medium|high, default: medium), due_date, estimated_hours.",
     inputSchema: tasksCreateSchema,
   }, async (params) => {
     const { supabase, profile } = getRequestContext();

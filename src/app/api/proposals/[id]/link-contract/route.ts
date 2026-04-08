@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createNotification } from "@/lib/notifications";
+import { createClient } from "@/lib/supabase/server";
 import type { Proposal } from "@/types";
+import { NextResponse } from "next/server";
 
 /**
  * Marks a proposal as accepted and links it to a contract that the user just
@@ -123,7 +123,7 @@ export async function POST(
     await createNotification(supabase, {
       userId: user.id,
       type: "proposal_accepted",
-      title: "Proposal accepted — contract created",
+      title: "Proposal accepted - contract created",
       message: `"${proposal.title}" was accepted. The contract is ready to review.`,
       resourceType: "contract",
       resourceId: contract_id,

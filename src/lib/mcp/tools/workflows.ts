@@ -312,7 +312,7 @@ export async function handleNewProjectSetup(
       .from("contracts")
       .insert({
         user_id: profile.id,
-        title: `${params.project_name} — ${
+        title: `${params.project_name} - ${
           params.contract_template.replace(/_/g, " ")
         }`,
         client_id: params.client_id,
@@ -452,7 +452,7 @@ export async function handleEndOfDay(supabase: SupabaseClient) {
 export function registerWorkflowTools(server: McpServer) {
   server.registerTool("workflow_monthly_summary", {
     description:
-      "Revenue, outstanding amount, hours logged, expenses, top clients — for a given month",
+      "Revenue, outstanding amount, hours logged, expenses, top clients - for a given month",
     inputSchema: monthlySummarySchema,
   }, async (params) => {
     const { supabase } = getRequestContext();
@@ -488,7 +488,7 @@ export function registerWorkflowTools(server: McpServer) {
 
   server.registerTool("workflow_new_project_setup", {
     description:
-      "Creates project + optionally a draft contract from template — one call",
+      "Creates project + optionally a draft contract from template - one call",
     inputSchema: newProjectSetupSchema,
   }, async (params) => {
     const { supabase, profile } = getRequestContext();

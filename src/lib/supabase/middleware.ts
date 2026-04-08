@@ -1,6 +1,6 @@
+import { isAdminEmail } from "@/lib/admin";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdminEmail } from "@/lib/admin";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -27,6 +27,7 @@ export async function updateSession(request: NextRequest) {
   const isAuthPage = pathname.startsWith("/auth/") || pathname === "/login" || pathname === "/signup";
   const isPublicPage =
     pathname === "/" ||
+    pathname === "/about" ||                   // public about page
     pathname.startsWith("/portal/") ||
     pathname.startsWith("/proposals/view/") ||
     pathname.startsWith("/p/") ||              // public profiles
@@ -60,7 +61,7 @@ export async function updateSession(request: NextRequest) {
       // Signed-in non-admin: kill the session so they can't sit on a stale
       // auth cookie while the app is locked. signOut() writes cleared cookies
       // through the setAll() callback we passed to createServerClient, so
-      // they land on supabaseResponse — we then carry them onto the redirect.
+      // they land on supabaseResponse - we then carry them onto the redirect.
       if (user) {
         await supabase.auth.signOut();
       }

@@ -5,7 +5,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { duration } from "@/lib/motion";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
-import { fetchOverdueInvoices, fetchPendingTasksCount, fetchActivePromotion, dismissPromotion } from "@/lib/supabase/queries";
+import { dismissPromotion, fetchActivePromotion, fetchOverdueInvoices, fetchPendingTasksCount } from "@/lib/supabase/queries";
 import { cn } from "@/lib/utils";
 import type { Profile } from "@/types";
 import { ChevronUpDownIcon } from "@heroicons/react/16/solid";
@@ -17,11 +17,11 @@ import { usePathname } from "next/navigation";
 import { CommandSearch } from "./command-search";
 import type { BadgeKey, NavItem } from "./nav-items";
 import { bottomNavItems, mainNavItems } from "./nav-items";
-import { UserMenu } from "./user-menu";
 import { NotificationDropdown } from "./notification-dropdown";
 import { PromotionCard } from "./promotion-card";
 import { ThemeToggle } from "./theme-toggle";
 import { UsageMeter } from "./usage-meter";
+import { UserMenu } from "./user-menu";
 
 interface SidebarProps {
   profile: Profile | null;
@@ -212,7 +212,7 @@ export function Sidebar({ profile }: SidebarProps) {
           </div>
         </div>
 
-        {/* Section label — account */}
+        {/* Section label - account */}
         <div className="flex items-center justify-between px-4 pt-4 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
           <span>
             <span className="text-primary/50">§</span> account
@@ -272,7 +272,7 @@ export function Sidebar({ profile }: SidebarProps) {
           )}
         </div>
 
-        {/* Section label — search */}
+        {/* Section label - search */}
         <div className="px-4 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
           <span className="text-primary/50">§</span> search
         </div>
@@ -283,7 +283,7 @@ export function Sidebar({ profile }: SidebarProps) {
         {/* Separator */}
         <div className="mx-3 border-t border-dashed border-border/50" />
 
-        {/* Section label — main */}
+        {/* Section label - main */}
         <div className="flex items-center justify-between px-4 pt-3 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
           <span>
             <span className="text-primary/50">§</span> main
@@ -324,7 +324,7 @@ export function Sidebar({ profile }: SidebarProps) {
           </div>
         )}
 
-        {/* Section label — system */}
+        {/* Section label - system */}
         <div className="border-t border-border/60 bg-background/20 px-4 pt-2.5 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60 backdrop-blur-sm">
           <span className="text-primary/50">§</span> system
         </div>

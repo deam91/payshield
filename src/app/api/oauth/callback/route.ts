@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { consumePendingAuth, issueCode } from "@/lib/mcp/oauth-store";
+import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   }
 
   if (consent !== "approve") {
-    // User denied — consume the pending auth and redirect with error
+    // User denied - consume the pending auth and redirect with error
     const pending = consumePendingAuth(authorizationId);
     if (pending?.redirectUri) {
       const redirectUrl = new URL(pending.redirectUri);
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
     );
   }
 
-  // User approved — get the Supabase session
+  // User approved - get the Supabase session
   const supabase = await createClient();
   const { data: { session } } = await supabase.auth.getSession();
 

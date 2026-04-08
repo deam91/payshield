@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createNotification } from "@/lib/notifications";
+import { createClient } from "@/lib/supabase/server";
 import type { Proposal } from "@/types";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     // Guard: only accept proposals that are in a receivable state
     if (!["sent", "viewed"].includes(proposal.status)) {
       if (proposal.status === "accepted" && proposal.auto_generated_contract_id) {
-        // Already accepted — return the existing contract instead of creating a duplicate
+        // Already accepted - return the existing contract instead of creating a duplicate
         return NextResponse.json({ contract_id: proposal.auto_generated_contract_id });
       }
       return NextResponse.json(
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
       });
 
     if (detailsErr) {
-      // Non-fatal — contract still created
+      // Non-fatal - contract still created
       console.error("Failed to create contract_details:", detailsErr.message);
     }
 
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
         .from("milestones")
         .insert(milestoneRows);
       if (milestonesErr) {
-        // Non-fatal — user can still add milestones manually from project detail
+        // Non-fatal - user can still add milestones manually from project detail
         console.error("Failed to insert milestone rows:", milestonesErr.message);
       }
     }
@@ -165,7 +165,7 @@ export async function POST(request: Request) {
     await createNotification(supabase, {
       userId: user.id,
       type: "proposal_accepted",
-      title: "Proposal accepted — contract created",
+      title: "Proposal accepted - contract created",
       message: `"${proposal.title}" was accepted. A contract has been created and is ready to review.`,
       resourceType: "contract",
       resourceId: contract.id,

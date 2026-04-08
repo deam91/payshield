@@ -1,33 +1,33 @@
 "use client";
 
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { startOfWeek } from "date-fns";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
-import { queryKeys } from "@/lib/query";
-import {
-  fetchProjectDetail,
-  fetchProjectTasks,
-  fetchProjectTimeEntries,
-  fetchProjectWeeklyTime,
-  fetchProjectTotalTime,
-  fetchProjectExpenses,
-} from "@/lib/supabase/queries";
-import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import {
-  Dialog,
-  DialogContent,
-} from "@/components/ui/dialog";
-import { ProjectStatusActions } from "@/components/projects/project-status-actions";
-import { ProjectStatusBadge } from "@/components/projects/project-status-badge";
-import { TaskList } from "@/components/tasks/task-list";
 import { MilestoneCard } from "@/components/milestones/milestone-card";
 import { MilestoneForm } from "@/components/milestones/milestone-form";
+import { ProjectStatusActions } from "@/components/projects/project-status-actions";
+import { ProjectStatusBadge } from "@/components/projects/project-status-badge";
 import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { TaskList } from "@/components/tasks/task-list";
+import {
+    Dialog,
+    DialogContent,
+} from "@/components/ui/dialog";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import {
+    fetchProjectDetail,
+    fetchProjectExpenses,
+    fetchProjectTasks,
+    fetchProjectTimeEntries,
+    fetchProjectTotalTime,
+    fetchProjectWeeklyTime,
+} from "@/lib/supabase/queries";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { Milestone } from "@/types";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { startOfWeek } from "date-fns";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 interface ProjectDetailClientProps {
   id: string;
@@ -341,7 +341,7 @@ export function ProjectDetailClient({ id }: ProjectDetailClientProps) {
                     ? formatCurrency(revenue)
                     : project.budget != null
                       ? `${formatCurrency(expenseTotal)} / ${formatCurrency(project.budget)}`
-                      : "—"
+                      : "-"
                 }
                 tone="primary"
               />

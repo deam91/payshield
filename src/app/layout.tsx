@@ -1,12 +1,12 @@
-import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
-import { Inter } from "next/font/google";
-import { PostHogProvider, PostHogPageView } from "@posthog/next";
-import { QueryProvider } from "@/lib/query";
-import { ThemeProvider } from "@/components/providers/theme-provider";
 import { PostHogIdentify } from "@/components/analytics/posthog-identify";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { QueryProvider } from "@/lib/query";
 import { JsonLd } from "@/lib/seo/JsonLd";
+import { PostHogPageView, PostHogProvider } from "@posthog/next";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -14,16 +14,16 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 // Site-wide WebSite schema. Inherits on every page because it lives in the
-// root layout. No `potentialAction: SearchAction` yet — there is no public
+// root layout. No `potentialAction: SearchAction` yet - there is no public
 // search endpoint. Add one when we ship site search.
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "PayShield",
-  alternateName: "PayShield — The OS for freelancers",
+  alternateName: "PayShield - The OS for freelancers",
   url: siteUrl,
   description:
-    "All-in-one platform for independent freelancers — invoicing, contracts, proposals, projects, and client portals in a single workspace. Zero platform fees.",
+    "All-in-one platform for independent freelancers - invoicing, contracts, proposals, projects, and client portals in a single workspace. Zero platform fees.",
   inLanguage: "en",
   publisher: {
     "@type": "Organization",
@@ -35,7 +35,7 @@ const websiteSchema = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "PayShield — The OS for freelancers",
+    default: "PayShield - The OS for freelancers",
     template: "%s · PayShield",
   },
   description:

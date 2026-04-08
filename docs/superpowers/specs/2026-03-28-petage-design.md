@@ -1,36 +1,46 @@
-# PetAge — Senior Pet Care App Design Spec
+# PetAge - Senior Pet Care App Design Spec
 
 ## Context
 
-PetAge is a mobile app for owners of aging pets (dogs 7+, cats 10+). It addresses a completely unserved niche: no mobile app exists for longitudinal quality-of-life tracking, end-of-life decision support, or pet grief support. Ranked #2 in our market intelligence analysis (composite score 84/100) with zero direct competitors.
+PetAge is a mobile app for owners of aging pets (dogs 7+, cats 10+). It
+addresses a completely unserved niche: no mobile app exists for longitudinal
+quality-of-life tracking, end-of-life decision support, or pet grief support.
+Ranked #2 in our market intelligence analysis (composite score 84/100) with zero
+direct competitors.
 
-**Target users:** Pet owners facing their pet's declining health — watching mobility decrease, managing multiple medications, agonizing over end-of-life decisions, and grieving after loss.
+**Target users:** Pet owners facing their pet's declining health - watching
+mobility decrease, managing multiple medications, agonizing over end-of-life
+decisions, and grieving after loss.
 
-**Market:** $90.5M pet hospice market (6.45% CAGR), $868M pet care apps market (US), $350B+ global pet industry. 94M US pet-owning households.
+**Market:** $90.5M pet hospice market (6.45% CAGR), $868M pet care apps market
+(US), $350B+ global pet industry. 94M US pet-owning households.
 
-**Positioning:** "The compassionate companion for the hardest chapter of pet ownership."
+**Positioning:** "The compassionate companion for the hardest chapter of pet
+ownership."
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology | Why |
-|-------|-----------|-----|
-| Frontend | Flutter (Dart) | Cross-platform iOS + Android, single codebase, excellent UI toolkit |
-| Backend | Supabase (Postgres + Auth + Edge Functions) | SQL-based, real-time sync, generous free tier, good Flutter SDK |
-| State Management | Riverpod | Flutter community standard, works well with async Supabase calls |
-| Navigation | GoRouter | Declarative, type-safe routing |
-| Charts | fl_chart | Best Flutter charting library for QoL trend visualization |
-| Notifications | flutter_local_notifications + FCM | Local medication reminders + cloud push notifications |
-| Subscriptions | RevenueCat | Cross-platform subscription management with Flutter SDK |
-| Audio | just_audio | Grief support audio content (guided meditations) |
-| Image Storage | Supabase Storage | Pet photos, memorial media |
+| Layer            | Technology                                  | Why                                                                 |
+| ---------------- | ------------------------------------------- | ------------------------------------------------------------------- |
+| Frontend         | Flutter (Dart)                              | Cross-platform iOS + Android, single codebase, excellent UI toolkit |
+| Backend          | Supabase (Postgres + Auth + Edge Functions) | SQL-based, real-time sync, generous free tier, good Flutter SDK     |
+| State Management | Riverpod                                    | Flutter community standard, works well with async Supabase calls    |
+| Navigation       | GoRouter                                    | Declarative, type-safe routing                                      |
+| Charts           | fl_chart                                    | Best Flutter charting library for QoL trend visualization           |
+| Notifications    | flutter_local_notifications + FCM           | Local medication reminders + cloud push notifications               |
+| Subscriptions    | RevenueCat                                  | Cross-platform subscription management with Flutter SDK             |
+| Audio            | just_audio                                  | Grief support audio content (guided meditations)                    |
+| Image Storage    | Supabase Storage                            | Pet photos, memorial media                                          |
 
 ---
 
 ## Architecture
 
-Modular feature-per-screen architecture. Each feature is a self-contained module with its own screens, providers, and Supabase queries. Shared components live in a `shared/` layer.
+Modular feature-per-screen architecture. Each feature is a self-contained module
+with its own screens, providers, and Supabase queries. Shared components live in
+a `shared/` layer.
 
 ```
 lib/
@@ -241,18 +251,24 @@ CREATE TABLE eol_resources (
 ## Feature Specifications
 
 ### 1. Auth & Onboarding
+
 - Supabase Auth with email/password + Google Sign-In + Apple Sign-In
-- Onboarding flow: Welcome → Add First Pet → First QoL Check-in → Set Medication Reminders
+- Onboarding flow: Welcome → Add First Pet → First QoL Check-in → Set Medication
+  Reminders
 - Skip option at each step
 
 ### 2. Pet Profile
-- Add pet: name, species (dog/cat toggle), breed (searchable dropdown), birth date (date picker), photo (camera/gallery), weight, known conditions (tag selector + custom input)
+
+- Add pet: name, species (dog/cat toggle), breed (searchable dropdown), birth
+  date (date picker), photo (camera/gallery), weight, known conditions (tag
+  selector + custom input)
 - Edit/delete pet
 - Pet avatar displayed throughout app with name
 - Multi-pet support with quick-switcher in app bar
 - Mark pet as deceased (triggers transition to memorial/grief features)
 
 ### 3. QoL Assessment (HHHHHMM Scale)
+
 - 7 screens, one per category, each with:
   - Category name and description ("Hurt: Is [pet name] in pain?")
   - Slider 0-10 with descriptive labels at endpoints
@@ -260,21 +276,27 @@ CREATE TABLE eol_resources (
   - Optional notes field
 - Results screen: total score /70 with color indicator
   - Green (50-70): Good quality of life
-  - Yellow (30-49): Concerns — monitor closely
-  - Red (0-29): Poor quality of life — consult vet
+  - Yellow (30-49): Concerns - monitor closely
+  - Red (0-29): Poor quality of life - consult vet
 - Trend chart (fl_chart): line graph of total scores over time
 - Suggested frequency: every 2-3 days (configurable reminder)
-- **Free tier:** Simplified 3-point scale (good/okay/bad) per category. **Premium:** Full 0-10 sliders + trend charts.
+- **Free tier:** Simplified 3-point scale (good/okay/bad) per category.
+  **Premium:** Full 0-10 sliders + trend charts.
 
 ### 4. Medication Reminders
-- Add medication: name, dosage text, frequency (daily/2x daily/weekly/custom), time(s), special instructions
+
+- Add medication: name, dosage text, frequency (daily/2x daily/weekly/custom),
+  time(s), special instructions
 - Notification at each scheduled time via flutter_local_notifications
-- Log screen: tap "Taken" or "Skipped" + optional efficacy rating (1-5 stars) + notes
+- Log screen: tap "Taken" or "Skipped" + optional efficacy rating (1-5 stars) +
+  notes
 - Medication list with active/inactive toggle
 - History view: calendar with taken/skipped indicators
-- **Free:** Up to 3 active medications. **Premium:** Unlimited + efficacy tracking + correlation with QoL scores.
+- **Free:** Up to 3 active medications. **Premium:** Unlimited + efficacy
+  tracking + correlation with QoL scores.
 
 ### 5. Pain & Mobility Journal
+
 - Daily entry form:
   - Pain level: slider 0-10
   - Mobility rating: 1-5 (can't move / struggles / moderate / good / excellent)
@@ -287,36 +309,44 @@ CREATE TABLE eol_resources (
 - Trend charts: pain and mobility over time
 
 ### 6. Vet-Shareable QoL Reports (Premium)
+
 - Select date range
-- Generate summary: QoL trend chart, average scores, medication list, journal highlights
+- Generate summary: QoL trend chart, average scores, medication list, journal
+  highlights
 - Export as PDF or shareable link
 - "Share with Vet" button: opens share sheet (email, messaging, etc.)
 
 ### 7. End-of-Life Planning
+
 - Content sections (markdown-rendered):
   - "What to Expect as Your Pet Ages"
   - "The Quality of Life Framework"
   - "Hospice Care: What It Means for Pets"
-  - "Making the Decision: A Guided Framework" (structured self-assessment questions)
+  - "Making the Decision: A Guided Framework" (structured self-assessment
+    questions)
   - "What Happens During Euthanasia"
   - "Preparing Yourself and Your Family"
 - Mix of free (first 2 sections) and premium (remaining) content
 - Gentle, empathetic tone throughout
 
 ### 8. Memorial Pages
+
 - Create after marking pet as deceased
 - Fields: title, story (rich text), photos (up to 20), favorite memories
-- Public/private toggle — public pages get a shareable URL
+- Public/private toggle - public pages get a shareable URL
 - Visitors can leave tribute messages (no auth required for public pages)
 - Share to social media with preview card
 - **Free:** Basic template. **Premium:** Custom templates, video support.
 
 ### 9. Grief Support Community (Premium)
-- Categories: Recent Loss, Coping Strategies, Happy Memories, Pet Loss & Children
+
+- Categories: Recent Loss, Coping Strategies, Happy Memories, Pet Loss &
+  Children
 - Create post: title + body
 - Reply to posts
 - Report/flag button on posts and replies
-- Moderation: keyword filter on create (Supabase Edge Function), flagged posts queue for manual review
+- Moderation: keyword filter on create (Supabase Edge Function), flagged posts
+  queue for manual review
 - No DMs in MVP
 - Pinned resources at top of each category
 
@@ -325,6 +355,7 @@ CREATE TABLE eol_resources (
 ## Design Language
 
 ### Color Palette
+
 - **Background:** Warm cream `#FAF7F2` (light) / Deep charcoal `#1E1E2E` (dark)
 - **Primary:** Sage green `#7C9A82`
 - **Secondary:** Warm amber `#C9A96E`
@@ -333,14 +364,16 @@ CREATE TABLE eol_resources (
 - **QoL Green:** `#6BAF7B` / QoL Yellow: `#D4B96A` / QoL Red: `#C47D76`
 
 ### Typography
+
 - **Primary font:** Inter (clean, accessible, great at all sizes)
 - **Base size:** 16sp, generous line height (1.5)
 - **Headers:** 20-28sp, semi-bold
 - **All text accessible:** minimum 14sp, high contrast ratios
 
 ### UX Principles
+
 - Every screen addresses the user's pet by name
-- No bouncy/playful animations — subtle fades, gentle transitions
+- No bouncy/playful animations - subtle fades, gentle transitions
 - Empty states are compassionate: "When you're ready, we're here"
 - QoL assessments use guiding questions, not clinical labels
 - Dark mode uses deep navy, not pure black
@@ -353,29 +386,33 @@ CREATE TABLE eol_resources (
 
 ### Tiers
 
-| Feature | Free | Premium ($5.99/mo) |
-|---------|------|---------------------|
-| Pet profiles | 1 | Unlimited |
-| QoL assessment | 3-point scale | Full HHHHHMM (0-10) |
-| QoL trends | Locked | Full charts + history |
-| Medications | Up to 3 | Unlimited + efficacy |
-| Journal | Full access | Full access |
-| Vet reports | Locked | PDF + shareable link |
-| EOL content | First 2 articles | All content |
-| Memorial | Basic template | Custom + video |
-| Grief community | Locked | Full access |
+| Feature         | Free             | Premium ($5.99/mo)    |
+| --------------- | ---------------- | --------------------- |
+| Pet profiles    | 1                | Unlimited             |
+| QoL assessment  | 3-point scale    | Full HHHHHMM (0-10)   |
+| QoL trends      | Locked           | Full charts + history |
+| Medications     | Up to 3          | Unlimited + efficacy  |
+| Journal         | Full access      | Full access           |
+| Vet reports     | Locked           | PDF + shareable link  |
+| EOL content     | First 2 articles | All content           |
+| Memorial        | Basic template   | Custom + video        |
+| Grief community | Locked           | Full access           |
 
 ### Paywall Trigger
-After 3rd QoL check-in → show locked trend chart with blurred preview. Soft upsell: "See [pet name]'s full quality-of-life journey."
+
+After 3rd QoL check-in → show locked trend chart with blurred preview. Soft
+upsell: "See [pet name]'s full quality-of-life journey."
 
 **Never show paywall prompts when QoL scores are declining sharply.**
 
 ### Pricing
+
 - Monthly: $5.99/month
 - Annual: $47.99/year ($4/month equivalent)
 - Grief counselor add-on: $9.99/month (post-MVP)
 
 ### RevenueCat Integration
+
 - Entitlements: `premium`, `premium_grief` (future)
 - Products: `petage_monthly`, `petage_annual`
 - Paywall screen with feature comparison and emotional messaging
@@ -384,21 +421,23 @@ After 3rd QoL check-in → show locked trend chart with blurred preview. Soft up
 
 ## Notification Strategy
 
-| Notification | Type | Timing |
-|-------------|------|--------|
-| Medication reminder | Local | At each scheduled time |
-| QoL check-in prompt | Local | Every 2-3 days (configurable) |
-| Vet appointment | Local | 1 day before + 1 hour before |
-| Community reply | Push (FCM) | When someone replies to your post |
-| Grief check-in | Push (FCM) | Weekly for 6 months after marking pet deceased |
+| Notification        | Type       | Timing                                         |
+| ------------------- | ---------- | ---------------------------------------------- |
+| Medication reminder | Local      | At each scheduled time                         |
+| QoL check-in prompt | Local      | Every 2-3 days (configurable)                  |
+| Vet appointment     | Local      | 1 day before + 1 hour before                   |
+| Community reply     | Push (FCM) | When someone replies to your post              |
+| Grief check-in      | Push (FCM) | Weekly for 6 months after marking pet deceased |
 
 ---
 
 ## Security & Privacy
 
-- All Supabase tables use Row Level Security (RLS): users can only access their own data
+- All Supabase tables use Row Level Security (RLS): users can only access their
+  own data
 - Memorial pages with `is_public=true` are readable by anyone via `share_slug`
-- Community posts visible to all premium users, replies only by authenticated users
+- Community posts visible to all premium users, replies only by authenticated
+  users
 - Photos stored in Supabase Storage with user-scoped buckets
 - HTTPS everywhere, data encrypted at rest (Supabase default)
 - App includes disclaimers: "PetAge does not replace veterinary advice"
@@ -408,8 +447,14 @@ After 3rd QoL check-in → show locked trend chart with blurred preview. Soft up
 
 ## Verification Plan
 
-1. **Unit tests:** QoL score calculation, medication reminder scheduling logic, paywall gating logic
-2. **Widget tests:** QoL assessment flow, medication log flow, journal entry form
-3. **Integration tests:** Supabase auth flow, CRUD operations for pets/assessments/medications
-4. **Manual testing:** Push notification reliability across iOS and Android, offline medication reminders, memorial page sharing, community moderation flow
-5. **Device testing:** Test on 3+ Android devices (Samsung, Pixel, Xiaomi) for notification reliability + 2 iOS devices
+1. **Unit tests:** QoL score calculation, medication reminder scheduling logic,
+   paywall gating logic
+2. **Widget tests:** QoL assessment flow, medication log flow, journal entry
+   form
+3. **Integration tests:** Supabase auth flow, CRUD operations for
+   pets/assessments/medications
+4. **Manual testing:** Push notification reliability across iOS and Android,
+   offline medication reminders, memorial page sharing, community moderation
+   flow
+5. **Device testing:** Test on 3+ Android devices (Samsung, Pixel, Xiaomi) for
+   notification reliability + 2 iOS devices

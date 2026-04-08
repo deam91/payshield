@@ -17,13 +17,13 @@ END;
 $$;
 
 -- ============================================================================
--- SATELLITE TABLES — protected fields separated by domain
+-- SATELLITE TABLES - protected fields separated by domain
 -- Simple RLS: users can SELECT own rows, no INSERT/UPDATE/DELETE for users
 -- Service role bypasses RLS entirely (webhooks, cron, admin client)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- 1. subscription_details — billing domain (profiles)
+-- 1. subscription_details - billing domain (profiles)
 -- ----------------------------------------------------------------------------
 CREATE TABLE subscription_details (
   user_id UUID PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
@@ -46,7 +46,7 @@ ALTER TABLE profiles DROP COLUMN IF EXISTS subscription_tier;
 ALTER TABLE profiles DROP COLUMN IF EXISTS stripe_customer_id;
 
 -- ----------------------------------------------------------------------------
--- 2. signing_credentials — e-signature auth domain (profiles)
+-- 2. signing_credentials - e-signature auth domain (profiles)
 -- ----------------------------------------------------------------------------
 CREATE TABLE signing_credentials (
   user_id UUID PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
@@ -71,7 +71,7 @@ ALTER TABLE profiles DROP COLUMN IF EXISTS signing_access_token;
 ALTER TABLE profiles DROP COLUMN IF EXISTS signing_refresh_token;
 
 -- ----------------------------------------------------------------------------
--- 3. invoice_metrics — system-managed invoice data
+-- 3. invoice_metrics - system-managed invoice data
 -- ----------------------------------------------------------------------------
 CREATE TABLE invoice_metrics (
   invoice_id UUID PRIMARY KEY REFERENCES invoices(id) ON DELETE CASCADE,
@@ -114,7 +114,7 @@ CREATE TRIGGER trg_create_invoice_metrics
   FOR EACH ROW EXECUTE FUNCTION create_invoice_metrics();
 
 -- ----------------------------------------------------------------------------
--- 4. contract_workflow — system-managed contract lifecycle
+-- 4. contract_workflow - system-managed contract lifecycle
 -- ----------------------------------------------------------------------------
 CREATE TABLE contract_workflow (
   contract_id UUID PRIMARY KEY REFERENCES contracts(id) ON DELETE CASCADE,
@@ -144,7 +144,7 @@ ALTER TABLE contracts DROP COLUMN IF EXISTS signing_url;
 ALTER TABLE contracts DROP COLUMN IF EXISTS client_signed_at;
 ALTER TABLE contracts DROP COLUMN IF EXISTS user_signed_at;
 ALTER TABLE contracts DROP COLUMN IF EXISTS sent_at;
--- Keep signing_provider on contracts — it's user-selectable metadata, not lifecycle state
+-- Keep signing_provider on contracts - it's user-selectable metadata, not lifecycle state
 -- Actually it was on contracts table for the contract-level provider choice
 -- but also on profiles for the user-level default. Leaving profiles' copy dropped, contracts' stays.
 

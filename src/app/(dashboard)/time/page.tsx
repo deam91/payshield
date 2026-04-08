@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { TimePageClient } from "@/components/time/time-page-client";
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "Time",
@@ -22,7 +22,7 @@ export default async function TimePage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §07 — time.tracker
+          §07 - time.tracker
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Your <span className="text-primary">time</span>

@@ -1,17 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/query";
-import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
-import { ProposalStatusBadge } from "./proposal-status-badge";
 import { ContractWizardDialog } from "@/components/contracts/contract-wizard-dialog";
-import { formatDate, formatCurrency } from "@/lib/utils";
-import type { Proposal, CaseStudy } from "@/types";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
+import { queryKeys } from "@/lib/query";
+import { formatCurrency, formatDate } from "@/lib/utils";
+import type { CaseStudy, Proposal } from "@/types";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { ProposalStatusBadge } from "./proposal-status-badge";
 
 interface ProposalDetailClientProps {
   id: string;
@@ -287,7 +287,7 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
 
       {/* Bento grid */}
       <div className="grid gap-5 lg:grid-cols-6">
-        {/* Client — small */}
+        {/* Client - small */}
         <TerminalCard className="lg:col-span-2">
           <WindowChrome
             title={`~/proposals/${slug}/client`}
@@ -315,7 +315,7 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
           </div>
         </TerminalCard>
 
-        {/* Timeline — wide */}
+        {/* Timeline - wide */}
         <TerminalCard className="lg:col-span-4">
           <WindowChrome
             title={`~/proposals/${slug}/timeline`}
@@ -367,7 +367,7 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
           </div>
         </TerminalCard>
 
-        {/* Scope — wide */}
+        {/* Scope - wide */}
         {(proposal.intro || proposal.scope) && (
           <TerminalCard className="lg:col-span-6">
             <WindowChrome
@@ -400,7 +400,7 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
           </TerminalCard>
         )}
 
-        {/* Milestones — wide */}
+        {/* Milestones - wide */}
         {proposal.milestones && proposal.milestones.length > 0 && (
           <TerminalCard
             className={attachedCaseStudies.length > 0 ? "lg:col-span-4" : "lg:col-span-6"}
@@ -463,7 +463,7 @@ export function ProposalDetailClient({ id }: ProposalDetailClientProps) {
           </TerminalCard>
         )}
 
-        {/* Case Studies — small */}
+        {/* Case Studies - small */}
         {attachedCaseStudies.length > 0 && (
           <TerminalCard className="lg:col-span-2">
             <WindowChrome

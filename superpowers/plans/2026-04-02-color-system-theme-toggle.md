@@ -1,30 +1,40 @@
 # Color System & Theme Toggle Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use
+> superpowers:subagent-driven-development (recommended) or
+> superpowers:executing-plans to implement this plan task-by-task. Steps use
+> checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the current blue-gray color system with a zinc-dark palette (both light and dark modes) and add an animated theme toggle to the topbar with a circular View Transition API reveal.
+**Goal:** Replace the current blue-gray color system with a zinc-dark palette
+(both light and dark modes) and add an animated theme toggle to the topbar with
+a circular View Transition API reveal.
 
-**Architecture:** Update all CSS variable values in `globals.css` (no component changes needed for color). Add a `ThemeProvider` wrapper around the app root. Add a `ThemeToggle` client component to the topbar that triggers a clip-path circle animation via `document.startViewTransition`.
+**Architecture:** Update all CSS variable values in `globals.css` (no component
+changes needed for color). Add a `ThemeProvider` wrapper around the app root.
+Add a `ThemeToggle` client component to the topbar that triggers a clip-path
+circle animation via `document.startViewTransition`.
 
-**Tech Stack:** Next.js App Router, `next-themes@^0.4.6`, View Transition API (with instant fallback for Firefox), Tailwind CSS v4, `@heroicons/react`
+**Tech Stack:** Next.js App Router, `next-themes@^0.4.6`, View Transition API
+(with instant fallback for Firefox), Tailwind CSS v4, `@heroicons/react`
 
 ---
 
 ## File Map
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `src/app/globals.css` | Modify | Replace all `:root` and `.dark` CSS variable values; add `::view-transition` CSS |
-| `src/components/providers/theme-provider.tsx` | Create | Thin `next-themes` wrapper — makes `ThemeProvider` a Client Component |
-| `src/app/layout.tsx` | Modify | Wrap app in `ThemeProvider`; remove hardcoded `className="dark"` from `<html>` |
-| `src/components/layout/theme-toggle.tsx` | Create | Client component — sun/moon button with View Transition circular reveal |
-| `src/components/layout/topbar.tsx` | Modify | Import and render `<ThemeToggle />` in the right icon cluster |
+| File                                          | Action | Responsibility                                                                   |
+| --------------------------------------------- | ------ | -------------------------------------------------------------------------------- |
+| `src/app/globals.css`                         | Modify | Replace all `:root` and `.dark` CSS variable values; add `::view-transition` CSS |
+| `src/components/providers/theme-provider.tsx` | Create | Thin `next-themes` wrapper - makes `ThemeProvider` a Client Component            |
+| `src/app/layout.tsx`                          | Modify | Wrap app in `ThemeProvider`; remove hardcoded `className="dark"` from `<html>`   |
+| `src/components/layout/theme-toggle.tsx`      | Create | Client component - sun/moon button with View Transition circular reveal          |
+| `src/components/layout/topbar.tsx`            | Modify | Import and render `<ThemeToggle />` in the right icon cluster                    |
 
 ---
 
-### Task 1: Update CSS variables — light mode
+### Task 1: Update CSS variables - light mode
 
 **Files:**
+
 - Modify: `src/app/globals.css` (`:root` block only)
 
 - [ ] **Replace the entire `:root` block** with the zinc palette:
@@ -70,7 +80,8 @@
 }
 ```
 
-- [ ] **Verify** the file saved and no syntax errors by checking the dev server doesn't crash.
+- [ ] **Verify** the file saved and no syntax errors by checking the dev server
+      doesn't crash.
 
 - [ ] **Commit**
 
@@ -81,9 +92,10 @@ git commit -m "style: update light mode CSS variables to zinc palette"
 
 ---
 
-### Task 2: Update CSS variables — dark mode
+### Task 2: Update CSS variables - dark mode
 
 **Files:**
+
 - Modify: `src/app/globals.css` (`.dark` block only)
 
 - [ ] **Replace the entire `.dark` block** with:
@@ -140,9 +152,11 @@ git commit -m "style: update dark mode CSS variables to zinc palette"
 ### Task 3: Add View Transition CSS
 
 **Files:**
+
 - Modify: `src/app/globals.css` (`@layer base` block)
 
-- [ ] **Add** these rules inside the existing `@layer base` block (after the existing rules):
+- [ ] **Add** these rules inside the existing `@layer base` block (after the
+      existing rules):
 
 ```css
 @layer base {
@@ -168,6 +182,7 @@ git commit -m "style: add view-transition reset rules for theme animation"
 ### Task 4: Create ThemeProvider
 
 **Files:**
+
 - Create: `src/components/providers/theme-provider.tsx`
 
 - [ ] **Create the file:**
@@ -195,6 +210,7 @@ git commit -m "feat: add ThemeProvider wrapper for next-themes"
 ### Task 5: Wire ThemeProvider into root layout
 
 **Files:**
+
 - Modify: `src/app/layout.tsx`
 
 - [ ] **Replace** the current layout with:
@@ -209,15 +225,23 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "PayShield — Freelancer Business Platform",
-  description: "Invoicing, contracts, time tracking, and payment reminders for freelancers.",
+  title: "PayShield - Freelancer Business Platform",
+  description:
+    "Invoicing, contracts, time tracking, and payment reminders for freelancers.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout(
+  { children }: { children: React.ReactNode },
+) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange={false}
+        >
           <QueryProvider>{children}</QueryProvider>
         </ThemeProvider>
       </body>
@@ -227,10 +251,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ```
 
 Key changes:
-- Removed `className="dark"` from `<html>` — `next-themes` manages this now
+
+- Removed `className="dark"` from `<html>` - `next-themes` manages this now
 - `suppressHydrationWarning` stays (required by `next-themes`)
 - `defaultTheme="dark"` so new users start in dark mode
-- `disableTransitionOnChange={false}` allows our custom View Transition animation to run
+- `disableTransitionOnChange={false}` allows our custom View Transition
+  animation to run
 
 - [ ] **Verify** app loads in dark mode and no hydration warnings in console.
 
@@ -246,6 +272,7 @@ git commit -m "feat: wire ThemeProvider into root layout"
 ### Task 6: Create ThemeToggle component
 
 **Files:**
+
 - Create: `src/components/layout/theme-toggle.tsx`
 
 - [ ] **Create the file:**
@@ -255,7 +282,7 @@ git commit -m "feat: wire ThemeProvider into root layout"
 
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { SunIcon, MoonIcon } from "@heroicons/react/16/solid";
+import { MoonIcon, SunIcon } from "@heroicons/react/16/solid";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -278,7 +305,7 @@ export function ThemeToggle() {
     const y = e.clientY;
     const endRadius = Math.hypot(
       Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
+      Math.max(y, window.innerHeight - y),
     );
 
     const transition = document.startViewTransition(() => {
@@ -297,7 +324,7 @@ export function ThemeToggle() {
           duration: 500,
           easing: "cubic-bezier(0.4, 0, 0.2, 1)",
           pseudoElement: "::view-transition-new(root)",
-        }
+        },
       );
     });
   }
@@ -312,19 +339,19 @@ export function ThemeToggle() {
       className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
       aria-label="Toggle theme"
     >
-      {theme === "dark" ? (
-        <SunIcon className="size-4" />
-      ) : (
-        <MoonIcon className="size-4" />
-      )}
+      {theme === "dark"
+        ? <SunIcon className="size-4" />
+        : <MoonIcon className="size-4" />}
     </button>
   );
 }
 ```
 
 Notes:
+
 - `mounted` guard prevents hydration mismatch (server can't know the theme)
-- `div className="size-8"` placeholder matches the button size to prevent layout shift
+- `div className="size-8"` placeholder matches the button size to prevent layout
+  shift
 - Firefox fallback: `!document.startViewTransition` → instant toggle, no error
 
 - [ ] **Commit**
@@ -339,6 +366,7 @@ git commit -m "feat: add ThemeToggle with View Transition circular reveal"
 ### Task 7: Add ThemeToggle to topbar
 
 **Files:**
+
 - Modify: `src/components/layout/topbar.tsx`
 
 - [ ] **Replace** the topbar with:
@@ -385,13 +413,13 @@ export async function Topbar() {
         <div className="flex items-center gap-4 text-muted-foreground">
           <ThemeToggle />
           <NotificationDropdown userId={user?.id ?? ""} />
-          {profile ? (
-            <UserMenu profile={profile} />
-          ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-medium ring-2 ring-primary/20">
-              ?
-            </div>
-          )}
+          {profile
+            ? <UserMenu profile={profile} />
+            : (
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-medium ring-2 ring-primary/20">
+                ?
+              </div>
+            )}
         </div>
       </div>
     </header>
@@ -416,8 +444,10 @@ git commit -m "feat: add ThemeToggle to topbar"
 
 ## Verification Checklist
 
-- [ ] Light mode: white bg, zinc-dark text, zinc-200 borders, lavender-blue accent
-- [ ] Dark mode: `#09090b` bg, `#18181b` sidebar, `#fafafa` text, `#b8c3ff` accent
+- [ ] Light mode: white bg, zinc-dark text, zinc-200 borders, lavender-blue
+      accent
+- [ ] Dark mode: `#09090b` bg, `#18181b` sidebar, `#fafafa` text, `#b8c3ff`
+      accent
 - [ ] Cards are transparent with border only in both modes
 - [ ] Circular reveal animation triggers from exact click position
 - [ ] Firefox: instant toggle, no console errors

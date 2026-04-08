@@ -1,22 +1,33 @@
 # Cache-First Data Fetching Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use
+> superpowers:subagent-driven-development (recommended) or
+> superpowers:executing-plans to implement this plan task-by-task. Steps use
+> checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Implement cache-first, stale-while-revalidate data fetching across all PayShield pages using React Query hydration.
+**Goal:** Implement cache-first, stale-while-revalidate data fetching across all
+PayShield pages using React Query hydration.
 
-**Architecture:** Server Components prefetch data into React Query cache and dehydrate it. Client Components hydrate the cache and manage background refetches. Realtime events and mutations invalidate specific cache keys instead of calling `router.refresh()`. SSR is preserved for initial loads.
+**Architecture:** Server Components prefetch data into React Query cache and
+dehydrate it. Client Components hydrate the cache and manage background
+refetches. Realtime events and mutations invalidate specific cache keys instead
+of calling `router.refresh()`. SSR is preserved for initial loads.
 
 **Tech Stack:** Next.js 16, React 19, @tanstack/react-query 5.95, Supabase
 
-**Base path:** `/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield`
+**Base path:**
+`/Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield`
 
-**Important:** The project's AGENTS.md warns: "This is NOT the Next.js you know." Before writing any Next.js code, check `node_modules/next/dist/docs/` for current API conventions.
+**Important:** The project's AGENTS.md warns: "This is NOT the Next.js you
+know." Before writing any Next.js code, check `node_modules/next/dist/docs/` for
+current API conventions.
 
 ---
 
 ## Task 1: React Query Infrastructure
 
 **Files:**
+
 - Create: `src/lib/query/query-client.ts`
 - Create: `src/lib/query/query-keys.ts`
 - Create: `src/lib/query/query-provider.tsx`
@@ -29,8 +40,8 @@ Create `src/lib/query/query-client.ts`:
 
 ```typescript
 import {
-  QueryClient,
   defaultShouldDehydrateQuery,
+  QueryClient,
 } from "@tanstack/react-query";
 
 function makeQueryClient() {
@@ -91,8 +102,7 @@ export const queryKeys = {
     all: ["tasks"] as const,
     list: () => ["tasks", "list"] as const,
     detail: (id: string) => ["tasks", "detail", id] as const,
-    byProject: (projectId: string) =>
-      ["tasks", "project", projectId] as const,
+    byProject: (projectId: string) => ["tasks", "project", projectId] as const,
   },
   timeEntries: {
     all: ["time_entries"] as const,
@@ -105,8 +115,7 @@ export const queryKeys = {
   },
   reminderStages: {
     all: ["reminder_stages"] as const,
-    byInvoice: (invoiceId: string) =>
-      ["reminder_stages", invoiceId] as const,
+    byInvoice: (invoiceId: string) => ["reminder_stages", invoiceId] as const,
     sent: () => ["reminder_stages", "sent"] as const,
     pending: () => ["reminder_stages", "pending"] as const,
   },
@@ -170,7 +179,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "PayShield — Freelancer Business Platform",
+  title: "PayShield - Freelancer Business Platform",
   description:
     "Invoicing, contracts, time tracking, and payment reminders for freelancers.",
 };
@@ -197,7 +206,8 @@ cd /Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield
 pnpm run build 2>&1 | tail -10
 ```
 
-Expected: Build succeeds. No functional changes yet — the QueryProvider wraps everything but no queries use it.
+Expected: Build succeeds. No functional changes yet - the QueryProvider wraps
+everything but no queries use it.
 
 - [ ] **Step 7: Commit**
 
@@ -212,6 +222,7 @@ git commit -m "feat: add React Query infrastructure (QueryClient, keys, provider
 ## Task 2: Realtime Invalidation Hook
 
 **Files:**
+
 - Create: `src/hooks/use-realtime-invalidation.ts`
 - Create: `src/components/realtime-invalidator.tsx`
 
@@ -233,7 +244,9 @@ export function useRealtimeInvalidation(tables: string[], filter?: string) {
   useEffect(() => {
     const supabase = createClient();
     const channels = tables.map((table) => {
-      const channelName = `invalidate-${table}-${Math.random().toString(36).slice(2)}`;
+      const channelName = `invalidate-${table}-${
+        Math.random().toString(36).slice(2)
+      }`;
       return supabase
         .channel(channelName)
         .on(
@@ -246,7 +259,7 @@ export function useRealtimeInvalidation(tables: string[], filter?: string) {
           },
           () => {
             queryClient.invalidateQueries({ queryKey: [table] });
-          }
+          },
         )
         .subscribe();
     });
@@ -301,9 +314,12 @@ git commit -m "feat: add realtime cache invalidation hook and component"
 ## Task 3: Extract Supabase Query Functions
 
 **Files:**
+
 - Create: `src/lib/supabase/queries.ts`
 
-Extract every distinct Supabase data-fetching query from all pages into reusable functions. Each function accepts a `SupabaseClient` parameter so it can be called from both server (prefetch) and client (useQuery).
+Extract every distinct Supabase data-fetching query from all pages into reusable
+functions. Each function accepts a `SupabaseClient` parameter so it can be
+called from both server (prefetch) and client (useQuery).
 
 - [ ] **Step 1: Create queries.ts with all extracted query functions**
 
@@ -312,23 +328,18 @@ Create `src/lib/supabase/queries.ts`:
 ```typescript
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
-  Invoice,
   Client,
   Contract,
+  Expense,
+  Invoice,
+  Profile,
   Project,
+  ReminderStage,
+  ReminderStageRecord,
   Task,
   TimeEntry,
-  Expense,
-  Profile,
-  ReminderStageRecord,
-  ReminderStage,
 } from "@/types";
-import {
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-} from "date-fns";
+import { endOfMonth, endOfWeek, startOfMonth, startOfWeek } from "date-fns";
 import {
   getClientPaymentScores,
   type PaymentScore,
@@ -337,7 +348,7 @@ import {
 // ─── Invoices ───────────────────────────────────────────
 
 export async function fetchInvoicesWithClients(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<Invoice[]> {
   const { data, error } = await supabase
     .from("invoices")
@@ -350,7 +361,7 @@ export async function fetchInvoicesWithClients(
 
 export async function fetchOverdueInvoices(
   supabase: SupabaseClient,
-  limit = 5
+  limit = 5,
 ): Promise<Invoice[]> {
   const { data, error } = await supabase
     .from("invoices")
@@ -364,7 +375,7 @@ export async function fetchOverdueInvoices(
 
 export async function fetchInvoiceDetail(
   supabase: SupabaseClient,
-  id: string
+  id: string,
 ): Promise<Invoice> {
   const { data, error } = await supabase
     .from("invoices")
@@ -377,7 +388,7 @@ export async function fetchInvoiceDetail(
 
 export async function fetchClientInvoices(
   supabase: SupabaseClient,
-  clientId: string
+  clientId: string,
 ): Promise<Invoice[]> {
   const { data, error } = await supabase
     .from("invoices")
@@ -391,7 +402,7 @@ export async function fetchClientInvoices(
 // ─── Clients ────────────────────────────────────────────
 
 export async function fetchClients(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<Client[]> {
   const { data, error } = await supabase
     .from("clients")
@@ -403,7 +414,7 @@ export async function fetchClients(
 
 export async function fetchClientDetail(
   supabase: SupabaseClient,
-  id: string
+  id: string,
 ): Promise<Client> {
   const { data, error } = await supabase
     .from("clients")
@@ -416,7 +427,7 @@ export async function fetchClientDetail(
 
 export async function fetchPaymentScores(
   supabase: SupabaseClient,
-  clientIds: string[]
+  clientIds: string[],
 ): Promise<Map<string, PaymentScore>> {
   return getClientPaymentScores(supabase, clientIds);
 }
@@ -424,7 +435,7 @@ export async function fetchPaymentScores(
 // ─── Contracts ──────────────────────────────────────────
 
 export async function fetchContractsWithClients(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<Contract[]> {
   const { data, error } = await supabase
     .from("contracts")
@@ -436,7 +447,7 @@ export async function fetchContractsWithClients(
 
 export async function fetchContractDetail(
   supabase: SupabaseClient,
-  id: string
+  id: string,
 ): Promise<Contract> {
   const { data, error } = await supabase
     .from("contracts")
@@ -451,7 +462,7 @@ export async function fetchContractDetail(
 
 export async function fetchProjects(
   supabase: SupabaseClient,
-  status?: string
+  status?: string,
 ): Promise<Project[]> {
   let query = supabase
     .from("projects")
@@ -467,7 +478,7 @@ export async function fetchProjects(
 
 export async function fetchProjectDetail(
   supabase: SupabaseClient,
-  id: string
+  id: string,
 ): Promise<Project> {
   const { data, error } = await supabase
     .from("projects")
@@ -479,7 +490,7 @@ export async function fetchProjectDetail(
 }
 
 export async function fetchProjectCount(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<number> {
   const { count, error } = await supabase
     .from("projects")
@@ -491,7 +502,7 @@ export async function fetchProjectCount(
 // ─── Tasks ──────────────────────────────────────────────
 
 export async function fetchTasksWithProjects(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<Task[]> {
   const { data, error } = await supabase
     .from("tasks")
@@ -503,7 +514,7 @@ export async function fetchTasksWithProjects(
 
 export async function fetchTaskDetail(
   supabase: SupabaseClient,
-  id: string
+  id: string,
 ): Promise<Task> {
   const { data, error } = await supabase
     .from("tasks")
@@ -516,7 +527,7 @@ export async function fetchTaskDetail(
 
 export async function fetchProjectTasks(
   supabase: SupabaseClient,
-  projectId: string
+  projectId: string,
 ): Promise<Task[]> {
   const { data, error } = await supabase
     .from("tasks")
@@ -527,7 +538,7 @@ export async function fetchProjectTasks(
 }
 
 export async function fetchAllTasksSummary(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<{ id: string; project_id: string; status: string }[]> {
   const { data, error } = await supabase
     .from("tasks")
@@ -540,7 +551,7 @@ export async function fetchAllTasksSummary(
 
 export async function fetchWeeklyTimeEntries(
   supabase: SupabaseClient,
-  weekStart: Date
+  weekStart: Date,
 ): Promise<TimeEntry[]> {
   const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
   const { data, error } = await supabase
@@ -554,7 +565,7 @@ export async function fetchWeeklyTimeEntries(
 
 export async function fetchWeeklyTimeEntriesWithTasks(
   supabase: SupabaseClient,
-  weekStart: Date
+  weekStart: Date,
 ): Promise<TimeEntry[]> {
   const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
   const { data, error } = await supabase
@@ -567,7 +578,7 @@ export async function fetchWeeklyTimeEntriesWithTasks(
 }
 
 export async function fetchRunningTimeEntry(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<TimeEntry | null> {
   const { data, error } = await supabase
     .from("time_entries")
@@ -582,7 +593,7 @@ export async function fetchRunningTimeEntry(
 export async function fetchProjectTimeEntries(
   supabase: SupabaseClient,
   projectId: string,
-  limit = 10
+  limit = 10,
 ): Promise<TimeEntry[]> {
   const { data, error } = await supabase
     .from("time_entries")
@@ -597,7 +608,7 @@ export async function fetchProjectTimeEntries(
 export async function fetchTaskTimeEntries(
   supabase: SupabaseClient,
   taskId: string,
-  limit = 20
+  limit = 20,
 ): Promise<TimeEntry[]> {
   const { data, error } = await supabase
     .from("time_entries")
@@ -610,7 +621,7 @@ export async function fetchTaskTimeEntries(
 }
 
 export async function fetchAllTimeEntriesSummary(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<{ project_id: string; duration_minutes: number | null }[]> {
   const { data, error } = await supabase
     .from("time_entries")
@@ -625,7 +636,7 @@ export async function fetchAllTimeEntriesSummary(
 // ─── Reminder Stages ────────────────────────────────────
 
 export async function fetchSentReminderStages(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<{ invoice_id: string; stage: ReminderStage }[]> {
   const { data, error } = await supabase
     .from("reminder_stages")
@@ -637,7 +648,7 @@ export async function fetchSentReminderStages(
 }
 
 export async function fetchPendingReminderStages(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<
   { invoice_id: string; stage: ReminderStage; scheduled_for: string }[]
 > {
@@ -658,7 +669,7 @@ export async function fetchPendingReminderStages(
 
 export async function fetchInvoiceReminderStages(
   supabase: SupabaseClient,
-  invoiceId: string
+  invoiceId: string,
 ): Promise<ReminderStageRecord[]> {
   const { data, error } = await supabase
     .from("reminder_stages")
@@ -672,7 +683,7 @@ export async function fetchInvoiceReminderStages(
 // ─── Expenses ───────────────────────────────────────────
 
 export async function fetchExpenses(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<Expense[]> {
   const { data, error } = await supabase
     .from("expenses")
@@ -685,7 +696,7 @@ export async function fetchExpenses(
 export async function fetchProjectExpenses(
   supabase: SupabaseClient,
   projectId: string,
-  limit = 10
+  limit = 10,
 ): Promise<Expense[]> {
   const { data, error } = await supabase
     .from("expenses")
@@ -701,7 +712,7 @@ export async function fetchProjectExpenses(
 
 export async function fetchCurrentProfile(
   supabase: SupabaseClient,
-  userId: string
+  userId: string,
 ): Promise<Profile> {
   const { data, error } = await supabase
     .from("profiles")
@@ -715,7 +726,7 @@ export async function fetchCurrentProfile(
 // ─── Active Projects (for selectors) ───────────────────
 
 export async function fetchActiveProjects(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<Project[]> {
   const { data, error } = await supabase
     .from("projects")
@@ -727,7 +738,7 @@ export async function fetchActiveProjects(
 }
 
 export async function fetchAllProjects(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<Project[]> {
   const { data, error } = await supabase
     .from("projects")
@@ -738,7 +749,7 @@ export async function fetchAllProjects(
 }
 
 export async function fetchAllClientNames(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<{ id: string; name: string }[]> {
   const { data, error } = await supabase
     .from("clients")
@@ -748,7 +759,7 @@ export async function fetchAllClientNames(
 }
 
 export async function fetchProjectNames(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<{ id: string; name: string }[]> {
   const { data, error } = await supabase
     .from("projects")
@@ -766,7 +777,9 @@ cd /Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield
 npx tsc --noEmit --pretty 2>&1 | head -20
 ```
 
-Expected: No errors. If `getClientPaymentScores` import fails because it uses server-only APIs, adjust the import path or make it accept a `SupabaseClient` directly.
+Expected: No errors. If `getClientPaymentScores` import fails because it uses
+server-only APIs, adjust the import path or make it accept a `SupabaseClient`
+directly.
 
 - [ ] **Step 3: Commit**
 
@@ -781,12 +794,15 @@ git commit -m "feat: extract all Supabase queries into reusable functions"
 ## Task 4: Migrate Expenses Page (simplest page, establishes the pattern)
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/expenses/page.tsx`
 - Create: `src/components/expenses/expenses-page-client.tsx`
 
 - [ ] **Step 1: Create the client component**
 
-Read the current `src/app/(dashboard)/expenses/page.tsx` to understand its full rendering logic. Then create `src/components/expenses/expenses-page-client.tsx` that contains all the rendering logic, using `useQuery` to get the data:
+Read the current `src/app/(dashboard)/expenses/page.tsx` to understand its full
+rendering logic. Then create `src/components/expenses/expenses-page-client.tsx`
+that contains all the rendering logic, using `useQuery` to get the data:
 
 ```typescript
 "use client";
@@ -801,9 +817,9 @@ import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { Button } from "@/components/ui/button";
 import { ExpenseTable } from "@/components/expenses/expense-table";
 import { CategoryChart } from "@/components/expenses/category-chart";
-import { PlusIcon, ArrowDownTrayIcon } from "@heroicons/react/24/outline";
+import { ArrowDownTrayIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { formatCurrency } from "@/lib/utils";
-import { startOfMonth, endOfMonth } from "date-fns";
+import { endOfMonth, startOfMonth } from "date-fns";
 
 export function ExpensesPageClient() {
   const supabase = createClient();
@@ -825,12 +841,12 @@ export function ExpensesPageClient() {
         const d = new Date(e.date);
         return d >= monthStart && d <= monthEnd;
       }),
-    [expenses, monthStart, monthEnd]
+    [expenses, monthStart, monthEnd],
   );
 
   const monthlyTotal = useMemo(
     () => monthlyExpenses.reduce((sum, e) => sum + e.amount, 0),
-    [monthlyExpenses]
+    [monthlyExpenses],
   );
 
   return (
@@ -873,7 +889,8 @@ export function ExpensesPageClient() {
 }
 ```
 
-Note: Adapt this to match the exact JSX from the current `expenses/page.tsx`. Read the file first and replicate the rendering logic exactly.
+Note: Adapt this to match the exact JSX from the current `expenses/page.tsx`.
+Read the file first and replicate the rendering logic exactly.
 
 - [ ] **Step 2: Update the server page to prefetch + dehydrate**
 
@@ -925,6 +942,7 @@ git commit -m "feat: migrate expenses page to React Query cache-first pattern"
 Apply the same pattern from Task 4 to the contracts list and clients list pages.
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/contracts/page.tsx`
 - Create: `src/components/contracts/contracts-page-client.tsx`
 - Modify: `src/app/(dashboard)/clients/page.tsx`
@@ -932,18 +950,25 @@ Apply the same pattern from Task 4 to the contracts list and clients list pages.
 
 - [ ] **Step 1: Create contracts-page-client.tsx**
 
-Read current `src/app/(dashboard)/contracts/page.tsx`. Create `src/components/contracts/contracts-page-client.tsx`:
+Read current `src/app/(dashboard)/contracts/page.tsx`. Create
+`src/components/contracts/contracts-page-client.tsx`:
+
 - Add `"use client"` directive
-- Import `useQuery` from `@tanstack/react-query`, `createClient` from `@/lib/supabase/client`
-- Import `queryKeys` from `@/lib/query`, `fetchContractsWithClients` from `@/lib/supabase/queries`
+- Import `useQuery` from `@tanstack/react-query`, `createClient` from
+  `@/lib/supabase/client`
+- Import `queryKeys` from `@/lib/query`, `fetchContractsWithClients` from
+  `@/lib/supabase/queries`
 - Import `useRealtimeInvalidation` from `@/hooks/use-realtime-invalidation`
-- Use `useQuery({ queryKey: queryKeys.contracts.list(), queryFn: () => fetchContractsWithClients(supabase) })`
+- Use
+  `useQuery({ queryKey: queryKeys.contracts.list(), queryFn: () => fetchContractsWithClients(supabase) })`
 - Call `useRealtimeInvalidation(["contracts"])`
 - Move all the rendering JSX from the current page.tsx into this component
 
 - [ ] **Step 2: Update contracts server page**
 
-Replace `src/app/(dashboard)/contracts/page.tsx` with the prefetch+dehydrate pattern:
+Replace `src/app/(dashboard)/contracts/page.tsx` with the prefetch+dehydrate
+pattern:
+
 - Import `dehydrate, HydrationBoundary` from `@tanstack/react-query`
 - Import `getQueryClient, queryKeys` from `@/lib/query`
 - Import `createClient` from `@/lib/supabase/server`
@@ -953,8 +978,11 @@ Replace `src/app/(dashboard)/contracts/page.tsx` with the prefetch+dehydrate pat
 
 - [ ] **Step 3: Create clients-page-client.tsx**
 
-Read current `src/app/(dashboard)/clients/page.tsx`. Create `src/components/clients/clients-page-client.tsx`:
-- Use `useQuery({ queryKey: queryKeys.clients.list(), queryFn: () => fetchClients(supabase) })`
+Read current `src/app/(dashboard)/clients/page.tsx`. Create
+`src/components/clients/clients-page-client.tsx`:
+
+- Use
+  `useQuery({ queryKey: queryKeys.clients.list(), queryFn: () => fetchClients(supabase) })`
 - For payment scores, use a second `useQuery`:
   ```typescript
   const clientIds = (clients ?? []).map((c) => c.id);
@@ -967,11 +995,16 @@ Read current `src/app/(dashboard)/clients/page.tsx`. Create `src/components/clie
 - Call `useRealtimeInvalidation(["clients"])`
 - Move all rendering JSX from current page.tsx
 
-Note: `fetchPaymentScores` calls `getClientPaymentScores` which internally queries invoices and demand_letters. On the client side, the Supabase browser client has the same RLS access, so this works. If `getClientPaymentScores` uses server-only imports, you'll need to refactor it to accept a SupabaseClient (it already does based on the current code).
+Note: `fetchPaymentScores` calls `getClientPaymentScores` which internally
+queries invoices and demand_letters. On the client side, the Supabase browser
+client has the same RLS access, so this works. If `getClientPaymentScores` uses
+server-only imports, you'll need to refactor it to accept a SupabaseClient (it
+already does based on the current code).
 
 - [ ] **Step 4: Update clients server page**
 
-Replace `src/app/(dashboard)/clients/page.tsx` with prefetch+dehydrate for both queries.
+Replace `src/app/(dashboard)/clients/page.tsx` with prefetch+dehydrate for both
+queries.
 
 - [ ] **Step 5: Verify build**
 
@@ -994,6 +1027,7 @@ git commit -m "feat: migrate contracts and clients list pages to React Query"
 ## Task 6: Migrate Invoices List & Tasks Pages
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/invoices/page.tsx`
 - Create: `src/components/invoices/invoices-page-client.tsx`
 - Modify: `src/app/(dashboard)/tasks/page.tsx`
@@ -1001,10 +1035,14 @@ git commit -m "feat: migrate contracts and clients list pages to React Query"
 
 - [ ] **Step 1: Create invoices-page-client.tsx**
 
-Read current `src/app/(dashboard)/invoices/page.tsx`. Create `src/components/invoices/invoices-page-client.tsx`:
-- Use `useQuery({ queryKey: queryKeys.invoices.list(), queryFn: () => fetchInvoicesWithClients(supabase) })`
+Read current `src/app/(dashboard)/invoices/page.tsx`. Create
+`src/components/invoices/invoices-page-client.tsx`:
+
+- Use
+  `useQuery({ queryKey: queryKeys.invoices.list(), queryFn: () => fetchInvoicesWithClients(supabase) })`
 - Call `useRealtimeInvalidation(["invoices"])`
-- Move all rendering JSX (invoice table, filters, export button, new invoice button)
+- Move all rendering JSX (invoice table, filters, export button, new invoice
+  button)
 
 - [ ] **Step 2: Update invoices server page**
 
@@ -1014,13 +1052,16 @@ Prefetch+dehydrate pattern with `queryKeys.invoices.list()`.
 
 The tasks page already has a client component (`TasksPageClient`). Modify:
 
-**`src/app/(dashboard)/tasks/page.tsx`** — Change to prefetch+dehydrate:
+**`src/app/(dashboard)/tasks/page.tsx`** - Change to prefetch+dehydrate:
 
 ```typescript
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { getQueryClient, queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/server";
-import { fetchTasksWithProjects, fetchAllProjects } from "@/lib/supabase/queries";
+import {
+  fetchAllProjects,
+  fetchTasksWithProjects,
+} from "@/lib/supabase/queries";
 import { TasksPageClient } from "@/components/tasks/tasks-page-client";
 import { RealtimeInvalidator } from "@/components/realtime-invalidator";
 
@@ -1048,12 +1089,17 @@ export default async function TasksPage() {
 }
 ```
 
-**`src/components/tasks/tasks-page-client.tsx`** — Replace the `tasks` and `projects` props with `useQuery` hooks:
+**`src/components/tasks/tasks-page-client.tsx`** - Replace the `tasks` and
+`projects` props with `useQuery` hooks:
+
 - Remove `tasks` and `projects` props from the component interface
 - Add: `const supabase = createClient()`
-- Add: `const { data: tasks = [] } = useQuery({ queryKey: queryKeys.tasks.list(), queryFn: () => fetchTasksWithProjects(supabase) })`
-- Add: `const { data: projects = [] } = useQuery({ queryKey: queryKeys.projects.list("all"), queryFn: () => fetchAllProjects(supabase) })`
-- Replace `router.refresh()` calls with `queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all })`
+- Add:
+  `const { data: tasks = [] } = useQuery({ queryKey: queryKeys.tasks.list(), queryFn: () => fetchTasksWithProjects(supabase) })`
+- Add:
+  `const { data: projects = [] } = useQuery({ queryKey: queryKeys.projects.list("all"), queryFn: () => fetchAllProjects(supabase) })`
+- Replace `router.refresh()` calls with
+  `queryClient.invalidateQueries({ queryKey: queryKeys.tasks.all })`
 - Import `useQueryClient` from `@tanstack/react-query`
 
 - [ ] **Step 4: Verify build**
@@ -1077,14 +1123,16 @@ git commit -m "feat: migrate invoices list and tasks pages to React Query"
 ## Task 7: Migrate Dashboard Page
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/page.tsx`
 - Create: `src/components/dashboard/dashboard-page-client.tsx`
 
-The dashboard is the most complex page — 5 parallel queries with computed stats.
+The dashboard is the most complex page - 5 parallel queries with computed stats.
 
 - [ ] **Step 1: Create dashboard-page-client.tsx**
 
-Read current `src/app/(dashboard)/page.tsx`. Create `src/components/dashboard/dashboard-page-client.tsx`:
+Read current `src/app/(dashboard)/page.tsx`. Create
+`src/components/dashboard/dashboard-page-client.tsx`:
 
 ```typescript
 "use client";
@@ -1092,22 +1140,26 @@ Read current `src/app/(dashboard)/page.tsx`. Create `src/components/dashboard/da
 import { useMemo } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { startOfMonth, endOfMonth, startOfWeek } from "date-fns";
+import { endOfMonth, startOfMonth, startOfWeek } from "date-fns";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import {
   fetchInvoicesWithClients,
   fetchOverdueInvoices,
-  fetchWeeklyTimeEntries,
-  fetchSentReminderStages,
   fetchPendingReminderStages,
+  fetchSentReminderStages,
+  fetchWeeklyTimeEntries,
 } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { Button } from "@/components/ui/button";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { OverdueList } from "@/components/dashboard/overdue-list";
 import { ActivityFeed } from "@/components/dashboard/activity-feed";
-import { PlusIcon, PlayIcon, ReceiptPercentIcon } from "@heroicons/react/24/outline";
+import {
+  PlayIcon,
+  PlusIcon,
+  ReceiptPercentIcon,
+} from "@heroicons/react/24/outline";
 import type { ReminderStage } from "@/types";
 
 export function DashboardPageClient() {
@@ -1144,60 +1196,78 @@ export function DashboardPageClient() {
   useRealtimeInvalidation(["invoices", "time_entries", "reminder_stages"]);
 
   // Compute stats (same logic as current page.tsx)
-  const { outstanding, overdue, paidThisMonth, hoursThisWeek, overdueWithStages } =
-    useMemo(() => {
-      const unpaidStatuses = new Set(["sent", "viewed", "overdue"]);
-      const outstanding = invoices
-        .filter((i) => unpaidStatuses.has(i.status))
-        .reduce((sum, i) => sum + i.amount, 0);
+  const {
+    outstanding,
+    overdue,
+    paidThisMonth,
+    hoursThisWeek,
+    overdueWithStages,
+  } = useMemo(() => {
+    const unpaidStatuses = new Set(["sent", "viewed", "overdue"]);
+    const outstanding = invoices
+      .filter((i) => unpaidStatuses.has(i.status))
+      .reduce((sum, i) => sum + i.amount, 0);
 
-      const overdue = overdueInvoices.reduce((sum, i) => sum + i.amount, 0);
+    const overdue = overdueInvoices.reduce((sum, i) => sum + i.amount, 0);
 
-      const monthStart = startOfMonth(now);
-      const monthEnd = endOfMonth(now);
-      const paidThisMonth = invoices
-        .filter((i) => {
-          if (i.status !== "paid" || !i.paid_date) return false;
-          const d = new Date(i.paid_date);
-          return d >= monthStart && d <= monthEnd;
-        })
-        .reduce((sum, i) => sum + i.amount, 0);
+    const monthStart = startOfMonth(now);
+    const monthEnd = endOfMonth(now);
+    const paidThisMonth = invoices
+      .filter((i) => {
+        if (i.status !== "paid" || !i.paid_date) return false;
+        const d = new Date(i.paid_date);
+        return d >= monthStart && d <= monthEnd;
+      })
+      .reduce((sum, i) => sum + i.amount, 0);
 
-      const hoursThisWeek =
-        timeEntries.reduce((sum, e) => sum + (e.duration_minutes ?? 0), 0) / 60;
+    const hoursThisWeek = timeEntries.reduce((sum, e) =>
+      sum + (e.duration_minutes ?? 0), 0) / 60;
 
-      const reminderMap = new Map<string, ReminderStage>();
-      for (const r of reminderStages) {
-        if (!reminderMap.has(r.invoice_id)) {
-          reminderMap.set(r.invoice_id, r.stage);
-        }
+    const reminderMap = new Map<string, ReminderStage>();
+    for (const r of reminderStages) {
+      if (!reminderMap.has(r.invoice_id)) {
+        reminderMap.set(r.invoice_id, r.stage);
       }
+    }
 
-      const nextStageMap = new Map<
-        string,
-        { stage: ReminderStage; scheduled_for: string }
-      >();
-      for (const r of pendingStages) {
-        if (!nextStageMap.has(r.invoice_id)) {
-          nextStageMap.set(r.invoice_id, {
-            stage: r.stage,
-            scheduled_for: r.scheduled_for,
-          });
-        }
+    const nextStageMap = new Map<
+      string,
+      { stage: ReminderStage; scheduled_for: string }
+    >();
+    for (const r of pendingStages) {
+      if (!nextStageMap.has(r.invoice_id)) {
+        nextStageMap.set(r.invoice_id, {
+          stage: r.stage,
+          scheduled_for: r.scheduled_for,
+        });
       }
+    }
 
-      const overdueWithStages = overdueInvoices.map((inv) => {
-        const next = nextStageMap.get(inv.id);
-        return {
-          ...inv,
-          reminder_stage: reminderMap.get(inv.id) ?? null,
-          next_stage: next?.stage ?? null,
-          next_stage_scheduled: next?.scheduled_for ?? null,
-        };
-      });
+    const overdueWithStages = overdueInvoices.map((inv) => {
+      const next = nextStageMap.get(inv.id);
+      return {
+        ...inv,
+        reminder_stage: reminderMap.get(inv.id) ?? null,
+        next_stage: next?.stage ?? null,
+        next_stage_scheduled: next?.scheduled_for ?? null,
+      };
+    });
 
-      return { outstanding, overdue, paidThisMonth, hoursThisWeek, overdueWithStages };
-    }, [invoices, overdueInvoices, timeEntries, reminderStages, pendingStages, now]);
+    return {
+      outstanding,
+      overdue,
+      paidThisMonth,
+      hoursThisWeek,
+      overdueWithStages,
+    };
+  }, [
+    invoices,
+    overdueInvoices,
+    timeEntries,
+    reminderStages,
+    pendingStages,
+    now,
+  ]);
 
   return (
     <div className="space-y-6">
@@ -1266,9 +1336,9 @@ import { createClient } from "@/lib/supabase/server";
 import {
   fetchInvoicesWithClients,
   fetchOverdueInvoices,
-  fetchWeeklyTimeEntries,
-  fetchSentReminderStages,
   fetchPendingReminderStages,
+  fetchSentReminderStages,
+  fetchWeeklyTimeEntries,
 } from "@/lib/supabase/queries";
 import { DashboardPageClient } from "@/components/dashboard/dashboard-page-client";
 
@@ -1330,6 +1400,7 @@ git commit -m "feat: migrate dashboard to React Query with 5 prefetched queries"
 ## Task 8: Migrate Time & Projects Pages
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/time/page.tsx`
 - Create: `src/components/time/time-page-client.tsx`
 - Modify: `src/app/(dashboard)/projects/page.tsx`
@@ -1337,21 +1408,31 @@ git commit -m "feat: migrate dashboard to React Query with 5 prefetched queries"
 
 - [ ] **Step 1: Create time-page-client.tsx**
 
-Read current `src/app/(dashboard)/time/page.tsx`. Create `src/components/time/time-page-client.tsx`:
-- Use 5 `useQuery` hooks: `fetchActiveProjects`, `fetchWeeklyTimeEntriesWithTasks`, `fetchRunningTimeEntry`, `fetchAllClientNames`, `fetchCurrentProfile`
+Read current `src/app/(dashboard)/time/page.tsx`. Create
+`src/components/time/time-page-client.tsx`:
+
+- Use 5 `useQuery` hooks: `fetchActiveProjects`,
+  `fetchWeeklyTimeEntriesWithTasks`, `fetchRunningTimeEntry`,
+  `fetchAllClientNames`, `fetchCurrentProfile`
 - Call `useRealtimeInvalidation(["time_entries"])`
 - Move rendering logic (TimerWidget, WeeklyView, TimeEntryForm, etc.)
-- The component must get `userId` as a prop (passed from server page after auth check)
+- The component must get `userId` as a prop (passed from server page after auth
+  check)
 
 - [ ] **Step 2: Update time server page**
 
-Prefetch all 5 queries, wrap in `<HydrationBoundary>`, render `<TimePageClient userId={user.id} />`.
+Prefetch all 5 queries, wrap in `<HydrationBoundary>`, render
+`<TimePageClient userId={user.id} />`.
 
 - [ ] **Step 3: Create projects-page-client.tsx**
 
-Read current `src/app/(dashboard)/projects/page.tsx`. Create `src/components/projects/projects-page-client.tsx`:
-- Use `useQuery` hooks for: `fetchProjects(status)`, `fetchAllTasksSummary`, `fetchAllTimeEntriesSummary`, `fetchCurrentProfile`, `fetchProjectCount`
-- Perform the same in-memory aggregation (tasksByProject, hoursByProject) in `useMemo`
+Read current `src/app/(dashboard)/projects/page.tsx`. Create
+`src/components/projects/projects-page-client.tsx`:
+
+- Use `useQuery` hooks for: `fetchProjects(status)`, `fetchAllTasksSummary`,
+  `fetchAllTimeEntriesSummary`, `fetchCurrentProfile`, `fetchProjectCount`
+- Perform the same in-memory aggregation (tasksByProject, hoursByProject) in
+  `useMemo`
 - Call `useRealtimeInvalidation(["projects", "tasks", "time_entries"])`
 - Get `userId` as a prop from the server page
 
@@ -1380,6 +1461,7 @@ git commit -m "feat: migrate time and projects pages to React Query"
 ## Task 9: Migrate Detail Pages
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/invoices/[id]/page.tsx`
 - Create: `src/components/invoices/invoice-detail-client.tsx`
 - Modify: `src/app/(dashboard)/clients/[id]/page.tsx`
@@ -1394,24 +1476,33 @@ git commit -m "feat: migrate time and projects pages to React Query"
 For each detail page, follow the same pattern:
 
 1. Read the current server page.tsx
-2. Create (or modify) a client component that uses `useQuery` with the detail query function and the entity ID
-3. Update the server page to prefetch + dehydrate, passing only the `id` and `userId` (for auth-dependent queries) as props
+2. Create (or modify) a client component that uses `useQuery` with the detail
+   query function and the entity ID
+3. Update the server page to prefetch + dehydrate, passing only the `id` and
+   `userId` (for auth-dependent queries) as props
 
 - [ ] **Step 1: Migrate invoices/[id]**
 
 Create `src/components/invoices/invoice-detail-client.tsx`:
-- Props: `{ id: string; userId: string }`
-- Use 3 `useQuery` hooks: `fetchInvoiceDetail(supabase, id)`, `fetchCurrentProfile(supabase, userId)`, `fetchInvoiceReminderStages(supabase, id)`
-- Call `useRealtimeInvalidation(["invoices", "reminder_stages"])`
-- Move the full rendering logic from the current page.tsx (invoice preview, timeline, actions, etc.)
 
-Update server page to prefetch 3 queries, render `<InvoiceDetailClient id={id} userId={user.id} />`.
+- Props: `{ id: string; userId: string }`
+- Use 3 `useQuery` hooks: `fetchInvoiceDetail(supabase, id)`,
+  `fetchCurrentProfile(supabase, userId)`,
+  `fetchInvoiceReminderStages(supabase, id)`
+- Call `useRealtimeInvalidation(["invoices", "reminder_stages"])`
+- Move the full rendering logic from the current page.tsx (invoice preview,
+  timeline, actions, etc.)
+
+Update server page to prefetch 3 queries, render
+`<InvoiceDetailClient id={id} userId={user.id} />`.
 
 - [ ] **Step 2: Migrate clients/[id]**
 
 Create `src/components/clients/client-detail-client.tsx`:
+
 - Props: `{ id: string }`
-- Use 3 `useQuery` hooks: `fetchClientDetail`, `fetchClientInvoices`, `fetchPaymentScores`
+- Use 3 `useQuery` hooks: `fetchClientDetail`, `fetchClientInvoices`,
+  `fetchPaymentScores`
 - Call `useRealtimeInvalidation(["clients", "invoices"])`
 
 Update server page to prefetch + dehydrate.
@@ -1419,6 +1510,7 @@ Update server page to prefetch + dehydrate.
 - [ ] **Step 3: Migrate contracts/[id]**
 
 Create `src/components/contracts/contract-detail-client.tsx`:
+
 - Props: `{ id: string; userId: string }`
 - Use `useQuery` for `fetchContractDetail`
 - Call `useRealtimeInvalidation(["contracts"])`
@@ -1428,17 +1520,22 @@ Update server page to prefetch + dehydrate.
 - [ ] **Step 4: Migrate projects/[id]**
 
 Create `src/components/projects/project-detail-client.tsx`:
+
 - Props: `{ id: string }`
-- Use `useQuery` hooks for: project detail, tasks, time entries, weekly time, expenses
-- Call `useRealtimeInvalidation(["projects", "tasks", "time_entries", "expenses"])`
+- Use `useQuery` hooks for: project detail, tasks, time entries, weekly time,
+  expenses
+- Call
+  `useRealtimeInvalidation(["projects", "tasks", "time_entries", "expenses"])`
 
 Update server page to prefetch + dehydrate.
 
 - [ ] **Step 5: Migrate tasks/[id]**
 
 The task detail page already has `task-detail-client.tsx`. Modify it:
+
 - Remove task/projects/timeEntries props
-- Add `useQuery` hooks for: `fetchTaskDetail`, `fetchTaskTimeEntries`, `fetchProjectNames`
+- Add `useQuery` hooks for: `fetchTaskDetail`, `fetchTaskTimeEntries`,
+  `fetchProjectNames`
 - Get `id` and `userId` as props from the server page
 
 Update server page to prefetch + dehydrate.
@@ -1466,6 +1563,7 @@ git commit -m "feat: migrate all detail pages to React Query"
 ## Task 10: Migrate Account & Settings Pages
 
 **Files:**
+
 - Modify: `src/app/(dashboard)/account/page.tsx`
 - Modify: `src/components/account/account-content.tsx`
 - Modify: `src/app/(dashboard)/settings/page.tsx`
@@ -1473,16 +1571,21 @@ git commit -m "feat: migrate all detail pages to React Query"
 
 - [ ] **Step 1: Migrate account page**
 
-Update `src/app/(dashboard)/account/page.tsx` to prefetch profile, dehydrate, render `<AccountContent />`.
+Update `src/app/(dashboard)/account/page.tsx` to prefetch profile, dehydrate,
+render `<AccountContent />`.
 
 Modify `src/components/account/account-content.tsx`:
-- Replace `profile` prop with `useQuery({ queryKey: queryKeys.profiles.current(), queryFn: () => fetchCurrentProfile(supabase, userId) })`
+
+- Replace `profile` prop with
+  `useQuery({ queryKey: queryKeys.profiles.current(), queryFn: () => fetchCurrentProfile(supabase, userId) })`
 - Get `userId` as prop instead of `profile`
 
 - [ ] **Step 2: Migrate settings page**
 
 Same pattern. Modify `settings-content.tsx` to use `useQuery` for profile.
-- Replace any `router.refresh()` call with `queryClient.invalidateQueries({ queryKey: queryKeys.profiles.all })`
+
+- Replace any `router.refresh()` call with
+  `queryClient.invalidateQueries({ queryKey: queryKeys.profiles.all })`
 
 - [ ] **Step 3: Verify build**
 
@@ -1507,58 +1610,64 @@ git commit -m "feat: migrate account and settings pages to React Query"
 **Files:** 20 component files with 31 `router.refresh()` calls total.
 
 For each component, the change is:
+
 1. Add `import { useQueryClient } from "@tanstack/react-query"`
 2. Add `import { queryKeys } from "@/lib/query"`
 3. Add `const queryClient = useQueryClient()` inside the component
-4. Replace each `router.refresh()` with the appropriate `queryClient.invalidateQueries()` call(s)
+4. Replace each `router.refresh()` with the appropriate
+   `queryClient.invalidateQueries()` call(s)
 
 - [ ] **Step 1: Replace in invoice components**
 
-| File | Invalidation Keys |
-|------|-------------------|
-| `src/components/invoices/invoice-actions.tsx` | `queryKeys.invoices.all`, `queryKeys.reminderStages.all` |
-| `src/components/invoices/invoice-form.tsx` | `queryKeys.invoices.all` |
-| `src/components/invoices/invoice-download-button.tsx` | `queryKeys.invoices.all` |
-| `src/components/invoices/apply-late-fee-button.tsx` | `queryKeys.invoices.all` |
-| `src/components/invoices/escalation-actions.tsx` | `queryKeys.invoices.all`, `queryKeys.reminderStages.all` |
-| `src/components/invoices/demand-letter-dialog.tsx` | `queryKeys.invoices.all`, `queryKeys.reminderStages.all` |
+| File                                                  | Invalidation Keys                                        |
+| ----------------------------------------------------- | -------------------------------------------------------- |
+| `src/components/invoices/invoice-actions.tsx`         | `queryKeys.invoices.all`, `queryKeys.reminderStages.all` |
+| `src/components/invoices/invoice-form.tsx`            | `queryKeys.invoices.all`                                 |
+| `src/components/invoices/invoice-download-button.tsx` | `queryKeys.invoices.all`                                 |
+| `src/components/invoices/apply-late-fee-button.tsx`   | `queryKeys.invoices.all`                                 |
+| `src/components/invoices/escalation-actions.tsx`      | `queryKeys.invoices.all`, `queryKeys.reminderStages.all` |
+| `src/components/invoices/demand-letter-dialog.tsx`    | `queryKeys.invoices.all`, `queryKeys.reminderStages.all` |
 
-For each file: read it, add imports, add `const queryClient = useQueryClient()`, replace `router.refresh()` with `queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all })` (and reminderStages.all where applicable). Remove `useRouter` import if no longer used.
+For each file: read it, add imports, add `const queryClient = useQueryClient()`,
+replace `router.refresh()` with
+`queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all })` (and
+reminderStages.all where applicable). Remove `useRouter` import if no longer
+used.
 
 - [ ] **Step 2: Replace in task components**
 
-| File | Invalidation Keys |
-|------|-------------------|
-| `src/components/tasks/task-sheet.tsx` | `queryKeys.tasks.all` |
-| `src/components/tasks/task-list.tsx` | `queryKeys.tasks.all`, `queryKeys.timeEntries.all` |
-| `src/components/tasks/task-card.tsx` | `queryKeys.tasks.all` |
+| File                                          | Invalidation Keys                                  |
+| --------------------------------------------- | -------------------------------------------------- |
+| `src/components/tasks/task-sheet.tsx`         | `queryKeys.tasks.all`                              |
+| `src/components/tasks/task-list.tsx`          | `queryKeys.tasks.all`, `queryKeys.timeEntries.all` |
+| `src/components/tasks/task-card.tsx`          | `queryKeys.tasks.all`                              |
 | `src/components/tasks/task-detail-client.tsx` | `queryKeys.tasks.all`, `queryKeys.timeEntries.all` |
 
 - [ ] **Step 3: Replace in contract components**
 
-| File | Invalidation Keys |
-|------|-------------------|
-| `src/components/contracts/contract-send-button.tsx` | `queryKeys.contracts.all` |
+| File                                                    | Invalidation Keys         |
+| ------------------------------------------------------- | ------------------------- |
+| `src/components/contracts/contract-send-button.tsx`     | `queryKeys.contracts.all` |
 | `src/components/contracts/contract-download-button.tsx` | `queryKeys.contracts.all` |
-| `src/components/contracts/contract-status-actions.tsx` | `queryKeys.contracts.all` |
-| `src/components/contracts/signing-options.tsx` | `queryKeys.contracts.all` |
+| `src/components/contracts/contract-status-actions.tsx`  | `queryKeys.contracts.all` |
+| `src/components/contracts/signing-options.tsx`          | `queryKeys.contracts.all` |
 
 - [ ] **Step 4: Replace in project components**
 
-| File | Invalidation Keys |
-|------|-------------------|
-| `src/components/projects/project-form.tsx` | `queryKeys.projects.all` |
+| File                                                 | Invalidation Keys        |
+| ---------------------------------------------------- | ------------------------ |
+| `src/components/projects/project-form.tsx`           | `queryKeys.projects.all` |
 | `src/components/projects/project-status-actions.tsx` | `queryKeys.projects.all` |
-| `src/components/projects/project-quick-create.tsx` | `queryKeys.projects.all` |
+| `src/components/projects/project-quick-create.tsx`   | `queryKeys.projects.all` |
 
 - [ ] **Step 5: Replace in time/expense/client/settings components**
 
-| File | Invalidation Keys |
-|------|-------------------|
-| `src/components/time/timer-widget.tsx` | `queryKeys.timeEntries.all` |
-| `src/components/time/time-entry-form.tsx` | `queryKeys.timeEntries.all` |
-| `src/components/expenses/expense-form.tsx` | `queryKeys.expenses.all` |
-| `src/components/clients/client-form.tsx` | `queryKeys.clients.all` |
+| File                                                | Invalidation Keys                                        |
+| --------------------------------------------------- | -------------------------------------------------------- |
+| `src/components/time/timer-widget.tsx`              | `queryKeys.timeEntries.all`                              |
+| `src/components/time/time-entry-form.tsx`           | `queryKeys.timeEntries.all`                              |
+| `src/components/expenses/expense-form.tsx`          | `queryKeys.expenses.all`                                 |
+| `src/components/clients/client-form.tsx`            | `queryKeys.clients.all`                                  |
 | `src/components/dashboard/send-reminder-button.tsx` | `queryKeys.invoices.all`, `queryKeys.reminderStages.all` |
 
 - [ ] **Step 6: Verify no router.refresh() remains in mutation components**
@@ -1568,7 +1677,8 @@ cd /Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield
 grep -rn "router\.refresh()" src/components/ --include="*.tsx" | grep -v "use-realtime-refresh"
 ```
 
-Expected: No matches (the old realtime hook still has it, that's fine — removed in Task 12).
+Expected: No matches (the old realtime hook still has it, that's fine - removed
+in Task 12).
 
 - [ ] **Step 7: Verify build**
 
@@ -1587,9 +1697,10 @@ git commit -m "feat: replace all router.refresh() with React Query cache invalid
 
 ---
 
-## Task 12: Cleanup — Remove Old Realtime Pattern
+## Task 12: Cleanup - Remove Old Realtime Pattern
 
 **Files:**
+
 - Delete: `src/hooks/use-realtime-refresh.ts`
 - Delete: `src/components/realtime-refresher.tsx`
 
@@ -1600,7 +1711,8 @@ cd /Users/deam/Documents/Work/personal/projects/AI/apps-ideas-research/payshield
 grep -rn "realtime-refresher\|use-realtime-refresh\|RealtimeRefresher\|useRealtimeRefresh" src/ --include="*.tsx" --include="*.ts"
 ```
 
-If any references remain, update them to use `RealtimeInvalidator` / `useRealtimeInvalidation` instead.
+If any references remain, update them to use `RealtimeInvalidator` /
+`useRealtimeInvalidation` instead.
 
 - [ ] **Step 2: Delete old files**
 
@@ -1641,20 +1753,21 @@ git commit -m "chore: remove old realtime-refresh pattern, complete React Query 
 
 All requirements from the approved plan are covered:
 
-| Requirement | Task |
-|---|---|
-| QueryClient factory (server/browser) | Task 1 |
-| Centralized query keys | Task 1 |
-| QueryProvider in root layout | Task 1 |
-| Realtime invalidation hook | Task 2 |
-| Extracted query functions | Task 3 |
+| Requirement                                      | Task      |
+| ------------------------------------------------ | --------- |
+| QueryClient factory (server/browser)             | Task 1    |
+| Centralized query keys                           | Task 1    |
+| QueryProvider in root layout                     | Task 1    |
+| Realtime invalidation hook                       | Task 2    |
+| Extracted query functions                        | Task 3    |
 | Simple list pages (expenses, contracts, clients) | Tasks 4-5 |
-| Invoices list + tasks page | Task 6 |
-| Dashboard (5 queries + computed stats) | Task 7 |
-| Time + projects pages | Task 8 |
-| All detail pages | Task 9 |
-| Account + settings pages | Task 10 |
-| All 31 router.refresh() replacements | Task 11 |
-| Old pattern cleanup | Task 12 |
+| Invoices list + tasks page                       | Task 6    |
+| Dashboard (5 queries + computed stats)           | Task 7    |
+| Time + projects pages                            | Task 8    |
+| All detail pages                                 | Task 9    |
+| Account + settings pages                         | Task 10   |
+| All 31 router.refresh() replacements             | Task 11   |
+| Old pattern cleanup                              | Task 12   |
 
-**Not in scope (noted in plan):** Pagination (separate feature plan needed — data layer changes beyond caching).
+**Not in scope (noted in plan):** Pagination (separate feature plan needed -
+data layer changes beyond caching).

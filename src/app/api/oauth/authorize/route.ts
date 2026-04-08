@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
 import { storePendingAuth } from "@/lib/mcp/oauth-store";
+import { redirect } from "next/navigation";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
     clientId,
   });
 
-  // Redirect to the consent page — if user isn't logged in,
+  // Redirect to the consent page - if user isn't logged in,
   // Next.js middleware will redirect to /login first, then back here
   redirect(`/oauth/consent?authorization_id=${authorizationId}`);
 }

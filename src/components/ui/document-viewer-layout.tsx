@@ -1,7 +1,7 @@
 "use client"
 
-import type { ReactNode, CSSProperties } from "react"
 import { cn } from "@/lib/utils"
+import type { CSSProperties, ReactNode } from "react"
 
 interface DocumentViewerLayoutProps {
   left: ReactNode
@@ -29,12 +29,12 @@ export function DocumentViewerLayout({
         { "--pdf-w": "calc((100vh - 2.5rem) * 9 / 16)" } as CSSProperties
       }
     >
-      {/* Left: scrollable detail panel — 1/2 width */}
+      {/* Left: scrollable detail panel - 1/2 width */}
       <div className="overflow-y-auto min-h-0 lg:rounded-tl-2xl lg:w-1/2 shrink-0">
         {right}
       </div>
 
-      {/* Right: PDF panel — 2/3 width */}
+      {/* Right: PDF panel - 2/3 width */}
       <div
         className={cn(
           // Mobile: full width, aspect ratio capped at 50vh

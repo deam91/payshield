@@ -16,15 +16,15 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "PayShield",
-  alternateName: "PayShield — The OS for freelancers",
+  alternateName: "PayShield - The OS for freelancers",
   url: SITE_URL,
   logo: `${SITE_URL}/favicon.ico`,
   slogan: "The OS for freelancers",
   description:
-    "All-in-one platform for independent freelancers — invoicing, contracts, proposals, projects, and client portals in a single workspace. Zero platform fees.",
+    "All-in-one platform for independent freelancers - invoicing, contracts, proposals, projects, and client portals in a single workspace. Zero platform fees.",
   foundingDate: "2025",
   // Every URL in sameAs must exist and return 200. Remove any entry whose
-  // target is not yet live — a 404 here hurts more than the field helps.
+  // target is not yet live - a 404 here hurts more than the field helps.
   // TODO: verify each URL resolves before production launch.
   sameAs: [
     "https://x.com/payshield",
@@ -65,11 +65,11 @@ const techMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PayShield — Ship proposals. Sign contracts. Get paid.",
+  title: "PayShield - Ship proposals. Sign contracts. Get paid.",
   description:
-    "The operating system for independent professionals. Invoicing, contracts, proposals, projects, and client portals — all in one place, for $19/mo. Zero platform fees.",
+    "The operating system for independent professionals. Invoicing, contracts, proposals, projects, and client portals - all in one place, for $19/mo. Zero platform fees.",
   openGraph: {
-    title: "PayShield — The OS for freelancers",
+    title: "PayShield - The OS for freelancers",
     description:
       "Invoicing, contracts, proposals, projects, and client portals. One platform. Zero fees.",
     type: "website",
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PayShield — The OS for freelancers",
+    title: "PayShield - The OS for freelancers",
     description:
       "Invoicing, contracts, proposals, projects, and client portals. One platform. Zero fees.",
   },
@@ -103,7 +103,7 @@ const FEATURES: Feature[] = [
   {
     code: "proposals",
     name: "Proposals",
-    body: "Build, send, track, get accepted — then auto-flow into a signed contract and a live, tracked project.",
+    body: "Build, send, track, get accepted - then auto-flow into a signed contract and a live, tracked project.",
   },
   {
     code: "projects",
@@ -113,7 +113,7 @@ const FEATURES: Feature[] = [
   {
     code: "portal",
     name: "Client Portal",
-    body: "Token-based share links — no login required. Clients approve milestones and request revisions in one tap.",
+    body: "Token-based share links - no login required. Clients approve milestones and request revisions in one tap.",
   },
   {
     code: "profile",
@@ -125,23 +125,23 @@ const FEATURES: Feature[] = [
 const FAQS = [
   {
     q: "How much does PayShield cost?",
-    a: "Free to start — 3 invoices, 1 contract, and 3 active projects per month. Pro is $19/mo or $190/yr (save $38) and removes all limits plus unlocks proposals, AI tools, and 5-stage payment escalation.",
+    a: "Free to start - 3 invoices, 1 contract, and 3 active projects per month. Pro is $19/mo or $190/yr (save $38) and removes all limits plus unlocks proposals, AI tools, and 5-stage payment escalation.",
   },
   {
     q: "Can I export my data?",
-    a: "Always. Pro users get CSV and PDF exports for invoices, clients, contracts, and projects. No lock-in — it's your business, not ours.",
+    a: "Always. Pro users get CSV and PDF exports for invoices, clients, contracts, and projects. No lock-in - it's your business, not ours.",
   },
   {
     q: "Do my clients need to create an account?",
-    a: "No. The client portal uses secure token links — clients click and view milestones, approve work, or request revisions without signing up.",
+    a: "No. The client portal uses secure token links - clients click and view milestones, approve work, or request revisions without signing up.",
   },
   {
     q: "What AI features does PayShield use?",
-    a: "Pro users get AI plain-language contract summaries and AI-generated demand letters for late-paying clients. We run open, cost-efficient models — all AI calls go through our backend, never from the browser.",
+    a: "Pro users get AI plain-language contract summaries and AI-generated demand letters for late-paying clients. We run open, cost-efficient models - all AI calls go through our backend, never from the browser.",
   },
   {
     q: "When does the closed beta start?",
-    a: "Rolling invites are going out now. Join the waitlist to get early access — we're letting people in in small batches to keep the experience high-quality.",
+    a: "Rolling invites are going out now. Join the waitlist to get early access - we're letting people in in small batches to keep the experience high-quality.",
   },
 ];
 
@@ -202,9 +202,9 @@ function MockProposal() {
         <span className="text-muted-foreground">3 milestones</span>
       </div>
       <div className="mt-2 space-y-1 text-muted-foreground">
-        <div>01 — Discovery · $800</div>
-        <div>02 — Design · $2,400</div>
-        <div>03 — Build · $4,800</div>
+        <div>01 - Discovery · $800</div>
+        <div>02 - Design · $2,400</div>
+        <div>03 - Build · $4,800</div>
       </div>
       <div className="absolute right-2 bottom-2 rotate-[-6deg] border border-tertiary/50 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-tertiary">
         accepted
@@ -226,15 +226,15 @@ function MockMilestones() {
       <div className="mt-2 space-y-1 text-muted-foreground">
         <div className="flex items-center gap-1.5">
           <span className="text-tertiary">●</span>
-          <span>discovery — approved</span>
+          <span>discovery - approved</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="text-tertiary">●</span>
-          <span>design — approved</span>
+          <span>design - approved</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="text-primary">○</span>
-          <span className="text-foreground">build — in progress</span>
+          <span className="text-foreground">build - in progress</span>
         </div>
       </div>
     </div>
@@ -457,7 +457,7 @@ export default async function LandingPage() {
             style={{ animationDelay: "240ms" }}
           >
             The operating system for independent professionals. Invoicing,
-            contracts, proposals, projects, and client portals — one
+            contracts, proposals, projects, and client portals - one
             workspace, for $19/mo.
           </p>
 
@@ -569,7 +569,7 @@ export default async function LandingPage() {
         <div className="mx-auto max-w-4xl px-6 py-20 sm:py-24">
           <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
             <span className="inline-block h-px w-8 bg-primary/60" />
-            §01a — The definition
+            §01a - The definition
           </div>
           <h2
             id="what-is-payshield-heading"
@@ -596,7 +596,7 @@ export default async function LandingPage() {
         <div className="mx-auto max-w-5xl px-6 py-20 sm:py-24">
           <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
             <span className="inline-block h-px w-8 bg-primary/60" />
-            §01b — The problem
+            §01b - The problem
           </div>
           <h2
             id="late-payment-problem-heading"
@@ -614,7 +614,7 @@ export default async function LandingPage() {
                 €40 fixed recovery fee per overdue invoice.
               </strong>{" "}
               <cite className="not-italic">
-                —{" "}
+                -{" "}
                 <a
                   href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32011L0007"
                   target="_blank"
@@ -633,7 +633,7 @@ export default async function LandingPage() {
                 fee of £40, £70, or £100 depending on invoice size.
               </strong>{" "}
               <cite className="not-italic">
-                —{" "}
+                -{" "}
                 <a
                   href="https://www.legislation.gov.uk/ukpga/1998/20/contents"
                   target="_blank"
@@ -647,13 +647,13 @@ export default async function LandingPage() {
             <li className="border-l-2 border-primary/40 pl-5">
               <strong className="text-foreground">
                 Independent workers report that unpaid invoices are one of
-                the most common causes of cash-flow stress — the US
+                the most common causes of cash-flow stress - the US
                 Freelancers Union has consistently reported for years that
                 the majority of freelancers have chased down a late-paying
                 client at some point in their career.
               </strong>{" "}
               <cite className="not-italic">
-                —{" "}
+                -{" "}
                 <a
                   href="https://www.freelancersunion.org/resources/"
                   target="_blank"
@@ -695,7 +695,7 @@ export default async function LandingPage() {
             <div>
               <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
                 <span className="inline-block h-px w-8 bg-primary/60" />
-                §02 — The modules
+                §02 - The modules
               </div>
               <h2 className="max-w-2xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
                 Every part of the freelance workflow,{" "}
@@ -705,7 +705,7 @@ export default async function LandingPage() {
             <p className="max-w-sm text-muted-foreground">
               Stop duct-taping five different tools together. PayShield replaces
               your invoicing app, your contract tool, your proposal builder, and
-              your client portal — simultaneously.
+              your client portal - simultaneously.
             </p>
           </Reveal>
 
@@ -750,7 +750,7 @@ export default async function LandingPage() {
             <Reveal className="lg:col-span-5">
               <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
                 <span className="inline-block h-px w-8 bg-primary/60" />
-                §03 — Inside the box
+                §03 - Inside the box
               </div>
               <h2 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
                 One platform.
@@ -760,7 +760,7 @@ export default async function LandingPage() {
               <p className="mt-5 text-muted-foreground">
                 The idea is simple: run your entire freelance business from one
                 workspace. Proposals auto-flow into contracts. Contracts auto-flow
-                into projects. Projects auto-flow into invoices. And then — payday.
+                into projects. Projects auto-flow into invoices. And then - payday.
               </p>
               <div className="mt-8">
                 <a
@@ -849,14 +849,14 @@ export default async function LandingPage() {
           <Reveal className="mx-auto mb-14 max-w-2xl text-center">
             <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §04 — Pricing
+              §04 - Pricing
               <span className="inline-block h-px w-8 bg-primary/60" />
             </div>
             <h2 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
               Simple. <span className="text-primary">Honest</span>. No fine print.
             </h2>
             <p className="mt-5 text-muted-foreground">
-              Free to start. Pro at $19/mo — or $190/yr and save $38. No
+              Free to start. Pro at $19/mo - or $190/yr and save $38. No
               transaction fees. Ever.
             </p>
           </Reveal>
@@ -916,7 +916,7 @@ export default async function LandingPage() {
               </p>
               <TechPricingCta tier="pro" label="Join waitlist for Pro" />
               <div className="mt-8 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-                // everything in free, plus —
+                // everything in free, plus -
               </div>
               <ul className="mt-4 space-y-3 text-sm">
                 {PRO_FEATURES.map((feature) => (
@@ -939,7 +939,7 @@ export default async function LandingPage() {
           <Reveal className="mb-14 text-center">
             <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §05 — Queries
+              §05 - Queries
               <span className="inline-block h-px w-8 bg-primary/60" />
             </div>
             <h2 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
@@ -991,7 +991,7 @@ export default async function LandingPage() {
         <Reveal className="relative mx-auto max-w-4xl px-6 py-24 text-center sm:py-32" y={24}>
           <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
             <span className="inline-block h-px w-8 bg-primary/60" />
-            §06 — The dispatch
+            §06 - The dispatch
             <span className="inline-block h-px w-8 bg-primary/60" />
           </div>
           <h2 className="mx-auto max-w-2xl text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">

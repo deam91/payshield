@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { Expense, Invoice, TimeEntry } from "@/types";
+import { NextRequest, NextResponse } from "next/server";
 
 function escapeCsv(value: string): string {
   if (value.includes(",") || value.includes('"') || value.includes("\n")) {
@@ -163,7 +163,7 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  // "all" — combine into a single multi-section CSV
+  // "all" - combine into a single multi-section CSV
   const sections = [
     "=== EXPENSES ===",
     buildExpensesCsv(expenses),

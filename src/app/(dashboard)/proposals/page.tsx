@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { ProposalsPageClient } from "@/components/proposals/proposals-page-client";
+import { createClient } from "@/lib/supabase/server";
 import type { SubscriptionTier } from "@/types";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "Proposals",
@@ -31,7 +31,7 @@ export default async function ProposalsPage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §05 — proposals.all
+          §05 - proposals.all
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Your <span className="text-primary">proposals</span>

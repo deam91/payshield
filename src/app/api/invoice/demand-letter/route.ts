@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { fillTemplate } from "@/lib/demand-letters/templates";
 import { generateDemandLetterPdf } from "@/lib/demand-letters/pdf";
+import { fillTemplate } from "@/lib/demand-letters/templates";
 import { sendEmail } from "@/lib/resend";
-import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
-import type { Invoice, Profile, Client } from "@/types";
+import { createClient } from "@/lib/supabase/server";
+import { daysOverdue, formatCurrency, formatDate } from "@/lib/utils";
+import type { Client, Invoice, Profile } from "@/types";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
 
       await sendEmail({
         to: client.email,
-        subject: `Demand for Payment — Invoice ${invoice.invoice_number}`,
+        subject: `Demand for Payment - Invoice ${invoice.invoice_number}`,
         html: contentHtml,
         attachments: [{ filename: `demand-letter-${invoice.invoice_number}.pdf`, content: pdfBuffer }],
       });

@@ -1,8 +1,8 @@
 "use client";
 
+import { MoonIcon, SunIcon } from "@heroicons/react/16/solid";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { SunIcon, MoonIcon } from "@heroicons/react/16/solid";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -49,7 +49,7 @@ export function ThemeToggle() {
         );
       })
       .catch(() => {
-        // transition was skipped or aborted — nothing to do
+        // transition was skipped or aborted - nothing to do
       });
   }
 

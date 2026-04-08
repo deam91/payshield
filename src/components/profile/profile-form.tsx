@@ -1,7 +1,17 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import {
+  NumberedFieldLabel,
+  TerminalCard,
+  TerminalFieldWrap,
+  TerminalTextareaWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+  terminalTextareaClass,
+} from "@/components/shared/terminal";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -15,16 +25,6 @@ import { Textarea } from "@/components/ui/textarea";
 import type { ProfileDetails } from "@/types";
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  NumberedFieldLabel,
-  TerminalCard,
-  TerminalFieldWrap,
-  TerminalTextareaWrap,
-  WindowChrome,
-  terminalInputClass,
-  terminalSelectTriggerClass,
-  terminalTextareaClass,
-} from "@/components/shared/terminal";
 
 interface ProfileFormProps {
   initial: Partial<ProfileDetails>;
@@ -96,7 +96,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
     <TerminalCard className="max-w-3xl">
       <WindowChrome title="~/payshield/profile/details.edit" live />
       <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5">
-        {/* 01 — Bio */}
+        {/* 01 - Bio */}
         <div className="flex flex-col gap-1.5">
           <NumberedFieldLabel index="01" name="bio" htmlFor="pf-bio" />
           <TerminalTextareaWrap>
@@ -111,7 +111,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           </TerminalTextareaWrap>
         </div>
 
-        {/* 02 — Availability / 03 — Available from */}
+        {/* 02 - Availability / 03 - Available from */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="02" name="availability" htmlFor="pf-availability" />
@@ -148,7 +148,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           )}
         </div>
 
-        {/* 04 — Hourly rate */}
+        {/* 04 - Hourly rate */}
         <div className="flex flex-col gap-2">
           <NumberedFieldLabel index="04" name="hourly_rate · usd" />
           <div className="grid gap-3 sm:grid-cols-2">
@@ -159,7 +159,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
                 min={0}
                 value={rateMin}
                 onChange={(e) => setRateMin(e.target.value)}
-                placeholder="min — e.g. 80"
+                placeholder="min - e.g. 80"
                 className={terminalInputClass}
               />
             </TerminalFieldWrap>
@@ -170,7 +170,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
                 min={0}
                 value={rateMax}
                 onChange={(e) => setRateMax(e.target.value)}
-                placeholder="max — e.g. 150"
+                placeholder="max - e.g. 150"
                 className={terminalInputClass}
               />
             </TerminalFieldWrap>
@@ -192,7 +192,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           </label>
         </div>
 
-        {/* 05 — Timezone / 06 — Languages */}
+        {/* 05 - Timezone / 06 - Languages */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="05" name="timezone" htmlFor="pf-timezone" />
@@ -253,7 +253,7 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           </div>
         </div>
 
-        {/* 07 — Slug */}
+        {/* 07 - Slug */}
         <div className="flex flex-col gap-1.5">
           <NumberedFieldLabel index="07" name="profile_url_slug" htmlFor="pf-slug" />
           <div className="flex items-stretch">

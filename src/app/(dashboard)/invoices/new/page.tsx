@@ -1,5 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
 import { InvoiceForm } from "@/components/invoices/invoice-form";
+import { createClient } from "@/lib/supabase/server";
 import type { Client } from "@/types";
 
 export const metadata = {
@@ -30,7 +30,7 @@ export default async function NewInvoicePage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §02.new — invoices.create
+          §02.new - invoices.create
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           New <span className="text-primary">invoice</span>

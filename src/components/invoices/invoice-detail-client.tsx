@@ -1,40 +1,38 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { queryKeys } from "@/lib/query";
-import {
-  fetchInvoiceDetail,
-  fetchCurrentProfile,
-  fetchInvoiceReminderStages,
-} from "@/lib/supabase/queries";
-import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
+import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button";
+import { DemandLetterDialog } from "@/components/invoices/demand-letter-dialog";
+import { EscalationActions } from "@/components/invoices/escalation-actions";
 import { InvoiceActions } from "@/components/invoices/invoice-actions";
+import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { LineItemEditor } from "@/components/invoices/line-item-editor";
 import { ReminderTimeline } from "@/components/invoices/reminder-timeline";
-import { EscalationActions } from "@/components/invoices/escalation-actions";
-import { DemandLetterDialog } from "@/components/invoices/demand-letter-dialog";
-import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button";
-import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
-import { PdfPanel } from "@/components/ui/pdf-panel";
-import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Textarea } from "@/components/ui/textarea";
 import {
-  NumberedFieldLabel,
-  TerminalCard,
-  TerminalFieldWrap,
-  TerminalTextareaWrap,
-  WindowChrome,
-  terminalInputClass,
-  terminalTextareaClass,
+    NumberedFieldLabel,
+    TerminalFieldWrap,
+    TerminalTextareaWrap,
+    terminalInputClass,
+    terminalTextareaClass
 } from "@/components/shared/terminal";
-import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
-import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
+import { DatePicker } from "@/components/ui/date-picker";
+import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
+import { Input } from "@/components/ui/input";
+import { PdfPanel } from "@/components/ui/pdf-panel";
+import { Textarea } from "@/components/ui/textarea";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import {
+    fetchCurrentProfile,
+    fetchInvoiceDetail,
+    fetchInvoiceReminderStages,
+} from "@/lib/supabase/queries";
+import { daysOverdue, formatCurrency, formatDate } from "@/lib/utils";
 import type { LineItem } from "@/types";
+import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 interface InvoiceDetailClientProps {
   id: string;
@@ -412,7 +410,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                   <DatePicker value={dueDate} onChange={setDueDate} />
                 ) : (
                   <p className="font-[family-name:var(--font-tech-mono)] text-[11px] text-foreground">
-                    {dueDate ? formatDate(dueDate) : "—"}
+                    {dueDate ? formatDate(dueDate) : "-"}
                   </p>
                 )}
               </div>

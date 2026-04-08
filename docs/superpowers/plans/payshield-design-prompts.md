@@ -1,6 +1,7 @@
-# PayShield — Design Generation Prompts
+# PayShield - Design Generation Prompts
 
-> Use these prompts sequentially in v0 or your design tool. Each prompt includes the shared design system context for consistency.
+> Use these prompts sequentially in v0 or your design tool. Each prompt includes
+> the shared design system context for consistency.
 
 ---
 
@@ -8,7 +9,7 @@
 
 ```
 Design system context for ALL pages:
-- App: PayShield — freelancer business platform (invoicing, reminders, contracts, time tracking, tasks, expenses)
+- App: PayShield - freelancer business platform (invoicing, reminders, contracts, time tracking, tasks, expenses)
 - Framework: Next.js + shadcn/ui + Tailwind CSS
 - Font: Inter (via next/font)
 - Dark mode default, with light mode support
@@ -20,7 +21,7 @@ Design system context for ALL pages:
 - Layout: Sidebar navigation (collapsible) + topbar with user avatar + main content area
 - Tone: Confident, professional, clean. "You're in control."
 - Sidebar nav items: Dashboard, Clients, Invoices, Contracts, Time, Tasks, Expenses, Settings
-- Badge for "Pro" features, subtle upsell — never aggressive
+- Badge for "Pro" features, subtle upsell - never aggressive
 - All monetary values in USD with proper formatting
 - Geist-inspired spacing: generous padding, clear hierarchy, no clutter
 ```
@@ -32,18 +33,18 @@ Design system context for ALL pages:
 ```
 [PASTE SHARED CONTEXT ABOVE]
 
-Design a landing page for PayShield — a freelancer business platform replacing AND.CO/Fiverr Workspace (shut down March 2026).
+Design a landing page for PayShield - a freelancer business platform replacing AND.CO/Fiverr Workspace (shut down March 2026).
 
 Sections:
-1. Hero: Bold headline "Get Paid. Stay Protected." with subtext "Invoicing, automated payment reminders, contracts, time tracking — everything freelancers need." CTA buttons: "Start Free" (primary) and "See How It Works" (ghost). Background: subtle gradient from #0F1419 to slightly lighter.
+1. Hero: Bold headline "Get Paid. Stay Protected." with subtext "Invoicing, automated payment reminders, contracts, time tracking - everything freelancers need." CTA buttons: "Start Free" (primary) and "See How It Works" (ghost). Background: subtle gradient from #0F1419 to slightly lighter.
 2. Problem/Solution: "85% of freelancers experience late payments." Three pain points with icons → three PayShield solutions.
-3. Feature grid: 6 cards — Invoicing, Automated Reminders (3-stage), Contracts, Time Tracking, Tasks, Expenses. Each with icon, short description, screenshot preview.
+3. Feature grid: 6 cards - Invoicing, Automated Reminders (3-stage), Contracts, Time Tracking, Tasks, Expenses. Each with icon, short description, screenshot preview.
 4. Automated Reminders spotlight: Visual timeline showing 3 reminder stages (Friendly → Firm → Final) with day offsets (+1, +7, +14). This is the key differentiator.
-5. Pricing: Two-column — Free tier vs Pro ($12.99/mo). Feature comparison table. Annual option ($99.99/yr, save 36%).
+5. Pricing: Two-column - Free tier vs Pro ($12.99/mo). Feature comparison table. Annual option ($99.99/yr, save 36%).
 6. Social proof placeholder: "Join 10,000+ freelancers" with avatar stack.
 7. Footer: Links, legal, "PayShield is a productivity tool, not a law firm."
 
-No sidebar on this page — full-width marketing layout. Sticky navbar with logo + "Login" + "Start Free" CTA.
+No sidebar on this page - full-width marketing layout. Sticky navbar with logo + "Login" + "Start Free" CTA.
 ```
 
 ---
@@ -63,7 +64,7 @@ Design a login page for PayShield.
 - Google + GitHub OAuth buttons (outline style, with provider icons)
 - "Don't have an account? Sign up" link below
 - "Forgot password?" link under password field
-- No sidebar, no topbar — standalone auth page
+- No sidebar, no topbar - standalone auth page
 - Subtle background: dark with very faint grid or noise texture
 ```
 
@@ -84,7 +85,7 @@ Design a signup page for PayShield.
 - Google + GitHub OAuth buttons
 - "Already have an account? Log in" link below
 - Small footer text: "By signing up, you agree to our Terms of Service and Privacy Policy" with links
-- No sidebar — standalone auth page
+- No sidebar - standalone auth page
 ```
 
 ---
@@ -96,19 +97,19 @@ Design a signup page for PayShield.
 
 Design a 3-step onboarding flow for PayShield. Full-screen, no sidebar.
 
-Step 1 — "Welcome to PayShield":
+Step 1 - "Welcome to PayShield":
 - Brief welcome message
 - Terms of Service full text in a scrollable container (Card with max-height and overflow)
 - Checkbox: "I have read and agree to the Terms of Service" (mandatory)
 - "Continue" button (disabled until checkbox checked)
 
-Step 2 — "Set up your business":
+Step 2 - "Set up your business":
 - Business name input
 - Logo upload (drag-and-drop zone or click to browse, circular preview)
 - Default payment terms (Select: Net 15 / Net 30 / Net 45 / Net 60)
 - "Continue" button
 
-Step 3 — "You're all set!":
+Step 3 - "You're all set!":
 - Celebration illustration or confetti animation
 - "Your first invoice is waiting"
 - Two CTAs: "Create First Invoice" (primary) and "Go to Dashboard" (secondary/ghost)
@@ -125,19 +126,19 @@ Progress indicator: horizontal stepper or dots showing steps 1-2-3 at top.
 
 Design the main dashboard home page for PayShield. This page uses the sidebar + topbar layout.
 
-Top section — 4 stat cards in a row:
-- "Outstanding" — total unpaid amount (large blue number)
-- "Overdue" — total overdue amount (red number with pulse dot)
-- "Paid This Month" — total paid (green number)
-- "Hours This Week" — total tracked hours (slate number)
+Top section - 4 stat cards in a row:
+- "Outstanding" - total unpaid amount (large blue number)
+- "Overdue" - total overdue amount (red number with pulse dot)
+- "Paid This Month" - total paid (green number)
+- "Hours This Week" - total tracked hours (slate number)
 Each card: shadcn Card with icon, label, and large formatted value.
 
-Middle section — two columns:
-Left column: "Overdue Invoices" — Table or list of overdue invoices showing: client name, invoice number, amount, days overdue, reminder stage badge (Stage 1/2/3 with color coding: blue/amber/red). "Send Reminder" quick action button per row.
+Middle section - two columns:
+Left column: "Overdue Invoices" - Table or list of overdue invoices showing: client name, invoice number, amount, days overdue, reminder stage badge (Stage 1/2/3 with color coding: blue/amber/red). "Send Reminder" quick action button per row.
 
-Right column: "Recent Activity" — Timeline/feed showing events: "Invoice #1042 sent to Acme Corp", "Sarah Chen viewed Invoice #1038", "Payment received: $2,400 from TechStart" (with green checkmark), "Reminder Stage 2 sent for Invoice #1035". Each with timestamp.
+Right column: "Recent Activity" - Timeline/feed showing events: "Invoice #1042 sent to Acme Corp", "Sarah Chen viewed Invoice #1038", "Payment received: $2,400 from TechStart" (with green checkmark), "Reminder Stage 2 sent for Invoice #1035". Each with timestamp.
 
-Bottom section — Quick actions row:
+Bottom section - Quick actions row:
 Three buttons: "New Invoice" (primary), "Start Timer" (outline), "Log Expense" (outline). Each with icon.
 
 Topbar: "Dashboard" title on left, user avatar + dropdown on right.
@@ -223,7 +224,7 @@ Main content: shadcn Table with columns:
 
 Summary bar above table: "12 invoices | $24,500 outstanding | $8,200 overdue"
 
-Empty state: "No invoices yet — create your first invoice to get started."
+Empty state: "No invoices yet - create your first invoice to get started."
 
 Free tier: Show count "2 of 3 invoices used this month" with subtle upgrade nudge.
 ```
@@ -239,7 +240,7 @@ Design the invoice creation page. Sidebar + topbar layout.
 
 Topbar: "New Invoice" heading + "Save Draft" (ghost) and "Send Invoice" (primary) buttons on right.
 
-Form layout — two columns on desktop, single column on mobile:
+Form layout - two columns on desktop, single column on mobile:
 
 Left column (invoice details):
 - Client selector (Combobox/searchable dropdown with "+ Add New Client" option)
@@ -248,18 +249,18 @@ Left column (invoice details):
 - Due date (Calendar picker, or quick select: Net 15/30/45/60)
 - Currency selector (default USD)
 
-Center section (full width) — Line items:
+Center section (full width) - Line items:
 - Editable table: Description | Qty | Rate | Amount (auto-calculated)
 - "Add Line Item" button below
 - "Import Time Entries" button (opens dialog to select unbilled time entries from projects)
 - "Import Expenses" button (opens dialog to select unbilled expenses)
-- Subtotal, Tax % input, Total — right-aligned summary
+- Subtotal, Tax % input, Total - right-aligned summary
 
 Right column (preview / extras):
 - Notes textarea (optional, shown on invoice)
 - Business branding preview (logo + business name from profile)
 
-Bottom: Stripe payment link toggle — "Include payment link" with info tooltip. If Stripe not connected: "Connect Stripe in Settings to accept online payments" with link.
+Bottom: Stripe payment link toggle - "Include payment link" with info tooltip. If Stripe not connected: "Connect Stripe in Settings to accept online payments" with link.
 
 Live invoice preview: Show a mini PDF-style preview card that updates as form is filled.
 ```
@@ -280,11 +281,11 @@ Top section:
 
 Two-column layout:
 
-Left column — Invoice content:
+Left column - Invoice content:
 - Card showing the rendered invoice: From (your business), To (client), line items table, subtotal, tax, total, notes, payment link button
 - Styled to look like the actual PDF/email the client receives
 
-Right column — Activity & Reminders:
+Right column - Activity & Reminders:
 - "Activity" section: Timeline showing all events
   - "Created" with timestamp
   - "Sent to sarah@acme.com" with timestamp
@@ -294,9 +295,9 @@ Right column — Activity & Reminders:
 
 - "Payment Reminders" section (if overdue):
   - 3-stage visual timeline (vertical stepper)
-  - Stage 1 — Friendly Reminder (+1 day): status badge (Sent/Scheduled/Paused)
-  - Stage 2 — Firm Follow-up (+7 days): status badge, "Pro" badge if free tier
-  - Stage 3 — Final Reminder (+14 days): status badge, "Pro" badge if free tier
+  - Stage 1 - Friendly Reminder (+1 day): status badge (Sent/Scheduled/Paused)
+  - Stage 2 - Firm Follow-up (+7 days): status badge, "Pro" badge if free tier
+  - Stage 3 - Final Reminder (+14 days): status badge, "Pro" badge if free tier
   - Each stage: Pause/Skip toggle, "Preview Message" link
   - Disclaimer text at bottom: "You are sending these reminders under your own name..."
 
@@ -342,12 +343,12 @@ Topbar: "New Contract" heading + "Save Draft" and "Generate PDF" buttons.
 
 Step-based flow within the page:
 
-Section 1 — Template Selection:
+Section 1 - Template Selection:
 - Grid of 5 template cards: Freelance Service Agreement, Project-Based Contract, Retainer Agreement, NDA, Subcontractor Agreement
 - Each card: icon, title, one-line description, "Select" button
 - Selected card gets blue border highlight
 
-Section 2 — Fill Variables (appears after template selection):
+Section 2 - Fill Variables (appears after template selection):
 - Dynamic form based on template:
   - Client selector
   - Contract title
@@ -357,9 +358,9 @@ Section 2 — Fill Variables (appears after template selection):
   - Specific clauses (checkboxes to include/exclude)
 - Disclaimer banner (amber): "PayShield provides contract templates as a convenience tool only. These templates are NOT legal advice..."
 
-Section 3 — Preview:
+Section 3 - Preview:
 - Rendered markdown preview of the contract in a Card
-- Editable — user can modify the generated text
+- Editable - user can modify the generated text
 - "Generate PDF" button
 - After PDF: "Send for Signing" (if signing provider connected, Pro only) or "Download PDF" + links to free signing services (DocuSign Free, Smallpdf eSign, Adobe Sign free tier)
 ```
@@ -380,11 +381,11 @@ Top section:
 
 Two-column layout:
 
-Left column — Contract content:
+Left column - Contract content:
 - Rendered markdown in a Card, styled like a document (serif font for body, clear headings, contract-style layout)
 - PDF download link at top
 
-Right column — Status & Signing:
+Right column - Status & Signing:
 - Status timeline (vertical stepper):
   - Draft created
   - Sent to client
@@ -409,7 +410,7 @@ Right column — Status & Signing:
 
 Design the time tracking page. Sidebar + topbar layout.
 
-Top section — Active Timer (sticky/prominent):
+Top section - Active Timer (sticky/prominent):
 - Large running timer display (HH:MM:SS, monospace, large font)
 - Project selector dropdown
 - Description input (inline)
@@ -417,18 +418,18 @@ Top section — Active Timer (sticky/prominent):
 - Start/Stop button (green play / red stop, large)
 - If timer running: pulsing green dot + "Running for 2h 34m"
 
-Middle section — Weekly View:
+Middle section - Weekly View:
 - Week selector (< Prev | Mar 24-30, 2026 | Next >)
 - Grid/table: rows = projects, columns = Mon-Sun + Total
 - Each cell shows hours logged (e.g., "2.5h"), clickable to see entries
 - Row totals and column totals
 - Total weekly hours in bold bottom-right
 
-Bottom section — Recent Time Entries:
+Bottom section - Recent Time Entries:
 - Table: Date, Project, Description, Duration, Billable (checkmark), Actions (Edit, Delete)
 - "Add Manual Entry" button (opens Dialog with: project, description, start time, end time OR duration, billable toggle)
 
-"Convert to Invoice" button — selects unbilled entries → creates invoice with line items.
+"Convert to Invoice" button - selects unbilled entries → creates invoice with line items.
 
 Free tier: "3 of 3 projects used" badge. Pro unlocks unlimited.
 ```
@@ -444,7 +445,7 @@ Design the tasks page. Sidebar + topbar layout.
 
 Topbar: "Tasks" heading + project filter dropdown + "Add Task" button.
 
-Layout — Kanban-style columns OR list view (toggle):
+Layout - Kanban-style columns OR list view (toggle):
 
 Kanban view (3 columns):
 - To Do | In Progress | Done
@@ -457,7 +458,7 @@ List view (alternative):
 - Checkbox to mark done
 - Sortable by any column
 
-Add Task — Dialog or inline form: Title, Project selector, Description (optional), Priority (Select: Low/Medium/High), Due Date (Calendar), Estimated Hours.
+Add Task - Dialog or inline form: Title, Project selector, Description (optional), Priority (Select: Low/Medium/High), Due Date (Calendar), Estimated Hours.
 
 Project filter: dropdown to show tasks for a specific project or "All Projects".
 
@@ -477,10 +478,10 @@ Topbar: "Expenses" heading + "Log Expense" primary button on right.
 
 Summary section:
 - Monthly total card (large number)
-- Category breakdown — horizontal bar chart or donut chart showing distribution across categories (Software, Travel, Equipment, Office, Marketing, Meals, Other) with colors
+- Category breakdown - horizontal bar chart or donut chart showing distribution across categories (Software, Travel, Equipment, Office, Marketing, Meals, Other) with colors
 - Month selector (< Prev | March 2026 | Next >)
 
-Main content — Table:
+Main content - Table:
 - Date
 - Description
 - Category (colored Badge)
@@ -512,13 +513,13 @@ Form in a centered Card:
 - Description (text input)
 - Date (Calendar picker, defaults to today)
 - Project selector (optional, Combobox)
-- Client selector (optional, Combobox — auto-fills if project selected)
+- Client selector (optional, Combobox - auto-fills if project selected)
 - Billable toggle with label "Bill to client"
 - Receipt upload: drag-and-drop zone + "or click to browse". Shows thumbnail preview of uploaded image.
 
 Actions: "Save Expense" (primary), "Save & Add Another" (outline), "Cancel" (ghost).
 
-Clean, focused form — not too many fields visible at once. Optionally collapse Project/Client/Billable into an "Advanced" expandable section.
+Clean, focused form - not too many fields visible at once. Optionally collapse Project/Client/Billable into an "Advanced" expandable section.
 ```
 
 ---
@@ -532,7 +533,7 @@ Design the settings page. Sidebar + topbar layout.
 
 Organized with Tabs or vertical nav sections:
 
-Tab 1 — Profile:
+Tab 1 - Profile:
 - Avatar/logo upload (circular, with change overlay)
 - Display name input
 - Business name input
@@ -540,24 +541,24 @@ Tab 1 — Profile:
 - Default payment terms (Select: Net 15/30/45/60)
 - "Save Changes" button
 
-Tab 2 — Payments (Stripe Connect):
+Tab 2 - Payments (Stripe Connect):
 - If not connected: Card explaining Stripe Connect + "Connect Stripe Account" blue button
 - If connected: Green checkmark + account ID shown + "Disconnect" destructive button
 - Explanation: "Stripe handles all payment processing. PayShield never sees your clients' payment details."
 
-Tab 3 — Contract Signing:
+Tab 3 - Contract Signing:
 - Provider selector: None / DocuSign / Dropbox Sign
 - If selected: "Connect [Provider]" OAuth button
 - If connected: Green status + account info + "Disconnect" button
 - Explanation: "Signing happens on your provider's platform under your account."
-- Only available on Pro — show upgrade badge if free tier
+- Only available on Pro - show upgrade badge if free tier
 
-Tab 4 — Subscription:
+Tab 4 - Subscription:
 - Current plan card (Free or Pro with features listed)
-- If Free: "Upgrade to Pro — $12.99/mo" CTA with feature comparison
+- If Free: "Upgrade to Pro - $12.99/mo" CTA with feature comparison
 - If Pro: billing info, next billing date, "Manage Subscription" link (Stripe Customer Portal), "Cancel" link
 
-Tab 5 — Data & Privacy:
+Tab 5 - Data & Privacy:
 - "Export All Data" button (CSV + PDF download)
 - "Delete Account" destructive button with confirmation dialog
 - Privacy policy link
@@ -579,7 +580,7 @@ Hero section:
 - "Get paid faster with automated reminders, unlimited invoices, and more."
 - Show what triggered this visit: e.g., "You've used 3 of 3 free invoices this month" in an amber banner
 
-Pricing comparison — two columns:
+Pricing comparison - two columns:
 
 Free column (current):
 - Price: $0

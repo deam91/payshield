@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import type { Match } from "@/types";
+import { NextResponse } from "next/server";
 
 function cosineSimilarity(a: number[], b: number[]): number {
   let dot = 0;
@@ -255,7 +255,7 @@ Respond as JSON only, no markdown: {"score": 85, "reasons": ["Has 3 fintech case
             status: "pending",
           });
         } catch (aiErr) {
-          // AI scoring failed — fall back to vector similarity score and log
+          // AI scoring failed - fall back to vector similarity score and log
           console.error(`[matching] AI scoring failed for freelancer ${freelancerId}:`, aiErr instanceof Error ? aiErr.message : aiErr);
           matchInserts.push({
             project_id,

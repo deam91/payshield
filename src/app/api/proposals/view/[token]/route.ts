@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { NextResponse } from "next/server";
 
-// Public endpoint — no auth required. Token acts as the credential.
+// Public endpoint - no auth required. Token acts as the credential.
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ token: string }> }

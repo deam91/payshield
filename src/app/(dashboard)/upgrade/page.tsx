@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { trackEvent } from "@/components/analytics/track";
-import { FREE_FEATURES, PRO_FEATURES, PRICING } from "@/lib/pricing";
 import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { FREE_FEATURES, PRICING, PRO_FEATURES } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 type BillingInterval = "monthly" | "yearly";
 
@@ -53,7 +53,7 @@ export default function UpgradePage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §12 — upgrade.pro
+          §12 - upgrade.pro
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Upgrade to <span className="text-primary">pro</span>

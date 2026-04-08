@@ -1,5 +1,5 @@
-import { jsPDF } from "jspdf";
 import type { Invoice, Profile } from "@/types";
+import { jsPDF } from "jspdf";
 
 function fmtCurrency(amount: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", {
@@ -146,7 +146,7 @@ export function generateInvoicePdf(
   doc.line(margin, y, rightEdge, y);
   y += 6;
 
-  const descColWidth = 88; // mm — leaves room before QTY column at margin+100
+  const descColWidth = 88; // mm - leaves room before QTY column at margin+100
   const lineH = 5;
 
   for (const item of invoice.line_items) {

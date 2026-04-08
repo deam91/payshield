@@ -147,7 +147,7 @@ export interface Project {
   contract_id: string | null;
   portal_token: string | null;
   portal_enabled: boolean;
-  // problem_embedding omitted — system-only
+  // problem_embedding omitted - system-only
   client?: Client;
 }
 

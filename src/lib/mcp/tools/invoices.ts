@@ -1,14 +1,14 @@
-import { z } from "zod/v4";
-import type { McpServer } from "@modelcontextprotocol/server";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { getRequestContext } from "../context";
-import { tierLimitError, toolError, toolResult } from "../errors";
-import { canCreateInvoice, getLimit } from "@/lib/tier-limits";
 import { calculateLateFee } from "@/lib/late-fees";
-import { createReminderSchedule } from "@/lib/reminders";
 import { generateInvoicePdf } from "@/lib/pdf/invoice-pdf";
 import { storePdf } from "@/lib/pdf/storage";
+import { createReminderSchedule } from "@/lib/reminders";
+import { canCreateInvoice, getLimit } from "@/lib/tier-limits";
 import type { Invoice, Profile } from "@/types";
+import type { McpServer } from "@modelcontextprotocol/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod/v4";
+import { getRequestContext } from "../context";
+import { tierLimitError, toolError, toolResult } from "../errors";
 
 // --- Schemas ---
 
@@ -160,7 +160,7 @@ export async function handleInvoicesCreate(
 
   if (error) return toolError("provider_error", error.message);
 
-  // Generate and store PDF immediately — mirrors frontend behaviour so the
+  // Generate and store PDF immediately - mirrors frontend behaviour so the
   // Edge Function can attach it when the invoice is sent via email.
   try {
     const pdfBuffer = generateInvoicePdf(data as Invoice, profile);
@@ -168,7 +168,7 @@ export async function handleInvoicesCreate(
     await supabase.from("invoices").update({ pdf_url: pdfUrl }).eq("id", data.id);
     return toolResult({ ...data, pdf_url: pdfUrl });
   } catch {
-    // PDF generation failure is non-fatal — invoice is created, PDF can be regenerated
+    // PDF generation failure is non-fatal - invoice is created, PDF can be regenerated
     return toolResult(data);
   }
 }
@@ -254,7 +254,7 @@ export async function handleInvoicesSend(
     .eq("id", params.id);
   if (error) return toolError("provider_error", error.message);
 
-  // Create reminder stages — mirrors frontend API route behaviour
+  // Create reminder stages - mirrors frontend API route behaviour
   const reminderStages = createReminderSchedule(invoice.due_date, profile.subscription_tier);
   if (reminderStages.length > 0) {
     await supabase.from("reminder_stages").insert(
@@ -379,7 +379,7 @@ export async function handleInvoicesApplyLateFee(
   if (fee === 0) {
     return toolError(
       "validation_error",
-      "Late fee value is zero — configure in settings",
+      "Late fee value is zero - configure in settings",
     );
   }
 

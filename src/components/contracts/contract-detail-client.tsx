@@ -155,7 +155,7 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
 
           {/* Bento grid */}
           <div className="grid gap-5 lg:grid-cols-6">
-            {/* Client — small */}
+            {/* Client - small */}
             <TerminalCard className="lg:col-span-2">
               <WindowChrome title={`~/contracts/${slug}/client`} tag="client" tagTone="primary" />
               <div className="p-5">
@@ -179,7 +179,7 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
               </div>
             </TerminalCard>
 
-            {/* Timeline — wide */}
+            {/* Timeline - wide */}
             <TerminalCard className="lg:col-span-4">
               <WindowChrome
                 title={`~/contracts/${slug}/timeline`}
@@ -219,7 +219,7 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
               </div>
             </TerminalCard>
 
-            {/* AI Summary — wide */}
+            {/* AI Summary - wide */}
             <div className={contract.notes ? "lg:col-span-4" : "lg:col-span-6"}>
               <ContractPlainLanguageSummary
                 contractId={contract.id}
@@ -227,7 +227,7 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
               />
             </div>
 
-            {/* Notes — small, only when present */}
+            {/* Notes - small, only when present */}
             {contract.notes && (
               <TerminalCard className="lg:col-span-2">
                 <WindowChrome

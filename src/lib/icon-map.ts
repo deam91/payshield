@@ -2,9 +2,9 @@
  * Lucide React → Heroicons mapping reference.
  *
  * Style rules:
- *   Outline (24px) — @heroicons/react/24/outline — nav, topbar, form icons, table actions
- *   Solid (24px)   — @heroicons/react/24/solid   — active nav, status indicators, emphasis
- *   Mini (20px)    — @heroicons/react/20/solid    — badges, table cells, dropdown items
+ *   Outline (24px) - @heroicons/react/24/outline - nav, topbar, form icons, table actions
+ *   Solid (24px)   - @heroicons/react/24/solid   - active nav, status indicators, emphasis
+ *   Mini (20px)    - @heroicons/react/20/solid    - badges, table cells, dropdown items
  *
  * This file is a reference only. Each component imports directly from @heroicons/react.
  */

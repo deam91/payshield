@@ -1,5 +1,14 @@
 "use client";
 
+import {
+    NumberedFieldLabel,
+    TerminalCard,
+    TerminalFieldWrap,
+    TerminalTextareaWrap,
+    WindowChrome,
+    terminalInputClass,
+    terminalTextareaClass,
+} from "@/components/shared/terminal";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { CaseStudy } from "@/types";
@@ -7,15 +16,6 @@ import { LockClosedIcon, PlusIcon, XMarkIcon } from "@heroicons/react/16/solid";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  NumberedFieldLabel,
-  TerminalCard,
-  TerminalFieldWrap,
-  TerminalTextareaWrap,
-  WindowChrome,
-  terminalInputClass,
-  terminalTextareaClass,
-} from "@/components/shared/terminal";
 
 interface CaseStudyFormProps {
   initial?: Partial<CaseStudy>;
@@ -97,7 +97,7 @@ export function CaseStudyForm({
       />
       <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5">
         <div className="grid gap-5 sm:grid-cols-2">
-          {/* 01 — Title */}
+          {/* 01 - Title */}
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <NumberedFieldLabel index="01" name="title" htmlFor="cs-title" />
             <TerminalFieldWrap>
@@ -112,7 +112,7 @@ export function CaseStudyForm({
             </TerminalFieldWrap>
           </div>
 
-          {/* 02 — Problem */}
+          {/* 02 - Problem */}
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="02" name="problem" htmlFor="cs-problem" />
             <TerminalTextareaWrap>
@@ -128,7 +128,7 @@ export function CaseStudyForm({
             </TerminalTextareaWrap>
           </div>
 
-          {/* 03 — Solution */}
+          {/* 03 - Solution */}
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="03" name="solution" htmlFor="cs-solution" />
             <TerminalTextareaWrap>
@@ -144,7 +144,7 @@ export function CaseStudyForm({
             </TerminalTextareaWrap>
           </div>
 
-          {/* 04 — Metrics */}
+          {/* 04 - Metrics */}
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="04" name="result_metrics[]" />
             <div className="flex flex-col gap-2">
@@ -186,7 +186,7 @@ export function CaseStudyForm({
             </div>
           </div>
 
-          {/* 05 — Industry */}
+          {/* 05 - Industry */}
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="05" name="client_industry" htmlFor="cs-industry" />
             <TerminalFieldWrap>
@@ -200,7 +200,7 @@ export function CaseStudyForm({
             </TerminalFieldWrap>
           </div>
 
-          {/* 06 — Testimonial */}
+          {/* 06 - Testimonial */}
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <NumberedFieldLabel index="06" name="testimonial_quote · optional" htmlFor="cs-quote" />
             <TerminalTextareaWrap>
@@ -215,7 +215,7 @@ export function CaseStudyForm({
             </TerminalTextareaWrap>
           </div>
 
-          {/* 07 — Visibility */}
+          {/* 07 - Visibility */}
           <div className="sm:col-span-2">
             <label
               htmlFor="cs-public"

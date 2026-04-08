@@ -1,14 +1,14 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import {
-  ArrowsPointingOutIcon,
-  ArrowDownTrayIcon,
-  ArrowPathIcon,
-  DocumentTextIcon,
-} from "@heroicons/react/24/outline"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import {
+    ArrowDownTrayIcon,
+    ArrowPathIcon,
+    ArrowsPointingOutIcon,
+    DocumentTextIcon,
+} from "@heroicons/react/24/outline"
+import { useEffect, useState } from "react"
 
 interface PdfPanelProps {
   /** Shown in the toolbar header */
@@ -190,7 +190,7 @@ export function PdfPanel({
         </div>
       )}
 
-      {/* Viewer area — grey canvas, A4-proportioned white page with shadow */}
+      {/* Viewer area - grey canvas, A4-proportioned white page with shadow */}
       <div className="flex-1 overflow-auto bg-[#e8e8e8] dark:bg-neutral-600 p-6">
         <div className="w-full aspect-[210/297] shadow-[0_2px_16px_rgba(0,0,0,0.18)]">
           <IframeOrPlaceholder

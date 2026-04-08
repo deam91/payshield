@@ -8,7 +8,8 @@
 4. [Anti-Patterns](#anti-patterns)
 5. [Troubleshooting](#troubleshooting)
 
-> **When to use**: Testing form filling, submission, validation messages, multi-step wizards, dynamic fields, and auto-complete interactions.
+> **When to use**: Testing form filling, submission, validation messages,
+> multi-step wizards, dynamic fields, and auto-complete interactions.
 
 ## Quick Reference
 
@@ -41,7 +42,8 @@ await expect(page.getByText("Username is required")).toBeVisible();
 
 ### Auto-Complete and Typeahead Fields
 
-**Use when**: Testing search fields, address lookups, mention pickers, or any input that shows suggestions as the user types.
+**Use when**: Testing search fields, address lookups, mention pickers, or any
+input that shows suggestions as the user types.
 
 ```typescript
 test("select from typeahead suggestions", async ({ page }) => {
@@ -87,9 +89,10 @@ test("dismiss suggestions and enter custom value", async ({ page }) => {
 });
 ```
 
-### Dynamic Forms — Conditional Fields
+### Dynamic Forms - Conditional Fields
 
-**Use when**: Form fields appear, disappear, or change based on the value of other fields.
+**Use when**: Form fields appear, disappear, or change based on the value of
+other fields.
 
 ```typescript
 test("conditional fields appear based on selection", async ({ page }) => {
@@ -142,7 +145,8 @@ test("dependent dropdown chains", async ({ page }) => {
 
 ### Multi-Step Forms and Wizards
 
-**Use when**: The form spans multiple pages or steps, with next/previous navigation and per-step validation.
+**Use when**: The form spans multiple pages or steps, with next/previous
+navigation and per-step validation.
 
 ```typescript
 test("complete a multi-step booking wizard", async ({ page }) => {
@@ -214,7 +218,9 @@ test("wizard supports going back without losing data", async ({ page }) => {
 
 ### Form Submission and Response Handling
 
-**Use when**: Testing what happens after a form is submitted — success messages, redirects, error responses from the server, and loading states during submission.
+**Use when**: Testing what happens after a form is submitted - success messages,
+redirects, error responses from the server, and loading states during
+submission.
 
 ```typescript
 test("successful form submission shows confirmation", async ({ page }) => {
@@ -232,9 +238,7 @@ test("successful form submission shows confirmation", async ({ page }) => {
   await expect(page.getByText("Feedback received")).toBeVisible();
 });
 
-test("form submission shows server-side validation errors", async ({
-  page,
-}) => {
+test("form submission shows server-side validation errors", async ({page,}) => {
   await page.goto("/signup");
 
   await page.getByLabel("Email").fill("existing@test.com");
@@ -279,7 +283,8 @@ test("form redirects after successful submission", async ({ page }) => {
 
 ### Filling Basic Form Fields
 
-**Use when**: Testing any form with standard HTML inputs — text, email, password, number, textarea, select, checkbox, radio.
+**Use when**: Testing any form with standard HTML inputs - text, email,
+password, number, textarea, select, checkbox, radio.
 
 ```typescript
 test("fill and submit a signup form", async ({ page }) => {
@@ -313,7 +318,8 @@ test("fill and submit a signup form", async ({ page }) => {
 
 ### Date and Time Inputs
 
-**Use when**: Testing native `<input type="date">`, `<input type="time">`, `<input type="datetime-local">`, or third-party date pickers.
+**Use when**: Testing native `<input type="date">`, `<input type="time">`,
+`<input type="datetime-local">`, or third-party date pickers.
 
 ```typescript
 test("fill native date and time inputs", async ({ page }) => {
@@ -339,7 +345,8 @@ test("interact with a third-party date picker", async ({ page }) => {
 
 ### Required Field Validation
 
-**Use when**: Testing that the form shows appropriate error messages when required fields are empty.
+**Use when**: Testing that the form shows appropriate error messages when
+required fields are empty.
 
 ```typescript
 test("shows validation errors for empty required fields", async ({ page }) => {
@@ -381,7 +388,8 @@ test("native HTML5 validation with required attribute", async ({ page }) => {
 
 ### Format Validation and Custom Rules
 
-**Use when**: Testing email format, phone number format, password strength, and business-specific validation rules.
+**Use when**: Testing email format, phone number format, password strength, and
+business-specific validation rules.
 
 ```typescript
 test("validates email format", async ({ page }) => {
@@ -425,7 +433,7 @@ test("validates password strength rules", async ({ page }) => {
   await expect(page.getByText(/Minimum|Include/)).not.toBeVisible();
 });
 
-test("validates custom business rule — minimum amount", async ({ page }) => {
+test("validates custom business rule - minimum amount", async ({ page }) => {
   await page.goto("/transfer");
 
   await page.getByLabel("Amount").fill("5");
@@ -444,7 +452,8 @@ test("validates custom business rule — minimum amount", async ({ page }) => {
 
 ### Form Reset Testing
 
-**Use when**: Testing "clear form" or "reset" functionality, verifying that fields return to their default values.
+**Use when**: Testing "clear form" or "reset" functionality, verifying that
+fields return to their default values.
 
 ```typescript
 test("reset button clears all fields to defaults", async ({ page }) => {
@@ -481,7 +490,7 @@ test("confirmation dialog before resetting a dirty form", async ({ page }) => {
 | Need keystroke events (autocomplete) | `pressSequentially()` with delay                       | `locator.pressSequentially('text', { delay: 100 })`          |
 | Native `<select>` dropdown           | `selectOption()` by value or label                     | `locator.selectOption('US')` or `{ label: 'United States' }` |
 | Custom dropdown (ARIA listbox)       | Click trigger, then select option role                 | `getByRole('option', { name: '...' }).click()`               |
-| Checkbox                             | `check()` / `uncheck()` (idempotent)                   | `locator.check()` — safe to call even if already checked     |
+| Checkbox                             | `check()` / `uncheck()` (idempotent)                   | `locator.check()` - safe to call even if already checked     |
 | Radio button                         | `check()` on the target radio                          | `page.getByLabel('Option').check()`                          |
 | Date input (native)                  | `fill()` with ISO format                               | `locator.fill('2025-03-15')`                                 |
 | Date picker (third-party)            | Click to open, navigate, select day                    | `getByRole('gridcell', { name: '15' }).click()`              |
@@ -497,11 +506,11 @@ test("confirmation dialog before resetting a dirty form", async ({ page }) => {
 | Don't Do This                                           | Problem                                                    | Do This Instead                                        |
 | ------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ |
 | `await page.getByLabel('Field').type('value')`          | `type()` appends to existing content; does not clear first | `await page.getByLabel('Field').fill('value')`         |
-| `await page.getByLabel('Option').click()`               | `click()` toggles — if already checked, it unchecks        | `await page.getByLabel('Option').check()`              |
+| `await page.getByLabel('Option').click()`               | `click()` toggles - if already checked, it unchecks        | `await page.getByLabel('Option').check()`              |
 | `await page.fill('#email', 'test@test.com')`            | CSS selector is fragile                                    | `await page.getByLabel('Email').fill('test@test.com')` |
 | `await page.selectOption('select', 'US')` without label | Targets first `<select>` on page; ambiguous                | `await page.getByLabel('Country').selectOption('US')`  |
 | Testing every invalid input in one test                 | Test becomes huge, slow, and hard to debug                 | One test per validation rule or group related rules    |
-| `expect(await input.inputValue()).toBe('value')`        | Resolves once — no retry. Race condition.                  | `await expect(input).toHaveValue('value')`             |
+| `expect(await input.inputValue()).toBe('value')`        | Resolves once - no retry. Race condition.                  | `await expect(input).toHaveValue('value')`             |
 | Filling fields with `page.evaluate()`                   | Bypasses event handlers (no `input`, `change` events fire) | Use `fill()` or `pressSequentially()`                  |
 | Not waiting for conditional fields before filling       | `fill()` fails on hidden/detached elements                 | `await expect(field).toBeVisible()` first              |
 | Hardcoding wait after selecting a dropdown              | `waitForTimeout(500)` is flaky and slow                    | Wait for the dependent element to appear               |
@@ -511,7 +520,8 @@ test("confirmation dialog before resetting a dirty form", async ({ page }) => {
 
 ### `fill()` does nothing or clears but doesn't type
 
-**Cause**: The input field uses a contenteditable div (rich text editors), not a real `<input>` or `<textarea>`.
+**Cause**: The input field uses a contenteditable div (rich text editors), not a
+real `<input>` or `<textarea>`.
 
 ```typescript
 const isContentEditable = await page
@@ -526,7 +536,8 @@ if (isContentEditable) {
 
 ### Date picker does not accept `fill()` value
 
-**Cause**: Third-party date pickers often render custom UI over a hidden input. `fill()` sets the hidden input but the UI does not update.
+**Cause**: Third-party date pickers often render custom UI over a hidden input.
+`fill()` sets the hidden input but the UI does not update.
 
 ```typescript
 await page.getByLabel("Date").click();
@@ -540,7 +551,8 @@ await page.getByLabel("Date").dispatchEvent("change");
 
 ### `selectOption()` throws "not a select element"
 
-**Cause**: The dropdown is a custom component (ARIA listbox), not a native `<select>`.
+**Cause**: The dropdown is a custom component (ARIA listbox), not a native
+`<select>`.
 
 ```typescript
 await page.getByRole("combobox", { name: "Country" }).click();
@@ -549,7 +561,8 @@ await page.getByRole("option", { name: "United States" }).click();
 
 ### Validation errors do not appear after `fill()` and submit
 
-**Cause**: The validation triggers on `blur` (focus leaving the field), but `fill()` does not trigger blur automatically.
+**Cause**: The validation triggers on `blur` (focus leaving the field), but
+`fill()` does not trigger blur automatically.
 
 ```typescript
 await page.getByLabel("Email").fill("invalid");

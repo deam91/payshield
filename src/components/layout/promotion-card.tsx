@@ -1,9 +1,9 @@
 "use client";
 
-import type { Promotion } from "@/types";
-import { easing, duration } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { duration, easing } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import type { Promotion } from "@/types";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
@@ -51,7 +51,7 @@ export function PromotionCard({ promotion, onDismiss }: PromotionCardProps) {
         style={{ transform: "scale(0.93)", transformOrigin: "top center" }}
       />
 
-      {/* Front card — terminal chrome */}
+      {/* Front card - terminal chrome */}
       <div className="relative overflow-hidden rounded-xl border border-border/60 bg-surface-low/90 backdrop-blur-xl shadow-lg shadow-black/30">
         {/* Window chrome */}
         <div className="flex items-center gap-2 border-b border-border/60 bg-background/40 px-3 py-2">

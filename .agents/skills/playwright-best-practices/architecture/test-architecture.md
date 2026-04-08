@@ -10,7 +10,8 @@
 6. [Common Mistakes](#common-mistakes)
 7. [Related](#related)
 
-> **When to use**: Deciding which test type to write for a feature. Ask: "What's the cheapest test that gives confidence this works?"
+> **When to use**: Deciding which test type to write for a feature. Ask: "What's
+> the cheapest test that gives confidence this works?"
 
 ## Decision Matrix
 
@@ -53,7 +54,7 @@
 - Third-party iframe interactions
 
 ```typescript
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Products API", () => {
   let token: string;
@@ -96,7 +97,7 @@ test.describe("Products API", () => {
     expect(res.status()).toBe(422);
     const err = await res.json();
     expect(err.errors).toContainEqual(
-      expect.objectContaining({ field: "sku" })
+      expect.objectContaining({ field: "sku" }),
     );
   });
 
@@ -148,7 +149,7 @@ test.describe("Products API", () => {
 - Anything requiring multiple pages or browser contexts
 
 ```typescript
-import { test, expect } from "@playwright/experimental-ct-react";
+import { expect, test } from "@playwright/experimental-ct-react";
 import { ContactForm } from "../src/components/ContactForm";
 
 test.describe("ContactForm component", () => {
@@ -176,7 +177,7 @@ test.describe("ContactForm component", () => {
     const submissions: Array<{ name: string; email: string; message: string }> =
       [];
     const component = await mount(
-      <ContactForm onSubmit={(data) => submissions.push(data)} />
+      <ContactForm onSubmit={(data) => submissions.push(data)} />,
     );
 
     await component.getByLabel("Name").fill("Alex");
@@ -194,11 +195,11 @@ test.describe("ContactForm component", () => {
 
   test("disables button during submission", async ({ mount }) => {
     const component = await mount(
-      <ContactForm onSubmit={() => {}} submitting={true} />
+      <ContactForm onSubmit={() => {}} submitting={true} />,
     );
 
     await expect(
-      component.getByRole("button", { name: "Sending..." })
+      component.getByRole("button", { name: "Sending..." }),
     ).toBeDisabled();
   });
 
@@ -206,10 +207,10 @@ test.describe("ContactForm component", () => {
     const component = await mount(<ContactForm onSubmit={() => {}} />);
 
     await expect(
-      component.getByRole("textbox", { name: "Name" })
+      component.getByRole("textbox", { name: "Name" }),
     ).toBeVisible();
     await expect(
-      component.getByRole("textbox", { name: "Email" })
+      component.getByRole("textbox", { name: "Email" }),
     ).toBeVisible();
   });
 });
@@ -236,7 +237,7 @@ test.describe("ContactForm component", () => {
 - Edge cases that only affect the backend
 
 ```typescript
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("subscription flow", () => {
   test.beforeEach(async ({ page }) => {
@@ -249,7 +250,7 @@ test.describe("subscription flow", () => {
   test("upgrades to premium plan", async ({ page }) => {
     await test.step("select plan", async () => {
       await expect(
-        page.getByRole("heading", { name: "Choose Your Plan" })
+        page.getByRole("heading", { name: "Choose Your Plan" }),
       ).toBeVisible();
       await page.getByRole("button", { name: "Select Premium" }).click();
     });
@@ -274,7 +275,7 @@ test.describe("subscription flow", () => {
     await test.step("verify success", async () => {
       await page.waitForURL("**/account/subscription/success**");
       await expect(
-        page.getByRole("heading", { name: "Welcome to Premium" })
+        page.getByRole("heading", { name: "Welcome to Premium" }),
       ).toBeVisible();
       await expect(page.getByText(/Subscription #\d+/)).toBeVisible();
     });
@@ -284,7 +285,8 @@ test.describe("subscription flow", () => {
 
 ## Layering Test Types
 
-Effective test suites combine all three types. Example for an "inventory management" feature:
+Effective test suites combine all three types. Example for an "inventory
+management" feature:
 
 ### API Layer (60% of tests)
 
@@ -340,11 +342,13 @@ tests/e2e/inventory.spec.ts
 
 For this feature:
 
-- **11 API tests** — ~2 seconds total, no browser
-- **10 component tests** — ~5 seconds total, real browser but no server
-- **3 E2E tests** — ~15 seconds total, full stack
+- **11 API tests** - ~2 seconds total, no browser
+- **10 component tests** - ~5 seconds total, real browser but no server
+- **3 E2E tests** - ~15 seconds total, full stack
 
-Total: 24 tests, ~22 seconds. API tests catch most regressions. Component tests catch UI bugs. E2E tests prove wiring works. If E2E fails but API and component pass, the problem is in integration (routing, state management, API client).
+Total: 24 tests, ~22 seconds. API tests catch most regressions. Component tests
+catch UI bugs. E2E tests prove wiring works. If E2E fails but API and component
+pass, the problem is in integration (routing, state management, API client).
 
 ## Common Mistakes
 
@@ -361,9 +365,13 @@ Total: 24 tests, ~22 seconds. API tests catch most regressions. Component tests 
 
 ## Related
 
-- [test-suite-structure.md](../core/test-suite-structure.md) — file structure and naming
-- [api-testing.md](../testing-patterns/api-testing.md) — Playwright's `request` API for HTTP testing
-- [component-testing.md](../testing-patterns/component-testing.md) — setting up component tests
-- [authentication.md](../advanced/authentication.md) — auth flow patterns with `storageState`
-- [when-to-mock.md](when-to-mock.md) — when to mock vs hit real services
-- [pom-vs-fixtures.md](pom-vs-fixtures.md) — organizing shared test logic
+- [test-suite-structure.md](../core/test-suite-structure.md) - file structure
+  and naming
+- [api-testing.md](../testing-patterns/api-testing.md) - Playwright's `request`
+  API for HTTP testing
+- [component-testing.md](../testing-patterns/component-testing.md) - setting up
+  component tests
+- [authentication.md](../advanced/authentication.md) - auth flow patterns with
+  `storageState`
+- [when-to-mock.md](when-to-mock.md) - when to mock vs hit real services
+- [pom-vs-fixtures.md](pom-vs-fixtures.md) - organizing shared test logic

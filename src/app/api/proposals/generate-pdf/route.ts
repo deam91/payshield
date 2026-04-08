@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { generateProposalPdf } from "@/lib/pdf/proposal-pdf";
 import { storePdf } from "@/lib/pdf/storage";
+import { createClient } from "@/lib/supabase/server";
 import { canCreateProposal } from "@/lib/tier-limits";
-import type { Proposal, Profile, SubscriptionTier } from "@/types";
+import type { Profile, Proposal, SubscriptionTier } from "@/types";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Tier gate — proposals are Pro-only
+    // Tier gate - proposals are Pro-only
     const { data: sub } = await supabase
       .from("subscription_details")
       .select("subscription_tier")

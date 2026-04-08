@@ -30,7 +30,7 @@ src/lib/mcp/
 ├── auth.ts                 # Extract Bearer token, create Supabase client, validate user
 ├── errors.ts               # toolResult(), toolError(), tierLimitError() helpers
 ├── rate-limiter.ts         # In-memory per-user rate limiter
-├── server.ts               # createMcpServer() — creates McpServer + registers all tools
+├── server.ts               # createMcpServer() - creates McpServer + registers all tools
 ├── test-helpers.ts         # Shared mock Supabase factory for tests
 ├── tools/
 │   ├── clients.ts          # 6 client tools
@@ -171,7 +171,7 @@ describe("tierLimitError", () => {
 npx vitest run src/lib/mcp/errors.test.ts
 ```
 
-Expected: FAIL — module `./errors` not found.
+Expected: FAIL - module `./errors` not found.
 
 - [ ] **Step 3: Implement error utilities**
 
@@ -237,7 +237,7 @@ export function tierLimitError(
         text: JSON.stringify({
           error: "tier_limit",
           message: `Free plan allows ${limit} ${feature}. You've used ${used}.`,
-          upgrade_hint: `Upgrade to Pro for unlimited ${feature} — $12.99/mo`,
+          upgrade_hint: `Upgrade to Pro for unlimited ${feature} - $12.99/mo`,
           current_tier: "free",
           limit,
           used,
@@ -422,7 +422,7 @@ describe("requestContext", () => {
 npx vitest run src/lib/mcp/context.test.ts
 ```
 
-Expected: FAIL — module `./context` not found.
+Expected: FAIL - module `./context` not found.
 
 - [ ] **Step 3: Implement request context**
 
@@ -543,7 +543,7 @@ describe("RateLimiter", () => {
 npx vitest run src/lib/mcp/rate-limiter.test.ts
 ```
 
-Expected: FAIL — module `./rate-limiter` not found.
+Expected: FAIL - module `./rate-limiter` not found.
 
 - [ ] **Step 3: Implement rate limiter**
 
@@ -660,7 +660,7 @@ describe("extractBearerToken", () => {
 npx vitest run src/lib/mcp/auth.test.ts
 ```
 
-Expected: FAIL — module `./auth` not found.
+Expected: FAIL - module `./auth` not found.
 
 - [ ] **Step 3: Implement auth module**
 
@@ -1114,7 +1114,7 @@ describe("clients_payment_score", () => {
 npx vitest run src/lib/mcp/tools/clients.test.ts
 ```
 
-Expected: FAIL — named exports not found.
+Expected: FAIL - named exports not found.
 
 - [ ] **Step 3: Implement client tools**
 
@@ -1508,7 +1508,7 @@ describe("invoices_apply_late_fee", () => {
 npx vitest run src/lib/mcp/tools/invoices.test.ts
 ```
 
-Expected: FAIL — named exports not found.
+Expected: FAIL - named exports not found.
 
 - [ ] **Step 3: Implement invoice tools**
 
@@ -1862,7 +1862,7 @@ export async function handleInvoicesApplyLateFee(
   if (fee === 0) {
     return toolError(
       "validation_error",
-      "Late fee value is zero — configure in settings",
+      "Late fee value is zero - configure in settings",
     );
   }
 
@@ -2092,7 +2092,7 @@ describe("contracts_send_for_signing", () => {
 npx vitest run src/lib/mcp/tools/contracts.test.ts
 ```
 
-Expected: FAIL — named exports not found.
+Expected: FAIL - named exports not found.
 
 - [ ] **Step 3: Implement contract tools**
 
@@ -2474,7 +2474,7 @@ describe("time_stop_timer", () => {
 npx vitest run src/lib/mcp/tools/time.test.ts
 ```
 
-Expected: FAIL — named exports not found.
+Expected: FAIL - named exports not found.
 
 - [ ] **Step 3: Implement time tracking tools**
 
@@ -2870,7 +2870,7 @@ describe("tasks_update", () => {
 npx vitest run src/lib/mcp/tools/tasks.test.ts
 ```
 
-Expected: FAIL — named exports not found.
+Expected: FAIL - named exports not found.
 
 - [ ] **Step 3: Implement task tools**
 
@@ -3928,7 +3928,7 @@ export async function handleDemandLettersCreate(
       invoice_id: params.invoice_id,
       template_used: params.template ?? "standard",
       content_html:
-        `<p>Demand letter for invoice ${invoice.invoice_number} — template: ${params.template}</p>`,
+        `<p>Demand letter for invoice ${invoice.invoice_number} - template: ${params.template}</p>`,
     })
     .select()
     .single();
@@ -4096,7 +4096,7 @@ export async function handleSearch(
       category: "Expenses",
       id: e.id,
       title: e.description,
-      subtitle: `${e.category} — $${e.amount}`,
+      subtitle: `${e.category} - $${e.amount}`,
     });
   }
 
@@ -4161,7 +4161,7 @@ export function registerUtilityTools(server: McpServer) {
 
   server.registerTool("export_csv", {
     description:
-      "Export data as structured JSON (invoices, time, expenses) — ready for CSV conversion",
+      "Export data as structured JSON (invoices, time, expenses) - ready for CSV conversion",
     inputSchema: exportCsvSchema,
   }, async (params) => {
     const { supabase } = getRequestContext();
@@ -4591,7 +4591,7 @@ export async function handleNewProjectSetup(
     const { data: c, error: contractError } = await supabase
       .from("contracts")
       .insert({
-        title: `${params.project_name} — ${
+        title: `${params.project_name} - ${
           params.contract_template.replace(/_/g, " ")
         }`,
         client_id: params.client_id,
@@ -4731,7 +4731,7 @@ export async function handleEndOfDay(supabase: SupabaseClient) {
 export function registerWorkflowTools(server: McpServer) {
   server.registerTool("workflow_monthly_summary", {
     description:
-      "Revenue, outstanding amount, hours logged, expenses, top clients — for a given month",
+      "Revenue, outstanding amount, hours logged, expenses, top clients - for a given month",
     inputSchema: monthlySummarySchema,
   }, async (params) => {
     const { supabase } = getRequestContext();
@@ -4767,7 +4767,7 @@ export function registerWorkflowTools(server: McpServer) {
 
   server.registerTool("workflow_new_project_setup", {
     description:
-      "Creates project + optionally a draft contract from template — one call",
+      "Creates project + optionally a draft contract from template - one call",
     inputSchema: newProjectSetupSchema,
   }, async (params) => {
     const { supabase } = getRequestContext();
@@ -4845,7 +4845,7 @@ curl -s -X POST http://localhost:3000/api/mcp -H "Content-Type: application/json
 kill %1
 ```
 
-Expected: Returns a 401 (no auth token) — confirming the route exists and
+Expected: Returns a 401 (no auth token) - confirming the route exists and
 handles requests.
 
 - [ ] **Step 4: Final commit with all remaining files**

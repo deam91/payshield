@@ -57,7 +57,7 @@ serve(async (req) => {
   }
 
   if (!resendKey) {
-    log("error", "missing RESEND_API_KEY — emails cannot be sent");
+    log("error", "missing RESEND_API_KEY - emails cannot be sent");
     return new Response(JSON.stringify({ error: "Missing RESEND_API_KEY" }), { status: 500 });
   }
 
@@ -84,7 +84,7 @@ serve(async (req) => {
   log("info", "pending reminders found", { count: pendingReminders?.length ?? 0 });
 
   if (!pendingReminders || pendingReminders.length === 0) {
-    log("info", "no pending reminders — exiting");
+    log("info", "no pending reminders - exiting");
     return new Response(JSON.stringify({ sent: 0 }), {
       headers: { "Content-Type": "application/json" },
     });
@@ -121,7 +121,7 @@ serve(async (req) => {
 
       // Skip reminders for paid or cancelled invoices
       if (invoice.status === "paid" || invoice.status === "cancelled") {
-        log("info", "skipping — invoice is " + invoice.status, { reminderId: reminder.id });
+        log("info", "skipping - invoice is " + invoice.status, { reminderId: reminder.id });
         await supabase
           .from("reminder_stages")
           .update({ is_skipped: true })
@@ -136,9 +136,9 @@ serve(async (req) => {
         .eq("id", invoice.user_id)
         .single();
 
-      // Stage 5 (demand_letter): mark as sent but don't email — user sends manually via dialog
+      // Stage 5 (demand_letter): mark as sent but don't email - user sends manually via dialog
       if (reminder.stage_number === 5) {
-        log("info", "stage 5 (demand_letter) — marking sent without email", { reminderId: reminder.id });
+        log("info", "stage 5 (demand_letter) - marking sent without email", { reminderId: reminder.id });
         await supabase
           .from("reminder_stages")
           .update({ sent_at: new Date().toISOString() })

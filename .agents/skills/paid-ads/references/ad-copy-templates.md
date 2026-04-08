@@ -3,7 +3,9 @@
 Detailed formulas and templates for writing high-converting ad copy.
 
 ## Contents
-- Primary Text Formulas (Problem-Agitate-Solve, Before-After-Bridge, Social Proof Lead, Feature-Benefit Bridge, Direct Response)
+
+- Primary Text Formulas (Problem-Agitate-Solve, Before-After-Bridge, Social
+  Proof Lead, Feature-Benefit Bridge, Direct Response)
 - Headline Formulas (For Search Ads, For Social Ads)
 - CTA Variations (Soft CTAs, Hard CTAs, Urgency CTAs, Action-Oriented CTAs)
 - Platform-Specific Copy Guidelines (Google Search Ads, Meta Ads, LinkedIn Ads)
@@ -21,10 +23,10 @@ Detailed formulas and templates for writing high-converting ad copy.
 ```
 
 **Example:**
-> Spending hours on manual reporting every week?
-> While you're buried in spreadsheets, your competitors are making decisions.
-> [Product] automates your reports in minutes.
-> Start your free trial →
+
+> Spending hours on manual reporting every week? While you're buried in
+> spreadsheets, your competitors are making decisions. [Product] automates your
+> reports in minutes. Start your free trial →
 
 ---
 
@@ -37,9 +39,10 @@ Detailed formulas and templates for writing high-converting ad copy.
 ```
 
 **Example:**
-> Before: Chasing down approvals across email, Slack, and spreadsheets.
-> After: Every approval tracked, automated, and on time.
-> [Product] connects your tools and keeps projects moving.
+
+> Before: Chasing down approvals across email, Slack, and spreadsheets. After:
+> Every approval tracked, automated, and on time. [Product] connects your tools
+> and keeps projects moving.
 
 ---
 
@@ -52,9 +55,9 @@ Detailed formulas and templates for writing high-converting ad copy.
 ```
 
 **Example:**
-> "We cut our reporting time by 75%." — Sarah K., Marketing Director
-> [Product] automates the reports you hate building.
-> See how it works →
+
+> "We cut our reporting time by 75%." - Sarah K., Marketing Director [Product]
+> automates the reports you hate building. See how it works →
 
 ---
 
@@ -67,9 +70,9 @@ Detailed formulas and templates for writing high-converting ad copy.
 ```
 
 **Example:**
-> Real-time collaboration on documents
-> So your team always works from the latest version
-> Which means no more version confusion or lost work
+
+> Real-time collaboration on documents So your team always works from the latest
+> version Which means no more version confusion or lost work
 
 ---
 
@@ -82,9 +85,9 @@ Detailed formulas and templates for writing high-converting ad copy.
 ```
 
 **Example:**
-> Cut your reporting time by 80%
-> Join 5,000+ marketing teams already using [Product]
-> Start free → First month 50% off
+
+> Cut your reporting time by 80% Join 5,000+ marketing teams already using
+> [Product] Start free → First month 50% off
 
 ---
 
@@ -92,26 +95,26 @@ Detailed formulas and templates for writing high-converting ad copy.
 
 ### For Search Ads
 
-| Formula | Example |
-|---------|---------|
-| [Keyword] + [Benefit] | "Project Management That Teams Actually Use" |
-| [Action] + [Outcome] | "Automate Reports \| Save 10 Hours Weekly" |
-| [Question] | "Tired of Manual Data Entry?" |
-| [Number] + [Benefit] | "500+ Teams Trust [Product] for [Outcome]" |
-| [Keyword] + [Differentiator] | "CRM Built for Small Teams" |
-| [Price/Offer] + [Keyword] | "Free Project Management \| No Credit Card" |
+| Formula                      | Example                                      |
+| ---------------------------- | -------------------------------------------- |
+| [Keyword] + [Benefit]        | "Project Management That Teams Actually Use" |
+| [Action] + [Outcome]         | "Automate Reports \| Save 10 Hours Weekly"   |
+| [Question]                   | "Tired of Manual Data Entry?"                |
+| [Number] + [Benefit]         | "500+ Teams Trust [Product] for [Outcome]"   |
+| [Keyword] + [Differentiator] | "CRM Built for Small Teams"                  |
+| [Price/Offer] + [Keyword]    | "Free Project Management \| No Credit Card"  |
 
 ### For Social Ads
 
-| Type | Example |
-|------|---------|
-| Outcome hook | "How we 3x'd our conversion rate" |
-| Curiosity hook | "The reporting hack no one talks about" |
-| Contrarian hook | "Why we stopped using [common tool]" |
-| Specificity hook | "The exact template we use for..." |
-| Question hook | "What if you could cut your admin time in half?" |
-| Number hook | "7 ways to improve your workflow today" |
-| Story hook | "We almost gave up. Then we found..." |
+| Type             | Example                                          |
+| ---------------- | ------------------------------------------------ |
+| Outcome hook     | "How we 3x'd our conversion rate"                |
+| Curiosity hook   | "The reporting hack no one talks about"          |
+| Contrarian hook  | "Why we stopped using [common tool]"             |
+| Specificity hook | "The exact template we use for..."               |
+| Question hook    | "What if you could cut your admin time in half?" |
+| Number hook      | "7 ways to improve your workflow today"          |
+| Story hook       | "We almost gave up. Then we found..."            |
 
 ---
 

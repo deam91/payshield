@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/query";
-import { createClient } from "@/lib/supabase/client";
+import {
+    NumberedFieldLabel,
+    TerminalCard,
+    TerminalFieldWrap,
+    TerminalTextareaWrap,
+    WindowChrome,
+    terminalInputClass,
+    terminalTextareaClass,
+} from "@/components/shared/terminal";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  NumberedFieldLabel,
-  TerminalCard,
-  TerminalFieldWrap,
-  TerminalTextareaWrap,
-  WindowChrome,
-  terminalInputClass,
-  terminalTextareaClass,
-} from "@/components/shared/terminal";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
 import type { Client } from "@/types";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
 interface ClientFormProps {
@@ -97,7 +97,7 @@ export function ClientForm({ client, onSuccess, bare = false }: ClientFormProps)
 
   const formBody = (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5">
-      {/* 01 — name / 02 — email */}
+      {/* 01 - name / 02 - email */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <NumberedFieldLabel index="01" name="name · required" htmlFor="cf-name" />
@@ -128,7 +128,7 @@ export function ClientForm({ client, onSuccess, bare = false }: ClientFormProps)
         </div>
       </div>
 
-      {/* 03 — company / 04 — phone */}
+      {/* 03 - company / 04 - phone */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <NumberedFieldLabel index="03" name="company · optional" htmlFor="cf-company" />
@@ -157,7 +157,7 @@ export function ClientForm({ client, onSuccess, bare = false }: ClientFormProps)
         </div>
       </div>
 
-      {/* 05 — address line 1 */}
+      {/* 05 - address line 1 */}
       <div className="flex flex-col gap-1.5">
         <NumberedFieldLabel index="05" name="address_line1 · optional" htmlFor="cf-addr1" />
         <TerminalFieldWrap>
@@ -171,7 +171,7 @@ export function ClientForm({ client, onSuccess, bare = false }: ClientFormProps)
         </TerminalFieldWrap>
       </div>
 
-      {/* 06 — city/state/zip / 07 — country */}
+      {/* 06 - city/state/zip / 07 - country */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <NumberedFieldLabel index="06" name="city · state · zip" htmlFor="cf-addr2" />
@@ -199,7 +199,7 @@ export function ClientForm({ client, onSuccess, bare = false }: ClientFormProps)
         </div>
       </div>
 
-      {/* 08 — notes */}
+      {/* 08 - notes */}
       <div className="flex flex-col gap-1.5">
         <NumberedFieldLabel index="08" name="notes · optional" htmlFor="cf-notes" />
         <TerminalTextareaWrap>

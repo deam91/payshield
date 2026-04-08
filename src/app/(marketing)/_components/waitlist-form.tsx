@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { trackEvent } from "@/components/analytics/track";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { trackEvent } from "@/components/analytics/track";
 
 type Source = "hero" | "cta-band" | "footer";
 
@@ -46,7 +46,7 @@ export function WaitlistForm({
       trackEvent("waitlist_signup", "marketing", source);
 
       if (data.already_subscribed) {
-        toast.success("You're already on the list — we'll be in touch.");
+        toast.success("You're already on the list - we'll be in touch.");
       } else {
         toast.success("You're on the list. Check your inbox.");
       }
@@ -63,7 +63,7 @@ export function WaitlistForm({
     return (
       <div className={className}>
         <p className="text-sm text-muted-foreground">
-          Thanks — we&apos;ll email you as soon as your spot opens.
+          Thanks - we&apos;ll email you as soon as your spot opens.
         </p>
       </div>
     );

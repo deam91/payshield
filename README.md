@@ -59,7 +59,7 @@ Vercel's Git integration handles the deploy.
 | Git branch | Vercel target | Branch scoping            |
 | ---------- | ------------- | ------------------------- |
 | `dev`      | `preview`     | `--git-branch=dev`        |
-| `main`     | `production`  | (none — applies globally) |
+| `main`     | `production`  | (none - applies globally) |
 
 Any other branch is rejected to prevent accidental writes to the wrong target.
 
@@ -75,7 +75,7 @@ rule in `.gitignore`.
 | `.env.production`        | production | No         | No                        |
 | `.env.production.secret` | production | Yes        | Yes                       |
 
-**File format** — standard dotenv:
+**File format** - standard dotenv:
 
 ```bash
 # Comments and blank lines are ignored
@@ -88,12 +88,12 @@ Sensitive values (API keys, tokens, DB URLs) **must** go in the `.secret` file
 so they get the `--sensitive` flag, which encrypts them at rest and hides them
 from Vercel logs and the dashboard UI.
 
-Never put secrets in `NEXT_PUBLIC_*` variables — those are bundled into the
+Never put secrets in `NEXT_PUBLIC_*` variables - those are bundled into the
 client and exposed to the browser.
 
 ### Usage
 
-The branch name is a **required positional argument** — must be `dev` or `main`.
+The branch name is a **required positional argument** - must be `dev` or `main`.
 
 ```bash
 # Sync preview env vars and push the dev branch
@@ -102,7 +102,7 @@ The branch name is a **required positional argument** — must be `dev` or `main
 # Sync production env vars and push the main branch
 ./scripts/sync-env-and-deploy.sh main
 
-# Sync env vars only — do not push the branch
+# Sync env vars only - do not push the branch
 ./scripts/sync-env-and-deploy.sh dev --no-push
 
 # Print every command without executing
@@ -118,7 +118,7 @@ The branch name is a **required positional argument** — must be `dev` or `main
    via `vercel env pull` (preview pulls are scoped with `--git-branch=dev`). Use
    this file to recover values if a sync goes wrong. **Note:** sensitive values
    that were added with `--sensitive` come back as decrypted values in the
-   pulled file — treat `.env.vercel.old` as sensitive and never commit it (it is
+   pulled file - treat `.env.vercel.old` as sensitive and never commit it (it is
    covered by the `.env*` gitignore rule).
 4. **Reads the non-sensitive file** for the target and, for each `KEY=value`
    line:
@@ -134,11 +134,11 @@ The branch name is a **required positional argument** — must be `dev` or `main
 
 ### Prerequisites
 
-- The project must be linked to Vercel — `.vercel/project.json` should exist. If
+- The project must be linked to Vercel - `.vercel/project.json` should exist. If
   it does not, run `vercel link` once.
 - You must be logged in to the Vercel CLI. Verify with `vercel whoami`.
 - Git remote `origin` must point at the repo connected to the Vercel project,
-  with Vercel's Git integration enabled — that is what triggers the deploy on
+  with Vercel's Git integration enabled - that is what triggers the deploy on
   push.
 
 ### Gotchas

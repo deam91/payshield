@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { useEditor, EditorContent } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
-import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table"
 import { cn } from "@/lib/utils"
+import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table"
+import { EditorContent, useEditor } from "@tiptap/react"
+import StarterKit from "@tiptap/starter-kit"
+import { useEffect, useRef, useState } from "react"
 
 interface DocumentEditorProps {
   initialHtml: string
@@ -178,7 +178,7 @@ export function DocumentEditor({ initialHtml, onSave, className }: DocumentEdito
             editor?.chain().focus().setHorizontalRule().run()
           }}
         >
-          —
+          -
         </button>
 
         {/* Save indicator */}
@@ -188,7 +188,7 @@ export function DocumentEditor({ initialHtml, onSave, className }: DocumentEdito
         </span>
       </div>
 
-      {/* Editor content area — grey canvas with centred white "paper" */}
+      {/* Editor content area - grey canvas with centred white "paper" */}
       <div className="flex-1 overflow-y-auto bg-[#f0f0f0] dark:bg-neutral-700 p-8">
         <div className="mx-auto max-w-[680px] min-h-full bg-white shadow-[0_2px_12px_rgba(0,0,0,0.12)] rounded-sm text-neutral-900" style={{ colorScheme: "light" }}>
           <EditorContent

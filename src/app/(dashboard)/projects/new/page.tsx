@@ -1,8 +1,8 @@
-import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
 import { ProjectForm } from "@/components/projects/project-form";
+import { createClient } from "@/lib/supabase/server";
 import { canCreateProject } from "@/lib/tier-limits";
 import type { Client, SubscriptionTier } from "@/types";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "New project",
@@ -37,7 +37,7 @@ export default async function NewProjectPage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §06.new — projects.draft
+          §06.new - projects.draft
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           New <span className="text-primary">project</span>

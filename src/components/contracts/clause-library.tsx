@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Input } from "@/components/ui/input";
 import { TerminalFieldWrap, terminalInputClass } from "@/components/shared/terminal";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import type { ContractClause } from "@/types";
+import { useState } from "react";
 
 interface BuiltInClause {
   type: string;
@@ -93,7 +93,7 @@ export function ClauseLibrary({
   onChange,
   disabled = false,
 }: ClauseLibraryProps) {
-  // Local parameter state — keyed by clause type
+  // Local parameter state - keyed by clause type
   const [localParams, setLocalParams] = useState<
     Record<string, Record<string, string | number>>
   >(() => {

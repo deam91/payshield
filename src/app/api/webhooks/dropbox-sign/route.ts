@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { createNotification } from "@/lib/notifications";
 import { autoCreateProjectFromContract } from "@/lib/contracts/auto-project";
+import { createNotification } from "@/lib/notifications";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 function getSupabaseAdmin() {
   return createAdminClient(
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
             userId: contract.user_id,
             type: "contract_signed",
             title: "Contract signed via Dropbox Sign",
-            message: `"${contract.title}" — ${eventType === "signature_request_all_signed" ? "fully signed" : "client signed"}`,
+            message: `"${contract.title}" - ${eventType === "signature_request_all_signed" ? "fully signed" : "client signed"}`,
             resourceType: "contract",
             resourceId: contract.id,
           });

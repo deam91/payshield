@@ -1,35 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import {
-  DndContext,
-  DragOverlay,
-  closestCorners,
-  PointerSensor,
-  KeyboardSensor,
-  useDroppable,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { noMotionContainer, slideInRight, staggerContainer } from "@/lib/motion";
+import type { Task } from "@/types";
 import type {
-  DragEndEvent,
-  DragOverEvent,
-  DragStartEvent,
+    DragEndEvent,
+    DragOverEvent,
+    DragStartEvent,
 } from "@dnd-kit/core";
 import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
+    closestCorners,
+    DndContext,
+    DragOverlay,
+    KeyboardSensor,
+    PointerSensor,
+    useDroppable,
+    useSensor,
+    useSensors,
+} from "@dnd-kit/core";
+import {
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { motion } from "framer-motion";
-import { slideInRight, staggerContainer, noMotionContainer } from "@/lib/motion";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useState } from "react";
 import {
-  DropPlaceholder,
-  SortableTaskCard,
-  TaskBoardCard,
+    DropPlaceholder,
+    SortableTaskCard,
+    TaskBoardCard,
 } from "./task-board-card";
-import type { Task } from "@/types";
 
 const columns = [
   {
@@ -181,7 +181,7 @@ export function TaskBoard({ tasks, onTaskClick, onTaskMove }: TaskBoardProps) {
       return;
     }
 
-    // Dropped onto another task — find that task's column
+    // Dropped onto another task - find that task's column
     const targetTask = tasks.find((t) => t.id === over.id);
     if (targetTask) {
       const sourceTask = tasks.find((t) => t.id === active.id);

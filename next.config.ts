@@ -14,7 +14,7 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   // Legacy duplicate of CSP frame-ancestors, kept for older scanners/clients.
   { key: "X-Frame-Options", value: "DENY" },
-  // Explicitly disabled — the XSS auditor is deprecated and can introduce
+  // Explicitly disabled - the XSS auditor is deprecated and can introduce
   // vulnerabilities; "0" tells browsers not to enable it. Keeps scanners happy.
   { key: "X-XSS-Protection", value: "0" },
   { key: "X-DNS-Prefetch-Control", value: "on" },

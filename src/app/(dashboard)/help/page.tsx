@@ -56,7 +56,7 @@ const sections = [
       },
       {
         q: "How do I connect DocuSign?",
-        a: "Go to Settings → E-Signature Provider → Click \"Connect DocuSign\". You'll be redirected to DocuSign — sign in with your account and authorize PayShield. Once authorized, you'll be redirected back and your account will show as connected.",
+        a: "Go to Settings → E-Signature Provider → Click \"Connect DocuSign\". You'll be redirected to DocuSign - sign in with your account and authorize PayShield. Once authorized, you'll be redirected back and your account will show as connected.",
       },
       {
         q: "How do I send a contract for signing?",
@@ -132,7 +132,7 @@ const sections = [
     items: [
       {
         q: "What keyboard shortcuts are available?",
-        a: "⌘K / Ctrl+K — Open the command palette to search invoices, clients, contracts, projects, tasks, and expenses. More shortcuts coming soon.",
+        a: "⌘K / Ctrl+K - Open the command palette to search invoices, clients, contracts, projects, tasks, and expenses. More shortcuts coming soon.",
       },
     ],
   },
@@ -147,7 +147,7 @@ export default function HelpPage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §11 — help.center
+          §11 - help.center
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Your <span className="text-primary">help center</span>

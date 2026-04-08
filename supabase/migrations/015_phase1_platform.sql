@@ -1,5 +1,5 @@
 -- ============================================================================
--- 015: Phase 1 Platform — Freelancer Profile, Matching, Proposals, Milestones
+-- 015: Phase 1 Platform - Freelancer Profile, Matching, Proposals, Milestones
 -- Adds pgvector support, extends profiles/projects/contracts/clients, and
 -- creates new tables: specialty_stack, case_studies, proof_of_work_cards,
 -- proposal_templates, proposals, milestones, change_orders, matches.
@@ -14,11 +14,11 @@ CREATE EXTENSION IF NOT EXISTS vector;
 
 -- ============================================================================
 -- B. Satellite tables for profile domain separation
--- (profile fields are NOT added directly to profiles — see satellite tables below)
+-- (profile fields are NOT added directly to profiles - see satellite tables below)
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- B1. profile_details — public-facing profile fields
+-- B1. profile_details - public-facing profile fields
 -- ----------------------------------------------------------------------------
 CREATE TABLE profile_details (
   user_id uuid PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
@@ -49,7 +49,7 @@ CREATE POLICY "profile_details_select_public" ON profile_details
   FOR SELECT USING (profile_url_slug IS NOT NULL);
 
 -- ----------------------------------------------------------------------------
--- B2. match_preferences — private matching configuration
+-- B2. match_preferences - private matching configuration
 -- ----------------------------------------------------------------------------
 CREATE TABLE match_preferences (
   user_id uuid PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
@@ -61,7 +61,7 @@ CREATE TABLE match_preferences (
 
 ALTER TABLE match_preferences ENABLE ROW LEVEL SECURITY;
 
--- Only owner can read/write — never public
+-- Only owner can read/write - never public
 CREATE POLICY "match_preferences_select_own" ON match_preferences
   FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "match_preferences_insert_own" ON match_preferences
@@ -70,7 +70,7 @@ CREATE POLICY "match_preferences_update_own" ON match_preferences
   FOR UPDATE USING (auth.uid() = user_id);
 
 -- ----------------------------------------------------------------------------
--- B3. profile_embeddings — system-generated vector data
+-- B3. profile_embeddings - system-generated vector data
 -- ----------------------------------------------------------------------------
 CREATE TABLE profile_embeddings (
   user_id uuid PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
@@ -80,7 +80,7 @@ CREATE TABLE profile_embeddings (
 
 ALTER TABLE profile_embeddings ENABLE ROW LEVEL SECURITY;
 
--- Owner can SELECT (read their own embedding status) — NO user INSERT/UPDATE
+-- Owner can SELECT (read their own embedding status) - NO user INSERT/UPDATE
 -- Service role handles all writes (embedding pipeline)
 CREATE POLICY "profile_embeddings_select_own" ON profile_embeddings
   FOR SELECT USING (auth.uid() = user_id);
@@ -289,7 +289,7 @@ CREATE POLICY "proposals_delete_own" ON proposals
   FOR DELETE USING (auth.uid() = user_id);
 
 -- ============================================================================
--- H. contract_details — Phase 1 wizard fields (satellite of contracts)
+-- H. contract_details - Phase 1 wizard fields (satellite of contracts)
 -- Also resolves circular FK: proposals.auto_generated_contract_id -> contracts
 -- ============================================================================
 CREATE TABLE contract_details (
@@ -459,7 +459,7 @@ CREATE POLICY "matches_select_own" ON matches
 CREATE POLICY "matches_update_own" ON matches
   FOR UPDATE USING (auth.uid() = freelancer_id);
 
--- No INSERT policy for users — matches are created exclusively by service role
+-- No INSERT policy for users - matches are created exclusively by service role
 -- (e.g. the matching background job). Direct user inserts are intentionally blocked.
 
 -- HNSW index for case_studies vector similarity search
@@ -491,7 +491,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'match_preferences') THEN
     ALTER PUBLICATION supabase_realtime ADD TABLE match_preferences;
   END IF;
-  -- No realtime for profile_embeddings — no need for clients to subscribe to vector changes
+  -- No realtime for profile_embeddings - no need for clients to subscribe to vector changes
   IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'proposals') THEN
     ALTER PUBLICATION supabase_realtime ADD TABLE proposals;
   END IF;

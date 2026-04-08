@@ -1,0 +1,133 @@
+categories:
+
+  basics:
+    - name: subreddit_name
+      description: Canonical r/name
+      detail_level: brief
+    - name: subscriber_count
+      description: Total subscribers (rounded, with date checked)
+      detail_level: brief
+    - name: primary_audience
+      description: Who actually posts and reads (job title, geography, life stage)
+      detail_level: moderate
+    - name: language
+      description: Primary language; flag if non-English
+      detail_level: brief
+    - name: geo_distribution
+      description: >
+        Country/region skew. Critical because late-fee statutory rates differ
+        (UK 8%+BoE, EU Directive 2011/7, US state-level). Drives which
+        calculator preset / demand letter template to surface.
+      detail_level: moderate
+
+  fit:
+    - name: payshield_relevance
+      description: 1–5 score for product–audience fit
+      detail_level: brief
+    - name: wedge_alignment
+      description: Y/N - does the late-payment angle resonate here?
+      detail_level: brief
+    - name: seed_question_volume_30d
+      description: >
+        Approximate count of "client won't pay" / unpaid-invoice / chargeback
+        threads in the trailing 30 days. Quantifies wedge density.
+      detail_level: moderate
+    - name: historical_ban_precedent
+      description: >
+        Whether similar SaaS tools (Bonsai, HelloBonsai, Indy, Hectic, Hourly,
+        Bloom) have been banned, tolerated, or actively promoted here.
+      detail_level: detailed
+
+  rules:
+    - name: self_promo_allowed
+      description: Allowed / restricted / banned
+      detail_level: brief
+    - name: link_policy
+      description: Direct links allowed in posts? In comments only? Domain whitelist?
+      detail_level: moderate
+    - name: dedicated_promo_thread
+      description: Name of weekly/monthly self-promo megathread, if any
+      detail_level: moderate
+    - name: weekly_promo_thread_name_and_day
+      description: >
+        Exact title and day-of-week of the promo thread (e.g.,
+        "Marketing Monday", "Self-Promotion Saturday"). Needed for scheduling.
+      detail_level: detailed
+    - name: mod_strictness
+      description: 1–5 score on enforcement aggressiveness
+      detail_level: brief
+    - name: mod_contact_policy
+      description: >
+        Whether mods accept "I built a free tool, can I share?" DMs. Some
+        explicitly invite this; others insta-ban.
+      detail_level: moderate
+    - name: automod_keyword_triggers
+      description: >
+        Trigger phrases that cause auto-removal (e.g., "my SaaS",
+        "check out", "built a tool", "freemium"). Critical for safe copy.
+      detail_level: detailed
+    - name: karma_gate_type
+      description: >
+        Comment karma vs post karma vs combined; specific thresholds.
+      detail_level: moderate
+    - name: min_account_age
+      description: Minimum account age before posting allowed
+      detail_level: brief
+    - name: min_karma
+      description: Minimum karma threshold (typed per karma_gate_type)
+      detail_level: brief
+    - name: flair_requirement
+      description: >
+        Required post flair (e.g., "Promotion", "Tool", "Showcase").
+        Auto-removal if missing.
+      detail_level: moderate
+    - name: crosspost_allowed
+      description: Whether crossposts from other subs are allowed
+      detail_level: brief
+
+  activity:
+    - name: posts_per_day
+      description: Approximate volume of new submissions per 24h
+      detail_level: brief
+    - name: avg_comments_per_post
+      description: Average engagement on top posts
+      detail_level: brief
+    - name: peak_hours_utc
+      description: When the sub is most active (UTC ranges)
+      detail_level: moderate
+    - name: native_content_format_preference
+      description: >
+        Text post vs screenshot vs video vs link. Some subs heavily downvote
+        text-only posts (r/graphic_design); others prefer them (r/freelance).
+      detail_level: moderate
+    - name: AMA_availability
+      description: Does the sub host scheduled AMAs?
+      detail_level: brief
+
+  strategy:
+    - name: recommended_post_format
+      description: >
+        value-first reply / tool drop / story / AMA / promo-thread entry /
+        case study / data post
+      detail_level: detailed
+    - name: seed_topics
+      description: >
+        Specific recurring questions PayShield can credibly answer
+        (link to tools naturally in 1–2 of these per week).
+      detail_level: detailed
+    - name: risk_of_ban
+      description: 1–5 score combining mod_strictness × link_policy × precedent
+      detail_level: moderate
+    - name: conversion_proxy_signal
+      description: >
+        Upvote ratio on past tool-drop posts in this sub - proxy for audience
+        receptiveness. Higher = better expected click-through.
+      detail_level: moderate
+    - name: priority_score
+      description: >
+        Composite 1–10. Formula:
+        (payshield_relevance × seed_question_volume_30d) /
+        (mod_strictness + risk_of_ban). Drives posting order.
+      detail_level: moderate
+
+uncertain: []

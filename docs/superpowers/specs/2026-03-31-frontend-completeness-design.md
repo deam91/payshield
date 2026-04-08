@@ -49,7 +49,7 @@ holes, and code quality issues. This spec addresses all of them.
 ### 1.3 OAuth Callback Comment Cleanup
 
 - `src/app/api/auth/docusign/callback/route.ts` line 25: Remove "In production,
-  replace this..." — the code IS doing the real exchange
+  replace this..." - the code IS doing the real exchange
 - `src/app/api/auth/dropbox-sign/callback/route.ts` line 24: Same fix
 
 ### 1.4 Grace Days Validation
@@ -72,8 +72,8 @@ holes, and code quality issues. This spec addresses all of them.
 
 ### New env vars needed:
 
-- `DOCUSIGN_WEBHOOK_SECRET` — for webhook HMAC verification
-- `DROPBOX_SIGN_API_KEY` — for webhook event hash verification
+- `DOCUSIGN_WEBHOOK_SECRET` - for webhook HMAC verification
+- `DROPBOX_SIGN_API_KEY` - for webhook event hash verification
 
 ---
 
@@ -116,7 +116,7 @@ holes, and code quality issues. This spec addresses all of them.
 
 ### New env vars needed:
 
-- `CRON_SECRET` — Vercel cron authentication
+- `CRON_SECRET` - Vercel cron authentication
 
 ---
 
@@ -220,7 +220,7 @@ holes, and code quality issues. This spec addresses all of them.
 - Each section is a collapsible FAQ using shadcn Accordion (will need to add via
   `npx shadcn@latest add accordion`)
 - Link to support email at the bottom
-- No API needed — purely static content
+- No API needed - purely static content
 
 **Modify** `src/components/layout/topbar.tsx`:
 
@@ -272,17 +272,17 @@ function useRealtimeRefresh(tables: string[], filter?: string): void;
 
 - Generic client component:
   `<RealtimeRefresher tables={["invoices"]} filter="user_id=eq.xxx" />`
-- Renders nothing visible — purely a subscription holder
+- Renders nothing visible - purely a subscription holder
 - Calls `useRealtimeRefresh` internally
 
 ### 5.2 Critical Realtime (4 spots)
 
 | Page                 | Tables                                  | File to Modify                                                               |
 | -------------------- | --------------------------------------- | ---------------------------------------------------------------------------- |
-| Dashboard            | invoices, time_entries, reminder_stages | `src/app/(dashboard)/page.tsx` — add `<RealtimeRefresher>`                   |
-| Invoice detail       | invoices, reminder_stages               | `src/app/(dashboard)/invoices/[id]/page.tsx` — add `<RealtimeRefresher>`     |
-| Contract detail/list | contracts                               | `src/app/(dashboard)/contracts/page.tsx` — add `<RealtimeRefresher>`         |
-| Timer widget         | time_entries (is_running=true)          | `src/components/time/timer-widget.tsx` — add subscription for cross-tab sync |
+| Dashboard            | invoices, time_entries, reminder_stages | `src/app/(dashboard)/page.tsx` - add `<RealtimeRefresher>`                   |
+| Invoice detail       | invoices, reminder_stages               | `src/app/(dashboard)/invoices/[id]/page.tsx` - add `<RealtimeRefresher>`     |
+| Contract detail/list | contracts                               | `src/app/(dashboard)/contracts/page.tsx` - add `<RealtimeRefresher>`         |
+| Timer widget         | time_entries (is_running=true)          | `src/components/time/timer-widget.tsx` - add subscription for cross-tab sync |
 
 ### 5.3 High Priority Realtime (4 spots)
 
@@ -306,7 +306,7 @@ function useRealtimeRefresh(tables: string[], filter?: string): void;
 
 After adding realtime, evaluate each `router.refresh()` call in mutation
 handlers. For pages with realtime subscriptions, the refresh happens
-automatically via the subscription — but keep `router.refresh()` as a fallback
+automatically via the subscription - but keep `router.refresh()` as a fallback
 for immediate feedback (realtime has ~100-500ms latency). No removals needed.
 
 ---
@@ -365,8 +365,8 @@ for immediate feedback (realtime has ~100-500ms latency). No removals needed.
 
 ### New env vars needed:
 
-- `DOCUSIGN_ACCOUNT_ID` — for DocuSign API calls
-- `DOCUSIGN_BASE_URL` — `https://demo.docusign.net` (dev) or production URL
+- `DOCUSIGN_ACCOUNT_ID` - for DocuSign API calls
+- `DOCUSIGN_BASE_URL` - `https://demo.docusign.net` (dev) or production URL
 
 ### Database changes needed:
 

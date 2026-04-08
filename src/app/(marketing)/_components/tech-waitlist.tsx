@@ -1,8 +1,8 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics/track";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { trackEvent } from "@/components/analytics/track";
 
 type Source = "hero" | "cta-band" | "footer";
 
@@ -33,7 +33,7 @@ export function TechWaitlist({ source, buttonLabel = "Join beta" }: TechWaitlist
       }
       trackEvent("waitlist_signup", "marketing", source);
       if (data.already_subscribed) {
-        toast.success("You're already on the list — we'll be in touch.");
+        toast.success("You're already on the list - we'll be in touch.");
       } else {
         toast.success("You're on the list. Check your inbox.");
       }
@@ -49,7 +49,7 @@ export function TechWaitlist({ source, buttonLabel = "Join beta" }: TechWaitlist
   if (success) {
     return (
       <div className="rounded-md border border-primary/30 bg-primary/5 px-4 py-3 font-mono text-[12px] text-primary">
-        <span className="text-primary/60">$</span> waitlist.add —&nbsp;
+        <span className="text-primary/60">$</span> waitlist.add -&nbsp;
         <span className="text-foreground">ok</span>
         <span className="ml-2 text-muted-foreground">
           // we&apos;ll email when your seat opens

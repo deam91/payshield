@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import { PaperClipIcon } from "@heroicons/react/24/outline";
 import { MilestoneStatusBadge } from "@/components/milestones/milestone-status-badge";
+import {
+  SectionLabel,
+  TerminalCard,
+  terminalTextareaClass,
+  TerminalTextareaWrap,
+  WindowChrome,
+} from "@/components/shared/terminal";
 import {
   Dialog,
   DialogContent,
@@ -12,15 +16,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  TerminalCard,
-  TerminalTextareaWrap,
-  WindowChrome,
-  SectionLabel,
-  terminalTextareaClass,
-} from "@/components/shared/terminal";
-import { toast } from "sonner";
 import type { Milestone, MilestoneDeliverableFile } from "@/types";
+import { PaperClipIcon } from "@heroicons/react/24/outline";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 interface FreelancerDetails {
   display_name: string | null;
@@ -256,7 +256,7 @@ export default function ClientPortalPage() {
         <header className="space-y-3">
           <div className={`${microMono} flex items-center gap-3`}>
             <span className="inline-block h-px w-8 bg-primary/60" />
-            <span className="text-primary">§01 — project.{projectRef}</span>
+            <span className="text-primary">§01 - project.{projectRef}</span>
           </div>
           <h1 className="text-3xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-4xl">
             {project.name}

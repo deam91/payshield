@@ -1,30 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { queryKeys } from "@/lib/query";
-import { createClient } from "@/lib/supabase/client";
-import { cn } from "@/lib/utils";
 import { trackEvent } from "@/components/analytics/track";
-import { getTemplate } from "@/lib/contracts/templates";
-import { TemplateSelector } from "./template-selector";
-import { ClauseLibrary } from "./clause-library";
-import { ContractMilestoneList } from "./contract-milestone-list";
-import { DocumentEditor } from "@/components/ui/document-editor";
-import { mdToHtml } from "@/lib/contracts/md-to-html";
-import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
 import {
   NumberedFieldLabel,
   TerminalCard,
@@ -35,8 +12,31 @@ import {
   terminalSelectTriggerClass,
   terminalTextareaClass,
 } from "@/components/shared/terminal";
-import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
+import { DatePicker } from "@/components/ui/date-picker";
+import { DocumentEditor } from "@/components/ui/document-editor";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { mdToHtml } from "@/lib/contracts/md-to-html";
+import { getTemplate } from "@/lib/contracts/templates";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 import type { Client, ContractClause, ProposalMilestone, SubscriptionTier } from "@/types";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { ClauseLibrary } from "./clause-library";
+import { ContractMilestoneList } from "./contract-milestone-list";
+import { TemplateSelector } from "./template-selector";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -126,7 +126,7 @@ export function ContractForm({
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [contentMd, setContentMd] = useState("");
 
-  // Scope tab — template variable fields
+  // Scope tab - template variable fields
   const [providerName, setProviderName] = useState(initialProviderName);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -290,7 +290,7 @@ export function ContractForm({
       values.milestones = milestones
         .map(
           (m, i) =>
-            `${i + 1}. **${m.title}** — ${m.deliverable}${m.amount ? ` (${m.amount})` : ""}`
+            `${i + 1}. **${m.title}** - ${m.deliverable}${m.amount ? ` (${m.amount})` : ""}`
         )
         .join("\n");
     }

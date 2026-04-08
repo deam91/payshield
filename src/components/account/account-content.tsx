@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { queryKeys } from "@/lib/query";
-import { fetchCurrentProfile } from "@/lib/supabase/queries";
 import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import { fetchCurrentProfile } from "@/lib/supabase/queries";
 import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 
 interface AccountContentProps {
   userId: string;
@@ -69,7 +69,7 @@ export function AccountContent({ userId, userEmail }: AccountContentProps) {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §10.account — account.overview
+          §10.account - account.overview
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Your <span className="text-primary">account</span>

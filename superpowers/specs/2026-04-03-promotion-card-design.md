@@ -2,7 +2,10 @@
 
 ## Goal
 
-Add a stacked promotion card to the sidebar, positioned between the main nav and the bottom nav separator. One active promotion is shown at a time. Users can dismiss it permanently (stored in DB). The card uses a scale-stack visual with 2 decorative cards behind the front card for depth.
+Add a stacked promotion card to the sidebar, positioned between the main nav and
+the bottom nav separator. One active promotion is shown at a time. Users can
+dismiss it permanently (stored in DB). The card uses a scale-stack visual with 2
+decorative cards behind the front card for depth.
 
 ## Database Schema
 
@@ -31,7 +34,8 @@ create table promotion_dismissals (
 );
 ```
 
-RLS: `promotions` readable by authenticated users; `promotion_dismissals` readable/insertable by the row's own `user_id`.
+RLS: `promotions` readable by authenticated users; `promotion_dismissals`
+readable/insertable by the row's own `user_id`.
 
 ## Data Fetching
 
@@ -40,7 +44,7 @@ New query function in `src/lib/supabase/queries.ts`:
 ```typescript
 export async function fetchActivePromotion(
   supabase: SupabaseClient,
-  userId: string
+  userId: string,
 ): Promise<Promotion | null> {
   // 1. Get active promotion
   const { data: promotion } = await supabase
@@ -65,7 +69,7 @@ export async function fetchActivePromotion(
 export async function dismissPromotion(
   supabase: SupabaseClient,
   userId: string,
-  promotionId: string
+  promotionId: string,
 ): Promise<void> {
   await supabase
     .from("promotion_dismissals")
@@ -74,6 +78,7 @@ export async function dismissPromotion(
 ```
 
 New query key in `src/lib/query/query-keys.ts`:
+
 ```typescript
 promotions: {
   active: (userId: string) => ["promotions", "active", userId] as const,
@@ -83,6 +88,7 @@ promotions: {
 ## Types
 
 Add to `src/types/index.ts`:
+
 ```typescript
 export interface Promotion {
   id: string;
@@ -102,25 +108,31 @@ export interface Promotion {
 New file: `src/components/layout/promotion-card.tsx`
 
 - Receives `promotion: Promotion` and `onDismiss: () => void`
-- **Scale stack:** 2 absolutely-positioned decorative divs behind the front card (CSS only, no data)
+- **Scale stack:** 2 absolutely-positioned decorative divs behind the front card
+  (CSS only, no data)
   - Card 3: `scale(0.86)`, `top: 16px`, `left/right: 10px`, opacity faint
   - Card 2: `scale(0.93)`, `top: 8px`, `left/right: 5px`
   - Front card: `top: 0`, full width, real content
 - Container height: `148px` to accommodate the stack offset
 - **Front card content:**
-  - Badge: `label` text, color driven by `label_color` (`green` → `text-green-400 bg-green-400/10 border-green-400/25`)
+  - Badge: `label` text, color driven by `label_color` (`green` →
+    `text-green-400 bg-green-400/10 border-green-400/25`)
   - Dismiss X button (top-right): calls `onDismiss`
   - Title: `text-sm font-semibold`
   - Description: `text-xs text-muted-foreground`
-  - CTA: `<a href={cta_url} target="_blank">` with arrow icon, styled as a ghost small button
-- **Animations:** wrap in `AnimatePresence`; exit animation: `opacity: 0, y: -8, scale: 0.96` over 200ms using `easing.smoothIn` from `src/lib/motion.ts`
-- Uses `useReducedMotion` hook — if `prefersReduced`, skip animation
+  - CTA: `<a href={cta_url} target="_blank">` with arrow icon, styled as a ghost
+    small button
+- **Animations:** wrap in `AnimatePresence`; exit animation:
+  `opacity: 0, y: -8, scale: 0.96` over 200ms using `easing.smoothIn` from
+  `src/lib/motion.ts`
+- Uses `useReducedMotion` hook - if `prefersReduced`, skip animation
 
 ## Sidebar Integration
 
 Modify `src/components/layout/sidebar.tsx`:
 
 1. Add query:
+
 ```typescript
 const { data: promotion } = useQuery({
   queryKey: queryKeys.promotions.active(profile?.id ?? ""),
@@ -129,14 +141,18 @@ const { data: promotion } = useQuery({
 });
 ```
 
-2. Add dismiss mutation using `useMutation` from React Query that calls `dismissPromotion` and invalidates the promotion query on success.
+2. Add dismiss mutation using `useMutation` from React Query that calls
+   `dismissPromotion` and invalidates the promotion query on success.
 
-3. Render `<PromotionCard>` between Zone 3 (main nav `flex-1`) and Zone 4 (bottom nav with `border-t`), wrapped in `AnimatePresence`. Show only if `promotion` is defined.
+3. Render `<PromotionCard>` between Zone 3 (main nav `flex-1`) and Zone 4
+   (bottom nav with `border-t`), wrapped in `AnimatePresence`. Show only if
+   `promotion` is defined.
 
 Placement in JSX:
+
 ```tsx
-{/* Zone 3 — Main nav */}
-<nav className="flex-1 px-3 py-4 ...">...</nav>
+{/* Zone 3 - Main nav */}
+<nav className="flex-1 px-3 py-4 ...">...</nav>;
 
 {/* Promotion card */}
 <AnimatePresence>
@@ -145,25 +161,25 @@ Placement in JSX:
       <PromotionCard promotion={promotion} onDismiss={handleDismiss} />
     </div>
   )}
-</AnimatePresence>
+</AnimatePresence>;
 
-{/* Zone 4 — Bottom nav */}
-<nav className="px-3 py-4 border-t border-border ...">...</nav>
+{/* Zone 4 - Bottom nav */}
+<nav className="px-3 py-4 border-t border-border ...">...</nav>;
 ```
 
 ## Files
 
-| Action | File |
-|--------|------|
+| Action | File                                       |
+| ------ | ------------------------------------------ |
 | Create | `src/components/layout/promotion-card.tsx` |
-| Modify | `src/components/layout/sidebar.tsx` |
-| Modify | `src/lib/supabase/queries.ts` |
-| Modify | `src/lib/query/query-keys.ts` |
-| Modify | `src/types/index.ts` (add Promotion type) |
+| Modify | `src/components/layout/sidebar.tsx`        |
+| Modify | `src/lib/supabase/queries.ts`              |
+| Modify | `src/lib/query/query-keys.ts`              |
+| Modify | `src/types/index.ts` (add Promotion type)  |
 
 ## Out of Scope
 
 - Admin UI for managing promotions (insert directly via Supabase dashboard)
 - Multiple simultaneous promotions
 - Click-through tracking / analytics
-- Realtime subscription for promotions (not needed — fetched on load)
+- Realtime subscription for promotions (not needed - fetched on load)

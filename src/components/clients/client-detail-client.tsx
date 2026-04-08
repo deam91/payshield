@@ -1,21 +1,21 @@
 "use client";
 
-import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { queryKeys } from "@/lib/query";
-import {
-  fetchClientDetail,
-  fetchClientInvoices,
-  fetchPaymentScores,
-} from "@/lib/supabase/queries";
-import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { ClientForm } from "@/components/clients/client-form";
 import { PaymentScoreBadge, SCORE_CONFIG } from "@/components/clients/payment-score-badge";
 import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
-import { formatDate, formatCurrency } from "@/lib/utils";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import type { PaymentScore } from "@/lib/payment-scores";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import {
+    fetchClientDetail,
+    fetchClientInvoices,
+    fetchPaymentScores,
+} from "@/lib/supabase/queries";
+import { formatCurrency, formatDate } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 
 interface ClientDetailClientProps {
   id: string;
@@ -104,7 +104,7 @@ export function ClientDetailClient({ id }: ClientDetailClientProps) {
 
       {/* Sections A + B side-by-side */}
       <div className="grid gap-5 lg:grid-cols-2">
-        {/* Section A — payment_reliability */}
+        {/* Section A - payment_reliability */}
         <TerminalCard>
           <WindowChrome
             title={`~/clients/${slug}/score`}
@@ -143,14 +143,14 @@ export function ClientDetailClient({ id }: ClientDetailClientProps) {
           </div>
         </TerminalCard>
 
-        {/* Section B — edit */}
+        {/* Section B - edit */}
         <TerminalCard>
           <WindowChrome title={`~/clients/${slug}/edit`} tag="edit" tagTone="primary" />
           <ClientForm client={client} bare />
         </TerminalCard>
       </div>
 
-      {/* Section C — invoices */}
+      {/* Section C - invoices */}
       <TerminalCard>
         <WindowChrome
           title={`~/clients/${slug}/invoices`}

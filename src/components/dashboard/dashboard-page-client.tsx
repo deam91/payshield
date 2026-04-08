@@ -1,25 +1,24 @@
 "use client";
 
-import { useMemo } from "react";
-import Link from "next/link";
-import { startOfWeek } from "date-fns";
-import { useQuery } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { queryKeys } from "@/lib/query";
-import {
-  fetchInvoicesWithClients,
-  fetchOverdueInvoices,
-  fetchWeeklyTimeEntries,
-  fetchSentReminderStages,
-  fetchPendingReminderStages,
-} from "@/lib/supabase/queries";
-import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { StatCards } from "@/components/dashboard/stat-cards";
-import { OverdueList } from "@/components/dashboard/overdue-list";
 import { ActivityFeed } from "@/components/dashboard/activity-feed";
-import { PlusIcon, PlayIcon, ReceiptPercentIcon } from "@heroicons/react/24/outline";
-import { startOfMonth, endOfMonth } from "date-fns";
+import { OverdueList } from "@/components/dashboard/overdue-list";
+import { StatCards } from "@/components/dashboard/stat-cards";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import {
+    fetchInvoicesWithClients,
+    fetchOverdueInvoices,
+    fetchPendingReminderStages,
+    fetchSentReminderStages,
+    fetchWeeklyTimeEntries,
+} from "@/lib/supabase/queries";
 import type { ReminderStage } from "@/types";
+import { PlayIcon, PlusIcon, ReceiptPercentIcon } from "@heroicons/react/24/outline";
+import { useQuery } from "@tanstack/react-query";
+import { endOfMonth, startOfMonth, startOfWeek } from "date-fns";
+import Link from "next/link";
+import { useMemo } from "react";
 
 export function DashboardPageClient() {
   const supabase = createClient();
@@ -122,7 +121,7 @@ export function DashboardPageClient() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            §01 — dashboard.live
+            §01 - dashboard.live
           </div>
           <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
             Your <span className="text-primary">business</span>

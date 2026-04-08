@@ -11,7 +11,7 @@
  *    Reference rate = BoE base rate; statutory margin = 8.00%.
  *    Compensation = £40 (<£1k) / £70 (£1k–£10k) / £100 (≥£10k).
  *  - US: no federal statute for B2B; common contractual rate is 1.5%/month
- *    (18% APR). Many states cap usury — verify locally.
+ *    (18% APR). Many states cap usury - verify locally.
  */
 
 export type Jurisdiction = "eu" | "uk" | "us" | "custom";
@@ -32,7 +32,7 @@ export const RATES = {
   // Verify next on ECB decision date before PH launch.
   ecbMainRate: 2.15,
   // BoE base rate held at 3.75% by the MPC on 2026-03-18.
-  // Next MPC decision 2026-04-30 — re-verify after that.
+  // Next MPC decision 2026-04-30 - re-verify after that.
   boeBaseRate: 3.75,
   usCommonMonthly: 1.5,
 } as const;
@@ -71,7 +71,7 @@ const US_INFO: JurisdictionInfo = {
   recoveryFee: () => 0,
   recoveryCurrencySymbol: "$",
   notes:
-    "No federal statute for B2B. 1.5% / month (≈18% APR) is the common contractual rate. State usury caps may apply — verify locally.",
+    "No federal statute for B2B. 1.5% / month (≈18% APR) is the common contractual rate. State usury caps may apply - verify locally.",
 };
 
 export const JURISDICTIONS: Record<Jurisdiction, JurisdictionInfo> = {

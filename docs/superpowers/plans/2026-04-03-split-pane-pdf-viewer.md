@@ -1,71 +1,90 @@
 # Split-Pane PDF Viewer Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use
+> superpowers:subagent-driven-development (recommended) or
+> superpowers:executing-plans to implement this plan task-by-task. Steps use
+> checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the HTML invoice mockup and markdown contract view with an always-visible split-pane layout: PDF on the left (9:16 portrait ratio), all detail/action content on the right — applied to invoice pages, contract pages, and the demand letter dialog.
+**Goal:** Replace the HTML invoice mockup and markdown contract view with an
+always-visible split-pane layout: PDF on the left (9:16 portrait ratio), all
+detail/action content on the right - applied to invoice pages, contract pages,
+and the demand letter dialog.
 
-**Architecture:** Two new shared components — `PdfPanel` (renders a PDF via signed URL or HTML via srcdoc) and `DocumentViewerLayout` (two-column split wrapper) — are composed into the existing `InvoiceDetailClient` and `ContractDetailClient`. The demand letter dialog is widened and its edit step gains an inline HTML preview via PdfPanel's srcdoc mode. No new API routes are needed.
+**Architecture:** Two new shared components - `PdfPanel` (renders a PDF via
+signed URL or HTML via srcdoc) and `DocumentViewerLayout` (two-column split
+wrapper) - are composed into the existing `InvoiceDetailClient` and
+`ContractDetailClient`. The demand letter dialog is widened and its edit step
+gains an inline HTML preview via PdfPanel's srcdoc mode. No new API routes are
+needed.
 
-**Tech Stack:** React 19, Next.js App Router, TanStack Query v5, Tailwind CSS v4, Heroicons 24/outline, shadcn/ui Dialog (already in codebase at `src/components/ui/dialog.tsx`)
+**Tech Stack:** React 19, Next.js App Router, TanStack Query v5, Tailwind CSS
+v4, Heroicons 24/outline, shadcn/ui Dialog (already in codebase at
+`src/components/ui/dialog.tsx`)
 
 ---
 
 ## File Map
 
-| Action | File | Responsibility |
-|---|---|---|
-| Create | `src/components/ui/pdf-panel.tsx` | PDF viewer panel: header toolbar, iframe, generate trigger, fullscreen dialog |
-| Create | `src/components/ui/document-viewer-layout.tsx` | Two-column split wrapper: sticky left panel, scrollable right panel |
-| Modify | `src/components/invoices/invoice-detail-client.tsx` | Use DocumentViewerLayout; PdfPanel left, all detail content right |
-| Modify | `src/components/contracts/contract-detail-client.tsx` | Same pattern for contracts |
-| Modify | `src/components/invoices/demand-letter-dialog.tsx` | Widen dialog; PdfPanel (srcdoc mode) in edit step |
+| Action | File                                                  | Responsibility                                                                |
+| ------ | ----------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Create | `src/components/ui/pdf-panel.tsx`                     | PDF viewer panel: header toolbar, iframe, generate trigger, fullscreen dialog |
+| Create | `src/components/ui/document-viewer-layout.tsx`        | Two-column split wrapper: sticky left panel, scrollable right panel           |
+| Modify | `src/components/invoices/invoice-detail-client.tsx`   | Use DocumentViewerLayout; PdfPanel left, all detail content right             |
+| Modify | `src/components/contracts/contract-detail-client.tsx` | Same pattern for contracts                                                    |
+| Modify | `src/components/invoices/demand-letter-dialog.tsx`    | Widen dialog; PdfPanel (srcdoc mode) in edit step                             |
 
 ---
 
 ## Task 1: Create PdfPanel component
 
 **Files:**
+
 - Create: `src/components/ui/pdf-panel.tsx`
 
 **Background:**
-- Signed URL endpoint: `GET /api/pdf/signed-url?path={encodedPath}` → `{ url: string }`
-- Invoice PDF generate: `POST /api/invoice/generate-pdf` with `{ invoiceId }` → `{ pdf_url: string }`
-- Contract PDF generate: `POST /api/contracts/generate-pdf` with `{ contractId }` → `{ pdf_url: string }`
+
+- Signed URL endpoint: `GET /api/pdf/signed-url?path={encodedPath}` →
+  `{ url: string }`
+- Invoice PDF generate: `POST /api/invoice/generate-pdf` with `{ invoiceId }` →
+  `{ pdf_url: string }`
+- Contract PDF generate: `POST /api/contracts/generate-pdf` with
+  `{ contractId }` → `{ pdf_url: string }`
 - Topbar is `h-10` (2.5rem = 40px), no CSS variable exists yet
 - Fullscreen uses the existing `<Dialog>` from `src/components/ui/dialog.tsx`
-- Icons available: `ArrowsPointingOutIcon`, `ArrowDownTrayIcon`, `ArrowPathIcon`, `DocumentTextIcon` from `@heroicons/react/24/outline`
+- Icons available: `ArrowsPointingOutIcon`, `ArrowDownTrayIcon`,
+  `ArrowPathIcon`, `DocumentTextIcon` from `@heroicons/react/24/outline`
 
 - [ ] **Step 1: Create the file with full implementation**
 
 ```tsx
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react";
 import {
-  ArrowsPointingOutIcon,
   ArrowDownTrayIcon,
   ArrowPathIcon,
+  ArrowsPointingOutIcon,
   DocumentTextIcon,
-} from "@heroicons/react/24/outline"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
-import { cn } from "@/lib/utils"
+} from "@heroicons/react/24/outline";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 interface PdfPanelProps {
   /** Shown in the toolbar header */
-  title?: string
+  title?: string;
   /** Supabase storage path (e.g. "userId/invoices/id.pdf"). null = not yet generated. */
-  pdfUrl?: string | null
+  pdfUrl?: string | null;
   /** POST endpoint to generate the PDF when pdfUrl is null */
-  generateEndpoint?: string
+  generateEndpoint?: string;
   /** POST body for generation */
-  generateBody?: Record<string, unknown>
+  generateBody?: Record<string, unknown>;
   /** Called with the new Supabase storage path after successful generation */
-  onGenerated?: (pdfUrl: string) => void
+  onGenerated?: (pdfUrl: string) => void;
   /** Renders HTML directly via srcdoc (demand letter mode). Overrides pdfUrl. */
-  htmlContent?: string
+  htmlContent?: string;
   /** Show the title/download/fullscreen toolbar. Default: true */
-  showToolbar?: boolean
-  className?: string
+  showToolbar?: boolean;
+  className?: string;
 }
 
 export function PdfPanel({
@@ -78,62 +97,66 @@ export function PdfPanel({
   showToolbar = true,
   className,
 }: PdfPanelProps) {
-  const [signedUrl, setSignedUrl] = useState<string | null>(null)
-  const [urlLoading, setUrlLoading] = useState(false)
-  const [generating, setGenerating] = useState(false)
-  const [fullscreen, setFullscreen] = useState(false)
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
+  const [urlLoading, setUrlLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
 
   // Fetch a signed URL whenever the stored pdfUrl changes
   useEffect(() => {
-    if (!pdfUrl || htmlContent) return
-    setSignedUrl(null)
-    setUrlLoading(true)
+    if (!pdfUrl || htmlContent) return;
+    setSignedUrl(null);
+    setUrlLoading(true);
     fetch(`/api/pdf/signed-url?path=${encodeURIComponent(pdfUrl)}`)
       .then((r) => r.json())
       .then((d) => setSignedUrl(d.url ?? null))
       .catch(() => setSignedUrl(null))
-      .finally(() => setUrlLoading(false))
-  }, [pdfUrl, htmlContent])
+      .finally(() => setUrlLoading(false));
+  }, [pdfUrl, htmlContent]);
 
   async function handleGenerate() {
-    if (!generateEndpoint) return
-    setGenerating(true)
+    if (!generateEndpoint) return;
+    setGenerating(true);
     try {
       const res = await fetch(generateEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(generateBody ?? {}),
-      })
-      if (!res.ok) return
-      const data = await res.json()
-      const url: string | undefined = data.pdf_url
-      if (url) onGenerated?.(url)
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const url: string | undefined = data.pdf_url;
+      if (url) onGenerated?.(url);
     } finally {
-      setGenerating(false)
+      setGenerating(false);
     }
   }
 
   async function handleDownload() {
-    const src = signedUrl
-    if (!src) return
-    window.open(src, "_blank")
+    const src = signedUrl;
+    if (!src) return;
+    window.open(src, "_blank");
   }
 
   const iframeContent = htmlContent
     ? { srcdoc: htmlContent }
     : signedUrl
     ? { src: signedUrl }
-    : null
+    : null;
 
-  const showGenerateButton =
-    !htmlContent && !pdfUrl && !!generateEndpoint
+  const showGenerateButton = !htmlContent && !pdfUrl && !!generateEndpoint;
 
-  const isLoading = urlLoading || generating
+  const isLoading = urlLoading || generating;
 
   function IframeOrPlaceholder({ className: cls }: { className?: string }) {
     if (showGenerateButton) {
       return (
-        <div className={cn("flex flex-col items-center justify-center gap-4 bg-muted/30", cls)}>
+        <div
+          className={cn(
+            "flex flex-col items-center justify-center gap-4 bg-muted/30",
+            cls,
+          )}
+        >
           <DocumentTextIcon className="size-12 text-muted-foreground/40" />
           <p className="text-sm text-muted-foreground">No PDF generated yet</p>
           <button
@@ -141,21 +164,17 @@ export function PdfPanel({
             disabled={generating}
             className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-colors"
           >
-            {generating ? (
-              <ArrowPathIcon className="size-4 animate-spin" />
-            ) : (
-              <DocumentTextIcon className="size-4" />
-            )}
+            {generating
+              ? <ArrowPathIcon className="size-4 animate-spin" />
+              : <DocumentTextIcon className="size-4" />}
             {generating ? "Generating…" : "Generate PDF"}
           </button>
         </div>
-      )
+      );
     }
 
     if (isLoading && !iframeContent) {
-      return (
-        <div className={cn("animate-pulse bg-muted/50", cls)} />
-      )
+      return <div className={cn("animate-pulse bg-muted/50", cls)} />;
     }
 
     if (iframeContent) {
@@ -165,14 +184,14 @@ export function PdfPanel({
           className={cn("w-full h-full border-0", cls)}
           title={title ?? "Document preview"}
         />
-      )
+      );
     }
 
     return (
       <div className={cn("flex items-center justify-center bg-muted/30", cls)}>
         <p className="text-sm text-muted-foreground">Unable to load document</p>
       </div>
-    )
+    );
   }
 
   return (
@@ -211,7 +230,9 @@ export function PdfPanel({
         <DialogContent className="max-w-none w-[90vw] h-[90vh] p-0 flex flex-col overflow-hidden">
           <div className="flex items-center gap-2 border-b border-border px-3 py-2 shrink-0">
             <DocumentTextIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="flex-1 truncate text-sm font-medium">{title ?? "Document"}</span>
+            <span className="flex-1 truncate text-sm font-medium">
+              {title ?? "Document"}
+            </span>
             <button
               onClick={handleDownload}
               disabled={!signedUrl}
@@ -227,7 +248,7 @@ export function PdfPanel({
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }
 ```
 
@@ -252,24 +273,29 @@ git commit -m "feat: add PdfPanel component with signed URL, srcdoc, and fullscr
 ## Task 2: Create DocumentViewerLayout component
 
 **Files:**
+
 - Create: `src/components/ui/document-viewer-layout.tsx`
 
 **Background:**
-- `main` in the dashboard layout has `p-6` (1.5rem). The layout wrapper uses `-mx-6 -mt-6 -mb-6` to cancel it and fill edge-to-edge.
+
+- `main` in the dashboard layout has `p-6` (1.5rem). The layout wrapper uses
+  `-mx-6 -mt-6 -mb-6` to cancel it and fill edge-to-edge.
 - Topbar is `h-10` (2.5rem). Desktop layout height: `calc(100vh - 2.5rem)`.
-- Left panel width (desktop): `calc((100vh - 2.5rem) * 9 / 16)` — derived from portrait 9:16 ratio.
+- Left panel width (desktop): `calc((100vh - 2.5rem) * 9 / 16)` - derived from
+  portrait 9:16 ratio.
 - Mobile: left panel stacks on top, `aspect-[9/16] max-h-[50vh]` width=100%.
-- CSS custom property `--pdf-w` is set inline on the outer div so the Tailwind arbitrary value `lg:w-[var(--pdf-w)]` works.
+- CSS custom property `--pdf-w` is set inline on the outer div so the Tailwind
+  arbitrary value `lg:w-[var(--pdf-w)]` works.
 
 - [ ] **Step 1: Create the file**
 
 ```tsx
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 interface DocumentViewerLayoutProps {
-  left: React.ReactNode
-  right: React.ReactNode
-  className?: string
+  left: React.ReactNode;
+  right: React.ReactNode;
+  className?: string;
 }
 
 export function DocumentViewerLayout({
@@ -286,19 +312,19 @@ export function DocumentViewerLayout({
         "flex flex-col overflow-auto",
         // Desktop: row, fixed height, no body scroll
         "lg:flex-row lg:overflow-hidden lg:h-[calc(100vh-2.5rem)]",
-        className
+        className,
       )}
-      style={
-        { "--pdf-w": "calc((100vh - 2.5rem) * 9 / 16)" } as React.CSSProperties
-      }
+      style={{
+        "--pdf-w": "calc((100vh - 2.5rem) * 9 / 16)",
+      } as React.CSSProperties}
     >
-      {/* Left: PDF panel — portrait 9:16 */}
+      {/* Left: PDF panel - portrait 9:16 */}
       <div
         className={cn(
           // Mobile: full width, aspect ratio capped at 50vh
           "w-full aspect-[9/16] max-h-[50vh] shrink-0 overflow-hidden border-b border-border",
           // Desktop: width from CSS var, full height
-          "lg:aspect-auto lg:max-h-none lg:h-full lg:border-b-0 lg:border-r lg:w-[var(--pdf-w)]"
+          "lg:aspect-auto lg:max-h-none lg:h-full lg:border-b-0 lg:border-r lg:w-[var(--pdf-w)]",
         )}
       >
         {left}
@@ -309,7 +335,7 @@ export function DocumentViewerLayout({
         {right}
       </div>
     </div>
-  )
+  );
 }
 ```
 
@@ -333,17 +359,26 @@ git commit -m "feat: add DocumentViewerLayout two-column split wrapper"
 ## Task 3: Integrate into InvoiceDetailClient
 
 **Files:**
+
 - Modify: `src/components/invoices/invoice-detail-client.tsx`
 
 **Background:**
-- `invoice.pdf_url` is the Supabase storage path (`userId/invoices/invoiceId.pdf`) or `null`.
-- Generate endpoint: `POST /api/invoice/generate-pdf` with body `{ invoiceId }` → `{ pdf_url: string }`.
-- On generation, update TanStack Query cache immediately with `queryClient.setQueryData`.
-- The left column currently renders the paper invoice HTML (lines 102–272). This entire block is removed.
-- The right sidebar (lines 274–479) moves into the DocumentViewerLayout's right slot.
-- The page header (lines 69–97) also moves into the right slot (above the sidebar sections).
+
+- `invoice.pdf_url` is the Supabase storage path
+  (`userId/invoices/invoiceId.pdf`) or `null`.
+- Generate endpoint: `POST /api/invoice/generate-pdf` with body `{ invoiceId }`
+  → `{ pdf_url: string }`.
+- On generation, update TanStack Query cache immediately with
+  `queryClient.setQueryData`.
+- The left column currently renders the paper invoice HTML (lines 102–272). This
+  entire block is removed.
+- The right sidebar (lines 274–479) moves into the DocumentViewerLayout's right
+  slot.
+- The page header (lines 69–97) also moves into the right slot (above the
+  sidebar sections).
 - Add `useQueryClient` import.
-- The right panel needs `p-6 space-y-8` to restore the padding removed by DocumentViewerLayout.
+- The right panel needs `p-6 space-y-8` to restore the padding removed by
+  DocumentViewerLayout.
 
 - [ ] **Step 1: Replace the entire file content**
 
@@ -355,8 +390,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import {
-  fetchInvoiceDetail,
   fetchCurrentProfile,
+  fetchInvoiceDetail,
   fetchInvoiceReminderStages,
 } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
@@ -369,7 +404,7 @@ import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button"
 import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
 import { PdfPanel } from "@/components/ui/pdf-panel";
 import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
-import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
+import { daysOverdue, formatCurrency, formatDate } from "@/lib/utils";
 
 interface InvoiceDetailClientProps {
   id: string;
@@ -418,7 +453,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
     queryClient.setQueryData(
       queryKeys.invoices.detail(id),
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (old: any) => old ? { ...old, pdf_url: pdfUrl } : old
+      (old: any) => old ? { ...old, pdf_url: pdfUrl } : old,
     );
   }
 
@@ -439,7 +474,10 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <nav className="flex items-center gap-2 text-muted-foreground mb-3">
-                <Link href="/invoices" className="hover:text-primary transition-colors flex items-center gap-1">
+                <Link
+                  href="/invoices"
+                  className="hover:text-primary transition-colors flex items-center gap-1"
+                >
                   <ArrowLeftIcon className="size-4" />
                   <span className="text-sm font-medium">Invoices</span>
                 </Link>
@@ -457,7 +495,8 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
               )}
             </div>
             <div className="flex items-center gap-3">
-              {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
+              {(invoice.status === "overdue" || invoice.status === "sent" ||
+                invoice.status === "viewed") && (
                 <DemandLetterDialog invoiceId={id} />
               )}
               <InvoiceActions invoice={invoice} />
@@ -506,7 +545,9 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                   <div className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                     <EyeIcon className="size-3" />
                     {invoice.last_viewed_at
-                      ? `Most recent: ${getRelativeTime(invoice.last_viewed_at)}`
+                      ? `Most recent: ${
+                        getRelativeTime(invoice.last_viewed_at)
+                      }`
                       : formatDate(invoice.first_viewed_at)}
                   </div>
                 </div>
@@ -547,18 +588,20 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                 <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Reminders
                 </h3>
-                {invoice.status !== "paid" && invoice.status !== "cancelled" && (
-                  <span className="px-2 py-0.5 rounded bg-primary text-[10px] font-black uppercase text-primary-foreground">
-                    Active
-                  </span>
-                )}
+                {invoice.status !== "paid" && invoice.status !== "cancelled" &&
+                  (
+                    <span className="px-2 py-0.5 rounded bg-primary text-[10px] font-black uppercase text-primary-foreground">
+                      Active
+                    </span>
+                  )}
               </div>
               <ReminderTimeline stages={reminders} />
             </section>
           )}
 
           {/* Escalation */}
-          {(invoice.status === "overdue" || invoice.status === "sent" || invoice.status === "viewed") && (
+          {(invoice.status === "overdue" || invoice.status === "sent" ||
+            invoice.status === "viewed") && (
             <section className="bg-surface-low rounded-xl p-6">
               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
                 Escalation
@@ -576,22 +619,30 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
               Client
             </h3>
-            {invoice.client ? (
-              <div className="space-y-1">
-                <Link
-                  href={`/clients/${invoice.client.id}`}
-                  className="font-medium text-primary hover:underline"
-                >
-                  {invoice.client.name}
-                </Link>
-                <p className="text-sm text-muted-foreground">{invoice.client.email}</p>
-                {invoice.client.company && (
-                  <p className="text-sm text-muted-foreground">{invoice.client.company}</p>
-                )}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No client linked</p>
-            )}
+            {invoice.client
+              ? (
+                <div className="space-y-1">
+                  <Link
+                    href={`/clients/${invoice.client.id}`}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    {invoice.client.name}
+                  </Link>
+                  <p className="text-sm text-muted-foreground">
+                    {invoice.client.email}
+                  </p>
+                  {invoice.client.company && (
+                    <p className="text-sm text-muted-foreground">
+                      {invoice.client.company}
+                    </p>
+                  )}
+                </div>
+              )
+              : (
+                <p className="text-sm text-muted-foreground">
+                  No client linked
+                </p>
+              )}
           </section>
 
           {/* Payment */}
@@ -608,7 +659,10 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
               </p>
               {invoice.late_fee_amount > 0 && (
                 <p className="text-sm text-amber-400">
-                  Includes {formatCurrency(invoice.late_fee_amount, invoice.currency)} late fee
+                  Includes{" "}
+                  {formatCurrency(invoice.late_fee_amount, invoice.currency)}
+                  {" "}
+                  late fee
                 </p>
               )}
               {invoice.paid_date && (
@@ -621,14 +675,14 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
               !invoice.late_fee_applied_at &&
               profile &&
               profile.late_fee_value > 0 && (
-                <ApplyLateFeeButton
-                  invoiceId={invoice.id}
-                  invoiceAmount={invoice.amount}
-                  lateFeeType={profile.late_fee_type ?? "percentage"}
-                  lateFeeValue={profile.late_fee_value}
-                  currency={invoice.currency}
-                />
-              )}
+              <ApplyLateFeeButton
+                invoiceId={invoice.id}
+                invoiceAmount={invoice.amount}
+                lateFeeType={profile.late_fee_type ?? "percentage"}
+                lateFeeValue={profile.late_fee_value}
+                currency={invoice.currency}
+              />
+            )}
           </section>
 
           {/* Tracking */}
@@ -643,13 +697,15 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
               </p>
               {invoice.first_viewed_at && (
                 <p>
-                  <span className="text-muted-foreground">First viewed:</span>{" "}
+                  <span className="text-muted-foreground">First viewed:</span>
+                  {" "}
                   {formatDate(invoice.first_viewed_at)}
                 </p>
               )}
               {invoice.last_viewed_at && (
                 <p>
-                  <span className="text-muted-foreground">Last viewed:</span>{" "}
+                  <span className="text-muted-foreground">Last viewed:</span>
+                  {" "}
                   {formatDate(invoice.last_viewed_at)}
                 </p>
               )}
@@ -675,9 +731,12 @@ Expected: no output.
 
 - [ ] **Step 3: Check visually**
 
-Run the dev server (`pnpm dev`) and navigate to any invoice detail page. Confirm:
+Run the dev server (`pnpm dev`) and navigate to any invoice detail page.
+Confirm:
+
 - PDF panel visible on the left
-- All detail cards visible on the right (Activity, Reminders if any, Client, Payment, Tracking)
+- All detail cards visible on the right (Activity, Reminders if any, Client,
+  Payment, Tracking)
 - No paper invoice HTML visible
 
 - [ ] **Step 4: Commit**
@@ -692,13 +751,18 @@ git commit -m "feat: replace invoice paper mockup with split-pane PDF viewer"
 ## Task 4: Integrate into ContractDetailClient
 
 **Files:**
+
 - Modify: `src/components/contracts/contract-detail-client.tsx`
 
 **Background:**
+
 - `contract.pdf_url` is the Supabase storage path or `null`.
-- Generate endpoint: `POST /api/contracts/generate-pdf` with body `{ contractId }` → `{ pdf_url: string }`.
-- The current layout is `mx-auto max-w-3xl space-y-6` (single column). This entire wrapper is replaced by `DocumentViewerLayout`.
-- `ContractDownloadButton` is removed from the header — downloading is now handled by `PdfPanel`'s toolbar.
+- Generate endpoint: `POST /api/contracts/generate-pdf` with body
+  `{ contractId }` → `{ pdf_url: string }`.
+- The current layout is `mx-auto max-w-3xl space-y-6` (single column). This
+  entire wrapper is replaced by `DocumentViewerLayout`.
+- `ContractDownloadButton` is removed from the header - downloading is now
+  handled by `PdfPanel`'s toolbar.
 - All other content moves into the right panel.
 
 - [ ] **Step 1: Replace the entire file content**
@@ -710,14 +774,12 @@ import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
-import { fetchContractDetail, fetchCurrentProfile } from "@/lib/supabase/queries";
-import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  fetchContractDetail,
+  fetchCurrentProfile,
+} from "@/lib/supabase/queries";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContractStatusBadge } from "@/components/contracts/contract-status-badge";
 import { ContractStatusActions } from "@/components/contracts/contract-status-actions";
 import { SigningOptions } from "@/components/contracts/signing-options";
@@ -732,7 +794,9 @@ interface ContractDetailClientProps {
   userId: string;
 }
 
-export function ContractDetailClient({ id, userId }: ContractDetailClientProps) {
+export function ContractDetailClient(
+  { id, userId }: ContractDetailClientProps,
+) {
   const supabase = createClient();
   const queryClient = useQueryClient();
 
@@ -756,7 +820,7 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
     queryClient.setQueryData(
       queryKeys.contracts.detail(id),
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (old: any) => old ? { ...old, pdf_url: pdfUrl } : old
+      (old: any) => old ? { ...old, pdf_url: pdfUrl } : old,
     );
   }
 
@@ -813,21 +877,25 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
                 <CardTitle>Client</CardTitle>
               </CardHeader>
               <CardContent>
-                {contract.client ? (
-                  <div className="space-y-1">
-                    <Link
-                      href={`/clients/${contract.client.id}`}
-                      className="font-medium text-primary hover:underline"
-                    >
-                      {contract.client.name}
-                    </Link>
+                {contract.client
+                  ? (
+                    <div className="space-y-1">
+                      <Link
+                        href={`/clients/${contract.client.id}`}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {contract.client.name}
+                      </Link>
+                      <p className="text-sm text-muted-foreground">
+                        {contract.client.email}
+                      </p>
+                    </div>
+                  )
+                  : (
                     <p className="text-sm text-muted-foreground">
-                      {contract.client.email}
+                      No client linked
                     </p>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No client linked</p>
-                )}
+                  )}
               </CardContent>
             </Card>
 
@@ -839,7 +907,9 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
                 <div className="space-y-1 text-sm">
                   {contract.status === "signing_pending" && (
                     <p>
-                      <span className="text-muted-foreground">Sent for signing:</span>{" "}
+                      <span className="text-muted-foreground">
+                        Sent for signing:
+                      </span>{" "}
                       <span className="text-primary">Awaiting signature</span>
                     </p>
                   )}
@@ -851,17 +921,21 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
                   )}
                   {contract.client_signed_at && (
                     <p>
-                      <span className="text-muted-foreground">Client signed:</span>{" "}
+                      <span className="text-muted-foreground">
+                        Client signed:
+                      </span>{" "}
                       {formatDate(contract.client_signed_at)}
                     </p>
                   )}
                   {contract.user_signed_at && (
                     <p>
-                      <span className="text-muted-foreground">You signed:</span>{" "}
+                      <span className="text-muted-foreground">You signed:</span>
+                      {" "}
                       {formatDate(contract.user_signed_at)}
                     </p>
                   )}
-                  {!contract.sent_at && !contract.client_signed_at && !contract.user_signed_at && (
+                  {!contract.sent_at && !contract.client_signed_at &&
+                    !contract.user_signed_at && (
                     <p className="text-muted-foreground">No activity yet</p>
                   )}
                 </div>
@@ -934,8 +1008,10 @@ Expected: no output.
 - [ ] **Step 3: Check visually**
 
 Navigate to any contract detail page. Confirm:
+
 - PDF panel on the left with "Generate PDF" button if no PDF exists
-- Contract title, status, client/timeline/actions cards, content, signing options on the right
+- Contract title, status, client/timeline/actions cards, content, signing
+  options on the right
 - No separate Download PDF button in the header (toolbar handles it)
 
 - [ ] **Step 4: Commit**
@@ -950,16 +1026,23 @@ git commit -m "feat: replace contract single-column layout with split-pane PDF v
 ## Task 5: Enhance DemandLetterDialog with inline HTML preview
 
 **Files:**
+
 - Modify: `src/components/invoices/demand-letter-dialog.tsx`
 
 **Background:**
+
 - The dialog currently has two steps: `"pick"` and `"edit"`.
-- The `"edit"` step renders `contentHtml` in a `contentEditable` div. We replace this with `PdfPanel` using `htmlContent` mode (srcdoc), keeping the action buttons below.
-- The dialog is widened from `max-w-2xl` to `max-w-4xl` to give the preview more room.
+- The `"edit"` step renders `contentHtml` in a `contentEditable` div. We replace
+  this with `PdfPanel` using `htmlContent` mode (srcdoc), keeping the action
+  buttons below.
+- The dialog is widened from `max-w-2xl` to `max-w-4xl` to give the preview more
+  room.
 - `PdfPanel` receives `htmlContent={contentHtml}` and `showToolbar={false}`.
-- The preview container is given `h-96` (384px) so it fits comfortably in the dialog without overflowing.
+- The preview container is given `h-96` (384px) so it fits comfortably in the
+  dialog without overflowing.
 - The `contentEditable` div and related `onBlur` handler are removed.
-- Step type, `loading`, `copied`, `sent` states, and all action handlers remain unchanged.
+- Step type, `loading`, `copied`, `sent` states, and all action handlers remain
+  unchanged.
 
 - [ ] **Step 1: Replace the entire file content**
 
@@ -970,15 +1053,21 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { PdfPanel } from "@/components/ui/pdf-panel";
 import { DEMAND_LETTER_TEMPLATES } from "@/lib/demand-letters/templates";
 import {
-  DocumentTextIcon,
   ArrowDownTrayIcon,
-  EnvelopeIcon,
-  DocumentDuplicateIcon,
   CheckIcon,
+  DocumentDuplicateIcon,
+  DocumentTextIcon,
+  EnvelopeIcon,
 } from "@heroicons/react/24/outline";
 
 interface DemandLetterDialogProps {
@@ -1002,7 +1091,11 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
       const res = await fetch("/api/invoice/demand-letter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoiceId, templateKey: key, action: "generate" }),
+        body: JSON.stringify({
+          invoiceId,
+          templateKey: key,
+          action: "generate",
+        }),
       });
       const data = await res.json();
       if (data.content_html) {
@@ -1026,7 +1119,9 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
       setTimeout(() => {
         setOpen(false);
         queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
-        queryClient.invalidateQueries({ queryKey: queryKeys.reminderStages.all });
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.reminderStages.all,
+        });
       }, 1500);
     } finally {
       setLoading(false);
@@ -1039,7 +1134,11 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
       const res = await fetch("/api/invoice/demand-letter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoiceId, contentHtml, action: "download_pdf" }),
+        body: JSON.stringify({
+          invoiceId,
+          contentHtml,
+          action: "download_pdf",
+        }),
       });
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -1104,7 +1203,9 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
                 className="w-full text-left rounded-lg border p-4 hover:bg-surface-low transition-colors disabled:opacity-50"
               >
                 <div className="font-medium">{tmpl.name}</div>
-                <div className="text-sm text-muted-foreground">{tmpl.description}</div>
+                <div className="text-sm text-muted-foreground">
+                  {tmpl.description}
+                </div>
               </button>
             ))}
           </div>
@@ -1112,51 +1213,75 @@ export function DemandLetterDialog({ invoiceId }: DemandLetterDialogProps) {
 
         {step === "edit" && (
           <div className="space-y-4">
-            {sent ? (
-              <div className="flex items-center justify-center gap-2 py-8 text-tertiary">
-                <CheckIcon className="size-5" />
-                <span className="font-medium">Demand letter sent</span>
-              </div>
-            ) : (
-              <>
-                {/* Inline document preview */}
-                <div className="h-96 rounded-lg border overflow-hidden">
-                  <PdfPanel
-                    htmlContent={contentHtml}
-                    showToolbar={false}
-                  />
+            {sent
+              ? (
+                <div className="flex items-center justify-center gap-2 py-8 text-tertiary">
+                  <CheckIcon className="size-5" />
+                  <span className="font-medium">Demand letter sent</span>
                 </div>
+              )
+              : (
+                <>
+                  {/* Inline document preview */}
+                  <div className="h-96 rounded-lg border overflow-hidden">
+                    <PdfPanel
+                      htmlContent={contentHtml}
+                      showToolbar={false}
+                    />
+                  </div>
 
-                {/* Action buttons */}
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    onClick={handleSendEmail}
-                    disabled={loading}
-                    className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                  >
-                    <EnvelopeIcon className="size-3.5" data-icon="inline-start" />
-                    {loading ? "Sending…" : "Send via Email"}
-                  </Button>
-                  <Button variant="outline" onClick={handleDownloadPdf} disabled={loading}>
-                    <ArrowDownTrayIcon className="size-3.5" data-icon="inline-start" />
-                    Download PDF
-                  </Button>
-                  <Button variant="outline" onClick={handleCopy} disabled={loading}>
-                    {copied ? (
-                      <>
-                        <CheckIcon className="size-3.5" data-icon="inline-start" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <DocumentDuplicateIcon className="size-3.5" data-icon="inline-start" />
-                        Copy Text
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </>
-            )}
+                  {/* Action buttons */}
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      onClick={handleSendEmail}
+                      disabled={loading}
+                      className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
+                    >
+                      <EnvelopeIcon
+                        className="size-3.5"
+                        data-icon="inline-start"
+                      />
+                      {loading ? "Sending…" : "Send via Email"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleDownloadPdf}
+                      disabled={loading}
+                    >
+                      <ArrowDownTrayIcon
+                        className="size-3.5"
+                        data-icon="inline-start"
+                      />
+                      Download PDF
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleCopy}
+                      disabled={loading}
+                    >
+                      {copied
+                        ? (
+                          <>
+                            <CheckIcon
+                              className="size-3.5"
+                              data-icon="inline-start"
+                            />
+                            Copied
+                          </>
+                        )
+                        : (
+                          <>
+                            <DocumentDuplicateIcon
+                              className="size-3.5"
+                              data-icon="inline-start"
+                            />
+                            Copy Text
+                          </>
+                        )}
+                    </Button>
+                  </div>
+                </>
+              )}
           </div>
         )}
       </DialogContent>
@@ -1176,6 +1301,7 @@ Expected: no output.
 - [ ] **Step 3: Check visually**
 
 Open the Demand Letter dialog on an overdue invoice:
+
 1. Pick template → loading → advances to edit step
 2. Edit step shows a 384px-tall document preview with the HTML rendered
 3. "Send via Email", "Download PDF", "Copy Text" buttons appear below
@@ -1194,23 +1320,28 @@ git commit -m "feat: add inline HTML document preview to demand letter dialog"
 
 **Spec coverage check:**
 
-| Spec requirement | Task |
-|---|---|
-| PDF panel on left, 9:16 aspect ratio | Tasks 2, 3, 4 |
-| All invoice detail content in right panel | Task 3 |
-| All contract detail content in right panel | Task 4 |
-| Fullscreen dialog via ⛶ icon | Task 1 (PdfPanel fullscreen dialog) |
-| Download via toolbar | Task 1 (download button in PdfPanel toolbar) |
-| Generate PDF if not yet generated | Task 1 (showGenerateButton branch) |
-| Signed URL fetch for rendering | Task 1 (useEffect + /api/pdf/signed-url) |
-| Demand letter inline preview | Task 5 |
-| Responsive stacking on mobile | Task 2 (DocumentViewerLayout responsive classes) |
-| No new API routes | Confirmed — all endpoints pre-exist |
+| Spec requirement                           | Task                                             |
+| ------------------------------------------ | ------------------------------------------------ |
+| PDF panel on left, 9:16 aspect ratio       | Tasks 2, 3, 4                                    |
+| All invoice detail content in right panel  | Task 3                                           |
+| All contract detail content in right panel | Task 4                                           |
+| Fullscreen dialog via ⛶ icon               | Task 1 (PdfPanel fullscreen dialog)              |
+| Download via toolbar                       | Task 1 (download button in PdfPanel toolbar)     |
+| Generate PDF if not yet generated          | Task 1 (showGenerateButton branch)               |
+| Signed URL fetch for rendering             | Task 1 (useEffect + /api/pdf/signed-url)         |
+| Demand letter inline preview               | Task 5                                           |
+| Responsive stacking on mobile              | Task 2 (DocumentViewerLayout responsive classes) |
+| No new API routes                          | Confirmed - all endpoints pre-exist              |
 
 **Placeholder scan:** No TBDs, TODOs, or vague steps found.
 
 **Type consistency:**
-- `PdfPanel` props: `pdfUrl`, `generateEndpoint`, `generateBody`, `onGenerated`, `htmlContent`, `showToolbar`, `className` — consistent across Tasks 1, 3, 4, 5
-- `DocumentViewerLayout` props: `left`, `right`, `className` — consistent across Tasks 2, 3, 4
-- `handlePdfGenerated(pdfUrl: string)` — named and typed consistently in Tasks 3 and 4
-- `queryKeys.invoices.detail(id)` and `queryKeys.contracts.detail(id)` — match `query-keys.ts`
+
+- `PdfPanel` props: `pdfUrl`, `generateEndpoint`, `generateBody`, `onGenerated`,
+  `htmlContent`, `showToolbar`, `className` - consistent across Tasks 1, 3, 4, 5
+- `DocumentViewerLayout` props: `left`, `right`, `className` - consistent across
+  Tasks 2, 3, 4
+- `handlePdfGenerated(pdfUrl: string)` - named and typed consistently in Tasks 3
+  and 4
+- `queryKeys.invoices.detail(id)` and `queryKeys.contracts.detail(id)` - match
+  `query-keys.ts`

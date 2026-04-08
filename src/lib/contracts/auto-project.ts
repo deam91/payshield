@@ -1,12 +1,12 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { createNotification } from "@/lib/notifications";
 import { triggerEmbedding } from "@/lib/embeddings";
+import { createNotification } from "@/lib/notifications";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * After a contract reaches `signed_by_both`, automatically create a project
  * and milestones from the contract_details satellite row.
  *
- * Safe to call multiple times — bails out if a project for this contract
+ * Safe to call multiple times - bails out if a project for this contract
  * already exists.
  */
 export async function autoCreateProjectFromContract(
@@ -84,7 +84,7 @@ export async function autoCreateProjectFromContract(
 
     if (milestonesError) {
       console.error("auto-project: failed to insert milestones", milestonesError.message);
-      // Project was already created — continue, best-effort
+      // Project was already created - continue, best-effort
     }
 
     // Trigger project embedding for AI matching (fire-and-forget)
@@ -99,13 +99,13 @@ export async function autoCreateProjectFromContract(
     await createNotification(supabase, {
       userId,
       type: "contract_signed_project_created",
-      title: "Contract signed — project created",
+      title: "Contract signed - project created",
       message: `"${contractTitle}" is signed. A project with ${details.milestones.length} milestone${details.milestones.length === 1 ? "" : "s"} has been created.`,
       resourceType: "project",
       resourceId: project.id,
     });
   } catch (err) {
-    // Non-fatal — log and move on so the webhook still returns 200
+    // Non-fatal - log and move on so the webhook still returns 200
     console.error("auto-project: unexpected error", err);
   }
 }

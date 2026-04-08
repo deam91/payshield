@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { JetBrains_Mono } from "next/font/google";
 import { createClient } from "@/lib/supabase/client";
+import { JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -145,7 +145,7 @@ export default function LoginPage() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            §01 — session.resume
+            §01 - session.resume
           </div>
 
           <h1

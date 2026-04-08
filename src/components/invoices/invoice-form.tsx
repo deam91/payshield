@@ -1,27 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/query";
-import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/components/analytics/track";
-import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { LineItemEditor } from "@/components/invoices/line-item-editor";
 import { ClientForm } from "@/components/clients/client-form";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { generateInvoiceNumber, calculateLineItemsTotal, formatCurrency } from "@/lib/utils";
-import type { Client, LineItem } from "@/types";
-import { toast } from "sonner";
+import { LineItemEditor } from "@/components/invoices/line-item-editor";
 import {
   NumberedFieldLabel,
   TerminalCard,
@@ -32,6 +13,25 @@ import {
   terminalSelectTriggerClass,
   terminalTextareaClass,
 } from "@/components/shared/terminal";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import { calculateLineItemsTotal, formatCurrency, generateInvoiceNumber } from "@/lib/utils";
+import type { Client, LineItem } from "@/types";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 interface InvoiceFormProps {
   clients: Client[];
@@ -161,7 +161,7 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
     <TerminalCard>
       <WindowChrome title="~/payshield/invoices/new.draft" live />
       <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5">
-        {/* 01 — Client / 02 — Invoice number */}
+        {/* 01 - Client / 02 - Invoice number */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="01" name="client · required" htmlFor="if-client" />
@@ -216,7 +216,7 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
           </div>
         </div>
 
-        {/* 03 — Due date / 04 — Supply date */}
+        {/* 03 - Due date / 04 - Supply date */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="03" name="due_date · required" htmlFor="if-due" />
@@ -233,13 +233,13 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
           </div>
         </div>
 
-        {/* 05 — Line items */}
+        {/* 05 - Line items */}
         <div className="flex flex-col gap-2">
           <NumberedFieldLabel index="05" name="line_items[]" />
           <LineItemEditor items={lineItems} onChange={setLineItems} />
         </div>
 
-        {/* 06 — Tax / 07 — Discount */}
+        {/* 06 - Tax / 07 - Discount */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="06" name="tax_rate · %" htmlFor="if-tax" />
@@ -307,7 +307,7 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
           </dl>
         </div>
 
-        {/* 08 — Notes */}
+        {/* 08 - Notes */}
         <div className="flex flex-col gap-1.5">
           <NumberedFieldLabel index="08" name="notes · optional" htmlFor="if-notes" />
           <TerminalTextareaWrap>

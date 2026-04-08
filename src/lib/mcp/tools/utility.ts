@@ -1,6 +1,6 @@
-import { z } from "zod/v4";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod/v4";
 import { getRequestContext } from "../context";
 import { toolError, toolResult } from "../errors";
 
@@ -104,7 +104,7 @@ export async function handleSearch(
       category: "Expenses",
       id: e.id,
       title: e.description,
-      subtitle: `${e.category} — $${e.amount}`,
+      subtitle: `${e.category} - $${e.amount}`,
     });
   }
 
@@ -179,7 +179,7 @@ export function registerUtilityTools(server: McpServer) {
 
   server.registerTool("export_csv", {
     description:
-      "Export data as structured JSON (invoices, time, expenses) — ready for CSV conversion",
+      "Export data as structured JSON (invoices, time, expenses) - ready for CSV conversion",
     inputSchema: exportCsvSchema,
   }, async (params) => {
     const { supabase } = getRequestContext();

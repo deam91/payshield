@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { JetBrains_Mono } from "next/font/google";
 import { Reveal } from "@/app/(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "@/app/(marketing)/_components/stagger";
 import { JsonLd } from "@/lib/seo/JsonLd";
+import type { Metadata } from "next";
+import { JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -218,7 +218,7 @@ export default function ToolsIndexPage() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            §00 — free · no signup · open source-y
+            §00 - free · no signup · open source-y
           </div>
 
           <h1
@@ -235,7 +235,7 @@ export default function ToolsIndexPage() {
             style={{ animationDelay: "240ms" }}
           >
             Tools for freelancers who got ghosted. We built the operating
-            system for independent professionals — these are the pieces we
+            system for independent professionals - these are the pieces we
             ripped out and made free, because nobody should pay to chase money
             they&apos;re already owed.
           </p>
@@ -292,7 +292,7 @@ export default function ToolsIndexPage() {
           <Reveal className="mb-12">
             <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §01 — The toolbox
+              §01 - The toolbox
             </div>
             <h2 className="max-w-2xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl">
               Free, instant, and{" "}
@@ -391,7 +391,7 @@ export default function ToolsIndexPage() {
           <Reveal className="mx-auto max-w-3xl text-center">
             <div className="mb-4 flex items-center justify-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §02 — Why these are free
+              §02 - Why these are free
               <span className="inline-block h-px w-8 bg-primary/60" />
             </div>
             <h2 className="text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
@@ -403,8 +403,8 @@ export default function ToolsIndexPage() {
               The demand letter generator writes{" "}
               <span className="text-foreground">letter #4 of 5</span>.
               PayShield watches every invoice you send and fires the other
-              four — friendly nudge → first reminder → second reminder →
-              demand letter → final notice — on the right day, automatically.
+              four - friendly nudge → first reminder → second reminder →
+              demand letter → final notice - on the right day, automatically.
             </p>
 
             <div className="mt-10 inline-flex items-center gap-2 rounded-md border border-border/60 bg-background/60 px-4 py-3 font-[family-name:var(--font-tech-mono)] text-[12px]">

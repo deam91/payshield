@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .maybeSingle();
 
   const name = profile?.display_name ?? profile?.business_name ?? "Freelancer";
-  const title = `${name} — Freelancer Profile`;
+  const title = `${name} - Freelancer Profile`;
   const description = details.bio ?? `View ${name}'s freelancer profile on PayShield.`;
 
   return {
