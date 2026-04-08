@@ -165,4 +165,34 @@
     animation: none;
     mix-blend-mode: normal;
   }
+
+  /* Terminal-aesthetic scrollbars (dark mode only) */
+  .dark {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .dark ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .dark ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 6px;
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: var(--outline);
+    background-clip: padding-box;
+  }
+  .dark ::-webkit-scrollbar-thumb:active {
+    background: var(--primary);
+    background-clip: padding-box;
+  }
+  .dark ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
 }

@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import {
+  TerminalCard,
+  WindowChrome,
+  SectionLabel,
+} from "@/components/shared/terminal";
 import type { ProposalMilestone } from "@/types";
 
 interface FreelancerDetails {
@@ -45,15 +50,30 @@ function formatCurrency(n: number) {
 }
 
 function formatDate(s: string) {
-  return new Date(s).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  return new Date(s).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
+
+const mono = "font-[family-name:var(--font-tech-mono)]";
+const microMono = `${mono} text-[10px] uppercase tracking-widest text-muted-foreground/70`;
+
+const primaryBtn =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+
+const ghostBtn =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-4 py-2.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function ProposalViewPage() {
   const { token } = useParams<{ token: string }>();
   const [data, setData] = useState<ViewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [actionState, setActionState] = useState<"idle" | "accepting" | "declining" | "accepted" | "declined">("idle");
+  const [actionState, setActionState] = useState<
+    "idle" | "accepting" | "declining" | "accepted" | "declined"
+  >("idle");
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -67,7 +87,6 @@ export default function ProposalViewPage() {
       .finally(() => setLoading(false));
   }, [token]);
 
-  // Reflect already-terminal status from DB
   useEffect(() => {
     if (!data) return;
     if (data.proposal.status === "accepted") setActionState("accepted");
@@ -113,22 +132,36 @@ export default function ProposalViewPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50">
-        <p className="text-sm text-neutral-500">Loading…</p>
-      </div>
+      <PublicShell>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <p className={`${mono} text-[11px] uppercase tracking-widest text-muted-foreground`}>
+            <span className="text-primary/80">$</span> loading proposal
+            <span className="caret ml-1 inline-block h-[1em] w-[7px] align-text-bottom bg-primary" />
+          </p>
+        </div>
+      </PublicShell>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-50">
-        <div className="text-center">
-          <p className="text-base font-medium text-neutral-800">Proposal unavailable</p>
-          <p className="mt-1 text-sm text-neutral-500">
-            {error ?? "This proposal link is invalid or has expired."}
-          </p>
+      <PublicShell>
+        <div className="mx-auto max-w-xl py-24">
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/proposal/error"
+              tag="404"
+              tagTone="destructive"
+            />
+            <div className="space-y-3 p-8 text-center">
+              <p className="text-lg font-semibold text-foreground">Proposal unavailable</p>
+              <p className={`${mono} text-[11px] uppercase tracking-widest text-muted-foreground`}>
+                // {error ?? "this proposal link is invalid or has expired"}
+              </p>
+            </div>
+          </TerminalCard>
         </div>
-      </div>
+      </PublicShell>
     );
   }
 
@@ -139,184 +172,348 @@ export default function ProposalViewPage() {
   const isIdle = actionState === "idle";
   const canAct = isIdle && ["sent", "viewed"].includes(proposal.status);
   const isExpired = proposal.expires_at && new Date(proposal.expires_at) < new Date();
+  const proposalRef = `prp_${proposal.id.slice(0, 6)}`;
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      {/* Header */}
-      <header className="border-b border-neutral-200 bg-white px-6 py-4">
-        <div className="mx-auto flex max-w-3xl items-center gap-3">
-          {freelancer_details?.logo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={freelancer_details.logo_url}
-              alt={freelancerName}
-              className="h-8 w-8 rounded-full object-cover"
-            />
+    <PublicShell freelancerName={freelancerName} logoUrl={freelancer_details?.logo_url}>
+      <div className="mx-auto max-w-3xl space-y-6 px-5 pb-24 pt-10 sm:px-6">
+        {/* Title block */}
+        <header className="space-y-3">
+          <div className={`${microMono} flex items-center gap-3`}>
+            <span className="inline-block h-px w-8 bg-primary/60" />
+            <span className="text-primary">§01 — proposal.{proposalRef}</span>
+          </div>
+          <h1 className="text-3xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-4xl">
+            {proposal.title}
+          </h1>
+          {proposal.client?.name && (
+            <p className={`${mono} text-[11px] uppercase tracking-widest text-muted-foreground`}>
+              // prepared for {proposal.client.name.toLowerCase()}
+              {proposal.client.company ? ` · ${proposal.client.company.toLowerCase()}` : ""}
+            </p>
           )}
-          <span className="text-sm font-semibold text-neutral-800">{freelancerName}</span>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-8 space-y-6">
         {/* Status banners */}
         {actionState === "accepted" && (
-          <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">
-            Proposal accepted — {freelancerName} has been notified and will be in touch shortly.
-          </div>
+          <StatusBanner
+            tone="tertiary"
+            title="proposal_accepted"
+            body={`${freelancerName} has been notified and will be in touch shortly.`}
+          />
         )}
         {actionState === "declined" && (
-          <div className="rounded-lg bg-neutral-100 border border-neutral-200 px-4 py-3 text-sm text-neutral-600">
-            You have declined this proposal. {freelancerName} has been notified.
-          </div>
+          <StatusBanner
+            tone="muted"
+            title="proposal_declined"
+            body={`${freelancerName} has been notified.`}
+          />
         )}
         {isExpired && actionState === "idle" && (
-          <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
-            This proposal expired on {formatDate(proposal.expires_at!)}.
-          </div>
+          <StatusBanner
+            tone="amber"
+            title="proposal_expired"
+            body={`expired on ${formatDate(proposal.expires_at!)}`}
+          />
         )}
         {actionError && (
-          <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
-            {actionError}
-          </div>
+          <StatusBanner tone="destructive" title="error" body={actionError} />
         )}
-
-        {/* Title */}
-        <div>
-          <h1 className="text-2xl font-semibold text-neutral-900">{proposal.title}</h1>
-          {proposal.client?.name && (
-            <p className="mt-1 text-sm text-neutral-500">Prepared for {proposal.client.name}</p>
-          )}
-        </div>
 
         {/* Intro */}
         {proposal.intro && (
-          <div className="rounded-xl border border-neutral-200 bg-white p-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-3">
-              Introduction
-            </h2>
-            <p className="text-sm text-neutral-700 whitespace-pre-wrap">{proposal.intro}</p>
-          </div>
+          <TerminalCard>
+            <WindowChrome title="~/payshield/proposal/intro" tag="01" />
+            <div className="space-y-3 p-6">
+              <SectionLabel code="introduction" />
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">
+                {proposal.intro}
+              </p>
+            </div>
+          </TerminalCard>
         )}
 
         {/* Scope */}
         {proposal.scope && (
-          <div className="rounded-xl border border-neutral-200 bg-white p-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-3">
-              Scope of Work
-            </h2>
-            <p className="text-sm text-neutral-700 whitespace-pre-wrap">{proposal.scope}</p>
-          </div>
+          <TerminalCard>
+            <WindowChrome title="~/payshield/proposal/scope" tag="02" />
+            <div className="space-y-3 p-6">
+              <SectionLabel code="scope_of_work" />
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">
+                {proposal.scope}
+              </p>
+            </div>
+          </TerminalCard>
         )}
 
         {/* Milestones */}
         {proposal.milestones?.length > 0 && (
-          <div className="rounded-xl border border-neutral-200 bg-white p-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-4">
-              Milestones
-            </h2>
-            <div className="space-y-3">
-              {proposal.milestones.map((m, i) => (
-                <div key={i} className="flex items-start justify-between gap-4 py-2 border-b border-neutral-100 last:border-0">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-neutral-900">{m.title}</p>
-                    {m.deliverable && (
-                      <p className="text-xs text-neutral-500 mt-0.5">{m.deliverable}</p>
-                    )}
-                    {m.due_date && (
-                      <p className="text-xs text-neutral-400 mt-0.5">Due {formatDate(m.due_date)}</p>
-                    )}
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/proposal/milestones"
+              tag={`${proposal.milestones.length}`}
+              tagTone="primary"
+            />
+            <div className="space-y-4 p-6">
+              <SectionLabel code="milestones" />
+              <div className="divide-y divide-border/40">
+                {proposal.milestones.map((m, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className={`${microMono} text-muted-foreground/60`}>
+                          [#{String(i + 1).padStart(2, "0")}]
+                        </span>
+                        <span className="truncate text-sm font-semibold uppercase tracking-wider text-foreground">
+                          {m.title}
+                        </span>
+                      </div>
+                      {m.deliverable && (
+                        <p className={`${microMono} mt-1`}>// {m.deliverable}</p>
+                      )}
+                      {m.due_date && (
+                        <p className={`${microMono} mt-1`}>
+                          // due {formatDate(m.due_date)}
+                        </p>
+                      )}
+                    </div>
+                    <p className={`${mono} shrink-0 text-sm font-semibold text-primary`}>
+                      {formatCurrency(m.amount ?? 0)}
+                    </p>
                   </div>
-                  <p className="text-sm font-medium text-neutral-900 shrink-0">
-                    {formatCurrency(m.amount ?? 0)}
-                  </p>
-                </div>
-              ))}
-              <div className="flex justify-between pt-2">
-                <p className="text-sm font-semibold text-neutral-900">Total</p>
-                <p className="text-sm font-semibold text-neutral-900">{formatCurrency(totalAmount)}</p>
+                ))}
+              </div>
+              <div className="flex items-center justify-between rounded-md border border-primary/30 bg-primary/5 px-4 py-3">
+                <span className={`${mono} text-[11px] uppercase tracking-widest text-primary/90`}>
+                  $ total →
+                </span>
+                <span className={`${mono} text-base font-semibold text-primary`}>
+                  {formatCurrency(totalAmount)}
+                </span>
               </div>
             </div>
-          </div>
+          </TerminalCard>
         )}
 
         {/* Timeline */}
         {(proposal.timeline_weeks || proposal.expires_at) && (
-          <div className="rounded-xl border border-neutral-200 bg-white p-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-3">
-              Timeline
-            </h2>
-            <div className="flex gap-8 text-sm">
-              {proposal.timeline_weeks && (
-                <div>
-                  <p className="text-xs text-neutral-400 mb-0.5">Duration</p>
-                  <p className="font-medium text-neutral-900">
-                    {proposal.timeline_weeks} {proposal.timeline_weeks === 1 ? "week" : "weeks"}
-                  </p>
-                </div>
-              )}
-              {proposal.expires_at && (
-                <div>
-                  <p className="text-xs text-neutral-400 mb-0.5">Offer expires</p>
-                  <p className="font-medium text-neutral-900">{formatDate(proposal.expires_at)}</p>
-                </div>
-              )}
+          <TerminalCard>
+            <WindowChrome title="~/payshield/proposal/timeline" tag="03" />
+            <div className="space-y-3 p-6">
+              <SectionLabel code="timeline" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                {proposal.timeline_weeks && (
+                  <div className="space-y-1">
+                    <p className={microMono}>// duration</p>
+                    <p className={`${mono} text-base font-semibold text-foreground`}>
+                      {proposal.timeline_weeks}{" "}
+                      {proposal.timeline_weeks === 1 ? "week" : "weeks"}
+                    </p>
+                  </div>
+                )}
+                {proposal.expires_at && (
+                  <div className="space-y-1">
+                    <p className={microMono}>// offer_expires</p>
+                    <p className={`${mono} text-base font-semibold text-foreground`}>
+                      {formatDate(proposal.expires_at)}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          </TerminalCard>
         )}
 
         {/* Case studies */}
         {case_studies.length > 0 && (
-          <div className="rounded-xl border border-neutral-200 bg-white p-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-4">
-              Previous Work
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {case_studies.map((cs) => (
-                <div key={cs.id} className="rounded-lg border border-neutral-100 bg-neutral-50 p-4 space-y-1">
-                  <p className="text-sm font-medium text-neutral-900">{cs.title}</p>
-                  {cs.result_metric && (
-                    <p className="text-xs font-medium text-green-700">{cs.result_metric}</p>
-                  )}
-                  {cs.client_industry && (
-                    <p className="text-xs text-neutral-500 capitalize">{cs.client_industry}</p>
-                  )}
-                  {cs.testimonial_quote && (
-                    <p className="text-xs text-neutral-500 italic mt-1">"{cs.testimonial_quote}"</p>
-                  )}
-                </div>
-              ))}
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/proposal/case-studies"
+              tag={`${case_studies.length}`}
+            />
+            <div className="space-y-4 p-6">
+              <SectionLabel code="previous_work" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                {case_studies.map((cs) => (
+                  <div
+                    key={cs.id}
+                    className="space-y-1.5 rounded-md border border-border/60 bg-background/30 p-4"
+                  >
+                    <p className="text-sm font-semibold leading-snug text-foreground">
+                      {cs.title}
+                    </p>
+                    {cs.result_metric && (
+                      <p className={`${mono} text-[11px] font-semibold text-tertiary`}>
+                        ↳ {cs.result_metric}
+                      </p>
+                    )}
+                    {cs.client_industry && (
+                      <p className={microMono}>// {cs.client_industry.toLowerCase()}</p>
+                    )}
+                    {cs.testimonial_quote && (
+                      <blockquote className={`${microMono} mt-2 border-l-2 border-primary/40 pl-2 italic`}>
+                        &ldquo;{cs.testimonial_quote}&rdquo;
+                      </blockquote>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </TerminalCard>
         )}
 
         {/* Accept / Decline */}
         {canAct && !isExpired && (
-          <div className="rounded-xl border border-neutral-200 bg-white p-6">
-            <h2 className="text-sm font-semibold text-neutral-900 mb-1">Ready to proceed?</h2>
-            <p className="text-sm text-neutral-500 mb-4">
-              Accepting this proposal will confirm the engagement with {freelancerName}.
-            </p>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={handleAccept}
-                disabled={!isIdle}
-                className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                Accept Proposal
-              </button>
-              <button
-                type="button"
-                onClick={handleDecline}
-                disabled={!isIdle}
-                className="rounded-lg border border-neutral-200 px-5 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-50"
-              >
-                Decline
-              </button>
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/proposal/decision"
+              tag="action_required"
+              tagTone="primary"
+            />
+            <div className="space-y-4 p-6">
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-foreground">
+                  Ready to proceed?
+                </h2>
+                <p className={`${mono} text-[11px] uppercase tracking-widest text-muted-foreground`}>
+                  // accepting confirms the engagement with {freelancerName.toLowerCase()}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 border-t border-dashed border-border/50 pt-4">
+                <button
+                  type="button"
+                  onClick={handleAccept}
+                  disabled={!isIdle}
+                  className={primaryBtn}
+                >
+                  $ accept_proposal
+                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDecline}
+                  disabled={!isIdle}
+                  className={ghostBtn}
+                >
+                  $ decline
+                </button>
+              </div>
             </div>
-          </div>
+          </TerminalCard>
         )}
-      </main>
+      </div>
+    </PublicShell>
+  );
+}
+
+// ─── Shared shell ──────────────────────────────────────────────────────
+
+function PublicShell({
+  children,
+  freelancerName,
+  logoUrl,
+}: {
+  children: React.ReactNode;
+  freelancerName?: string;
+  logoUrl?: string | null;
+}) {
+  return (
+    <div className="dark relative min-h-screen overflow-x-hidden bg-background text-foreground antialiased">
+      <style>{`
+        .tech-grid {
+          background-image:
+            linear-gradient(to right, rgba(184, 195, 255, 0.055) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(184, 195, 255, 0.055) 1px, transparent 1px);
+          background-size: 56px 56px;
+        }
+        .tech-grid-mask {
+          -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 35%, transparent 80%);
+                  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 35%, transparent 80%);
+        }
+        .glow-primary {
+          box-shadow: 0 0 80px -10px rgba(184, 195, 255, 0.25);
+        }
+        .mesh {
+          background:
+            radial-gradient(ellipse 60% 40% at 20% 0%, rgba(184, 195, 255, 0.16), transparent 60%),
+            radial-gradient(ellipse 70% 50% at 85% 10%, rgba(109, 113, 232, 0.18), transparent 65%);
+        }
+        @keyframes blink {
+          0%, 49% { opacity: 1; }
+          50%, 100% { opacity: 0; }
+        }
+        .caret { animation: blink 1.1s step-end infinite; }
+      `}</style>
+
+      <div className="pointer-events-none absolute inset-0 mesh" aria-hidden />
+      <div className="tech-grid tech-grid-mask pointer-events-none absolute inset-0" aria-hidden />
+
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-lg">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-5 sm:px-6">
+          <div className="flex items-center gap-3">
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoUrl}
+                alt={freelancerName ?? "freelancer"}
+                className="h-7 w-7 rounded-md border border-border/60 object-cover"
+              />
+            ) : (
+              <div className="flex size-7 items-center justify-center rounded-md border border-border/60 bg-background/60 font-[family-name:var(--font-tech-mono)] text-[10px] font-bold text-muted-foreground">
+                {(freelancerName ?? "?").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <span className="text-sm font-semibold tracking-tight text-foreground">
+              {freelancerName ?? "PayShield"}
+            </span>
+          </div>
+          <div className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
+            powered by <span className="text-primary">payshield</span>
+          </div>
+        </div>
+      </header>
+
+      <main className="relative">{children}</main>
+    </div>
+  );
+}
+
+function StatusBanner({
+  tone,
+  title,
+  body,
+}: {
+  tone: "tertiary" | "muted" | "amber" | "destructive";
+  title: string;
+  body: string;
+}) {
+  const tones: Record<typeof tone, string> = {
+    tertiary: "border-tertiary/40 bg-tertiary/10 text-tertiary",
+    muted: "border-border/60 bg-background/40 text-muted-foreground",
+    amber: "border-amber-400/40 bg-amber-400/10 text-amber-400",
+    destructive: "border-destructive/40 bg-destructive/10 text-destructive",
+  };
+  return (
+    <div
+      className={`flex items-start gap-2.5 rounded-md border px-4 py-3 ${tones[tone]}`}
+    >
+      <span aria-hidden className="mt-0.5 font-[family-name:var(--font-tech-mono)]">
+        ›
+      </span>
+      <div className="space-y-0.5">
+        <p className="font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold uppercase tracking-widest">
+          {title}
+        </p>
+        <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest opacity-80">
+          // {body}
+        </p>
+      </div>
     </div>
   );
 }
