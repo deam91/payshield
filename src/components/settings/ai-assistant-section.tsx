@@ -1,19 +1,15 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import {
-  ClipboardDocumentIcon,
-  CommandLineIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { toast } from "sonner";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { cn } from "@/lib/utils";
 
 const CLIENTS = [
-  { id: "claude-code", label: "Claude Code" },
-  { id: "vscode", label: "VS Code" },
-  { id: "cursor", label: "Cursor" },
-  { id: "windsurf", label: "Windsurf" },
+  { id: "claude-code", label: "claude_code" },
+  { id: "vscode", label: "vs_code" },
+  { id: "cursor", label: "cursor" },
+  { id: "windsurf", label: "windsurf" },
 ] as const;
 
 type ClientId = (typeof CLIENTS)[number]["id"];
@@ -38,7 +34,7 @@ function getConfigForClient(clientId: ClientId): {
         config: `claude mcp add-json payshield '${JSON.stringify({ type: "url", url: mcpUrl })}'`,
         hint: "Run this in your terminal. Claude Code will open a browser for you to log in and authorize access.",
         isCommand: true,
-        fileName: "Terminal",
+        fileName: "terminal",
       };
     case "vscode":
       return {
@@ -54,7 +50,7 @@ function getConfigForClient(clientId: ClientId): {
           null,
           2
         ),
-        hint: "Add to .vscode/mcp.json in your project, or open Command Palette → \"MCP: Open User Configuration\" for global access.",
+        hint: 'Add to .vscode/mcp.json in your project, or open Command Palette → "MCP: Open User Configuration" for global access.',
         isCommand: false,
         fileName: ".vscode/mcp.json",
       };
@@ -97,8 +93,7 @@ function getConfigForClient(clientId: ClientId): {
 
 export function AiAssistantSection() {
   const [activeClient, setActiveClient] = useState<ClientId>("claude-code");
-  const { config, hint, isCommand, fileName } =
-    getConfigForClient(activeClient);
+  const { config, hint, isCommand, fileName } = getConfigForClient(activeClient);
 
   function handleCopy() {
     navigator.clipboard.writeText(config);
@@ -108,74 +103,80 @@ export function AiAssistantSection() {
   }
 
   return (
-    <section id="ai-assistant" className="rounded-xl border bg-card p-6 scroll-mt-6">
-      <div className="mb-4 flex items-center gap-2">
-        <SparklesIcon className="size-4 text-primary" />
-        <h2 className="text-lg font-semibold">AI Assistant</h2>
-      </div>
-      <p className="mb-4 text-sm text-muted-foreground">
-        Connect AI assistants like Claude Code, VS Code, or Cursor to manage
-        your PayShield account via MCP.
-      </p>
+    <section id="ai-assistant" className="scroll-mt-6">
+      <TerminalCard>
+        <WindowChrome
+          title="~/payshield/settings/ai_assistant"
+          tag="mcp"
+          tagTone="primary"
+        />
+        <div className="space-y-4 p-5">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // connect_ai_clients_to_manage_payshield_via_mcp
+          </p>
 
-      <div className="space-y-4">
-        {/* Client tabs */}
-        <div className="flex gap-1 rounded-lg border bg-muted/50 p-1">
-          {CLIENTS.map((client) => (
-            <button
-              key={client.id}
-              onClick={() => setActiveClient(client.id)}
-              className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                activeClient === client.id
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {client.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Config block */}
-        <div className="relative rounded-lg border bg-muted/30">
-          <div className="flex items-center justify-between border-b px-3 py-2">
-            <div className="flex items-center gap-1.5">
-              {isCommand ? (
-                <CommandLineIcon className="size-3.5 text-muted-foreground" />
-              ) : (
-                <span className="text-xs text-muted-foreground">JSON</span>
-              )}
-              <span className="text-xs text-muted-foreground">{fileName}</span>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-6 gap-1 px-2 text-xs"
-              onClick={handleCopy}
-            >
-              <ClipboardDocumentIcon className="size-3" />
-              Copy
-            </Button>
+          {/* Client tab chips */}
+          <div className="flex flex-wrap gap-2">
+            {CLIENTS.map((client) => {
+              const active = activeClient === client.id;
+              return (
+                <button
+                  key={client.id}
+                  type="button"
+                  onClick={() => setActiveClient(client.id)}
+                  className={cn(
+                    "rounded-md border px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest transition-colors",
+                    active
+                      ? "border-primary/60 bg-primary/10 text-primary"
+                      : "border-border/60 bg-background/40 text-muted-foreground hover:border-border hover:bg-background hover:text-foreground"
+                  )}
+                >
+                  {active ? `[*] ${client.label}` : client.label}
+                </button>
+              );
+            })}
           </div>
-          <pre className="overflow-x-auto p-3 text-xs leading-relaxed">
-            <code className="font-mono text-foreground">{config}</code>
-          </pre>
-        </div>
 
-        {/* Hint */}
-        <p className="text-xs text-muted-foreground">{hint}</p>
+          {/* Config block */}
+          <div className="overflow-hidden rounded-md border border-border/60 bg-background/60">
+            <div className="flex items-center justify-between border-b border-border/60 bg-background/40 px-3 py-2">
+              <span className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
+                {isCommand ? "// shell" : "// json"} · {fileName}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-border/60 bg-background/60 px-2 py-1 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground"
+              >
+                $ copy
+                <span aria-hidden>↗</span>
+              </button>
+            </div>
+            <pre className="overflow-x-auto p-3 font-[family-name:var(--font-tech-mono)] text-[10px] leading-relaxed text-foreground/90">
+              <code>{config}</code>
+            </pre>
+          </div>
 
-        {/* How it works */}
-        <div className="rounded-lg border border-dashed border-border p-4">
-          <p className="mb-2 text-sm font-medium">How it works</p>
-          <ol className="space-y-1 text-xs text-muted-foreground list-decimal list-inside">
-            <li>Add the config above to your AI assistant</li>
-            <li>Your assistant will open a browser for you to log in</li>
-            <li>Approve access on the consent screen</li>
-            <li>Done — start managing PayShield with natural language</li>
-          </ol>
+          {/* Hint */}
+          <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            // {hint}
+          </p>
+
+          {/* How it works */}
+          <div className="rounded-md border border-dashed border-border/60 bg-background/20 p-4 space-y-2">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground/80">
+              // how_it_works
+            </p>
+            <ol className="font-[family-name:var(--font-tech-mono)] text-[10px] tracking-wide text-muted-foreground/80 space-y-1">
+              <li>[01] add the config above to your ai client</li>
+              <li>[02] your client opens a browser for you to log in</li>
+              <li>[03] approve access on the consent screen</li>
+              <li>[04] start managing payshield with natural language</li>
+            </ol>
+          </div>
+
         </div>
-      </div>
+      </TerminalCard>
     </section>
   );
 }

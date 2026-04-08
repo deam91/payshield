@@ -5,30 +5,37 @@ import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import { fetchCurrentProfile } from "@/lib/supabase/queries";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  UserIcon,
-  BriefcaseIcon,
-  CreditCardIcon,
-  LinkIcon,
-  DocumentTextIcon,
-  BoltIcon,
-  CheckIcon,
-  Cog6ToothIcon,
-} from "@heroicons/react/24/outline";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { cn } from "@/lib/utils";
 
 interface AccountContentProps {
   userId: string;
   userEmail: string | null;
 }
 
-function InfoRow({ label, value }: { label: string; value: string | null }) {
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground";
+
+const pillBase =
+  "inline-flex shrink-0 items-center rounded-sm border px-1.5 py-0.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest";
+
+function InfoRow({
+  index,
+  label,
+  value,
+}: {
+  index: string;
+  label: string;
+  value: string | null;
+}) {
   return (
-    <div className="flex items-start justify-between py-2.5">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-sm font-medium text-foreground text-right max-w-[60%] truncate">
-        {value || "—"}
+    <div className="flex items-center gap-3 rounded-md border border-border/60 bg-background/30 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest">
+      <span className="shrink-0 text-primary/60">[#{index}]</span>
+      <span className="shrink-0 text-muted-foreground/80">{label}</span>
+      <span className="ml-auto min-w-0 truncate text-right normal-case tracking-normal text-foreground/90">
+        {value || "--"}
       </span>
     </div>
   );
@@ -52,108 +59,125 @@ export function AccountContent({ userId, userEmail }: AccountContentProps) {
     .filter(Boolean)
     .join(", ");
 
+  const isPro = profile.subscription_tier === "pro";
+
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Account</h1>
-        <p className="text-sm text-muted-foreground">
-          Your profile and account overview.
+    <div className="flex flex-col gap-8 p-6 md:p-8">
+      <div className="fade-up space-y-3">
+        <div className="flex w-fit items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground backdrop-blur-sm">
+          <span className="relative flex size-1.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
+          </span>
+          §10.account — account.overview
+        </div>
+        <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
+          Your <span className="text-primary">account</span>
+          <span className="text-muted-foreground">.</span>
+        </h1>
+        <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
+          // profile · business · subscription · integrations
         </p>
       </div>
 
-      {/* Personal Info */}
-      <section className="rounded-xl border bg-card p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <UserIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Personal Info</h2>
-        </div>
-        <div className="divide-y divide-border">
-          <InfoRow label="Display Name" value={profile.display_name} />
-          <InfoRow label="Email" value={userEmail ?? profile.email} />
-          <InfoRow label="Phone" value={profile.phone} />
-        </div>
-      </section>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+        {/* Personal Info */}
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/account/personal"
+            tag="info"
+            tagTone="primary"
+          />
+          <div className="flex flex-col gap-1.5 p-5">
+            <InfoRow index="01" label="display_name" value={profile.display_name} />
+            <InfoRow index="02" label="email" value={userEmail ?? profile.email} />
+            <InfoRow index="03" label="phone" value={profile.phone} />
+          </div>
+        </TerminalCard>
 
-      {/* Business Info */}
-      <section className="rounded-xl border bg-card p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <BriefcaseIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Business Info</h2>
-        </div>
-        <div className="divide-y divide-border">
-          <InfoRow label="Business Name" value={profile.business_name} />
-          <InfoRow label="Address" value={fullAddress || null} />
-          <InfoRow label="Country" value={profile.country} />
-          <InfoRow label="Tax/VAT ID" value={profile.tax_id} />
-        </div>
-      </section>
+        {/* Business Info */}
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/account/business"
+            tag="info"
+            tagTone="tertiary"
+          />
+          <div className="flex flex-col gap-1.5 p-5">
+            <InfoRow index="04" label="business_name" value={profile.business_name} />
+            <InfoRow index="05" label="address" value={fullAddress || null} />
+            <InfoRow index="06" label="country" value={profile.country} />
+            <InfoRow index="07" label="tax_or_vat_id" value={profile.tax_id} />
+          </div>
+        </TerminalCard>
 
-      {/* Subscription */}
-      <section className="rounded-xl border bg-card p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <BoltIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Subscription</h2>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">Current plan:</span>
-          <Badge
-            className={
-              profile.subscription_tier === "pro"
-                ? "bg-primary-container text-on-primary-container hover:bg-primary-container"
-                : ""
-            }
-          >
-            {profile.subscription_tier === "pro" ? "Pro" : "Free"}
-          </Badge>
-        </div>
-        {profile.subscription_tier === "free" && (
-          <Link href="/upgrade">
-            <Button className="mt-4 bg-primary-container text-on-primary-container hover:bg-primary-container/90">
-              <BoltIcon className="size-4" data-icon="inline-start" />
-              Upgrade to Pro
-            </Button>
-          </Link>
-        )}
-      </section>
-
-      {/* Integrations */}
-      <section className="rounded-xl border bg-card p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <LinkIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Integrations</h2>
-        </div>
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <DocumentTextIcon className="size-4 text-muted-foreground" />
-              <span className="text-sm">E-Signature</span>
-            </div>
-            {profile.signing_provider ? (
-              <div className="flex items-center gap-1.5">
-                <CheckIcon className="size-3.5 text-tertiary" />
-                <span className="text-xs font-medium text-tertiary">
-                  {profile.signing_provider === "docusign"
-                    ? "DocuSign"
-                    : "Dropbox Sign"}
+        {/* Subscription */}
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/account/subscription"
+            tag={isPro ? "pro" : "free"}
+            tagTone={isPro ? "primary" : "muted"}
+          />
+          <div className="flex flex-wrap items-center gap-3 p-5">
+            <span className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // current_plan
+            </span>
+            <span
+              className={cn(
+                pillBase,
+                isPro
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-border/60 bg-background/40 text-muted-foreground"
+              )}
+            >
+              [plan] {isPro ? "pro" : "free"}
+            </span>
+            {!isPro && (
+              <Link href="/upgrade" className={cn(primaryBtnClass, "ml-auto")}>
+                $ upgrade_to_pro
+                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                  →
                 </span>
-              </div>
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                Not connected
-              </span>
+              </Link>
             )}
           </div>
-        </div>
-      </section>
+        </TerminalCard>
 
-      {/* Edit link */}
-      <div className="flex justify-center pb-4">
-        <Link href="/settings">
-          <Button variant="outline" className="gap-2">
-            <Cog6ToothIcon className="size-4" />
-            Edit in Settings
-          </Button>
-        </Link>
+        {/* Integrations */}
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/account/integrations"
+            tag="oauth"
+            tagTone={profile.signing_provider ? "tertiary" : "muted"}
+          />
+          <div className="flex flex-col gap-1.5 p-5">
+            <div className="flex items-center gap-3 rounded-md border border-border/60 bg-background/30 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest">
+              <span className="shrink-0 text-primary/60">[#01]</span>
+              <span className="shrink-0 text-muted-foreground/80">e_signature</span>
+              <span className="ml-auto">
+                {profile.signing_provider ? (
+                  <span
+                    className={cn(
+                      pillBase,
+                      "border-tertiary/40 bg-tertiary/10 text-tertiary"
+                    )}
+                  >
+                    {profile.signing_provider === "docusign" ? "docusign" : "dropbox_sign"}
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground/40">not_connected</span>
+                )}
+              </span>
+            </div>
+          </div>
+        </TerminalCard>
+
+        {/* Edit link */}
+        <div className="flex justify-center pt-2">
+          <Link href="/settings" className={ghostBtnClass}>
+            $ edit_in_settings
+            <span aria-hidden>→</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

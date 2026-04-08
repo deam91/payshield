@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ShieldCheckIcon } from "@heroicons/react/24/outline";
-import { toast } from "sonner";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 
 interface OAuthConsentFormProps {
   authorizationId: string;
 }
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center justify-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
 export function OAuthConsentForm({ authorizationId }: OAuthConsentFormProps) {
   const [submitting, setSubmitting] = useState<"approve" | "deny" | null>(null);
@@ -24,52 +27,58 @@ export function OAuthConsentForm({ authorizationId }: OAuthConsentFormProps) {
   }
 
   return (
-    <div className="w-full max-w-md rounded-xl border bg-card p-8">
-      <div className="mb-6 flex flex-col items-center gap-3 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
-          <ShieldCheckIcon className="size-6 text-primary" />
+    <TerminalCard className="w-full max-w-md">
+      <WindowChrome
+        title="~/payshield/oauth/consent"
+        tag="mcp"
+        tagTone="primary"
+      />
+      <div className="space-y-5 p-6">
+        <div className="space-y-2">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // ai_client_requests_access
+          </p>
+          <h1 className="font-[family-name:var(--font-tech-mono)] text-[14px] uppercase tracking-widest text-foreground">
+            $ authorize_application
+          </h1>
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] tracking-wide text-muted-foreground">
+            an ai assistant is requesting access to your payshield account.
+          </p>
         </div>
-        <h1 className="text-xl font-semibold">Authorize Application</h1>
-        <p className="text-sm text-muted-foreground">
-          An AI assistant is requesting access to your PayShield account.
-        </p>
-      </div>
 
-      <div className="mb-6 rounded-lg border border-dashed border-border p-4">
-        <p className="mb-2 text-sm font-medium">This application will be able to:</p>
-        <ul className="space-y-1 text-sm text-muted-foreground">
-          <li className="flex items-start gap-2">
-            <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-primary" />
-            View and manage your clients, invoices, and contracts
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-primary" />
-            Track time, tasks, and expenses
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="mt-1 block size-1.5 shrink-0 rounded-full bg-primary" />
-            Generate reports and export data
-          </li>
-        </ul>
-      </div>
+        <div className="rounded-md border border-dashed border-border/60 bg-background/20 p-4 space-y-2">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground/80">
+            // requested_scopes
+          </p>
+          <ul className="font-[family-name:var(--font-tech-mono)] text-[10px] tracking-wide text-muted-foreground/80 space-y-1">
+            <li>[scope] view_and_manage_clients_invoices_contracts</li>
+            <li>[scope] track_time_tasks_expenses</li>
+            <li>[scope] generate_reports_and_export_data</li>
+          </ul>
+        </div>
 
-      <div className="flex gap-3">
-        <Button
-          variant="outline"
-          className="flex-1"
-          disabled={submitting !== null}
-          onClick={() => handleConsent("deny")}
-        >
-          {submitting === "deny" ? "Denying..." : "Deny"}
-        </Button>
-        <Button
-          className="flex-1 bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-          disabled={submitting !== null}
-          onClick={() => handleConsent("approve")}
-        >
-          {submitting === "approve" ? "Allowing..." : "Allow"}
-        </Button>
+        <div className="flex gap-2 border-t border-dashed border-border/50 pt-4">
+          <button
+            type="button"
+            disabled={submitting !== null}
+            onClick={() => handleConsent("deny")}
+            className={`${ghostBtnClass} flex-1`}
+          >
+            $ {submitting === "deny" ? "denying..." : "deny"}
+          </button>
+          <button
+            type="button"
+            disabled={submitting !== null}
+            onClick={() => handleConsent("approve")}
+            className={`${primaryBtnClass} flex-1`}
+          >
+            $ {submitting === "approve" ? "allowing..." : "allow"}
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </button>
+        </div>
       </div>
-    </div>
+    </TerminalCard>
   );
 }

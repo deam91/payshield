@@ -1,31 +1,43 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  BoltIcon,
-  CheckIcon,
-  DocumentTextIcon,
-  PencilIcon,
-  ReceiptPercentIcon,
-  CameraIcon,
-} from "@heroicons/react/24/outline";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+  NumberedFieldLabel,
+  TerminalCard,
+  TerminalFieldWrap,
+  WindowChrome,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+} from "@/components/shared/terminal";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { fetchCurrentProfile } from "@/lib/supabase/queries";
+import { cn } from "@/lib/utils";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AiAssistantSection } from "./ai-assistant-section";
 
 interface SettingsContentProps {
   userId: string;
 }
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
+const pillBase =
+  "inline-flex shrink-0 items-center rounded-sm border px-1.5 py-0.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest";
 
 export function SettingsContent({ userId }: SettingsContentProps) {
   const supabase = createClient();
@@ -184,318 +196,414 @@ export function SettingsContent({ userId }: SettingsContentProps) {
   }
 
   const hasSigningProvider = !!profile.signing_provider;
+  const isPro = profile.subscription_tier === "pro";
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage your account, integrations, and subscription.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <form onSubmit={handleSaveProfile} className="flex flex-col gap-5">
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
       {/* Profile Section */}
-      <section id="profile" className="rounded-xl border bg-card p-6 scroll-mt-6 lg:col-span-2">
-        <div className="mb-4 flex items-center gap-2">
-          <PencilIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Profile</h2>
-        </div>
-        <form onSubmit={handleSaveProfile} className="space-y-4">
-          {/* Avatar upload */}
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => !avatarUploading && avatarInputRef.current?.click()}
-              disabled={avatarUploading}
-              className="relative group size-16 rounded-full shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Upload avatar"
-            >
-              {profile.logo_url ? (
-                <Image
-                  src={profile.logo_url}
-                  alt="Avatar"
-                  width={64}
-                  height={64}
-                  className="rounded-full object-cover size-16"
-                />
-              ) : (
-                <div className="size-16 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xl font-semibold">
-                  {(profile.display_name ?? profile.business_name ?? "?").charAt(0).toUpperCase()}
-                </div>
-              )}
-              <div className={cn(
-                "absolute inset-0 rounded-full bg-black/50 flex items-center justify-center transition-opacity",
-                avatarUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-              )}>
-                {avatarUploading ? (
-                  <div className="size-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+      <section id="profile" className="scroll-mt-6">
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/settings/profile"
+            tag="profile"
+            tagTone="primary"
+          />
+          <div className="space-y-4 p-5">
+            {/* Avatar upload */}
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => !avatarUploading && avatarInputRef.current?.click()}
+                disabled={avatarUploading}
+                className="relative group size-16 rounded-md border border-border/60 bg-background/40 shrink-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Upload avatar"
+              >
+                {profile.logo_url ? (
+                  <Image
+                    src={profile.logo_url}
+                    alt="Avatar"
+                    width={64}
+                    height={64}
+                    className="rounded-md object-cover size-16"
+                  />
                 ) : (
-                  <CameraIcon className="size-5 text-white" />
+                  <div className="size-16 bg-primary/10 text-primary flex items-center justify-center font-[family-name:var(--font-tech-mono)] text-xl font-semibold">
+                    {(profile.display_name ?? profile.business_name ?? "?").charAt(0).toUpperCase()}
+                  </div>
                 )}
+                <div
+                  className={cn(
+                    "absolute inset-0 bg-black/60 flex items-center justify-center transition-opacity font-[family-name:var(--font-tech-mono)] text-[8px] uppercase tracking-widest text-white",
+                    avatarUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                  )}
+                >
+                  {avatarUploading ? (
+                    <div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    "$ change"
+                  )}
+                </div>
+              </button>
+              <div className="flex flex-col gap-1">
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground/80">
+                  // profile_photo
+                </p>
+                <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  {profile.logo_url ? "click_to_change" : "click_to_upload"}
+                </p>
               </div>
-            </button>
-            <div>
-              <p className="text-sm font-medium text-foreground">Profile photo</p>
-              <p className="text-xs text-muted-foreground">
-                {profile.logo_url ? "Click to change" : "Click to upload"}
-              </p>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarChange}
+                disabled={avatarUploading}
+              />
             </div>
-            <input
-              ref={avatarInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleAvatarChange}
-              disabled={avatarUploading}
-            />
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="displayName">Display Name</Label>
-              <Input
-                id="displayName"
-                value={currentDisplayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Your name"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="businessName">Business Name</Label>
-              <Input
-                id="businessName"
-                value={currentBusinessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="Your business name"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="addressLine1">Address</Label>
-              <Input
-                id="addressLine1"
-                value={currentAddressLine1}
-                onChange={(e) => setAddressLine1(e.target.value)}
-                placeholder="Street address"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="addressLine2">City, State, Zip</Label>
-              <Input
-                id="addressLine2"
-                value={currentAddressLine2}
-                onChange={(e) => setAddressLine2(e.target.value)}
-                placeholder="City, State, ZIP"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="country">Country</Label>
-              <Input
-                id="country"
-                value={currentCountry}
-                onChange={(e) => setCountry(e.target.value)}
-                placeholder="Country"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone</Label>
-              <Input
-                id="phone"
-                type="tel"
-                value={currentPhone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1 (555) 000-0000"
-              />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="taxId">Tax/VAT ID</Label>
-              <Input
-                id="taxId"
-                value={currentTaxId}
-                onChange={(e) => setTaxId(e.target.value)}
-                placeholder="Tax or VAT ID"
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="01" name="display_name" htmlFor="set-display-name" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-display-name"
+                    value={currentDisplayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="your_name"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="02" name="business_name" htmlFor="set-business-name" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-business-name"
+                    value={currentBusinessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    placeholder="your_business_name"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="03" name="address_line_1" htmlFor="set-address-1" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-address-1"
+                    value={currentAddressLine1}
+                    onChange={(e) => setAddressLine1(e.target.value)}
+                    placeholder="street_address"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="04" name="address_line_2" htmlFor="set-address-2" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-address-2"
+                    value={currentAddressLine2}
+                    onChange={(e) => setAddressLine2(e.target.value)}
+                    placeholder="city_state_zip"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="05" name="country" htmlFor="set-country" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-country"
+                    value={currentCountry}
+                    onChange={(e) => setCountry(e.target.value)}
+                    placeholder="country"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="06" name="phone" htmlFor="set-phone" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-phone"
+                    type="tel"
+                    value={currentPhone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+1_555_000_0000"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+              </div>
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <NumberedFieldLabel index="07" name="tax_or_vat_id" htmlFor="set-tax-id" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-tax-id"
+                    value={currentTaxId}
+                    onChange={(e) => setTaxId(e.target.value)}
+                    placeholder="tax_or_vat_id"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+              </div>
             </div>
           </div>
-          <Button
-            type="submit"
-            className="bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-            disabled={saving}
-          >
-            {saving ? "Saving..." : "Save Changes"}
-          </Button>
-        </form>
+        </TerminalCard>
       </section>
 
+      <div className="flex flex-col gap-5">
       {/* Late Fee Settings Section */}
-      <section id="late-fees" className="rounded-xl border bg-card p-6 scroll-mt-6">
-        <div className="mb-4 flex items-center gap-2">
-          <ReceiptPercentIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Late Fee Settings</h2>
-        </div>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Configure automatic late fees for overdue invoices. These apply when a
-          late fee warning is sent and the grace period expires.
-        </p>
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="lateFeeType">Fee Type</Label>
-              <select
-                id="lateFeeType"
-                value={currentLateFeeType}
-                onChange={(e) => setLateFeeType(e.target.value as "flat" | "percentage")}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              >
-                <option value="percentage">Percentage (%)</option>
-                <option value="flat">Flat Amount ($)</option>
-              </select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="lateFeeValue">
-                {currentLateFeeType === "percentage" ? "Percentage" : "Amount"}
-              </Label>
-              <Input
-                id="lateFeeValue"
-                type="number"
-                min="0"
-                max={currentLateFeeType === "percentage" ? "100" : undefined}
-                step={currentLateFeeType === "percentage" ? "0.5" : "1"}
-                value={currentLateFeeValue}
-                onChange={(e) => {
-                  setLateFeeValue(e.target.value);
-                  setErrors((prev) => { const { lateFeeValue: _, ...rest } = prev; return rest; });
-                }}
-                placeholder={currentLateFeeType === "percentage" ? "5" : "25"}
-              />
-              {errors.lateFeeValue && (
-                <p className="text-xs text-destructive">{errors.lateFeeValue}</p>
-              )}
+      <section id="late-fees" className="scroll-mt-6">
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/settings/late_fees"
+            tag="billing"
+            tagTone="tertiary"
+          />
+          <div className="space-y-4 p-5">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // applied_when_grace_period_expires_on_overdue_invoices
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="08" name="fee_type" htmlFor="set-late-fee-type" />
+                <TerminalFieldWrap>
+                  <Select
+                    value={currentLateFeeType}
+                    onValueChange={(v) => {
+                      if (v) setLateFeeType(v as "flat" | "percentage");
+                    }}
+                  >
+                    <SelectTrigger
+                      id="set-late-fee-type"
+                      className={cn(terminalSelectTriggerClass, "w-full")}
+                    >
+                      <SelectValue>
+                        {currentLateFeeType === "percentage" ? "percentage_(%)" : "flat_($)"}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="percentage">percentage_(%)</SelectItem>
+                      <SelectItem value="flat">flat_($)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </TerminalFieldWrap>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel
+                  index="09"
+                  name={currentLateFeeType === "percentage" ? "percentage" : "amount_usd"}
+                  htmlFor="set-late-fee-value"
+                />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-late-fee-value"
+                    type="number"
+                    min="0"
+                    max={currentLateFeeType === "percentage" ? "100" : undefined}
+                    step={currentLateFeeType === "percentage" ? "0.5" : "1"}
+                    value={currentLateFeeValue}
+                    onChange={(e) => {
+                      setLateFeeValue(e.target.value);
+                      setErrors((prev) => {
+                        const { lateFeeValue: _, ...rest } = prev;
+                        return rest;
+                      });
+                    }}
+                    placeholder={currentLateFeeType === "percentage" ? "5" : "25"}
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+                {errors.lateFeeValue && (
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-destructive">
+                    // {errors.lateFeeValue.toLowerCase().replace(/ /g, "_")}
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <NumberedFieldLabel index="10" name="grace_period_days" htmlFor="set-late-fee-grace" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-late-fee-grace"
+                    type="number"
+                    min="1"
+                    max="90"
+                    value={currentLateFeeGraceDays}
+                    onChange={(e) => {
+                      setLateFeeGraceDays(e.target.value);
+                      setErrors((prev) => {
+                        const { lateFeeGraceDays: _, ...rest } = prev;
+                        return rest;
+                      });
+                    }}
+                    placeholder="7"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+                {errors.lateFeeGraceDays ? (
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-destructive">
+                    // {errors.lateFeeGraceDays.toLowerCase().replace(/ /g, "_")}
+                  </p>
+                ) : (
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                    // days_after_warning_before_fee_is_applied
+                  </p>
+                )}
+              </div>
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="lateFeeGraceDays">Grace Period (days)</Label>
-            <Input
-              id="lateFeeGraceDays"
-              type="number"
-              min="1"
-              max="90"
-              value={currentLateFeeGraceDays}
-              onChange={(e) => {
-                setLateFeeGraceDays(e.target.value);
-                setErrors((prev) => { const { lateFeeGraceDays: _, ...rest } = prev; return rest; });
-              }}
-              placeholder="7"
-            />
-            {errors.lateFeeGraceDays ? (
-              <p className="text-xs text-destructive">{errors.lateFeeGraceDays}</p>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                Days after late fee warning before the fee is applied
-              </p>
-            )}
-          </div>
-        </div>
+        </TerminalCard>
       </section>
 
       {/* Subscription Section */}
-      <section id="subscription" className="rounded-xl border bg-card p-6 scroll-mt-6">
-        <div className="mb-4 flex items-center gap-2">
-          <BoltIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">Subscription</h2>
+      <section id="subscription" className="scroll-mt-6">
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/settings/subscription"
+            tag={isPro ? "pro" : "free"}
+            tagTone={isPro ? "primary" : "muted"}
+          />
+          <div className="flex flex-wrap items-center gap-3 p-5">
+            <span className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // current_plan
+            </span>
+            <span
+              className={cn(
+                pillBase,
+                isPro
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-border/60 bg-background/40 text-muted-foreground"
+              )}
+            >
+              [plan] {isPro ? "pro" : "free"}
+            </span>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {isPro ? (
+                <button
+                  type="button"
+                  className={ghostBtnClass}
+                  onClick={async () => {
+                    try {
+                      const res = await fetch("/api/stripe/portal", { method: "POST" });
+                      if (!res.ok) throw new Error("Failed to open billing portal");
+                      const data = await res.json();
+                      if (data.url) window.location.href = data.url;
+                    } catch (err) {
+                      toast.error(err instanceof Error ? err.message : "Failed to open billing portal");
+                    }
+                  }}
+                >
+                  $ manage_billing
+                  <span aria-hidden>→</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={primaryBtnClass}
+                  onClick={() => router.push("/upgrade")}
+                >
+                  $ upgrade_to_pro
+                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </button>
+              )}
+            </div>
+          </div>
+        </TerminalCard>
+        {/* Save bar (saves profile + late fee fields) */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-border/50 pt-4">
+          <button type="submit" disabled={saving} className={primaryBtnClass}>
+            $ {saving ? "saving..." : "save_settings"}
+            <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+              →
+            </span>
+          </button>
+          <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+            // saves_profile_and_late_fee_config
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">Current plan:</span>
-          <Badge
-            className={
-              profile.subscription_tier === "pro"
-                ? "bg-primary-container text-on-primary-container hover:bg-primary-container"
-                : ""
-            }
-          >
-            {profile.subscription_tier === "pro" ? "Pro" : "Free"}
-          </Badge>
-        </div>
-        {profile.subscription_tier === "free" ? (
-          <Button
-            className="mt-4 bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-            onClick={() => router.push("/upgrade")}
-          >
-            <BoltIcon className="size-4" data-icon="inline-start" />
-            Upgrade to Pro
-          </Button>
-        ) : (
-          <Button
-            className="mt-4"
-            variant="outline"
-            onClick={async () => {
-              try {
-                const res = await fetch("/api/stripe/portal", { method: "POST" });
-                if (!res.ok) throw new Error("Failed to open billing portal");
-                const data = await res.json();
-                if (data.url) window.location.href = data.url;
-              } catch (err) {
-                toast.error(err instanceof Error ? err.message : "Failed to open billing portal");
-              }
-            }}
-          >
-            Manage Subscription
-          </Button>
-        )}
       </section>
+      </div>
+      </div>
+
+      
 
       {/* AI Assistant Section */}
       <AiAssistantSection />
 
       {/* Signing Providers Section */}
-      <section id="e-signature" className="rounded-xl border bg-card p-6 scroll-mt-6">
-        <div className="mb-4 flex items-center gap-2">
-          <DocumentTextIcon className="size-4 text-primary" />
-          <h2 className="text-lg font-semibold">E-Signature Provider</h2>
-        </div>
-        <p className="mb-4 text-sm text-muted-foreground">
-          Connect a signing provider to enable e-signatures on contracts.
-        </p>
-        {hasSigningProvider ? (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <CheckIcon className="size-4 text-tertiary" />
-              <span className="text-sm font-medium text-tertiary">
-                {profile.signing_provider === "docusign"
-                  ? "DocuSign"
-                  : "Dropbox Sign"}{" "}
-                connected
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              You can now send contracts for signing from any contract detail page.
+      <section id="e-signature" className="scroll-mt-6">
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/settings/e_signature"
+            tag={hasSigningProvider ? "connected" : "oauth"}
+            tagTone={hasSigningProvider ? "tertiary" : "muted"}
+          />
+          <div className="space-y-4 p-5">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // connect_a_provider_to_send_contracts_for_signature
             </p>
+            {hasSigningProvider ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-3 rounded-md border border-border/60 bg-background/30 px-3 py-2.5">
+                  <span className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground/80">
+                    [provider]{" "}
+                    {profile.signing_provider === "docusign" ? "docusign" : "dropbox_sign"}
+                  </span>
+                  <span
+                    className={cn(
+                      pillBase,
+                      "border-tertiary/40 bg-tertiary/10 text-tertiary"
+                    )}
+                  >
+                    connected
+                  </span>
+                </div>
+                <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  // open_any_contract_to_send_for_signing
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="rounded-md border border-dashed border-border/60 bg-background/20 p-4 space-y-2">
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground/80">
+                    // how_to_connect
+                  </p>
+                  <ol className="font-[family-name:var(--font-tech-mono)] text-[10px] tracking-wide text-muted-foreground/80 space-y-1">
+                    <li>[01] click <span className="text-primary/80">$ connect_provider</span> to authorize via oauth</li>
+                    <li>[02] sign in to the provider and authorize payshield</li>
+                    <li>[03] return to payshield once connected</li>
+                    <li>[04] open any contract → upload → send signers from provider</li>
+                    <li>[05] mark as signed in payshield to update status</li>
+                  </ol>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleConnectDocuSign}
+                    className={ghostBtnClass}
+                  >
+                    $ connect_docusign
+                    <span aria-hidden>→</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConnectDropboxSign}
+                    className={ghostBtnClass}
+                  >
+                    $ connect_dropbox_sign
+                    <span aria-hidden>→</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="rounded-lg border border-dashed border-border p-4 space-y-3">
-              <p className="text-sm font-medium">How to connect DocuSign:</p>
-              <ol className="text-xs text-muted-foreground space-y-2 list-decimal list-inside">
-                <li>Click <strong>Connect DocuSign</strong> below — you&apos;ll be redirected to DocuSign</li>
-                <li>Sign in with your DocuSign account and authorize PayShield</li>
-                <li>You&apos;ll be redirected back here once connected</li>
-                <li>Open any contract → click <strong>Upload to DocuSign</strong> → add signers and send from DocuSign</li>
-                <li>Once signed, click <strong>Mark as Signed</strong> in PayShield to update the status</li>
-              </ol>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Button variant="outline" onClick={handleConnectDocuSign}>
-                Connect DocuSign
-              </Button>
-              <Button variant="outline" onClick={handleConnectDropboxSign}>
-                Connect Dropbox Sign
-              </Button>
-            </div>
-          </div>
-        )}
+        </TerminalCard>
       </section>
-      {/* Matching Preferences — hidden until Phase 2 */}
-      </div>
-    </div>
+    </form>
   );
 }
