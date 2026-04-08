@@ -567,23 +567,25 @@ export default async function LandingPage() {
         className="relative border-t border-border/60 bg-surface-low/20"
       >
         <div className="mx-auto max-w-4xl px-6 py-20 sm:py-24">
-          <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-            <span className="inline-block h-px w-8 bg-primary/60" />
-            §01a - The definition
-          </div>
-          <h2
-            id="what-is-payshield-heading"
-            className="mb-5 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl"
-          >
-            What is PayShield?
-          </h2>
-          <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
-            PayShield is an all-in-one platform for independent freelancers
-            that combines invoicing, contracts, proposals, project tracking,
-            and token-based client portals in a single workspace. It replaces
-            5+ separate tools with one subscription at $19/month, with zero
-            platform fees on client payments.
-          </p>
+          <Reveal>
+            <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+              <span className="inline-block h-px w-8 bg-primary/60" />
+              §01a - The definition
+            </div>
+            <h2
+              id="what-is-payshield-heading"
+              className="mb-5 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl"
+            >
+              What is PayShield?
+            </h2>
+            <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              PayShield is an all-in-one platform for independent freelancers
+              that combines invoicing, contracts, proposals, project tracking,
+              and token-based client portals in a single workspace. It replaces
+              5+ separate tools with one subscription at $19/month, with zero
+              platform fees on client payments.
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -594,19 +596,25 @@ export default async function LandingPage() {
         className="relative border-t border-border/60"
       >
         <div className="mx-auto max-w-5xl px-6 py-20 sm:py-24">
-          <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-            <span className="inline-block h-px w-8 bg-primary/60" />
-            §01b - The problem
-          </div>
-          <h2
-            id="late-payment-problem-heading"
-            className="mb-10 max-w-3xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
-          >
-            Freelancers lose thousands to late payments every year.
-          </h2>
+          <Reveal className="mb-10">
+            <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+              <span className="inline-block h-px w-8 bg-primary/60" />
+              §01b - The problem
+            </div>
+            <h2
+              id="late-payment-problem-heading"
+              className="max-w-3xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
+            >
+              Freelancers lose thousands to late payments every year.
+            </h2>
+          </Reveal>
 
-          <ul className="space-y-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            <li className="border-l-2 border-primary/40 pl-5">
+          <StaggerGroup
+            as="ul"
+            className="space-y-6 text-base leading-relaxed text-muted-foreground sm:text-lg"
+            staggerChildren={0.1}
+          >
+            <StaggerItem as="li" className="border-l-2 border-primary/40 pl-5">
               <strong className="text-foreground">
                 Under EU Directive 2011/7, B2B creditors are entitled to
                 statutory late-payment interest of at least 8 percentage
@@ -624,8 +632,8 @@ export default async function LandingPage() {
                   Directive 2011/7/EU, Article 2(6) and Article 6
                 </a>
               </cite>
-            </li>
-            <li className="border-l-2 border-primary/40 pl-5">
+            </StaggerItem>
+            <StaggerItem as="li" className="border-l-2 border-primary/40 pl-5">
               <strong className="text-foreground">
                 In the UK, the Late Payment of Commercial Debts (Interest)
                 Act 1998 allows creditors to charge the Bank of England base
@@ -643,8 +651,8 @@ export default async function LandingPage() {
                   Late Payment of Commercial Debts (Interest) Act 1998
                 </a>
               </cite>
-            </li>
-            <li className="border-l-2 border-primary/40 pl-5">
+            </StaggerItem>
+            <StaggerItem as="li" className="border-l-2 border-primary/40 pl-5">
               <strong className="text-foreground">
                 Independent workers report that unpaid invoices are one of
                 the most common causes of cash-flow stress - the US
@@ -663,8 +671,8 @@ export default async function LandingPage() {
                   Freelancers Union research
                 </a>
               </cite>
-            </li>
-            <li className="border-l-2 border-primary/40 pl-5">
+            </StaggerItem>
+            <StaggerItem as="li" className="border-l-2 border-primary/40 pl-5">
               <strong className="text-foreground">
                 PayShield&apos;s free{" "}
                 <Link
@@ -683,8 +691,8 @@ export default async function LandingPage() {
                 let any freelancer apply the statutes above to an unpaid
                 invoice in under two minutes, without a signup.
               </strong>
-            </li>
-          </ul>
+            </StaggerItem>
+          </StaggerGroup>
         </div>
       </section>
 

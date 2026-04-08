@@ -1,3 +1,5 @@
+import { Reveal } from "@/app/(marketing)/_components/reveal";
+import { StaggerGroup, StaggerItem } from "@/app/(marketing)/_components/stagger";
 import { JsonLd } from "@/lib/seo/JsonLd";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
@@ -291,74 +293,90 @@ export default function DemandLetterPage() {
         className="relative border-t border-border/60 bg-surface-low/20"
       >
         <div className="mx-auto max-w-3xl px-6 py-16">
-          <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-            // reference
-          </p>
-          <h2
-            id="what-is-a-demand-letter-heading"
-            className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            What is a demand letter?
-          </h2>
-          <p className="mb-8 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            A demand letter is a formal written notice from a creditor to a
-            debtor requesting payment of an overdue debt within a specific
-            timeframe. For freelancers, it is typically the first formal step
-            after informal reminders have failed and is often a prerequisite
-            before filing a small-claims case.
-          </p>
+          <Reveal className="mb-8">
+            <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+              // reference
+            </p>
+            <h2
+              id="what-is-a-demand-letter-heading"
+              className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl"
+            >
+              What is a demand letter?
+            </h2>
+            <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
+              A demand letter is a formal written notice from a creditor to a
+              debtor requesting payment of an overdue debt within a specific
+              timeframe. For freelancers, it is typically the first formal step
+              after informal reminders have failed and is often a prerequisite
+              before filing a small-claims case.
+            </p>
+          </Reveal>
 
-          <h3 className="mb-3 text-xl font-semibold tracking-tight">
-            When to send one
-          </h3>
-          <ul className="mb-8 space-y-2 text-base leading-relaxed text-muted-foreground">
-            <li className="flex gap-3">
+          <Reveal>
+            <h3 className="mb-3 text-xl font-semibold tracking-tight">
+              When to send one
+            </h3>
+          </Reveal>
+          <StaggerGroup
+            as="ul"
+            className="mb-8 space-y-2 text-base leading-relaxed text-muted-foreground"
+            staggerChildren={0.06}
+          >
+            <StaggerItem as="li" className="flex gap-3">
               <span className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-primary" />
               Invoice is 30+ days overdue with no response to polite reminders
-            </li>
-            <li className="flex gap-3">
+            </StaggerItem>
+            <StaggerItem as="li" className="flex gap-3">
               <span className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-primary" />
               Client has gone silent or is actively avoiding payment
-            </li>
-            <li className="flex gap-3">
+            </StaggerItem>
+            <StaggerItem as="li" className="flex gap-3">
               <span className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-primary" />
               You&apos;re preparing to escalate to small-claims court or a
               collections agency
-            </li>
-            <li className="flex gap-3">
+            </StaggerItem>
+            <StaggerItem as="li" className="flex gap-3">
               <span className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-primary" />
               You want a documented paper trail before further legal action
-            </li>
-          </ul>
+            </StaggerItem>
+          </StaggerGroup>
 
-          <h3 className="mb-3 text-xl font-semibold tracking-tight">
-            What a strong freelance demand letter includes
-          </h3>
-          <ol className="mb-8 list-decimal space-y-2 pl-5 text-base leading-relaxed text-muted-foreground">
-            <li>Your full name, business name, and contact information</li>
-            <li>The client&apos;s legal name and billing address</li>
-            <li>
+          <Reveal>
+            <h3 className="mb-3 text-xl font-semibold tracking-tight">
+              What a strong freelance demand letter includes
+            </h3>
+          </Reveal>
+          <StaggerGroup
+            as="ol"
+            className="mb-8 list-decimal space-y-2 pl-5 text-base leading-relaxed text-muted-foreground"
+            staggerChildren={0.06}
+          >
+            <StaggerItem as="li">Your full name, business name, and contact information</StaggerItem>
+            <StaggerItem as="li">The client&apos;s legal name and billing address</StaggerItem>
+            <StaggerItem as="li">
               The invoice number, amount owed, and the original due date
-            </li>
-            <li>
+            </StaggerItem>
+            <StaggerItem as="li">
               A clear statement that payment is overdue and a formal demand
               for payment
-            </li>
-            <li>A firm new deadline (typically 7–14 calendar days)</li>
-            <li>
+            </StaggerItem>
+            <StaggerItem as="li">A firm new deadline (typically 7–14 calendar days)</StaggerItem>
+            <StaggerItem as="li">
               A statement of consequences if payment is not received - late
               fees, collections, or legal action
-            </li>
-          </ol>
+            </StaggerItem>
+          </StaggerGroup>
 
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">
-              Last reviewed: {LAST_REVIEWED_HUMAN}
-            </strong>{" "}
-            by the PayShield team. This reference is for general information
-            only and is not legal advice - consult a lawyer in your jurisdiction
-            before taking legal action.
-          </p>
+          <Reveal>
+            <p className="text-xs text-muted-foreground">
+              <strong className="text-foreground">
+                Last reviewed: {LAST_REVIEWED_HUMAN}
+              </strong>{" "}
+              by the PayShield team. This reference is for general information
+              only and is not legal advice - consult a lawyer in your jurisdiction
+              before taking legal action.
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -369,41 +387,45 @@ export default function DemandLetterPage() {
         className="relative border-t border-border/60"
       >
         <div className="mx-auto max-w-3xl px-6 py-16">
-          <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-            // frequently asked questions
-          </p>
-          <h2
-            id="demand-letter-faq-heading"
-            className="mb-10 text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            Demand letter FAQ
-          </h2>
-          <dl className="space-y-8">
+          <Reveal className="mb-10">
+            <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+              // frequently asked questions
+            </p>
+            <h2
+              id="demand-letter-faq-heading"
+              className="text-3xl font-semibold tracking-tight sm:text-4xl"
+            >
+              Demand letter FAQ
+            </h2>
+          </Reveal>
+          <StaggerGroup as="div" className="space-y-8" staggerChildren={0.06}>
             {DEMAND_LETTER_FAQS.map(({ q, a }) => (
-              <div key={q}>
-                <dt className="mb-2 text-lg font-semibold text-foreground">
+              <StaggerItem key={q} as="article">
+                <h3 className="mb-2 text-lg font-semibold text-foreground">
                   {q}
-                </dt>
-                <dd className="text-base leading-relaxed text-muted-foreground">
+                </h3>
+                <p className="text-base leading-relaxed text-muted-foreground">
                   {a}
-                </dd>
-              </div>
+                </p>
+              </StaggerItem>
             ))}
-          </dl>
+          </StaggerGroup>
         </div>
       </section>
 
       <section className="relative border-t border-border/60 bg-background/60">
         <div className="mx-auto max-w-3xl px-6 py-10 text-sm text-muted-foreground">
-          <p>
-            Already know the client owes you - but not how much the late fees add up to?{" "}
-            <Link
-              href="/tools/late-fee-calculator"
-              className="text-foreground underline underline-offset-4 hover:text-primary"
-            >
-              Calculate the exact statutory late fee your client owes →
-            </Link>
-          </p>
+          <Reveal>
+            <p>
+              Already know the client owes you - but not how much the late fees add up to?{" "}
+              <Link
+                href="/tools/late-fee-calculator"
+                className="text-foreground underline underline-offset-4 hover:text-primary"
+              >
+                Calculate the exact statutory late fee your client owes →
+              </Link>
+            </p>
+          </Reveal>
         </div>
       </section>
 

@@ -1,3 +1,5 @@
+import { Reveal } from "@/app/(marketing)/_components/reveal";
+import { StaggerGroup, StaggerItem } from "@/app/(marketing)/_components/stagger";
 import { JsonLd } from "@/lib/seo/JsonLd";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
@@ -133,62 +135,76 @@ export default function AboutPage() {
       <main>
         <section className="relative border-b border-border/60">
           <div className="mx-auto max-w-3xl px-6 py-16 sm:py-20">
-            <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-              // about
-            </p>
-            <h1 className="mb-6 text-4xl font-semibold tracking-tight sm:text-5xl">
-              Built by freelancers tired of chasing late invoices.
-            </h1>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              PayShield is an all-in-one platform for independent freelancers -
-              invoicing, contracts, proposals, projects, and token-based client
-              portals in a single workspace. One subscription at $19/month.
-              Zero platform fees on client payments.
-            </p>
+            <Reveal>
+              <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+                // about
+              </p>
+              <h1 className="mb-6 text-4xl font-semibold tracking-tight sm:text-5xl">
+                Built by freelancers tired of chasing late invoices.
+              </h1>
+              <p className="text-lg leading-relaxed text-muted-foreground">
+                PayShield is an all-in-one platform for independent freelancers -
+                invoicing, contracts, proposals, projects, and token-based client
+                portals in a single workspace. One subscription at $19/month.
+                Zero platform fees on client payments.
+              </p>
+            </Reveal>
           </div>
         </section>
 
         <section className="relative border-b border-border/60 bg-surface-low/20">
           <div className="mx-auto max-w-3xl px-6 py-16">
-            <h2 className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Why PayShield exists
-            </h2>
-            <p className="mb-4 text-base leading-relaxed text-muted-foreground">
-              Freelancers stitch together five or more separate tools - one for
-              invoices, one for contracts, one for proposals, one for project
-              tracking, one for client communication - and still get stiffed on
-              payments. The tools take a cut. The clients take their time. The
-              freelancer takes the hit.
-            </p>
-            <p className="mb-4 text-base leading-relaxed text-muted-foreground">
-              PayShield replaces that stack with one workspace and zero platform
-              fees, and it is the only freelance OS built around the
-              late-payment problem from day one - with free public tools for
-              demand letters and statutory late-fee calculation under EU
-              Directive 2011/7 and the UK Late Payment of Commercial Debts Act
-              1998.
-            </p>
-            <p className="text-base leading-relaxed text-muted-foreground">
-              The project is run by{" "}
-              <strong className="text-foreground">Damian Diaz</strong>, an
-              independent engineer who got tired of watching friends and
-              collaborators eat unpaid invoices. PayShield is built to be the
-              tool he wished existed.
-            </p>
+            <Reveal className="mb-5">
+              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                Why PayShield exists
+              </h2>
+            </Reveal>
+            <StaggerGroup as="div" staggerChildren={0.1}>
+              <StaggerItem as="div">
+                <p className="mb-4 text-base leading-relaxed text-muted-foreground">
+                  Freelancers stitch together five or more separate tools - one for
+                  invoices, one for contracts, one for proposals, one for project
+                  tracking, one for client communication - and still get stiffed on
+                  payments. The tools take a cut. The clients take their time. The
+                  freelancer takes the hit.
+                </p>
+              </StaggerItem>
+              <StaggerItem as="div">
+                <p className="mb-4 text-base leading-relaxed text-muted-foreground">
+                  PayShield replaces that stack with one workspace and zero platform
+                  fees, and it is the only freelance OS built around the
+                  late-payment problem from day one - with free public tools for
+                  demand letters and statutory late-fee calculation under EU
+                  Directive 2011/7 and the UK Late Payment of Commercial Debts Act
+                  1998.
+                </p>
+              </StaggerItem>
+              <StaggerItem as="div">
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  The project is run by{" "}
+                  <strong className="text-foreground">Damian Diaz</strong>, an
+                  independent engineer who got tired of watching friends and
+                  collaborators eat unpaid invoices. PayShield is built to be the
+                  tool he wished existed.
+                </p>
+              </StaggerItem>
+            </StaggerGroup>
           </div>
         </section>
 
         <section className="relative border-b border-border/60">
           <div className="mx-auto max-w-3xl px-6 py-16">
-            <h2 className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Free tools for freelancers
-            </h2>
-            <p className="mb-6 text-base leading-relaxed text-muted-foreground">
-              The tools below are free, require no signup, and are kept public
-              forever as a contribution to the independent-work community.
-            </p>
-            <ul className="space-y-4">
-              <li>
+            <Reveal className="mb-6">
+              <h2 className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Free tools for freelancers
+              </h2>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                The tools below are free, require no signup, and are kept public
+                forever as a contribution to the independent-work community.
+              </p>
+            </Reveal>
+            <StaggerGroup as="ul" className="space-y-4" staggerChildren={0.1}>
+              <StaggerItem as="li">
                 <Link
                   href="/tools/demand-letter"
                   className="text-foreground underline underline-offset-4 hover:text-primary"
@@ -199,8 +215,8 @@ export default function AboutPage() {
                   Generate a professional demand letter for an unpaid freelance
                   invoice in 60 seconds. Five tones, downloadable PDF, no signup.
                 </p>
-              </li>
-              <li>
+              </StaggerItem>
+              <StaggerItem as="li">
                 <Link
                   href="/tools/late-fee-calculator"
                   className="text-foreground underline underline-offset-4 hover:text-primary"
@@ -211,19 +227,21 @@ export default function AboutPage() {
                   Calculate statutory late-payment interest under EU Directive
                   2011/7, UK LPCDA 1998, or common US contractual rules.
                 </p>
-              </li>
-            </ul>
+              </StaggerItem>
+            </StaggerGroup>
           </div>
         </section>
 
         <section className="relative">
           <div className="mx-auto max-w-3xl px-6 py-10 text-xs text-muted-foreground">
-            <p>
-              <strong className="text-foreground">
-                Last reviewed: {LAST_REVIEWED_HUMAN}
-              </strong>{" "}
-              by the PayShield team.
-            </p>
+            <Reveal>
+              <p>
+                <strong className="text-foreground">
+                  Last reviewed: {LAST_REVIEWED_HUMAN}
+                </strong>{" "}
+                by the PayShield team.
+              </p>
+            </Reveal>
           </div>
         </section>
       </main>

@@ -1,3 +1,5 @@
+import { Reveal } from "@/app/(marketing)/_components/reveal";
+import { StaggerGroup, StaggerItem } from "@/app/(marketing)/_components/stagger";
 import { JsonLd } from "@/lib/seo/JsonLd";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
@@ -286,99 +288,105 @@ export default function LateFeeCalculatorPage() {
         className="relative border-t border-border/60 bg-surface-low/20"
       >
         <div className="mx-auto max-w-3xl px-6 py-16">
-          <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-            // reference
-          </p>
-          <h2
-            id="legal-frameworks-heading"
-            className="mb-8 text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            Legal frameworks for late-payment interest
-          </h2>
+          <Reveal className="mb-8">
+            <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+              // reference
+            </p>
+            <h2
+              id="legal-frameworks-heading"
+              className="text-3xl font-semibold tracking-tight sm:text-4xl"
+            >
+              Legal frameworks for late-payment interest
+            </h2>
+          </Reveal>
 
-          <article className="mb-10">
-            <h3 className="mb-3 text-xl font-semibold tracking-tight">
-              EU - Directive 2011/7
-            </h3>
-            <p className="mb-3 text-base leading-relaxed text-muted-foreground">
-              Directive 2011/7/EU on combating late payment in commercial
-              transactions applies to B2B transactions across the European
-              Union. Creditors are entitled to statutory interest of at least
-              8 percentage points above the European Central Bank reference
-              rate, plus a minimum fixed recovery fee of €40 per overdue
-              invoice, claimable without a prior reminder.
-            </p>
-            <p className="text-sm">
-              <a
-                href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32011L0007"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4 hover:text-primary"
-              >
-                Read Directive 2011/7/EU on EUR-Lex →
-              </a>
-            </p>
-          </article>
+          <StaggerGroup as="div" staggerChildren={0.1}>
+            <StaggerItem as="article" className="mb-10">
+              <h3 className="mb-3 text-xl font-semibold tracking-tight">
+                EU - Directive 2011/7
+              </h3>
+              <p className="mb-3 text-base leading-relaxed text-muted-foreground">
+                Directive 2011/7/EU on combating late payment in commercial
+                transactions applies to B2B transactions across the European
+                Union. Creditors are entitled to statutory interest of at least
+                8 percentage points above the European Central Bank reference
+                rate, plus a minimum fixed recovery fee of €40 per overdue
+                invoice, claimable without a prior reminder.
+              </p>
+              <p className="text-sm">
+                <a
+                  href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32011L0007"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  Read Directive 2011/7/EU on EUR-Lex →
+                </a>
+              </p>
+            </StaggerItem>
 
-          <article className="mb-10">
-            <h3 className="mb-3 text-xl font-semibold tracking-tight">
-              UK - Late Payment of Commercial Debts (Interest) Act 1998
-            </h3>
-            <p className="mb-3 text-base leading-relaxed text-muted-foreground">
-              LPCDA 1998 governs B2B late payments in the United Kingdom. The
-              statutory interest rate is the Bank of England base rate plus
-              8 percentage points. Creditors can also claim a tiered fixed
-              recovery fee: £40 on invoices up to £999.99, £70 on invoices
-              from £1,000 to £9,999.99, and £100 on invoices of £10,000 or
-              more.
-            </p>
-            <p className="text-sm">
-              <a
-                href="https://www.legislation.gov.uk/ukpga/1998/20/contents"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4 hover:text-primary"
-              >
-                Read LPCDA 1998 on legislation.gov.uk →
-              </a>
-            </p>
-          </article>
+            <StaggerItem as="article" className="mb-10">
+              <h3 className="mb-3 text-xl font-semibold tracking-tight">
+                UK - Late Payment of Commercial Debts (Interest) Act 1998
+              </h3>
+              <p className="mb-3 text-base leading-relaxed text-muted-foreground">
+                LPCDA 1998 governs B2B late payments in the United Kingdom. The
+                statutory interest rate is the Bank of England base rate plus
+                8 percentage points. Creditors can also claim a tiered fixed
+                recovery fee: £40 on invoices up to £999.99, £70 on invoices
+                from £1,000 to £9,999.99, and £100 on invoices of £10,000 or
+                more.
+              </p>
+              <p className="text-sm">
+                <a
+                  href="https://www.legislation.gov.uk/ukpga/1998/20/contents"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  Read LPCDA 1998 on legislation.gov.uk →
+                </a>
+              </p>
+            </StaggerItem>
 
-          <article className="mb-10">
-            <h3 className="mb-3 text-xl font-semibold tracking-tight">
-              US - Contractual late fees
-            </h3>
-            <p className="text-base leading-relaxed text-muted-foreground">
-              The United States has no single federal statute equivalent to
-              EU Directive 2011/7 or UK LPCDA 1998. US late fees are governed
-              by the contract between the parties and capped by each state&apos;s
-              usury law. Most US jurisdictions permit a reasonable rate
-              (often 1.0%–1.5% per month). Always check your state&apos;s usury
-              cap before setting a rate.
-            </p>
-          </article>
+            <StaggerItem as="article" className="mb-10">
+              <h3 className="mb-3 text-xl font-semibold tracking-tight">
+                US - Contractual late fees
+              </h3>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                The United States has no single federal statute equivalent to
+                EU Directive 2011/7 or UK LPCDA 1998. US late fees are governed
+                by the contract between the parties and capped by each state&apos;s
+                usury law. Most US jurisdictions permit a reasonable rate
+                (often 1.0%–1.5% per month). Always check your state&apos;s usury
+                cap before setting a rate.
+              </p>
+            </StaggerItem>
 
-          <article className="mb-10">
-            <h3 className="mb-3 text-xl font-semibold tracking-tight">
-              Simple vs. daily-compounding interest
-            </h3>
-            <p className="text-base leading-relaxed text-muted-foreground">
-              Simple interest applies the annual rate linearly to the number
-              of days overdue. Daily compounding adds the accrued interest to
-              the principal each day, producing a slightly higher total on
-              long overdues. The calculator supports both modes so you can
-              match whichever method your contract specifies.
-            </p>
-          </article>
+            <StaggerItem as="article" className="mb-10">
+              <h3 className="mb-3 text-xl font-semibold tracking-tight">
+                Simple vs. daily-compounding interest
+              </h3>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                Simple interest applies the annual rate linearly to the number
+                of days overdue. Daily compounding adds the accrued interest to
+                the principal each day, producing a slightly higher total on
+                long overdues. The calculator supports both modes so you can
+                match whichever method your contract specifies.
+              </p>
+            </StaggerItem>
+          </StaggerGroup>
 
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">
-              Last reviewed: {LAST_REVIEWED_HUMAN}
-            </strong>{" "}
-            by the PayShield team. This reference is for general information
-            only and is not legal advice - consult a lawyer in your jurisdiction
-            before charging late fees or pursuing legal action.
-          </p>
+          <Reveal>
+            <p className="text-xs text-muted-foreground">
+              <strong className="text-foreground">
+                Last reviewed: {LAST_REVIEWED_HUMAN}
+              </strong>{" "}
+              by the PayShield team. This reference is for general information
+              only and is not legal advice - consult a lawyer in your jurisdiction
+              before charging late fees or pursuing legal action.
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -389,41 +397,45 @@ export default function LateFeeCalculatorPage() {
         className="relative border-t border-border/60"
       >
         <div className="mx-auto max-w-3xl px-6 py-16">
-          <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-            // frequently asked questions
-          </p>
-          <h2
-            id="late-fee-faq-heading"
-            className="mb-10 text-3xl font-semibold tracking-tight sm:text-4xl"
-          >
-            Late-fee FAQ
-          </h2>
-          <dl className="space-y-8">
+          <Reveal className="mb-10">
+            <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+              // frequently asked questions
+            </p>
+            <h2
+              id="late-fee-faq-heading"
+              className="text-3xl font-semibold tracking-tight sm:text-4xl"
+            >
+              Late-fee FAQ
+            </h2>
+          </Reveal>
+          <StaggerGroup as="div" className="space-y-8" staggerChildren={0.06}>
             {LATE_FEE_FAQS.map(({ q, a }) => (
-              <div key={q}>
-                <dt className="mb-2 text-lg font-semibold text-foreground">
+              <StaggerItem key={q} as="article">
+                <h3 className="mb-2 text-lg font-semibold text-foreground">
                   {q}
-                </dt>
-                <dd className="text-base leading-relaxed text-muted-foreground">
+                </h3>
+                <p className="text-base leading-relaxed text-muted-foreground">
                   {a}
-                </dd>
-              </div>
+                </p>
+              </StaggerItem>
             ))}
-          </dl>
+          </StaggerGroup>
         </div>
       </section>
 
       <section className="relative border-t border-border/60 bg-background/60">
         <div className="mx-auto max-w-3xl px-6 py-10 text-sm text-muted-foreground">
-          <p>
-            Know what you&apos;re owed - now chase it.{" "}
-            <Link
-              href="/tools/demand-letter"
-              className="text-foreground underline underline-offset-4 hover:text-primary"
-            >
-              Generate a free demand letter for this invoice →
-            </Link>
-          </p>
+          <Reveal>
+            <p>
+              Know what you&apos;re owed - now chase it.{" "}
+              <Link
+                href="/tools/demand-letter"
+                className="text-foreground underline underline-offset-4 hover:text-primary"
+              >
+                Generate a free demand letter for this invoice →
+              </Link>
+            </p>
+          </Reveal>
         </div>
       </section>
 
