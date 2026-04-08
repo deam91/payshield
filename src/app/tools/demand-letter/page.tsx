@@ -54,6 +54,93 @@ const softwareApplicationSchema = {
   },
 };
 
+// ISO date when the explainer / FAQ content on this page was last
+// human-reviewed. Update on any material change to the statute summaries,
+// the legal framing, or the guidance below the tool.
+const LAST_REVIEWED_ISO = "2026-04-08";
+const LAST_REVIEWED_HUMAN = "April 2026";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: "Demand Letter Generator",
+      item: `${SITE_URL}/tools/demand-letter`,
+    },
+  ],
+};
+
+const DEMAND_LETTER_FAQS: { q: string; a: string }[] = [
+  {
+    q: "What is a demand letter for an unpaid invoice?",
+    a: "A demand letter is a formal written notice from a creditor to a debtor requesting payment of an overdue debt within a specific timeframe. For freelancers, it is typically the first formal step after informal reminders have failed and is often a prerequisite before filing a small-claims case.",
+  },
+  {
+    q: "Do demand letters actually work for freelancers?",
+    a: "In most cases, yes. Credit-management research consistently puts formal demand-letter recovery rates well above informal reminders alone. A demand letter signals you are serious, creates a documented paper trail, and shifts the conversation from 'friendly chasing' to 'pre-legal notice' — which is often enough to trigger payment.",
+  },
+  {
+    q: "Is a demand letter legally binding?",
+    a: "A demand letter itself is not a court order, but it establishes a documented record that the debtor was formally notified of the debt and given a chance to pay. In most jurisdictions, courts expect creditors to attempt informal resolution before filing suit, and a demand letter is the most common form of that attempt.",
+  },
+  {
+    q: "How much should I charge in late fees on the demand letter?",
+    a: "Charge what the law or your contract allows. In the EU, Directive 2011/7 entitles you to at least 8 percentage points above the ECB reference rate plus a €40 fixed fee. In the UK, LPCDA 1998 allows the Bank of England base rate plus 8 percentage points plus a tiered fixed fee. In the US, the contract governs — check your state's usury cap.",
+  },
+  {
+    q: "How long should I give the client to pay?",
+    a: "A firm deadline of 7 to 14 calendar days is standard for freelance demand letters. Shorter deadlines can look unreasonable in court; longer deadlines undermine the urgency. Pick a specific calendar date, not a vague timeframe, and state the consequences of missing it.",
+  },
+  {
+    q: "Is a demand letter legally required before suing?",
+    a: "In many US states and most of Europe, a formal demand is required — or at least strongly expected — before filing a small-claims or commercial case. Even where it is not strictly required, sending one first is usually cheaper, faster, and creates evidence a court will want to see later.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: DEMAND_LETTER_FAQS.map(({ q, a }) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
+
+const techArticleSchema = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: "Free Demand Letter Generator for Freelancers",
+  description:
+    "Free tool and reference guide for writing a professional demand letter for an unpaid freelance invoice. Includes a generator, a definition, when to send one, and what a strong demand letter includes.",
+  url: `${SITE_URL}/tools/demand-letter`,
+  inLanguage: "en",
+  proficiencyLevel: "Beginner",
+  datePublished: LAST_REVIEWED_ISO,
+  dateModified: LAST_REVIEWED_ISO,
+  author: {
+    "@type": "Organization",
+    name: "PayShield",
+    url: SITE_URL,
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "PayShield",
+    url: SITE_URL,
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.ico` },
+  },
+  about: [
+    { "@type": "Thing", name: "Freelance invoicing" },
+    { "@type": "Thing", name: "Late payment recovery" },
+    { "@type": "Thing", name: "Demand letter" },
+  ],
+};
+
 const howToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
@@ -191,8 +278,120 @@ export default function DemandLetterPage() {
 
       <JsonLd id="ld-demand-letter-software" data={softwareApplicationSchema} />
       <JsonLd id="ld-demand-letter-howto" data={howToSchema} />
+      <JsonLd id="ld-demand-letter-breadcrumb" data={breadcrumbSchema} />
+      <JsonLd id="ld-demand-letter-faq" data={faqSchema} />
+      <JsonLd id="ld-demand-letter-techarticle" data={techArticleSchema} />
 
       <DemandLetterTool />
+
+      {/* ─── What is a demand letter? (server-rendered explainer) ─ */}
+      <section
+        id="what-is-a-demand-letter"
+        aria-labelledby="what-is-a-demand-letter-heading"
+        className="relative border-t border-border/60 bg-surface-low/20"
+      >
+        <div className="mx-auto max-w-3xl px-6 py-16">
+          <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+            // reference
+          </p>
+          <h2
+            id="what-is-a-demand-letter-heading"
+            className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl"
+          >
+            What is a demand letter?
+          </h2>
+          <p className="mb-8 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            A demand letter is a formal written notice from a creditor to a
+            debtor requesting payment of an overdue debt within a specific
+            timeframe. For freelancers, it is typically the first formal step
+            after informal reminders have failed and is often a prerequisite
+            before filing a small-claims case.
+          </p>
+
+          <h3 className="mb-3 text-xl font-semibold tracking-tight">
+            When to send one
+          </h3>
+          <ul className="mb-8 space-y-2 text-base leading-relaxed text-muted-foreground">
+            <li className="flex gap-3">
+              <span className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-primary" />
+              Invoice is 30+ days overdue with no response to polite reminders
+            </li>
+            <li className="flex gap-3">
+              <span className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-primary" />
+              Client has gone silent or is actively avoiding payment
+            </li>
+            <li className="flex gap-3">
+              <span className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-primary" />
+              You&apos;re preparing to escalate to small-claims court or a
+              collections agency
+            </li>
+            <li className="flex gap-3">
+              <span className="mt-[0.6em] inline-block h-1 w-1 flex-none rounded-full bg-primary" />
+              You want a documented paper trail before further legal action
+            </li>
+          </ul>
+
+          <h3 className="mb-3 text-xl font-semibold tracking-tight">
+            What a strong freelance demand letter includes
+          </h3>
+          <ol className="mb-8 list-decimal space-y-2 pl-5 text-base leading-relaxed text-muted-foreground">
+            <li>Your full name, business name, and contact information</li>
+            <li>The client&apos;s legal name and billing address</li>
+            <li>
+              The invoice number, amount owed, and the original due date
+            </li>
+            <li>
+              A clear statement that payment is overdue and a formal demand
+              for payment
+            </li>
+            <li>A firm new deadline (typically 7–14 calendar days)</li>
+            <li>
+              A statement of consequences if payment is not received — late
+              fees, collections, or legal action
+            </li>
+          </ol>
+
+          <p className="text-xs text-muted-foreground">
+            <strong className="text-foreground">
+              Last reviewed: {LAST_REVIEWED_HUMAN}
+            </strong>{" "}
+            by the PayShield team. This reference is for general information
+            only and is not legal advice — consult a lawyer in your jurisdiction
+            before taking legal action.
+          </p>
+        </div>
+      </section>
+
+      {/* ─── FAQ (FAQPage schema) ─────────────────────────────── */}
+      <section
+        id="demand-letter-faq"
+        aria-labelledby="demand-letter-faq-heading"
+        className="relative border-t border-border/60"
+      >
+        <div className="mx-auto max-w-3xl px-6 py-16">
+          <p className="mb-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+            // frequently asked questions
+          </p>
+          <h2
+            id="demand-letter-faq-heading"
+            className="mb-10 text-3xl font-semibold tracking-tight sm:text-4xl"
+          >
+            Demand letter FAQ
+          </h2>
+          <dl className="space-y-8">
+            {DEMAND_LETTER_FAQS.map(({ q, a }) => (
+              <div key={q}>
+                <dt className="mb-2 text-lg font-semibold text-foreground">
+                  {q}
+                </dt>
+                <dd className="text-base leading-relaxed text-muted-foreground">
+                  {a}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
       <section className="relative border-t border-border/60 bg-background/60">
         <div className="mx-auto max-w-3xl px-6 py-10 text-sm text-muted-foreground">

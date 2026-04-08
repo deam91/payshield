@@ -10,7 +10,7 @@ export async function refreshDocuSignToken(
   userId: string,
   currentRefreshToken: string
 ): Promise<RefreshResult> {
-  const baseUrl = process.env.DOCUSIGN_BASE_URL ?? "https://account-d.docusign.com";
+  const baseUrl = process.env.DOCUSIGN_BASE_URL ?? "https://account.docusign.com";
   const tokenUrl = `${baseUrl}/oauth/token`;
 
   const response = await fetch(tokenUrl, {

@@ -1,0 +1,132 @@
+# PayShield — Full content extract for LLMs
+
+> PayShield is an all-in-one platform for independent freelancers that combines invoicing, contracts, proposals, project tracking, and token-based client portals in a single workspace. One subscription at $19/month, zero platform fees on client payments.
+
+Last reviewed: April 2026
+
+---
+
+## What is PayShield?
+
+PayShield is an all-in-one platform for independent freelancers that combines invoicing, contracts, proposals, project tracking, and token-based client portals in a single workspace. It replaces 5+ separate tools with one subscription at $19/month, with zero platform fees on client payments.
+
+**Who it's for:** independent freelancers, consultants, studios of 1–5 people, and any service professional who bills clients directly.
+
+**Key features:**
+
+- **Invoices** — Auto-numbered, PDF-ready, with line items, taxes, and escalating reminders that chase late payers automatically.
+- **Contracts** — Freelancer-tuned clause library, presets you can fork, and e-signatures via DocuSign or Dropbox Sign.
+- **Proposals** — Build, send, track, accept; auto-flow into a signed contract and a live, tracked project.
+- **Projects & milestones** — Track scope, deliverables, change orders, and revisions. Every client knows exactly what's expected.
+- **Client portal** — Token-based share links, no login required. Clients approve milestones and request revisions in one tap.
+- **AI tools (Pro)** — Plain-language contract summaries and AI-generated demand letters for late-paying clients. All AI calls route through the backend, never from the browser.
+
+**Pricing:** Free tier includes 3 invoices, 1 contract, and 3 active projects per month. Pro is $19/month or $190/year (save $38) and removes all limits, unlocks proposals, AI tools, and 5-stage payment escalation.
+
+---
+
+## Free tools for freelancers
+
+PayShield publishes two free lead-magnet tools at https://payshield.app/tools. Both work without a signup.
+
+### Demand Letter Generator
+
+URL: https://payshield.app/tools/demand-letter
+
+Generate a professional demand letter for an unpaid freelance invoice in 60 seconds. Five tones (standard, firm, urgent, pre-litigation, final notice), downloadable PDF, no signup, server-rendered and XSS-safe.
+
+**What is a demand letter?**
+A demand letter is a formal written notice from a creditor to a debtor requesting payment of an overdue debt within a specific timeframe. For freelancers, it is typically the first formal step after informal reminders have failed and is often a prerequisite before filing a small-claims case.
+
+**When freelancers should send one:**
+- Invoice is 30+ days overdue with no response to polite reminders
+- Client has gone silent or is actively avoiding payment
+- You're preparing to escalate to small-claims court or a collections agency
+- You want a documented paper trail before further action
+
+**What a strong freelance demand letter includes:**
+1. Your full name, business name, and contact information
+2. The client's legal name and billing address
+3. The invoice number, the amount owed, and the original due date
+4. A clear statement that payment is overdue and a demand for payment
+5. A firm new deadline (typically 7–14 days)
+6. A statement of consequences if payment is not received (late fees, collections, legal action)
+
+**Is a demand letter legally binding?**
+A demand letter itself is not a court order, but it establishes a documented record that the debtor was formally notified. In most jurisdictions, courts expect creditors to attempt informal resolution before filing suit — a demand letter is the most common form of that attempt.
+
+### Late-Fee Calculator
+
+URL: https://payshield.app/tools/late-fee-calculator
+
+Calculate statutory late-payment interest under EU Directive 2011/7, UK Late Payment of Commercial Debts Act 1998, or common US contractual rules. Free, no signup.
+
+**What it does:**
+Given an overdue invoice amount and due date, the calculator returns the statutory interest owed, any fixed recovery fee, and the total the client owes today, broken down by day.
+
+**Supported jurisdictions:**
+
+**1. EU — Directive 2011/7/EU on combating late payment in commercial transactions**
+- Applies to B2B transactions in the EU
+- Statutory interest rate: at least 8 percentage points above the European Central Bank reference rate
+- Fixed recovery fee: minimum €40 per invoice (Article 6)
+- Creditors can recover the fixed fee without prior reminder
+- Reference: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32011L0007
+
+**2. UK — Late Payment of Commercial Debts (Interest) Act 1998 (LPCDA 1998)**
+- Applies to B2B transactions in the UK
+- Statutory interest rate: Bank of England base rate plus 8 percentage points
+- Fixed recovery fees (tiered by invoice amount):
+  - Up to £999.99 → £40
+  - £1,000 to £9,999.99 → £70
+  - £10,000 or more → £100
+- Reference: https://www.legislation.gov.uk/ukpga/1998/20/contents
+
+**3. US — Contractual late fees**
+- No single federal statute governs freelance late payment interest
+- Late fees are generally governed by the contract between the parties
+- Most US jurisdictions permit "reasonable" late fees (often 1.0%–1.5% per month)
+- State-level usury laws cap the maximum rate
+- Always check your state's usury law before applying a rate
+
+**Simple vs. daily-compounding interest:**
+The calculator supports both methods. Simple interest applies the annual rate linearly to the number of days overdue. Daily-compounding interest compounds the accrued interest each day and produces a slightly higher total on long overdues.
+
+---
+
+## Frequently asked questions
+
+### How much does PayShield cost?
+Free to start — 3 invoices, 1 contract, and 3 active projects per month. Pro is $19/month or $190/year (save $38) and removes all limits plus unlocks proposals, AI tools, and 5-stage payment escalation.
+
+### Can I export my data?
+Always. Pro users get CSV and PDF exports for invoices, clients, contracts, and projects. No lock-in — it's your business, not ours.
+
+### Do my clients need to create an account?
+No. The client portal uses secure token links — clients click and view milestones, approve work, or request revisions without signing up.
+
+### What AI features does PayShield use?
+Pro users get AI plain-language contract summaries and AI-generated demand letters for late-paying clients. PayShield runs open, cost-efficient models; all AI calls go through the backend, never from the browser.
+
+### When does the closed beta start?
+Rolling invites are going out now. Join the waitlist to get early access — invites go out in small batches to keep the experience high-quality.
+
+### Do demand letters actually work for freelancers?
+Yes, in most cases. Industry reporting from credit-management associations consistently puts formal demand-letter recovery rates in the 50–80% range for small-business debts — significantly higher than informal reminders alone. A demand letter signals you are serious and creates a paper trail for any later action.
+
+### How much late-payment interest can a freelancer legally charge?
+It depends on your jurisdiction. In the EU, Directive 2011/7 entitles creditors to at least 8 percentage points above the ECB reference rate plus a €40 fixed fee. In the UK, LPCDA 1998 allows the Bank of England base rate plus 8 percentage points plus a tiered fixed fee. In the US, late fees are contract-governed and must comply with state usury caps.
+
+### What's the difference between contractual and statutory late fees?
+A contractual late fee is whatever rate both parties agreed to in the signed contract. A statutory late fee is the rate a jurisdiction grants creditors by default when no contract rate is specified (or when the statutory rate is higher). EU and UK creditors can claim statutory interest even if the contract is silent on late fees.
+
+---
+
+## Organization
+
+- **Name:** PayShield
+- **Tagline:** The OS for freelancers
+- **Website:** https://payshield.app
+- **What PayShield does:** All-in-one platform for freelance invoicing, contracts, proposals, projects, and client portals
+- **Pricing:** Free tier, Pro at $19/month or $190/year
+- **Key differentiators:** Zero platform fees on client payments; token-based client portals with no client signup required; 5-stage payment escalation for late invoices

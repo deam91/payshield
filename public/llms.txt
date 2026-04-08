@@ -1,0 +1,17 @@
+# PayShield
+
+> PayShield is an all-in-one platform for independent freelancers that combines invoicing, contracts, proposals, project tracking, and token-based client portals in a single workspace. One subscription at $19/month, zero platform fees on client payments.
+
+## Main pages
+
+- [Home](https://payshield.app/): Product overview, features, pricing, and FAQ
+- [Free tools](https://payshield.app/tools): Index of free lead-magnet tools for freelancers chasing unpaid invoices
+
+## Free tools
+
+- [Demand Letter Generator](https://payshield.app/tools/demand-letter): Generate a professional demand letter for an unpaid freelance invoice in 60 seconds. Five tones (standard through final notice), downloadable PDF, no signup required, server-rendered and XSS-safe.
+- [Late-Fee Calculator](https://payshield.app/tools/late-fee-calculator): Calculate statutory late-payment interest under EU Directive 2011/7, UK Late Payment of Commercial Debts Act 1998, or common US contractual rules. Free, no signup.
+
+## Full content
+
+- [llms-full.txt](https://payshield.app/llms-full.txt): Full-text extract of all public content, including the FAQ, tool descriptions, and legal-framework glossary

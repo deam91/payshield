@@ -34,6 +34,15 @@ export const metadata: Metadata = {
   },
 };
 
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+  ],
+};
+
 const collectionSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
@@ -108,6 +117,7 @@ export default function ToolsIndexPage() {
       className={`dark ${techMono.variable} relative min-h-screen overflow-x-hidden bg-background text-foreground antialiased`}
     >
       <JsonLd id="ld-tools-collection" data={collectionSchema} />
+      <JsonLd id="ld-tools-breadcrumb" data={breadcrumbSchema} />
       <style>{`
         .tech-grid {
           background-image:

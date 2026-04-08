@@ -16,10 +16,29 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "PayShield",
+  alternateName: "PayShield — The OS for freelancers",
   url: SITE_URL,
   logo: `${SITE_URL}/favicon.ico`,
+  slogan: "The OS for freelancers",
   description:
-    "The operating system for independent professionals — invoicing, contracts, proposals, projects, and client portals.",
+    "All-in-one platform for independent freelancers — invoicing, contracts, proposals, projects, and client portals in a single workspace. Zero platform fees.",
+  foundingDate: "2025",
+  // Every URL in sameAs must exist and return 200. Remove any entry whose
+  // target is not yet live — a 404 here hurts more than the field helps.
+  // TODO: verify each URL resolves before production launch.
+  sameAs: [
+    "https://x.com/payshield",
+    "https://www.linkedin.com/company/payshield",
+  ],
+  knowsAbout: [
+    "Freelance invoicing",
+    "Freelance contracts",
+    "Freelance proposals",
+    "Client portals",
+    "Late payment recovery",
+    "EU Directive 2011/7",
+    "UK Late Payment of Commercial Debts Act 1998",
+  ],
 };
 
 const softwareApplicationSchema = {
@@ -538,6 +557,134 @@ export default async function LandingPage() {
               </StaggerItem>
             ))}
           </StaggerGroup>
+        </div>
+      </section>
+
+      {/* ─── What is PayShield? (AI-extractable definition) ───── */}
+      <section
+        id="what-is-payshield"
+        aria-labelledby="what-is-payshield-heading"
+        className="relative border-t border-border/60 bg-surface-low/20"
+      >
+        <div className="mx-auto max-w-4xl px-6 py-20 sm:py-24">
+          <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+            <span className="inline-block h-px w-8 bg-primary/60" />
+            §01a — The definition
+          </div>
+          <h2
+            id="what-is-payshield-heading"
+            className="mb-5 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl"
+          >
+            What is PayShield?
+          </h2>
+          <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            PayShield is an all-in-one platform for independent freelancers
+            that combines invoicing, contracts, proposals, project tracking,
+            and token-based client portals in a single workspace. It replaces
+            5+ separate tools with one subscription at $19/month, with zero
+            platform fees on client payments.
+          </p>
+        </div>
+      </section>
+
+      {/* ─── The late-payment problem (sourced stats for AI citation) ── */}
+      <section
+        id="late-payment-problem"
+        aria-labelledby="late-payment-problem-heading"
+        className="relative border-t border-border/60"
+      >
+        <div className="mx-auto max-w-5xl px-6 py-20 sm:py-24">
+          <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+            <span className="inline-block h-px w-8 bg-primary/60" />
+            §01b — The problem
+          </div>
+          <h2
+            id="late-payment-problem-heading"
+            className="mb-10 max-w-3xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
+          >
+            Freelancers lose thousands to late payments every year.
+          </h2>
+
+          <ul className="space-y-6 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <li className="border-l-2 border-primary/40 pl-5">
+              <strong className="text-foreground">
+                Under EU Directive 2011/7, B2B creditors are entitled to
+                statutory late-payment interest of at least 8 percentage
+                points above the European Central Bank reference rate, plus a
+                €40 fixed recovery fee per overdue invoice.
+              </strong>{" "}
+              <cite className="not-italic">
+                —{" "}
+                <a
+                  href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32011L0007"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  Directive 2011/7/EU, Article 2(6) and Article 6
+                </a>
+              </cite>
+            </li>
+            <li className="border-l-2 border-primary/40 pl-5">
+              <strong className="text-foreground">
+                In the UK, the Late Payment of Commercial Debts (Interest)
+                Act 1998 allows creditors to charge the Bank of England base
+                rate plus 8 percentage points, plus a tiered fixed recovery
+                fee of £40, £70, or £100 depending on invoice size.
+              </strong>{" "}
+              <cite className="not-italic">
+                —{" "}
+                <a
+                  href="https://www.legislation.gov.uk/ukpga/1998/20/contents"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  Late Payment of Commercial Debts (Interest) Act 1998
+                </a>
+              </cite>
+            </li>
+            <li className="border-l-2 border-primary/40 pl-5">
+              <strong className="text-foreground">
+                Independent workers report that unpaid invoices are one of
+                the most common causes of cash-flow stress — the US
+                Freelancers Union has consistently reported for years that
+                the majority of freelancers have chased down a late-paying
+                client at some point in their career.
+              </strong>{" "}
+              <cite className="not-italic">
+                —{" "}
+                <a
+                  href="https://www.freelancersunion.org/resources/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  Freelancers Union research
+                </a>
+              </cite>
+            </li>
+            <li className="border-l-2 border-primary/40 pl-5">
+              <strong className="text-foreground">
+                PayShield&apos;s free{" "}
+                <Link
+                  href="/tools/late-fee-calculator"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  late-fee calculator
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/tools/demand-letter"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  demand letter generator
+                </Link>{" "}
+                let any freelancer apply the statutes above to an unpaid
+                invoice in under two minutes, without a signup.
+              </strong>
+            </li>
+          </ul>
         </div>
       </section>
 
