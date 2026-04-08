@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -14,29 +12,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { DisclaimerBanner } from "@/components/disclaimers/disclaimer-banner";
 import { trackEvent } from "@/components/analytics/track";
 import {
-  ShieldCheckIcon,
-  UserIcon,
-  BriefcaseIcon,
-  UserGroupIcon,
-  RocketLaunchIcon,
-} from "@heroicons/react/24/outline";
+  TerminalCard,
+  WindowChrome,
+  NumberedFieldLabel,
+  TerminalFieldWrap,
+  terminalInputClass,
+  terminalSelectTriggerClass,
+} from "@/components/shared/terminal";
+import { cn } from "@/lib/utils";
 
 const STEPS = [
-  { label: "Terms", icon: ShieldCheckIcon },
-  { label: "Profile", icon: UserIcon },
-  { label: "Service", icon: BriefcaseIcon },
-  { label: "Client", icon: UserGroupIcon },
-  { label: "Ready", icon: RocketLaunchIcon },
+  { code: "01", label: "terms" },
+  { code: "02", label: "profile" },
+  { code: "03", label: "service" },
+  { code: "04", label: "client" },
+  { code: "05", label: "ready" },
 ] as const;
 
 type Step = 1 | 2 | 3 | 4 | 5;
@@ -75,10 +68,15 @@ const SERVICE_TYPES = [
 ];
 
 const PRICING_MODELS = [
-  { value: "hourly", label: "Hourly rate" },
-  { value: "fixed", label: "Fixed price per project" },
-  { value: "mixed", label: "Both (depends on project)" },
+  { value: "hourly", label: "hourly_rate" },
+  { value: "fixed", label: "fixed_price_per_project" },
+  { value: "mixed", label: "both_depends_on_project" },
 ];
+
+const primaryBtnClass =
+  "group glow-primary inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:cursor-not-allowed disabled:opacity-60";
+const ghostBtnClass =
+  "inline-flex items-center justify-center gap-1.5 rounded-md border border-border/60 bg-background/40 px-4 py-2.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -86,26 +84,24 @@ export default function OnboardingPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Step 1
   const [tosAccepted, setTosAccepted] = useState(false);
-  // Step 2
   const [businessName, setBusinessName] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [timezone] = useState(
     Intl.DateTimeFormat().resolvedOptions().timeZone
   );
-  // Step 3
   const [serviceType, setServiceType] = useState("");
   const [pricingModel, setPricingModel] = useState("");
   const [hourlyRate, setHourlyRate] = useState("");
-  // Step 4
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
 
   const supabase = createClient();
 
   async function getUser() {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) {
       setError("You must be signed in to continue.");
       setLoading(false);
@@ -126,7 +122,10 @@ export default function OnboardingPage() {
       .eq("id", user.id);
 
     setLoading(false);
-    if (error) { setError(error.message); return; }
+    if (error) {
+      setError(error.message);
+      return;
+    }
     setStep(2);
   }
 
@@ -139,14 +138,17 @@ export default function OnboardingPage() {
     const updates: Record<string, unknown> = {};
     if (businessName) updates.business_name = businessName;
     if (displayName) updates.display_name = displayName;
-    if (timezone) updates.timezone = timezone;
 
     if (Object.keys(updates).length > 0) {
       const { error } = await supabase
         .from("profiles")
         .update(updates)
         .eq("id", user.id);
-      if (error) { setError(error.message); setLoading(false); return; }
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+        return;
+      }
     }
 
     setLoading(false);
@@ -163,7 +165,6 @@ export default function OnboardingPage() {
     const user = await getUser();
     if (!user) return;
 
-    // Save service preferences to profiles
     const profileUpdates: Record<string, unknown> = {};
     if (serviceType) profileUpdates.primary_service = serviceType;
     if (pricingModel === "hourly" && hourlyRate) {
@@ -171,10 +172,12 @@ export default function OnboardingPage() {
     }
 
     if (Object.keys(profileUpdates).length > 0) {
-      await supabase.from("profiles").update(profileUpdates).eq("id", user.id);
+      await supabase
+        .from("profiles")
+        .update(profileUpdates)
+        .eq("id", user.id);
     }
 
-    // Optionally create first client
     if (clientName.trim()) {
       await supabase.from("clients").insert({
         user_id: user.id,
@@ -196,27 +199,34 @@ export default function OnboardingPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-lg space-y-6">
         {/* Step indicator */}
-        <div className="flex items-center justify-center gap-1">
-          {STEPS.map((_, i) => {
+        <div className="flex items-center justify-center gap-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest">
+          {STEPS.map((s, i) => {
             const stepNum = (i + 1) as Step;
             const isActive = step === stepNum;
             const isDone = step > stepNum;
             return (
-              <div key={i} className="flex items-center gap-1">
+              <div key={s.code} className="flex items-center gap-1.5">
                 {i > 0 && (
-                  <div className={`h-px w-6 ${isDone ? "bg-primary" : "bg-border"}`} />
+                  <span
+                    className={cn(
+                      "h-px w-4",
+                      isDone ? "bg-primary" : "bg-border/60"
+                    )}
+                  />
                 )}
-                <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-colors ${
-                    isActive
-                      ? "bg-primary-container text-on-primary-container"
-                      : isDone
-                        ? "bg-primary/20 text-primary"
-                        : "bg-muted text-muted-foreground"
-                  }`}
+                <span
+                  className={cn(
+                    "rounded-sm border px-1.5 py-0.5",
+                    isActive &&
+                      "border-primary/60 bg-primary/10 text-primary",
+                    isDone && !isActive &&
+                      "border-tertiary/40 bg-tertiary/10 text-tertiary",
+                    !isActive && !isDone &&
+                      "border-border/60 bg-background/40 text-muted-foreground/60"
+                  )}
                 >
-                  {isDone ? "\u2713" : stepNum}
-                </div>
+                  [{s.code}]
+                </span>
               </div>
             );
           })}
@@ -224,22 +234,27 @@ export default function OnboardingPage() {
 
         {/* Step 1: Terms */}
         {step === 1 && (
-          <Card>
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-bold">
-                Terms of Service &amp; Liability Disclaimer
-              </CardTitle>
-              <CardDescription>
-                Please read and accept before continuing
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/onboarding/terms"
+              tag="legal"
+              tagTone="destructive"
+            />
+            <div className="space-y-4 p-5">
+              <div className="space-y-1">
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                  // please_read_and_accept_before_continuing
+                </p>
+                <h1 className="font-[family-name:var(--font-tech-mono)] text-[14px] uppercase tracking-widest text-foreground">
+                  $ terms_of_service
+                </h1>
+              </div>
               {error && (
-                <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-                  {error}
+                <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-destructive">
+                  ! {error}
                 </div>
               )}
-              <div className="max-h-64 overflow-y-auto rounded-md border bg-muted/30 p-4 text-xs leading-relaxed whitespace-pre-line">
+              <div className="max-h-64 overflow-y-auto rounded-md border border-border/60 bg-background/40 p-3 font-[family-name:var(--font-tech-mono)] text-[10px] leading-relaxed text-muted-foreground whitespace-pre-line">
                 {TOS_TEXT}
               </div>
               <div className="flex items-start gap-3">
@@ -248,251 +263,340 @@ export default function OnboardingPage() {
                   checked={tosAccepted}
                   onCheckedChange={(checked) => setTosAccepted(checked)}
                 />
-                <Label htmlFor="tos" className="text-sm leading-snug font-normal cursor-pointer">
-                  I have read and agree to the Terms of Service and Liability Disclaimer
-                </Label>
+                <label
+                  htmlFor="tos"
+                  className="cursor-pointer font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground"
+                >
+                  i_have_read_and_agree_to_the_terms
+                </label>
               </div>
-              <Button
-                className="w-full bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                size="lg"
+              <button
+                type="button"
                 disabled={!tosAccepted || loading}
                 onClick={handleStep1}
+                className={cn(primaryBtnClass, "w-full")}
               >
-                {loading ? "Saving..." : "Accept & Continue"}
-              </Button>
-            </CardContent>
-          </Card>
+                $ {loading ? "saving..." : "accept_and_continue"}
+                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
+              </button>
+            </div>
+          </TerminalCard>
         )}
 
-        {/* Step 2: Profile Basics */}
+        {/* Step 2: Profile */}
         {step === 2 && (
-          <Card>
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-bold">Your Profile</CardTitle>
-              <CardDescription>
-                Tell us about yourself so we can personalize your experience
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/onboarding/profile"
+              tag="profile"
+              tagTone="primary"
+            />
+            <div className="space-y-4 p-5">
+              <div className="space-y-1">
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                  // tell_us_about_yourself
+                </p>
+                <h1 className="font-[family-name:var(--font-tech-mono)] text-[14px] uppercase tracking-widest text-foreground">
+                  $ your_profile
+                </h1>
+              </div>
               {error && (
-                <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-                  {error}
+                <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-destructive">
+                  ! {error}
                 </div>
               )}
               <div className="space-y-2">
-                <Label htmlFor="displayName">Your name</Label>
-                <Input
-                  id="displayName"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. Jane Doe"
-                />
+                <NumberedFieldLabel index="01" name="display_name" htmlFor="displayName" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="displayName"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    placeholder="e.g. Jane Doe"
+                    className={terminalInputClass}
+                  />
+                </TerminalFieldWrap>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="businessName">Business name (optional)</Label>
-                <Input
-                  id="businessName"
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="e.g. Acme Freelancing"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Appears on invoices and contracts. You can change this later.
+                <NumberedFieldLabel index="02" name="business_name" htmlFor="businessName" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="businessName"
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    placeholder="e.g. Acme Freelancing"
+                    className={terminalInputClass}
+                  />
+                </TerminalFieldWrap>
+                <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  // appears_on_invoices_and_contracts
                 </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="timezone">Timezone</Label>
-                <Input
-                  id="timezone"
-                  value={timezone}
-                  disabled
-                  className="text-muted-foreground"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Auto-detected. You can change this in Settings.
+                <NumberedFieldLabel index="03" name="timezone" htmlFor="timezone" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="timezone"
+                    value={timezone}
+                    disabled
+                    className={cn(terminalInputClass, "text-muted-foreground/60")}
+                  />
+                </TerminalFieldWrap>
+                <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  // auto_detected · editable_in_settings
                 </p>
               </div>
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setStep(1)} className="flex-1">
-                  Back
-                </Button>
-                <Button
-                  className="flex-1 bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                  size="lg"
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className={cn(ghostBtnClass, "flex-1")}
+                >
+                  $ back
+                </button>
+                <button
+                  type="button"
                   disabled={loading}
                   onClick={handleStep2}
+                  className={cn(primaryBtnClass, "flex-1")}
                 >
-                  {loading ? "Saving..." : "Continue"}
-                </Button>
+                  $ {loading ? "saving..." : "continue"}
+                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </TerminalCard>
         )}
 
-        {/* Step 3: Service Setup */}
+        {/* Step 3: Service */}
         {step === 3 && (
-          <Card>
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-bold">Your Services</CardTitle>
-              <CardDescription>
-                Help us tailor your experience. You can always change these later.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/onboarding/service"
+              tag="service"
+              tagTone="tertiary"
+            />
+            <div className="space-y-4 p-5">
+              <div className="space-y-1">
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                  // tailor_your_experience
+                </p>
+                <h1 className="font-[family-name:var(--font-tech-mono)] text-[14px] uppercase tracking-widest text-foreground">
+                  $ your_services
+                </h1>
+              </div>
               <div className="space-y-2">
-                <Label>Primary service</Label>
+                <NumberedFieldLabel index="04" name="primary_service" />
                 <Select value={serviceType} onValueChange={(v) => setServiceType(v ?? "")}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="What do you do?">
-                      {serviceType || undefined}
-                    </SelectValue>
-                  </SelectTrigger>
+                  <TerminalFieldWrap>
+                    <SelectTrigger className={cn(terminalSelectTriggerClass, "w-full")}>
+                      <SelectValue placeholder="what_do_you_do?">
+                        {serviceType || undefined}
+                      </SelectValue>
+                    </SelectTrigger>
+                  </TerminalFieldWrap>
                   <SelectContent>
                     {SERVICE_TYPES.map((t) => (
-                      <SelectItem key={t} value={t}>{t}</SelectItem>
+                      <SelectItem key={t} value={t}>
+                        {t}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>How do you typically charge?</Label>
-                <div className="grid gap-2">
-                  {PRICING_MODELS.map((pm) => (
-                    <button
-                      key={pm.value}
-                      type="button"
-                      onClick={() => setPricingModel(pm.value)}
-                      className={`rounded-lg border px-4 py-3 text-left text-sm transition-colors ${
-                        pricingModel === pm.value
-                          ? "border-primary bg-primary/5 text-primary font-medium"
-                          : "border-border hover:bg-muted/50"
-                      }`}
-                    >
-                      {pm.label}
-                    </button>
-                  ))}
+                <NumberedFieldLabel index="05" name="pricing_model" />
+                <div className="flex flex-col gap-1.5">
+                  {PRICING_MODELS.map((pm) => {
+                    const active = pricingModel === pm.value;
+                    return (
+                      <button
+                        key={pm.value}
+                        type="button"
+                        onClick={() => setPricingModel(pm.value)}
+                        className={cn(
+                          "flex items-center gap-2 rounded-md border px-3 py-2.5 text-left font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest transition-colors",
+                          active
+                            ? "border-primary/60 bg-primary/10 text-primary"
+                            : "border-border/60 bg-background/30 text-muted-foreground hover:border-border hover:bg-background/60 hover:text-foreground"
+                        )}
+                      >
+                        <span aria-hidden className="text-primary/60">
+                          {active ? "[*]" : "[ ]"}
+                        </span>
+                        {pm.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
               {(pricingModel === "hourly" || pricingModel === "mixed") && (
                 <div className="space-y-2">
-                  <Label htmlFor="hourlyRate">Typical hourly rate (USD)</Label>
-                  <Input
-                    id="hourlyRate"
-                    type="number"
-                    min="0"
-                    value={hourlyRate}
-                    onChange={(e) => setHourlyRate(e.target.value)}
-                    placeholder="e.g. 100"
-                  />
+                  <NumberedFieldLabel index="06" name="hourly_rate_usd" htmlFor="hourlyRate" />
+                  <TerminalFieldWrap>
+                    <Input
+                      id="hourlyRate"
+                      type="number"
+                      min="0"
+                      value={hourlyRate}
+                      onChange={(e) => setHourlyRate(e.target.value)}
+                      placeholder="e.g. 100"
+                      className={terminalInputClass}
+                    />
+                  </TerminalFieldWrap>
                 </div>
               )}
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setStep(2)} className="flex-1">
-                  Back
-                </Button>
-                <Button
-                  className="flex-1 bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                  size="lg"
-                  onClick={handleStep3}
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  className={cn(ghostBtnClass, "flex-1")}
                 >
-                  Continue
-                </Button>
+                  $ back
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStep3}
+                  className={cn(primaryBtnClass, "flex-1")}
+                >
+                  $ continue
+                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </TerminalCard>
         )}
 
         {/* Step 4: First Client */}
         {step === 4 && (
-          <Card>
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-bold">Add Your First Client</CardTitle>
-              <CardDescription>
-                Optional — you can skip this and add clients later
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <TerminalCard>
+            <WindowChrome
+              title="~/payshield/onboarding/first_client"
+              tag="optional"
+              tagTone="muted"
+            />
+            <div className="space-y-4 p-5">
+              <div className="space-y-1">
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                  // optional · skip_and_add_clients_later
+                </p>
+                <h1 className="font-[family-name:var(--font-tech-mono)] text-[14px] uppercase tracking-widest text-foreground">
+                  $ add_first_client
+                </h1>
+              </div>
               {error && (
-                <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-                  {error}
+                <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-destructive">
+                  ! {error}
                 </div>
               )}
               <div className="space-y-2">
-                <Label htmlFor="clientName">Client name</Label>
-                <Input
-                  id="clientName"
-                  value={clientName}
-                  onChange={(e) => setClientName(e.target.value)}
-                  placeholder="e.g. Acme Corp"
-                />
+                <NumberedFieldLabel index="07" name="client_name" htmlFor="clientName" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="clientName"
+                    value={clientName}
+                    onChange={(e) => setClientName(e.target.value)}
+                    placeholder="e.g. Acme Corp"
+                    className={terminalInputClass}
+                  />
+                </TerminalFieldWrap>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="clientEmail">Client email (optional)</Label>
-                <Input
-                  id="clientEmail"
-                  type="email"
-                  value={clientEmail}
-                  onChange={(e) => setClientEmail(e.target.value)}
-                  placeholder="client@example.com"
-                />
+                <NumberedFieldLabel index="08" name="client_email" htmlFor="clientEmail" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="clientEmail"
+                    type="email"
+                    value={clientEmail}
+                    onChange={(e) => setClientEmail(e.target.value)}
+                    placeholder="client@example.com"
+                    className={terminalInputClass}
+                  />
+                </TerminalFieldWrap>
               </div>
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => setStep(3)} className="flex-1">
-                  Back
-                </Button>
-                <Button
-                  className="flex-1 bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                  size="lg"
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(3)}
+                  className={cn(ghostBtnClass, "flex-1")}
+                >
+                  $ back
+                </button>
+                <button
+                  type="button"
                   disabled={loading}
                   onClick={handleStep4}
+                  className={cn(primaryBtnClass, "flex-1")}
                 >
-                  {loading ? "Saving..." : clientName.trim() ? "Save & Continue" : "Skip"}
-                </Button>
+                  $ {loading ? "saving..." : clientName.trim() ? "save_and_continue" : "skip"}
+                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </TerminalCard>
         )}
 
         {/* Step 5: Ready */}
         {step === 5 && (
-          <Card>
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-tertiary/15">
-                <RocketLaunchIcon className="h-7 w-7 text-tertiary" />
+          <TerminalCard className="border-primary/40">
+            <WindowChrome
+              title="~/payshield/onboarding/ready"
+              tag="online"
+              tagTone="primary"
+              live
+            />
+            <div className="space-y-4 p-5">
+              <div className="space-y-1">
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary/70">
+                  // account_provisioned · session_ready
+                </p>
+                <h1 className="font-[family-name:var(--font-tech-mono)] text-[14px] uppercase tracking-widest text-foreground">
+                  $ you_are_all_set
+                </h1>
               </div>
-              <CardTitle className="text-2xl font-bold">You&apos;re all set!</CardTitle>
-              <CardDescription>
-                Your PayShield account is ready. Here&apos;s what you can do next:
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
+              <div className="flex flex-col gap-1.5">
                 {[
-                  { label: "Create your first invoice", desc: "Bill a client in under 2 minutes" },
-                  { label: "Draft a contract", desc: "Use templates to protect your work" },
-                  { label: "Start tracking time", desc: "Log hours against projects" },
-                  { label: "Explore your dashboard", desc: "See stats, overdue items, and activity" },
+                  { label: "create_first_invoice", desc: "bill a client in under 2 minutes" },
+                  { label: "draft_a_contract", desc: "use templates to protect your work" },
+                  { label: "start_tracking_time", desc: "log hours against projects" },
+                  { label: "explore_dashboard", desc: "see stats, overdue items, and activity" },
                 ].map((item, i) => (
-                  <div key={i} className="flex items-start gap-3 rounded-lg border px-4 py-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                      {i + 1}
+                  <div
+                    key={i}
+                    className="flex items-start gap-3 rounded-md border border-border/60 bg-background/30 px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest"
+                  >
+                    <span className="shrink-0 text-primary/60">
+                      [#{String(i + 1).padStart(2, "0")}]
                     </span>
-                    <div>
-                      <p className="text-sm font-medium">{item.label}</p>
-                      <p className="text-xs text-muted-foreground">{item.desc}</p>
+                    <div className="min-w-0">
+                      <p className="text-foreground/90">{item.label}</p>
+                      <p className="mt-0.5 text-[9px] normal-case tracking-normal text-muted-foreground">
+                        {item.desc}
+                      </p>
                     </div>
                   </div>
                 ))}
               </div>
-              <Button
-                className="w-full bg-primary-container text-on-primary-container hover:bg-primary-container/90"
-                size="lg"
+              <button
+                type="button"
                 onClick={handleFinish}
+                className={cn(primaryBtnClass, "w-full")}
               >
-                Go to Dashboard
-              </Button>
-            </CardContent>
-          </Card>
+                $ go_to_dashboard
+                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
+              </button>
+            </div>
+          </TerminalCard>
         )}
 
         <DisclaimerBanner title="Important">

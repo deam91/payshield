@@ -8,7 +8,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { spring as springConfig, noMotion, noMotionContainer, duration, easing } from "@/lib/motion";
@@ -164,15 +163,43 @@ export function NotificationDropdown({ userId }: { userId: string }) {
           )}
         </AnimatePresence>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <h3 className="text-sm font-semibold">Notifications</h3>
+      <PopoverContent
+        align="end"
+        className="w-80 overflow-hidden rounded-xl border border-border/60 bg-surface-low/95 p-0 backdrop-blur-xl"
+      >
+        {/* Window chrome */}
+        <div className="flex items-center gap-2 border-b border-border/60 bg-background/40 px-3 py-2">
+          <div className="flex gap-1">
+            <span className="size-1.5 rounded-full bg-destructive/60" />
+            <span className="size-1.5 rounded-full bg-primary/40" />
+            <span className="size-1.5 rounded-full bg-tertiary/60" />
+          </div>
+          <div className="ml-1 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
+            ~/payshield/notifications
+          </div>
           {unreadCount > 0 && (
-            <Button variant="ghost" size="sm" className="text-xs h-auto py-1" onClick={markAllRead}>
-              Mark all read
-            </Button>
+            <span className="ml-auto rounded-sm border border-primary/40 bg-primary/10 px-1.5 py-[1px] font-[family-name:var(--font-tech-mono)] text-[8px] uppercase tracking-widest text-primary">
+              [{unreadCount}] new
+            </span>
           )}
         </div>
+
+        {/* Header bar */}
+        <div className="flex items-center justify-between border-b border-border/60 bg-background/20 px-3 py-2">
+          <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+            // notification_feed
+          </p>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={markAllRead}
+              className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+            >
+              $ mark_all_read
+            </button>
+          )}
+        </div>
+
         <motion.div
           className="max-h-80 overflow-y-auto"
           initial="hidden"
@@ -183,8 +210,8 @@ export function NotificationDropdown({ userId }: { userId: string }) {
           }}
         >
           {notifications.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-              No notifications yet
+            <p className="px-4 py-8 text-center font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/60">
+              // no_notifications_yet
             </p>
           ) : (
             notifications.map((n) => (
@@ -195,19 +222,26 @@ export function NotificationDropdown({ userId }: { userId: string }) {
                   visible: { opacity: 1, x: 0, transition: { duration: duration.normal, ease: easing.smooth } },
                 }}
                 onClick={() => handleClick(n)}
-                className={`w-full text-left px-4 py-3 hover:bg-muted transition-colors border-b border-border/50 last:border-0 ${
+                className={`w-full border-b border-border/40 px-4 py-3 text-left transition-colors last:border-0 hover:bg-background/40 ${
                   !n.read ? "bg-primary/5" : ""
                 }`}
               >
                 <div className="flex items-start gap-2">
-                  {!n.read && (
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                  )}
-                  <div className={!n.read ? "" : "pl-4"}>
-                    <p className="text-sm font-medium leading-tight">{n.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">{n.message}</p>
-                    <p className="text-[10px] text-muted-foreground mt-1">
-                      {timeAgo(n.created_at)}
+                  <span
+                    aria-hidden
+                    className={`mt-0.5 shrink-0 font-[family-name:var(--font-tech-mono)] text-[11px] leading-none ${
+                      !n.read ? "text-primary" : "text-muted-foreground/40"
+                    }`}
+                  >
+                    ›
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium leading-tight text-foreground">
+                      {n.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{n.message}</p>
+                    <p className="mt-1 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/50">
+                      // {timeAgo(n.created_at)}
                     </p>
                   </div>
                 </div>

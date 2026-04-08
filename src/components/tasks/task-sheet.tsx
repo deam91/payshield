@@ -13,6 +13,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -307,15 +308,11 @@ export function TaskSheet({
           {/* Due Date */}
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="05" name="due_date" htmlFor="ts-due" />
-            <TerminalFieldWrap>
-              <Input
-                id="ts-due"
-                type="date"
-                defaultValue={task.due_date ?? ""}
-                onChange={(e) => save("due_date", e.target.value || null)}
-                className={cn(terminalInputClass, "w-full")}
-              />
-            </TerminalFieldWrap>
+            <DatePicker
+              id="ts-due"
+              defaultValue={task.due_date ?? ""}
+              onChange={(v) => save("due_date", v || null)}
+            />
           </div>
 
           {/* Actions */}

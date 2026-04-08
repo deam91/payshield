@@ -6,7 +6,6 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { XMarkIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/16/solid";
 
 interface PromotionCardProps {
   promotion: Promotion;
@@ -14,9 +13,9 @@ interface PromotionCardProps {
 }
 
 const labelStyles: Record<Promotion["label_color"], string> = {
-  green: "bg-green-400/10 text-green-400 border-green-400/25",
-  blue: "bg-blue-400/10 text-blue-400 border-blue-400/25",
-  purple: "bg-purple-400/10 text-purple-400 border-purple-400/25",
+  green: "border-tertiary/40 bg-tertiary/10 text-tertiary",
+  blue: "border-primary/40 bg-primary/10 text-primary",
+  purple: "border-purple-400/40 bg-purple-400/10 text-purple-400",
 };
 
 export function PromotionCard({ promotion, onDismiss }: PromotionCardProps) {
@@ -37,61 +36,73 @@ export function PromotionCard({ promotion, onDismiss }: PromotionCardProps) {
           : { duration: duration.fast, ease: easing.smoothIn }
       }
       className="relative"
-      style={{ height: 148 }}
     >
       {/* Decorative back card 2 (furthest) */}
       <div
-        className="absolute inset-x-2.5 top-4 rounded-2xl border border-white/5 bg-accent"
-        style={{ height: 124, transform: "scale(0.86)", transformOrigin: "top center" }}
+        aria-hidden
+        className="pointer-events-none absolute inset-x-2.5 top-4 h-[80%] rounded-xl border border-border/40 bg-background/30"
+        style={{ transform: "scale(0.86)", transformOrigin: "top center" }}
       />
 
       {/* Decorative back card 1 (middle) */}
       <div
-        className="absolute inset-x-1 top-2 rounded-2xl border border-white/[0.07] bg-accent/80"
-        style={{ height: 126, transform: "scale(0.93)", transformOrigin: "top center" }}
+        aria-hidden
+        className="pointer-events-none absolute inset-x-1 top-2 h-[88%] rounded-xl border border-border/50 bg-background/40"
+        style={{ transform: "scale(0.93)", transformOrigin: "top center" }}
       />
 
-      {/* Front card */}
-      <div className="absolute inset-0 flex flex-col gap-2 rounded-2xl border border-white/10 bg-sidebar-accent p-3.5 shadow-lg shadow-black/30">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <span
-            className={cn(
-              "rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide",
-              labelStyles[promotion.label_color]
-            )}
-          >
-            {promotion.label}
-          </span>
+      {/* Front card — terminal chrome */}
+      <div className="relative overflow-hidden rounded-xl border border-border/60 bg-surface-low/90 backdrop-blur-xl shadow-lg shadow-black/30">
+        {/* Window chrome */}
+        <div className="flex items-center gap-2 border-b border-border/60 bg-background/40 px-3 py-2">
+          <div className="flex gap-1">
+            <span className="size-1.5 rounded-full bg-destructive/60" />
+            <span className="size-1.5 rounded-full bg-primary/40" />
+            <span className="size-1.5 rounded-full bg-tertiary/60" />
+          </div>
+          <div className="ml-1 truncate font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
+            ~/payshield/news
+          </div>
           <button
+            type="button"
             onClick={onDismiss}
-            className="text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Dismiss promotion"
+            className="ml-auto font-[family-name:var(--font-tech-mono)] text-[10px] leading-none text-muted-foreground/60 transition-colors hover:text-foreground"
           >
-            <XMarkIcon className="size-3.5" />
+            ×
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 space-y-1 min-h-0">
-          <p className="text-sm font-semibold leading-snug text-foreground">
+        <div className="flex flex-col gap-2 p-3">
+          <span
+            className={cn(
+              "inline-flex w-fit rounded-sm border px-1.5 py-[1px] font-[family-name:var(--font-tech-mono)] text-[8px] uppercase tracking-widest",
+              labelStyles[promotion.label_color]
+            )}
+          >
+            [{promotion.label}]
+          </span>
+
+          <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest leading-snug text-foreground/90">
             {promotion.title}
           </p>
-          <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
-            {promotion.description}
+          <p className="font-[family-name:var(--font-tech-mono)] text-[9px] leading-relaxed tracking-wide text-muted-foreground line-clamp-2">
+            // {promotion.description}
           </p>
-        </div>
 
-        {/* CTA */}
-        <Link
-          href={promotion.cta_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 self-start rounded-lg border border-border bg-background/60 px-2.5 py-1 text-[11px] font-semibold text-foreground transition-colors hover:bg-background"
-        >
-          {promotion.cta_text}
-          <ArrowTopRightOnSquareIcon className="size-3" />
-        </Link>
+          <Link
+            href={promotion.cta_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/cta mt-1 inline-flex w-fit items-center gap-1.5 rounded-sm border border-primary/40 bg-primary/10 px-2 py-1 font-[family-name:var(--font-tech-mono)] text-[9px] font-semibold uppercase tracking-widest text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
+          >
+            $ {promotion.cta_text}
+            <span aria-hidden className="transition-transform group-hover/cta:translate-x-0.5">
+              ↗
+            </span>
+          </Link>
+        </div>
       </div>
     </motion.div>
   );

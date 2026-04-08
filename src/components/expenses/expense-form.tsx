@@ -7,6 +7,7 @@ import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -182,16 +183,12 @@ export function ExpenseForm({
 
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="02" name="date" htmlFor="exp-date" />
-            <TerminalFieldWrap>
-              <Input
-                id="exp-date"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                required
-                className={cn(terminalInputClass, "w-full")}
-              />
-            </TerminalFieldWrap>
+            <DatePicker
+              id="exp-date"
+              value={date}
+              onChange={setDate}
+              required
+            />
           </div>
         </div>
 

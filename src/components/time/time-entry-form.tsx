@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -175,15 +176,11 @@ export function TimeEntryForm({ projects }: { projects: Project[] }) {
 
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="03" name="date" htmlFor="te-date" />
-            <TerminalFieldWrap>
-              <Input
-                id="te-date"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className={terminalInputClass}
-              />
-            </TerminalFieldWrap>
+            <DatePicker
+              id="te-date"
+              value={date}
+              onChange={setDate}
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">

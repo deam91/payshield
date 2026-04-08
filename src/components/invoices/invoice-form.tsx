@@ -7,6 +7,7 @@ import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { trackEvent } from "@/components/analytics/track";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -16,6 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { LineItemEditor } from "@/components/invoices/line-item-editor";
+import { ClientForm } from "@/components/clients/client-form";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { generateInvoiceNumber, calculateLineItemsTotal, formatCurrency } from "@/lib/utils";
 import type { Client, LineItem } from "@/types";
 import { toast } from "sonner";
@@ -35,12 +38,35 @@ interface InvoiceFormProps {
   nextInvoiceNumber: number;
 }
 
-export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
+export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: InvoiceFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
+  const [clients, setClients] = useState<Client[]>(initialClients);
   const [clientId, setClientId] = useState<string>("");
+  const [newClientOpen, setNewClientOpen] = useState(false);
+
+  async function handleClientCreated() {
+    setNewClientOpen(false);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+    const { data: refreshed } = await supabase
+      .from("clients")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    if (refreshed) {
+      setClients(refreshed as Client[]);
+      const known = new Set(clients.map((c) => c.id));
+      const created = refreshed.find((c) => !known.has(c.id));
+      if (created) setClientId(created.id);
+    }
+    queryClient.invalidateQueries({ queryKey: queryKeys.clients.all });
+  }
+
   const [lineItems, setLineItems] = useState<LineItem[]>([
     { description: "", quantity: 1, rate: 0, amount: 0 },
   ]);
@@ -147,12 +173,32 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {clients.map((client) => (
-                    <SelectItem key={client.id} value={client.id}>
-                      {client.name}
-                      {client.company ? ` (${client.company})` : ""}
-                    </SelectItem>
-                  ))}
+                  {clients.length === 0 ? (
+                    <p className="px-2 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                      // no_clients_yet
+                    </p>
+                  ) : (
+                    clients.map((client) => (
+                      <SelectItem key={client.id} value={client.id}>
+                        {client.name}
+                        {client.company ? ` (${client.company})` : ""}
+                      </SelectItem>
+                    ))
+                  )}
+                  <div className="mt-1 border-t border-border/40 p-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setNewClientOpen(true);
+                      }}
+                      className="inline-flex w-full items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-semibold uppercase tracking-widest text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
+                    >
+                      <span aria-hidden>›</span>
+                      $ {clients.length === 0 ? "create_first_client" : "new_client"}
+                    </button>
+                  </div>
                 </SelectContent>
               </Select>
             </TerminalFieldWrap>
@@ -174,27 +220,16 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="03" name="due_date · required" htmlFor="if-due" />
-            <TerminalFieldWrap>
-              <Input
-                id="if-due"
-                name="due_date"
-                type="date"
-                required
-                defaultValue={defaultDueDate}
-                className={terminalInputClass}
-              />
-            </TerminalFieldWrap>
+            <DatePicker
+              id="if-due"
+              name="due_date"
+              required
+              defaultValue={defaultDueDate}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="04" name="supply_date · optional" htmlFor="if-supply" />
-            <TerminalFieldWrap>
-              <Input
-                id="if-supply"
-                name="supply_date"
-                type="date"
-                className={terminalInputClass}
-              />
-            </TerminalFieldWrap>
+            <DatePicker id="if-supply" name="supply_date" />
           </div>
         </div>
 
@@ -307,6 +342,22 @@ export function InvoiceForm({ clients, nextInvoiceNumber }: InvoiceFormProps) {
           </button>
         </div>
       </form>
+
+      <Dialog open={newClientOpen} onOpenChange={setNewClientOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="flex max-h-[90vh] w-[96vw] max-w-4xl flex-col overflow-hidden rounded-xl border border-border/60 bg-surface-low/95 p-0 backdrop-blur-xl ring-0"
+        >
+          <WindowChrome
+            title="~/payshield/clients/new.draft"
+            tag="draft"
+            tagTone="primary"
+          />
+          <div className="overflow-y-auto">
+            <ClientForm bare onSuccess={handleClientCreated} />
+          </div>
+        </DialogContent>
+      </Dialog>
     </TerminalCard>
   );
 }

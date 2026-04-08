@@ -12,6 +12,7 @@ import {
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -192,15 +193,11 @@ export function TaskDetailClient({ id, userId }: TaskDetailClientProps) {
 
           <div className="flex flex-col gap-1.5">
             <NumberedFieldLabel index="04" name="due_date" htmlFor="td-due" />
-            <TerminalFieldWrap>
-              <Input
-                id="td-due"
-                type="date"
-                defaultValue={task.due_date ?? ""}
-                onChange={(e) => save("due_date", e.target.value || null)}
-                className={cn(terminalInputClass, "w-full")}
-              />
-            </TerminalFieldWrap>
+            <DatePicker
+              id="td-due"
+              defaultValue={task.due_date ?? ""}
+              onChange={(v) => save("due_date", v || null)}
+            />
           </div>
         </div>
 

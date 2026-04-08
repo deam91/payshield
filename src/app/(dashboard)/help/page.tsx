@@ -1,14 +1,16 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+
+export const metadata = {
+  title: "Help",
+};
 
 const sections = [
   {
-    title: "Getting Started",
+    code: "01",
+    slug: "getting_started",
+    title: "getting_started",
+    tag: "intro",
+    tagTone: "primary" as const,
     items: [
       {
         q: "How do I set up my profile?",
@@ -21,7 +23,11 @@ const sections = [
     ],
   },
   {
-    title: "Invoicing",
+    code: "02",
+    slug: "invoicing",
+    title: "invoicing",
+    tag: "billing",
+    tagTone: "tertiary" as const,
     items: [
       {
         q: "How do I create and send an invoice?",
@@ -38,7 +44,11 @@ const sections = [
     ],
   },
   {
-    title: "Contracts",
+    code: "03",
+    slug: "contracts",
+    title: "contracts",
+    tag: "legal",
+    tagTone: "tertiary" as const,
     items: [
       {
         q: "How do I create a contract?",
@@ -59,7 +69,11 @@ const sections = [
     ],
   },
   {
-    title: "Time Tracking",
+    code: "04",
+    slug: "time_tracking",
+    title: "time_tracking",
+    tag: "tracker",
+    tagTone: "primary" as const,
     items: [
       {
         q: "How do I track time?",
@@ -72,7 +86,11 @@ const sections = [
     ],
   },
   {
-    title: "Reminders & Escalation",
+    code: "05",
+    slug: "reminders_escalation",
+    title: "reminders_escalation",
+    tag: "dunning",
+    tagTone: "destructive" as const,
     items: [
       {
         q: "How do automatic reminders work?",
@@ -89,7 +107,11 @@ const sections = [
     ],
   },
   {
-    title: "Settings",
+    code: "06",
+    slug: "settings",
+    title: "settings",
+    tag: "config",
+    tagTone: "muted" as const,
     items: [
       {
         q: "How do I connect a signing provider?",
@@ -102,7 +124,11 @@ const sections = [
     ],
   },
   {
-    title: "Keyboard Shortcuts",
+    code: "07",
+    slug: "keyboard_shortcuts",
+    title: "keyboard_shortcuts",
+    tag: "keys",
+    tagTone: "muted" as const,
     items: [
       {
         q: "What keyboard shortcuts are available?",
@@ -114,45 +140,93 @@ const sections = [
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
-      <div className="flex items-center gap-3">
-        <QuestionMarkCircleIcon className="size-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Help Center</h1>
-          <p className="text-sm text-muted-foreground">
-            Frequently asked questions about PayShield
-          </p>
+    <div className="flex flex-col gap-8 p-6 md:p-8">
+      <div className="fade-up space-y-3">
+        <div className="flex w-fit items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground backdrop-blur-sm">
+          <span className="relative flex size-1.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
+          </span>
+          §11 — help.center
         </div>
+        <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
+          Your <span className="text-primary">help center</span>
+          <span className="text-muted-foreground">.</span>
+        </h1>
+        <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
+          // faqs · troubleshooting · keyboard shortcuts
+          <span className="caret ml-1 inline-block h-[1em] w-[6px] align-text-bottom bg-primary" />
+        </p>
       </div>
 
-      {sections.map((section) => (
-        <section key={section.title}>
-          <h2 className="text-lg font-semibold mb-3">{section.title}</h2>
-          <Accordion defaultValue={[]} className="rounded-xl border bg-card">
-            {section.items.map((item, i) => (
-              <AccordionItem key={i} value={`${section.title}-${i}`}>
-                <AccordionTrigger className="px-4 text-sm font-medium text-left">
-                  {item.q}
-                </AccordionTrigger>
-                <AccordionContent className="px-4 text-sm text-muted-foreground">
-                  {item.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </section>
-      ))}
-
-      <div className="rounded-xl border bg-card p-6 text-center">
-        <p className="text-sm text-muted-foreground">
-          Still need help?{" "}
-          <a
-            href="mailto:support@payshield.app"
-            className="text-primary hover:underline font-medium"
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+        {sections.map((section) => (
+          <section
+            key={section.code}
+            id={section.slug}
+            className="scroll-mt-6"
           >
-            Contact support
-          </a>
-        </p>
+          <TerminalCard>
+            <WindowChrome
+              title={`~/payshield/help/${section.slug}`}
+              tag={section.tag}
+              tagTone={section.tagTone}
+            />
+            <div className="flex flex-col gap-2 p-5">
+              <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                // [{section.code}] {section.title.replace(/_/g, " ")}
+              </p>
+              <ul className="flex flex-col gap-1.5">
+                {section.items.map((item, i) => (
+                  <li
+                    key={i}
+                    className="rounded-md border border-border/60 bg-background/30 p-3"
+                  >
+                    <details className="group">
+                      <summary className="flex cursor-pointer items-start gap-3 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground/90 [&::-webkit-details-marker]:hidden">
+                        <span className="mt-0.5 shrink-0 text-primary/70 transition-transform group-open:rotate-90">
+                          ›
+                        </span>
+                        <span className="min-w-0 flex-1 normal-case tracking-normal">
+                          {item.q}
+                        </span>
+                        <span className="shrink-0 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/50 transition-opacity group-open:opacity-0">
+                          [+]
+                        </span>
+                      </summary>
+                      <p className="ml-6 mt-2 border-l border-dashed border-border/60 pl-3 font-[family-name:var(--font-tech-mono)] text-[11px] leading-relaxed text-muted-foreground">
+                        {item.a}
+                      </p>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </TerminalCard>
+          </section>
+        ))}
+
+        <TerminalCard>
+          <WindowChrome
+            title="~/payshield/help/contact_support"
+            tag="support"
+            tagTone="primary"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // still_need_help · response_within_24h
+            </p>
+            <a
+              href="mailto:support@payshield.app"
+              className="group glow-primary inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary"
+            >
+              $ contact_support
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                →
+              </span>
+            </a>
+          </div>
+        </TerminalCard>
       </div>
     </div>
   );

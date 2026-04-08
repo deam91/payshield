@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import {
   NumberedFieldLabel,
@@ -160,15 +161,11 @@ export function MilestoneForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
           <NumberedFieldLabel index="04" name="due_date" htmlFor="ms-due" />
-          <TerminalFieldWrap>
-            <Input
-              id="ms-due"
-              type="date"
-              value={form.due_date}
-              onChange={(e) => setForm((f) => ({ ...f, due_date: e.target.value }))}
-              className={terminalInputClass}
-            />
-          </TerminalFieldWrap>
+          <DatePicker
+            id="ms-due"
+            value={form.due_date}
+            onChange={(v) => setForm((f) => ({ ...f, due_date: v }))}
+          />
         </div>
         <div className="space-y-1.5">
           <NumberedFieldLabel index="05" name="amount" htmlFor="ms-amount" />

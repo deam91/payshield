@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -138,15 +139,11 @@ export function ProfileForm({ initial, onSave }: ProfileFormProps) {
           {availability === "booked" && (
             <div className="flex flex-col gap-1.5">
               <NumberedFieldLabel index="03" name="available_from" htmlFor="pf-until" />
-              <TerminalFieldWrap>
-                <Input
-                  id="pf-until"
-                  type="date"
-                  value={availableUntil}
-                  onChange={(e) => setAvailableUntil(e.target.value)}
-                  className={terminalInputClass}
-                />
-              </TerminalFieldWrap>
+              <DatePicker
+                id="pf-until"
+                value={availableUntil}
+                onChange={setAvailableUntil}
+              />
             </div>
           )}
         </div>

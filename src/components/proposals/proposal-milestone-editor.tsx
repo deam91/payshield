@@ -1,6 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   TerminalFieldWrap,
   terminalInputClass,
@@ -102,16 +103,10 @@ export function ProposalMilestoneEditor({
             </div>
             <div className="space-y-1.5">
               <label className={fieldLabelClass}>$ due_date →</label>
-              <TerminalFieldWrap>
-                <Input
-                  type="date"
-                  value={milestone.due_date ?? ""}
-                  onChange={(e) =>
-                    updateMilestone(index, "due_date", e.target.value || null)
-                  }
-                  className={terminalInputClass}
-                />
-              </TerminalFieldWrap>
+              <DatePicker
+                value={milestone.due_date ?? ""}
+                onChange={(v) => updateMilestone(index, "due_date", v || null)}
+              />
             </div>
             <div className="space-y-1.5">
               <label className={fieldLabelClass}>$ amount_eur →</label>

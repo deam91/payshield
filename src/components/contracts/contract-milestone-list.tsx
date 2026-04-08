@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import {
   TerminalFieldWrap,
@@ -90,14 +91,10 @@ function MilestoneRow({ milestone, index, onUpdate, onRemove }: MilestoneRowProp
           </div>
           <div className="space-y-1.5">
             <label className={fieldLabelClass}>$ due_date →</label>
-            <TerminalFieldWrap>
-              <Input
-                type="date"
-                value={draft.due_date ?? ""}
-                onChange={(e) => setDraft((d) => ({ ...d, due_date: e.target.value || null }))}
-                className={terminalInputClass}
-              />
-            </TerminalFieldWrap>
+            <DatePicker
+              value={draft.due_date ?? ""}
+              onChange={(v) => setDraft((d) => ({ ...d, due_date: v || null }))}
+            />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
             <label className={fieldLabelClass}>$ deliverable →</label>
@@ -295,16 +292,12 @@ export function ContractMilestoneList({
             </div>
             <div className="space-y-1.5">
               <label className={fieldLabelClass}>$ due_date →</label>
-              <TerminalFieldWrap>
-                <Input
-                  type="date"
-                  value={newMilestone.due_date ?? ""}
-                  onChange={(e) =>
-                    setNewMilestone((d) => ({ ...d, due_date: e.target.value || null }))
-                  }
-                  className={terminalInputClass}
-                />
-              </TerminalFieldWrap>
+              <DatePicker
+                value={newMilestone.due_date ?? ""}
+                onChange={(v) =>
+                  setNewMilestone((d) => ({ ...d, due_date: v || null }))
+                }
+              />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <label className={fieldLabelClass}>$ deliverable →</label>

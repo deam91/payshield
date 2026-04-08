@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -384,15 +385,11 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <NumberedFieldLabel index="02" name="expires_at" htmlFor="pf-expires" />
-                  <TerminalFieldWrap>
-                    <Input
-                      id="pf-expires"
-                      type="date"
-                      value={expiresAt}
-                      onChange={(e) => setExpiresAt(e.target.value)}
-                      className={terminalInputClass}
-                    />
-                  </TerminalFieldWrap>
+                  <DatePicker
+                    id="pf-expires"
+                    value={expiresAt}
+                    onChange={setExpiresAt}
+                  />
                 </div>
               </div>
 

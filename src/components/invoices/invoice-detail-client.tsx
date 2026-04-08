@@ -21,6 +21,7 @@ import { ApplyLateFeeButton } from "@/components/invoices/apply-late-fee-button"
 import { DocumentViewerLayout } from "@/components/ui/document-viewer-layout";
 import { PdfPanel } from "@/components/ui/pdf-panel";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import {
   NumberedFieldLabel,
@@ -408,14 +409,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
               <div className="flex flex-col gap-1.5">
                 <NumberedFieldLabel index="·" name="due_date" />
                 {isEditMode ? (
-                  <TerminalFieldWrap>
-                    <Input
-                      type="date"
-                      value={dueDate}
-                      onChange={(e) => setDueDate(e.target.value)}
-                      className={terminalInputClass}
-                    />
-                  </TerminalFieldWrap>
+                  <DatePicker value={dueDate} onChange={setDueDate} />
                 ) : (
                   <p className="font-[family-name:var(--font-tech-mono)] text-[11px] text-foreground">
                     {dueDate ? formatDate(dueDate) : "—"}

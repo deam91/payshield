@@ -15,6 +15,7 @@ import { ContractMilestoneList } from "./contract-milestone-list";
 import { DocumentEditor } from "@/components/ui/document-editor";
 import { mdToHtml } from "@/lib/contracts/md-to-html";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
@@ -574,27 +575,19 @@ export function ContractForm({
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <NumberedFieldLabel index="04" name="start_date" htmlFor="cf-start" />
-                      <TerminalFieldWrap>
-                        <Input
-                          id="cf-start"
-                          type="date"
-                          value={startDate}
-                          onChange={(e) => setStartDate(e.target.value)}
-                          className={terminalInputClass}
-                        />
-                      </TerminalFieldWrap>
+                      <DatePicker
+                        id="cf-start"
+                        value={startDate}
+                        onChange={setStartDate}
+                      />
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <NumberedFieldLabel index="05" name="end_date" htmlFor="cf-end" />
-                      <TerminalFieldWrap>
-                        <Input
-                          id="cf-end"
-                          type="date"
-                          value={endDate}
-                          onChange={(e) => setEndDate(e.target.value)}
-                          className={terminalInputClass}
-                        />
-                      </TerminalFieldWrap>
+                      <DatePicker
+                        id="cf-end"
+                        value={endDate}
+                        onChange={setEndDate}
+                      />
                     </div>
                   </div>
                 </div>
