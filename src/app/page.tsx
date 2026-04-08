@@ -1,13 +1,13 @@
+import { FREE_FEATURES, PRO_FEATURES } from "@/lib/pricing";
+import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
+import { JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { JetBrains_Mono } from "next/font/google";
-import { createClient } from "@/lib/supabase/server";
-import { TechWaitlist } from "./(marketing)/_components/tech-waitlist";
-import { TechPricingCta } from "./(marketing)/_components/tech-pricing-cta";
 import { Reveal } from "./(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "./(marketing)/_components/stagger";
-import { FREE_FEATURES, PRO_FEATURES } from "@/lib/pricing";
+import { TechPricingCta } from "./(marketing)/_components/tech-pricing-cta";
+import { TechWaitlist } from "./(marketing)/_components/tech-waitlist";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -386,7 +386,7 @@ export default async function LandingPage() {
             </span>
             <span className="block">
               Get <span className="text-primary">paid</span>
-              <span className="text-muted-foreground"> —</span> 0% fees.
+              <span className="text-muted-foreground"> -</span> 0% fees.
             </span>
           </h1>
 
