@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
@@ -35,7 +36,14 @@ export function MarketingNav() {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="inline-block size-6 rounded-md bg-primary" aria-hidden />
+          <Image
+            src="/logo.png"
+            alt=""
+            width={24}
+            height={24}
+            className="inline-block size-6 rounded-md"
+            aria-hidden
+          />
           PayShield
         </Link>
 

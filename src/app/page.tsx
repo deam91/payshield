@@ -3,6 +3,7 @@ import { JsonLd } from "@/lib/seo/JsonLd";
 import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Reveal } from "./(marketing)/_components/reveal";
@@ -18,7 +19,7 @@ const organizationSchema = {
   name: "PayShield",
   alternateName: "PayShield - The OS for freelancers",
   url: SITE_URL,
-  logo: `${SITE_URL}/favicon.ico`,
+  logo: `${SITE_URL}/icon.png`,
   slogan: "The OS for freelancers",
   description:
     "All-in-one platform for independent freelancers - invoicing, contracts, proposals, projects, and client portals in a single workspace. Zero platform fees.",
@@ -373,12 +374,15 @@ export default async function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="relative flex size-6 items-center justify-center rounded-[5px] bg-primary text-primary-foreground">
-              <span className="font-[family-name:var(--font-tech-mono)] text-[10px] font-bold">
-                PS
-              </span>
-              <div className="pointer-events-none absolute inset-0 rounded-[5px] ring-1 ring-inset ring-white/20" />
-            </div>
+            <Image
+              src="/logo.png"
+              alt=""
+              width={24}
+              height={24}
+              className="size-6 rounded-[5px]"
+              priority
+              aria-hidden
+            />
             <span className="font-semibold tracking-tight">PayShield</span>
             <span className="hidden rounded-sm border border-border/60 bg-background/80 px-1.5 py-0.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground sm:inline">
               v0.1.0-beta
@@ -1027,12 +1031,14 @@ export default async function LandingPage() {
         >
           <StaggerItem>
             <div className="flex items-center gap-2.5">
-              <div className="relative flex size-6 items-center justify-center rounded-[5px] bg-primary text-primary-foreground">
-                <span className="font-[family-name:var(--font-tech-mono)] text-[10px] font-bold">
-                  PS
-                </span>
-                <div className="pointer-events-none absolute inset-0 rounded-[5px] ring-1 ring-inset ring-white/20" />
-              </div>
+              <Image
+                src="/logo.png"
+                alt=""
+                width={24}
+                height={24}
+                className="size-6 rounded-[5px]"
+                aria-hidden
+              />
               <span className="font-semibold">PayShield</span>
             </div>
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">

@@ -3,6 +3,7 @@ import { StaggerGroup, StaggerItem } from "@/app/(marketing)/_components/stagger
 import { JsonLd } from "@/lib/seo/JsonLd";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import { LateFeeCalculatorTool } from "./_components/late-fee-calculator-tool";
 
@@ -237,12 +238,14 @@ export default function LateFeeCalculatorPage() {
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="relative flex size-6 items-center justify-center rounded-[5px] bg-primary text-primary-foreground">
-              <span className="font-[family-name:var(--font-tech-mono)] text-[10px] font-bold">
-                PS
-              </span>
-              <div className="pointer-events-none absolute inset-0 rounded-[5px] ring-1 ring-inset ring-white/20" />
-            </div>
+            <Image
+              src="/logo.png"
+              alt=""
+              width={24}
+              height={24}
+              className="size-6 rounded-[5px]"
+              aria-hidden
+            />
             <span className="font-semibold tracking-tight">PayShield</span>
             <span className="hidden rounded-sm border border-border/60 bg-background/80 px-1.5 py-0.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground sm:inline">
               /tools/late-fee-calculator
