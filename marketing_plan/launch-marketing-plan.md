@@ -985,6 +985,40 @@ month" - Measures adoption of the new platform features beyond basic invoicing.
 
 ## Summary: Priority Action Items
 
+### Tomorrow (2026-04-10) — SEO Off-Platform Track B
+
+These are all free, form-based, and unblock nothing downstream — do them in
+parallel while I build the blog infrastructure (SEO plan Track C) and draft
+the first pillar guide (Track D). Most review/approve in 1-14 days, so
+starting tomorrow means listings are live by the time the blog ships. Budget
+~2-3 hours total of focused time.
+
+Execution order — tackle the ones that compound (PH + G2) first, batch the
+rest:
+
+1. **Product Hunt** — claim/create the product page. Do NOT launch yet,
+   launch is a Phase 5 event. Upload logo, tagline, gallery, short
+   description. Line up a hunter.
+2. **G2** — submit listing. Start collecting reviews from beta users
+   immediately (every review is a backlink + social proof).
+3. **Capterra / GetApp / Software Advice** — single form on the Gartner
+   Digital Markets network, three listings at once.
+4. **AlternativeTo** — list PayShield and cross-reference it under
+   Bonsai, HoneyBook, and FreshBooks alternatives pages (free backlinks
+   from high-intent comparison traffic).
+5. **BetaList** — submit the pre-launch page. Aligns with the current
+   waitlist strategy and earns a do-follow link.
+6. **IndieHackers** — claim the product page + post the first
+   build-in-public update. Links back to payshield.app.
+7. **SaaSHub, SaaSworthy, StackShare, TinyLaunch, Fazier, Peerlist** —
+   batch these. 5-10 min each, pure volume play.
+
+Reference: all of the above are from the SEO plan in
+`~/.claude/plans/drifting-waddling-globe.md` (Phase 2 — Off-platform work,
+section 2.1). Verification: confirm each listing shows the backlink live
+once approved; track in a simple spreadsheet (name · date submitted · date
+approved · backlink live y/n).
+
 ### This Week (Week 1)
 
 1. Fix P0 blockers: client portal page, embedding pipeline, revision limit,
