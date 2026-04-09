@@ -3,6 +3,7 @@ import { JsonLd } from "@/lib/seo/JsonLd";
 import {
   buildArticleSchema,
   buildBlogBreadcrumb,
+  buildHowToSchema,
 } from "@/lib/seo/schemas/article";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
@@ -10,6 +11,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
+import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import rehypeSlug from "rehype-slug";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -98,6 +101,12 @@ export default async function BlogPostPage({ params }: Props) {
         id={`ld-breadcrumb-${slug}`}
         data={buildBlogBreadcrumb(slug, post.title)}
       />
+      {post.howTo && (
+        <JsonLd
+          id={`ld-howto-${slug}`}
+          data={buildHowToSchema({ slug, ...post.howTo })}
+        />
+      )}
 
       {/* ─── Top bar ───────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-lg">
@@ -188,6 +197,19 @@ export default async function BlogPostPage({ params }: Props) {
         <article className="mx-auto max-w-3xl px-6 py-16 sm:py-20">
           <div className="prose-article">
             <ReactMarkdown
+              rehypePlugins={[
+                rehypeSlug,
+                [
+                  rehypeAutolinkHeadings,
+                  {
+                    behavior: "wrap",
+                    properties: {
+                      className: "heading-anchor",
+                      ariaLabel: "Link to section",
+                    },
+                  },
+                ],
+              ]}
               components={{
                 h2: ({ children, ...props }) => (
                   <h2

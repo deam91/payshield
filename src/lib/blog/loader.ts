@@ -31,6 +31,14 @@ export interface BlogPostFrontmatter {
   // Optional: hide from listings/sitemap without deleting the file. Useful
   // for drafts checked into the repo.
   draft?: boolean;
+  // Optional: emit a HowTo JSON-LD block in addition to Article. Used on
+  // step-by-step guides (contract template, escalation playbook) to earn
+  // rich results in Google.
+  howTo?: {
+    name: string;
+    description: string;
+    steps: Array<{ name: string; text: string }>;
+  };
 }
 
 export interface BlogPost extends BlogPostFrontmatter {

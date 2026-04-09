@@ -72,6 +72,35 @@ export function buildBlogBreadcrumb(slug: string, title: string) {
   };
 }
 
+export interface HowToStep {
+  name: string;
+  text: string;
+}
+
+export interface HowToSchemaInput {
+  name: string;
+  description: string;
+  steps: HowToStep[];
+  slug: string;
+}
+
+export function buildHowToSchema(input: HowToSchemaInput) {
+  const url = `${SITE_URL}/blog/${input.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: input.name,
+    description: input.description,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    step: input.steps.map((s, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: s.name,
+      text: s.text,
+    })),
+  };
+}
+
 export function buildBlogIndexSchema() {
   return {
     "@context": "https://schema.org",

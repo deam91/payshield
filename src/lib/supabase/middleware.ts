@@ -35,6 +35,8 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/p/") ||              // public profiles
     pathname === "/tools" ||                   // free public tools index
     pathname.startsWith("/tools/") ||          // free public tools (demand letter, etc.)
+    pathname === "/guides/late-payment" ||     // public jurisdiction index
+    pathname.startsWith("/guides/late-payment/") || // programmatic jurisdiction pages
     pathname.startsWith("/api/tools/") ||      // tool APIs (no auth, server-side validated)
     pathname.startsWith("/api/portal/") ||     // portal API (token-auth'd internally)
     pathname.startsWith("/api/proposals/view/"); // proposal view API (token-auth'd internally)

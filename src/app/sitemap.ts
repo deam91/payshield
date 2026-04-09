@@ -1,4 +1,5 @@
 import { getAllPosts } from "@/lib/blog/loader";
+import { getAllJurisdictions } from "@/lib/guides/late-payment";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { MetadataRoute } from "next";
 
@@ -54,7 +55,24 @@ function staticEntries(now: Date): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    {
+      url: `${siteUrl}/guides/late-payment`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
   ];
+}
+
+// Programmatic jurisdiction pages. One entry per row in
+// content/late-payment-jurisdictions.json.
+function jurisdictionEntries(now: Date): MetadataRoute.Sitemap {
+  return getAllJurisdictions().map((j) => ({
+    url: `${siteUrl}/guides/late-payment/${j.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
 }
 
 // Blog posts sourced from `content/blog/*.md` via the file-based loader.
@@ -113,5 +131,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] failed to load profiles", error);
   }
 
-  return [...staticEntries(now), ...blogEntries(), ...profiles];
+  return [
+    ...staticEntries(now),
+    ...blogEntries(),
+    ...jurisdictionEntries(now),
+    ...profiles,
+  ];
 }

@@ -707,6 +707,21 @@ export default async function LandingPage() {
                 invoice in under two minutes, without a signup.
               </strong>
             </StaggerItem>
+            <StaggerItem as="li" className="border-l-2 border-primary/40 pl-5">
+              <strong className="text-foreground">
+                Want to know what this looks like in your exact jurisdiction?{" "}
+                PayShield&apos;s free{" "}
+                <Link
+                  href="/guides/late-payment"
+                  className="underline underline-offset-4 hover:text-primary"
+                >
+                  late payment laws by country guide
+                </Link>{" "}
+                covers the statute, statutory rate, flat fee, and enforcement
+                procedure for 15 countries — Germany, France, the UK, the US,
+                and more.
+              </strong>
+            </StaggerItem>
           </StaggerGroup>
         </div>
       </section>
@@ -1078,7 +1093,13 @@ export default async function LandingPage() {
                 free tools for freelancers
               </Link>
               <Link href="/blog" className="hover:text-foreground">
-                freelance guides
+                blog
+              </Link>
+              <Link
+                href="/guides/late-payment"
+                className="hover:text-foreground"
+              >
+                late payment laws
               </Link>
               <Link href="/about" className="hover:text-foreground">
                 about payshield

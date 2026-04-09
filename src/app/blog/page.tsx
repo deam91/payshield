@@ -101,6 +101,27 @@ export default function BlogIndexPage() {
             warns you about — chasing late payments, writing demand letters,
             structuring contracts, and protecting the work.
           </p>
+
+          <Link
+            href="/guides/late-payment"
+            className="mt-8 inline-flex max-w-2xl items-start justify-between gap-4 rounded-lg border border-border/60 bg-surface-low/40 px-5 py-4 transition-colors hover:border-primary/60 hover:bg-surface-low/60"
+          >
+            <div>
+              <div className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+                // reference guide
+              </div>
+              <div className="mt-1.5 text-sm font-semibold text-foreground sm:text-base">
+                Looking for country-specific late payment law?
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                See the 15-jurisdiction reference guide — statutes, rates,
+                flat fees, and enforcement, side-by-side.
+              </div>
+            </div>
+            <span className="shrink-0 self-center font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-primary">
+              open →
+            </span>
+          </Link>
         </div>
       </section>
 
