@@ -16,6 +16,10 @@ const BLOG_DIR = path.join(process.cwd(), "content", "blog");
 
 export interface BlogPostFrontmatter {
   title: string;
+  // Optional: shorter title used for the HTML <title> tag and OG/Twitter
+  // cards when the display title is too long for SERPs (~60 chars). Falls
+  // back to `title` if unset.
+  seoTitle?: string;
   description: string;
   publishedAt: string; // ISO date (YYYY-MM-DD)
   updatedAt?: string; // ISO date

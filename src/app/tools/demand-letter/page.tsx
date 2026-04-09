@@ -17,7 +17,7 @@ const techMono = JetBrains_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 export const metadata: Metadata = {
-  title: "Free Demand Letter Generator for Freelancers - PayShield",
+  title: "Free Demand Letter Generator for Freelancers",
   description:
     "Generate a professional demand letter for an unpaid freelance invoice in 60 seconds. Free, no signup, downloadable PDF. Built for freelancers chasing late payments.",
   alternates: { canonical: "/tools/demand-letter" },

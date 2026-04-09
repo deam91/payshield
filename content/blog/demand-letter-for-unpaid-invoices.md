@@ -1,5 +1,6 @@
 ---
 title: "How to Write a Demand Letter for an Unpaid Invoice (With Templates)"
+seoTitle: "Demand Letter for Unpaid Invoices — Free Templates"
 description: "A step-by-step guide to writing a demand letter that actually gets paid — what to include, what to leave out, and free templates you can copy today."
 publishedAt: "2026-04-09"
 updatedAt: "2026-04-09"

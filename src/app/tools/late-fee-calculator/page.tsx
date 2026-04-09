@@ -17,7 +17,7 @@ const techMono = JetBrains_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 export const metadata: Metadata = {
-  title: "Free Late-Fee Calculator for Freelancers - PayShield",
+  title: "Free Late-Fee Calculator for Freelancers",
   description:
     "Calculate statutory late-payment interest under EU Directive 2011/7, UK LPCDA 1998, or common US contractual rules. Free, no signup. See exactly what your client owes.",
   alternates: { canonical: "/tools/late-fee-calculator" },

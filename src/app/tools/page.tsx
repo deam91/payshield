@@ -16,7 +16,7 @@ const techMono = JetBrains_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 export const metadata: Metadata = {
-  title: "Free Demand Letter Generator & Late-Fee Calculator for Freelancers",
+  title: { absolute: "Free Demand Letter & Late-Fee Tools for Freelancers" },
   description:
     "Free tools for freelancers chasing late payments: a demand letter generator and a statutory late-fee calculator. No signup, no email, no catch.",
   alternates: { canonical: "/tools" },
