@@ -1,3 +1,4 @@
+import { getAllPosts } from "@/lib/blog/loader";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { MetadataRoute } from "next";
 
@@ -47,7 +48,24 @@ function staticEntries(now: Date): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: `${siteUrl}/blog`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
   ];
+}
+
+// Blog posts sourced from `content/blog/*.md` via the file-based loader.
+// Drafts (frontmatter `draft: true`) are filtered out by getAllPosts().
+function blogEntries(): MetadataRoute.Sitemap {
+  return getAllPosts().map((post) => ({
+    url: `${siteUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.updatedAt ?? post.publishedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
 }
 
 // Public freelancer profile pages. Thin profiles (bio < 50 words AND zero
@@ -95,5 +113,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] failed to load profiles", error);
   }
 
-  return [...staticEntries(now), ...profiles];
+  return [...staticEntries(now), ...blogEntries(), ...profiles];
 }

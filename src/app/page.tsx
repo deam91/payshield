@@ -409,6 +409,9 @@ export default async function LandingPage() {
             <Link href="/tools" className="transition-colors hover:text-foreground">
               Free tools
             </Link>
+            <Link href="/blog" className="transition-colors hover:text-foreground">
+              Blog
+            </Link>
             <Link href="/about" className="transition-colors hover:text-foreground">
               About
             </Link>
@@ -1073,6 +1076,9 @@ export default async function LandingPage() {
               </a>
               <Link href="/tools" className="hover:text-foreground">
                 free tools for freelancers
+              </Link>
+              <Link href="/blog" className="hover:text-foreground">
+                freelance guides
               </Link>
               <Link href="/about" className="hover:text-foreground">
                 about payshield

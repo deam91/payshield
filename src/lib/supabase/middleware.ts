@@ -28,6 +28,8 @@ export async function updateSession(request: NextRequest) {
   const isPublicPage =
     pathname === "/" ||
     pathname === "/about" ||                   // public about page
+    pathname === "/blog" ||                    // public blog index
+    pathname.startsWith("/blog/") ||           // blog posts + /blog/rss.xml
     pathname.startsWith("/portal/") ||
     pathname.startsWith("/proposals/view/") ||
     pathname.startsWith("/p/") ||              // public profiles
