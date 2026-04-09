@@ -51,6 +51,12 @@ const personSchema = {
     "@type": "Organization",
     name: "PayShield",
     url: SITE_URL,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/logo.png`,
+      width: 512,
+      height: 512,
+    },
   },
   sameAs: [
     // TODO: verify these URLs resolve before production ship.
@@ -82,6 +88,12 @@ const aboutPageSchema = {
     "@type": "Organization",
     name: "PayShield",
     url: SITE_URL,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/logo.png`,
+      width: 512,
+      height: 512,
+    },
   },
 };
 

@@ -54,6 +54,12 @@ const softwareApplicationSchema = {
     "@type": "Organization",
     name: "PayShield",
     url: SITE_URL,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/logo.png`,
+      width: 512,
+      height: 512,
+    },
   },
 };
 
@@ -135,7 +141,12 @@ const techArticleSchema = {
     "@type": "Organization",
     name: "PayShield",
     url: SITE_URL,
-    logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.ico` },
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/logo.png`,
+      width: 512,
+      height: 512,
+    },
   },
   about: [
     { "@type": "Thing", name: "Freelance invoicing" },

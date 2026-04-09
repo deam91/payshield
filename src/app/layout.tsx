@@ -29,6 +29,12 @@ const websiteSchema = {
     "@type": "Organization",
     name: "PayShield",
     url: siteUrl,
+    logo: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/logo.png`,
+      width: 512,
+      height: 512,
+    },
   },
 };
 
@@ -58,9 +64,21 @@ export const metadata: Metadata = {
     siteName: "PayShield",
     locale: "en_US",
     url: "/",
+    // TODO: replace /og-image.png with a proper 1200x630 branded card.
+    // Until then /logo.png works as a valid image URL; social crawlers will
+    // letterbox it rather than 404.
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "PayShield — The OS for freelancers",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["/og-image.png"],
   },
 };
 

@@ -19,7 +19,12 @@ const organizationSchema = {
   name: "PayShield",
   alternateName: "PayShield - The OS for freelancers",
   url: SITE_URL,
-  logo: `${SITE_URL}/icon.png`,
+  logo: {
+    "@type": "ImageObject",
+    url: `${SITE_URL}/logo.png`,
+    width: 512,
+    height: 512,
+  },
   slogan: "The OS for freelancers",
   description:
     "All-in-one platform for independent freelancers - invoicing, contracts, proposals, projects, and client portals in a single workspace. Zero platform fees.",
