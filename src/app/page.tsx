@@ -566,21 +566,25 @@ export default async function LandingPage() {
             </h2>
           </Reveal>
 
-          {/* Testimonial cards — Option A: monogram avatars */}
+          {/* Testimonial cards */}
           <StaggerGroup
             className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3"
             staggerChildren={0.1}
           >
             {[
-              { initials: "SK", name: "Sara", role: "Product designer", city: "Berlin", quote: "Three months. That\u2019s how long a client ghosted me on a \u20AC4,200 invoice. I didn\u2019t even know I was legally owed interest until I found this tool.", color: "bg-primary/20 text-primary" },
-              { initials: "JM", name: "James", role: "Full-stack dev", city: "London", quote: "I\u2019ve written off more money in late fees than I spent on my first laptop. The worst part? I never sent a single demand letter because I didn\u2019t know how.", color: "bg-tertiary/20 text-tertiary" },
-              { initials: "AL", name: "Ana", role: "Brand strategist", city: "Lisbon", quote: "My biggest client paid 47 days late and acted like it was normal. I ran the numbers \u2014 they owed me \u20AC310 in statutory interest alone. I had no idea.", color: "bg-orange-500/20 text-orange-400" },
+              { avatar: "/images/avatar1.jpg", name: "Sara", role: "Product designer", city: "Berlin", quote: "Three months. That\u2019s how long a client ghosted me on a \u20AC4,200 invoice. I didn\u2019t even know I was legally owed interest until I found this tool." },
+              { avatar: "/images/avatar2.jpg", name: "James", role: "Full-stack dev", city: "London", quote: "I\u2019ve written off more money in late fees than I spent on my first laptop. The worst part? I never sent a single demand letter because I didn\u2019t know how." },
+              { avatar: "/images/avatar3.jpg", name: "Ana", role: "Brand strategist", city: "Lisbon", quote: "My biggest client paid 47 days late and acted like it was normal. I ran the numbers \u2014 they owed me \u20AC310 in statutory interest alone. I had no idea." },
             ].map((t) => (
-              <StaggerItem key={t.initials} className="rounded-lg border border-border/60 bg-surface-low/30 p-5">
+              <StaggerItem key={t.name} className="rounded-lg border border-border/60 bg-surface-low/30 p-5">
                 <div className="flex items-center gap-3">
-                  <div className={`flex size-9 items-center justify-center rounded-full font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold ${t.color}`}>
-                    {t.initials}
-                  </div>
+                  <Image
+                    src={t.avatar}
+                    alt={t.name}
+                    width={36}
+                    height={36}
+                    className="size-9 rounded-full object-cover"
+                  />
                   <div>
                     <div className="text-sm font-medium">{t.name}</div>
                     <div className="font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground">{t.role} · {t.city}</div>
