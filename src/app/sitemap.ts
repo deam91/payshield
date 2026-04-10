@@ -1,4 +1,5 @@
 import { getAllPosts } from "@/lib/blog/loader";
+import { getAllComparePages } from "@/lib/compare/loader";
 import { getAllJurisdictions } from "@/lib/guides/late-payment";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { MetadataRoute } from "next";
@@ -56,6 +57,12 @@ function staticEntries(now: Date): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${siteUrl}/compare`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
       url: `${siteUrl}/guides/late-payment`,
       lastModified: now,
       changeFrequency: "monthly",
@@ -81,6 +88,16 @@ function blogEntries(): MetadataRoute.Sitemap {
   return getAllPosts().map((post) => ({
     url: `${siteUrl}/blog/${post.slug}`,
     lastModified: new Date(post.updatedAt ?? post.publishedAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+}
+
+// Comparison and alternatives pages from `content/compare/*.md`.
+function compareEntries(): MetadataRoute.Sitemap {
+  return getAllComparePages().map((page) => ({
+    url: `${siteUrl}/compare/${page.slug}`,
+    lastModified: new Date(page.updatedAt ?? page.publishedAt),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
@@ -134,6 +151,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticEntries(now),
     ...blogEntries(),
+    ...compareEntries(),
     ...jurisdictionEntries(now),
     ...profiles,
   ];

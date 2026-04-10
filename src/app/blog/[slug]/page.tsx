@@ -13,6 +13,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
 
 const techMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -197,6 +198,7 @@ export default async function BlogPostPage({ params }: Props) {
         <article className="mx-auto max-w-3xl px-6 py-16 sm:py-20">
           <div className="prose-article">
             <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
               rehypePlugins={[
                 rehypeSlug,
                 [

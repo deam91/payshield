@@ -949,6 +949,9 @@ export default async function LandingPage() {
               <Link href="/blog" className="hover:text-foreground">
                 blog
               </Link>
+              <Link href="/compare" className="hover:text-foreground">
+                comparisons
+              </Link>
               <Link
                 href="/guides/late-payment"
                 className="hover:text-foreground"
