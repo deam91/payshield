@@ -10,6 +10,7 @@ interface CompareSchemaInput {
   publishedAt: string;
   updatedAt?: string;
   author: string;
+  wordCount?: number;
 }
 
 export function buildCompareArticleSchema(input: CompareSchemaInput) {
@@ -39,6 +40,7 @@ export function buildCompareArticleSchema(input: CompareSchemaInput) {
         url: `${SITE_URL}/logo.png`,
       },
     },
+    ...(input.wordCount ? { wordCount: input.wordCount } : {}),
   };
 }
 

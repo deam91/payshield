@@ -274,6 +274,14 @@ relationships, or keeping your books clean.
 
 ## Try PayShield's free tools
 
+## Detailed comparisons
+
+Want a deeper look at how PayShield stacks up against the top alternatives?
+
+- [PayShield vs Bonsai](/compare/payshield-vs-bonsai) — full feature-by-feature breakdown
+- [PayShield vs HoneyBook](/compare/payshield-vs-honeybook) — CRM vs. escalation engine
+- [PayShield vs FreshBooks](/compare/payshield-vs-freshbooks) — accounting tool vs. freelance OS
+
 Not sure if PayShield is the right fit? Start with the two tools that cost
 nothing:
 

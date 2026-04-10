@@ -94,6 +94,7 @@ export default async function CompareSlugPage({ params }: Props) {
           publishedAt: page.publishedAt,
           updatedAt: page.updatedAt,
           author: page.author,
+          wordCount: page.content.split(/\s+/).filter(Boolean).length,
         })}
       />
       <JsonLd
@@ -154,7 +155,7 @@ export default async function CompareSlugPage({ params }: Props) {
               home
             </Link>
             <span className="mx-2">/</span>
-            <span className="hover:text-foreground">compare</span>
+            <Link href="/compare" className="hover:text-foreground">compare</Link>
             <span className="mx-2">/</span>
             <span className="text-foreground">{page.slug}</span>
           </nav>

@@ -96,6 +96,7 @@ export default async function BlogPostPage({ params }: Props) {
           updatedAt: post.updatedAt,
           author: post.author,
           ogImage: post.ogImage,
+          wordCount: post.content.split(/\s+/).filter(Boolean).length,
         })}
       />
       <JsonLd

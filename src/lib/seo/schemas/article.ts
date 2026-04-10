@@ -13,6 +13,7 @@ interface ArticleSchemaInput {
   updatedAt?: string;
   author: string;
   ogImage?: string;
+  wordCount?: number;
 }
 
 export function buildArticleSchema(input: ArticleSchemaInput) {
@@ -47,6 +48,7 @@ export function buildArticleSchema(input: ArticleSchemaInput) {
         url: `${SITE_URL}/logo.png`,
       },
     },
+    ...(input.wordCount ? { wordCount: input.wordCount } : {}),
   };
 }
 
