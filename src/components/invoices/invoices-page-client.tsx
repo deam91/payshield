@@ -71,7 +71,7 @@ export function InvoicesPageClient() {
           />
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
             <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-              // you&apos;ve used {counts.invoices} of 3 free invoices this month
+              // you&apos;ve used {counts.invoices} of 1 free invoice this month
             </p>
             <Link
               href="/upgrade"

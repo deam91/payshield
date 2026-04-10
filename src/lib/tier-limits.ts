@@ -3,16 +3,16 @@ import type { SubscriptionTier } from "@/types";
 const LIMITS = {
   free: {
     // existing
-    invoicesPerMonth: 3,
+    invoicesPerMonth: 1,
     contractsPerMonth: 1,
-    maxProjects: 3,
-    expensesPerMonth: 10,
+    maxProjects: 1,
+    expensesPerMonth: 3,
     maxReminderStage: 1,
     // Phase 1
-    maxCaseStudies: 2,
-    maxSpecialtyTags: 10,
-    maxMilestonesPerProject: 5,
-    maxChangeOrdersPerProject: 2,
+    maxCaseStudies: 1,
+    maxSpecialtyTags: 3,
+    maxMilestonesPerProject: 3,
+    maxChangeOrdersPerProject: 1,
     canCreateProposals: false,
     canUseClauseLibrary: false,
     canUseFreelancerPresets: false,

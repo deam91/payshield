@@ -11,14 +11,14 @@ export const PRICING = {
 
 export const FREE_FEATURES = [
   "Public profile + portfolio",
-  "Up to 2 case studies",
-  "3 invoices / month",
+  "1 invoice / month",
   "1 contract / month",
-  "3 active projects",
-  "5 milestones per project",
-  "Client portal (no login required)",
+  "1 active project",
+  "3 milestone per project",
+  "1 case study",
   "1-stage invoice reminders",
   "Time & expense tracking",
+  "Client portal (no login required)",
 ];
 
 export const PRO_FEATURES = [

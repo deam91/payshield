@@ -123,7 +123,7 @@ export function SpecialtyStackEditor({
             <div className="flex-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
               <span className="text-destructive/80">// tag_limit_reached</span>
               <span className="mt-0.5 block text-muted-foreground/60">
-                free plan caps at 10 tags
+                free plan caps at 3 tags
               </span>
               <Link
                 href="/upgrade"

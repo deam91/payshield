@@ -13,10 +13,10 @@ import Link from "next/link";
 import { trackEvent } from "@/components/analytics/track";
 
 const LIMITS = {
-  invoices: { label: "Invoices", limit: 3 },
+  invoices: { label: "Invoices", limit: 1 },
   contracts: { label: "Contracts", limit: 1 },
-  expenses: { label: "Expenses", limit: 10 },
-  projects: { label: "Projects", limit: 3 },
+  expenses: { label: "Expenses", limit: 3 },
+  projects: { label: "Projects", limit: 1 },
 } as const;
 
 type Resource = keyof typeof LIMITS;

@@ -5,7 +5,7 @@ import { trackEvent } from "@/components/analytics/track";
 import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 
 interface UpgradeBannerProps {
-  /** e.g. "You've used 3 of 3 invoices this month" */
+  /** e.g. "You've used 1 of 1 invoices this month" */
   message: string;
   /** Feature name for GA tracking */
   feature: string;

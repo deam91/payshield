@@ -1,15 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { queryKeys } from "@/lib/query";
-import { fetchContractsWithClients, fetchUserTier, fetchUsageCounts } from "@/lib/supabase/queries";
-import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
-import { UpgradeBanner } from "@/components/layout/upgrade-banner";
 import { ContractStatusBadge } from "@/components/contracts/contract-status-badge";
+import { UpgradeBanner } from "@/components/layout/upgrade-banner";
 import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
+import { queryKeys } from "@/lib/query";
+import { createClient } from "@/lib/supabase/client";
+import { fetchContractsWithClients, fetchUsageCounts, fetchUserTier } from "@/lib/supabase/queries";
 import { formatDate } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 
 export function ContractsPageClient() {
   const supabase = createClient();

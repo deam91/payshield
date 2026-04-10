@@ -455,7 +455,7 @@ export function ContractForm({
 
   const body = (
     <div className="flex flex-col gap-5">
-      <DisclaimerBanner title="Not Legal Advice">
+      <DisclaimerBanner title="Not Legal Advice" dismissKey="payshield:contracts-disclaimer-dismissed">
         PayShield provides contract templates as a convenience tool only. These
         templates are NOT legal advice and may not be suitable for your specific
         situation, jurisdiction, or legal requirements. PayShield is not a law

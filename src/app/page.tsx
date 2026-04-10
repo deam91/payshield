@@ -137,7 +137,7 @@ const FEATURES: Feature[] = [
 const FAQS = [
   {
     q: "How much does PayShield cost?",
-    a: "Free to start - 3 invoices, 1 contract, and 3 active projects per month. Pro is $19/mo or $190/yr (save $38) and removes all limits plus unlocks proposals, AI tools, and 5-stage payment escalation.",
+    a: "Free to start - 1 invoice, 1 contract, and 1 active project per month. Pro is $19/mo or $190/yr (save $38) and removes all limits plus unlocks proposals, AI tools, and 5-stage payment escalation.",
   },
   {
     q: "Can I export my data?",

@@ -3,21 +3,21 @@ import { canCreateInvoice, canCreateContract, canCreateProject, canCreateExpense
 
 describe("tier-limits", () => {
   describe("free tier", () => {
-    it("allows 3 invoices per month", () => {
-      expect(canCreateInvoice("free", 2)).toBe(true);
-      expect(canCreateInvoice("free", 3)).toBe(false);
+    it("allows 1 invoice per month", () => {
+      expect(canCreateInvoice("free", 0)).toBe(true);
+      expect(canCreateInvoice("free", 1)).toBe(false);
     });
     it("allows 1 contract per month", () => {
       expect(canCreateContract("free", 0)).toBe(true);
       expect(canCreateContract("free", 1)).toBe(false);
     });
-    it("allows 3 projects", () => {
-      expect(canCreateProject("free", 2)).toBe(true);
-      expect(canCreateProject("free", 3)).toBe(false);
+    it("allows 1 project", () => {
+      expect(canCreateProject("free", 0)).toBe(true);
+      expect(canCreateProject("free", 1)).toBe(false);
     });
-    it("allows 10 expenses per month", () => {
-      expect(canCreateExpense("free", 9)).toBe(true);
-      expect(canCreateExpense("free", 10)).toBe(false);
+    it("allows 3 expenses per month", () => {
+      expect(canCreateExpense("free", 2)).toBe(true);
+      expect(canCreateExpense("free", 3)).toBe(false);
     });
     it("allows only stage 1 reminders", () => {
       expect(canUseReminderStage("free", 1)).toBe(true);

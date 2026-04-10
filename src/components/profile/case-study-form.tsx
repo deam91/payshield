@@ -75,7 +75,7 @@ export function CaseStudyForm({
             // case_study_limit_reached
           </p>
           <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
-            free plan caps at 2 case studies
+            free plan caps at 1 case study
           </p>
           <Link
             href="/upgrade"

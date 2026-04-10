@@ -1,11 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Textarea } from "@/components/ui/textarea";
 import {
   NumberedFieldLabel,
   TerminalFieldWrap,
@@ -13,8 +7,14 @@ import {
   terminalInputClass,
   terminalTextareaClass,
 } from "@/components/shared/terminal";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { queryKeys } from "@/lib/query";
 import type { Milestone } from "@/types";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useState } from "react";
 
 interface MilestoneFormProps {
   projectId: string;
@@ -93,7 +93,7 @@ export function MilestoneForm({
           $ milestone_limit_reached
         </p>
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground/70">
-          // free accounts track up to 5 milestones · upgrade for unlimited
+          // free accounts track up to 3 milestone · upgrade for unlimited
         </p>
         <Link href="/upgrade" className={`${primaryBtnClass} mt-2`}>
           $ upgrade_to_pro →
