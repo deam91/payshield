@@ -215,7 +215,7 @@ export function Sidebar({ profile }: SidebarProps) {
         {/* Section label - account */}
         <div className="flex items-center justify-between px-4 pt-4 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
           <span>
-            <span className="text-primary/50">§</span> account
+            <span className="text-primary/50">//</span> account
           </span>
           <span className="rounded-sm border border-border/60 bg-background/60 px-1.5 py-0.5 text-[8px] text-muted-foreground">
             v0.1.0
@@ -274,7 +274,7 @@ export function Sidebar({ profile }: SidebarProps) {
 
         {/* Section label - search */}
         <div className="px-4 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
-          <span className="text-primary/50">§</span> search
+          <span className="text-primary/50">//</span> search
         </div>
         <div className="px-3 pb-3">
           <CommandSearch />
@@ -286,7 +286,7 @@ export function Sidebar({ profile }: SidebarProps) {
         {/* Section label - main */}
         <div className="flex items-center justify-between px-4 pt-3 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
           <span>
-            <span className="text-primary/50">§</span> main
+            <span className="text-primary/50">//</span> main
           </span>
           <span className="text-muted-foreground/40">nav</span>
         </div>
@@ -326,7 +326,7 @@ export function Sidebar({ profile }: SidebarProps) {
 
         {/* Section label - system */}
         <div className="border-t border-border/60 bg-background/20 px-4 pt-2.5 pb-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60 backdrop-blur-sm">
-          <span className="text-primary/50">§</span> system
+          <span className="text-primary/50">//</span> system
         </div>
 
         {/* Bottom nav */}

@@ -148,7 +148,7 @@ export function TerminalCard({
   );
 }
 
-/** Section label used above tab panels: "§ profile.details". */
+/** Section label used above tab panels: "// profile.details". */
 export function SectionLabel({
   code,
   description,
@@ -161,7 +161,7 @@ export function SectionLabel({
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-        <span className="text-primary/60">§</span>
+        <span className="text-primary/60">//</span>
         <span className="text-foreground/80">{code}</span>
         {tag && (
           <span className="ml-1 rounded-sm border border-border/60 bg-background/60 px-1.5 py-[1px] text-[8px] text-muted-foreground">

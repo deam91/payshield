@@ -133,15 +133,9 @@ export default function AboutPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/#waitlist"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
             >
-              Join beta <span aria-hidden>→</span>
+              Sign in <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -176,7 +170,7 @@ export default function AboutPage() {
             </Reveal>
             <StaggerGroup as="div" staggerChildren={0.1}>
               <StaggerItem as="div">
-                <p className="mb-4 text-base leading-relaxed text-muted-foreground">
+                <p className="mb-4 text-lg leading-relaxed text-muted-foreground">
                   Freelancers stitch together five or more separate tools - one for
                   invoices, one for contracts, one for proposals, one for project
                   tracking, one for client communication - and still get stiffed on
@@ -185,7 +179,7 @@ export default function AboutPage() {
                 </p>
               </StaggerItem>
               <StaggerItem as="div">
-                <p className="mb-4 text-base leading-relaxed text-muted-foreground">
+                <p className="mb-4 text-lg leading-relaxed text-muted-foreground">
                   PayShield replaces that stack with one workspace and zero platform
                   fees, and it is the only freelance OS built around the
                   late-payment problem from day one - with free public tools for
@@ -195,7 +189,7 @@ export default function AboutPage() {
                 </p>
               </StaggerItem>
               <StaggerItem as="div">
-                <p className="text-base leading-relaxed text-muted-foreground">
+                <p className="text-lg leading-relaxed text-muted-foreground">
                   The project is run by{" "}
                   <strong className="text-foreground">Damian Diaz</strong>, an
                   independent engineer who got tired of watching friends and
@@ -213,7 +207,7 @@ export default function AboutPage() {
               <h2 className="mb-5 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Free tools for freelancers
               </h2>
-              <p className="text-base leading-relaxed text-muted-foreground">
+              <p className="text-lg leading-relaxed text-muted-foreground">
                 The tools below are free, require no signup, and are kept public
                 forever as a contribution to the independent-work community.
               </p>
@@ -226,7 +220,7 @@ export default function AboutPage() {
                 >
                   Free Demand Letter Generator →
                 </Link>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-base text-muted-foreground">
                   Generate a professional demand letter for an unpaid freelance
                   invoice in 60 seconds. Five tones, downloadable PDF, no signup.
                 </p>
@@ -238,7 +232,7 @@ export default function AboutPage() {
                 >
                   Free Late-Fee Calculator →
                 </Link>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-base text-muted-foreground">
                   Calculate statutory late-payment interest under EU Directive
                   2011/7, UK LPCDA 1998, or common US contractual rules.
                 </p>

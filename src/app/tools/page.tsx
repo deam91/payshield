@@ -196,15 +196,9 @@ export default function ToolsIndexPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/#waitlist"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
             >
-              Join beta <span aria-hidden>→</span>
+              Sign in <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -221,71 +215,26 @@ export default function ToolsIndexPage() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            §00 - free · no signup · open source-y
+            free · no signup · open source-y
           </div>
 
           <h1
             className="fade-up mx-auto mt-8 max-w-4xl text-center text-[clamp(2.25rem,6vw,5rem)] font-semibold leading-[1] tracking-[-0.03em]"
             style={{ animationDelay: "120ms" }}
           >
-            Free demand letter generator <br />
-            &amp; <span className="text-primary">late-fee calculator</span>
+            Tools for freelancers <br />
+            who got <span className="text-primary">ghosted</span>
             <span className="text-muted-foreground">.</span>
           </h1>
 
           <p
-            className="fade-up mx-auto mt-7 max-w-2xl text-center text-base text-muted-foreground sm:text-lg"
+            className="fade-up mx-auto mt-7 max-w-2xl text-center text-lg text-muted-foreground sm:text-xl"
             style={{ animationDelay: "240ms" }}
           >
-            Tools for freelancers who got ghosted. We built the operating
-            system for independent professionals - these are the pieces we
-            ripped out and made free, because nobody should pay to chase money
-            they&apos;re already owed.
+            Free demand letter generator &amp; late-fee calculator. No signup.
+            Built by freelancers tired of chasing invoices.
           </p>
 
-          {/* Terminal status block */}
-          <div
-            className="fade-up mx-auto mt-12 max-w-2xl"
-            style={{ animationDelay: "360ms" }}
-          >
-            <div className="overflow-hidden rounded-xl border border-border/60 bg-surface-low/80 backdrop-blur-xl">
-              <div className="flex items-center gap-2 border-b border-border/60 bg-background/60 px-4 py-2.5">
-                <div className="flex gap-1.5">
-                  <span className="size-2.5 rounded-full bg-destructive/60" />
-                  <span className="size-2.5 rounded-full bg-primary/40" />
-                  <span className="size-2.5 rounded-full bg-tertiary/60" />
-                </div>
-                <div className="ml-3 font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground">
-                  ~/payshield/tools · main
-                </div>
-                <div className="ml-auto font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
-                  free
-                </div>
-              </div>
-              <div className="space-y-2 p-5 font-[family-name:var(--font-tech-mono)] text-[12px] leading-relaxed">
-                <div className="text-muted-foreground">
-                  <span className="text-primary/80">$</span> ls ./tools
-                </div>
-                <div className="text-muted-foreground">
-                  ↳{" "}
-                  <span className="text-foreground">demand_letter.ts</span>{" "}
-                  <span className="text-tertiary">[live]</span>
-                </div>
-                <div className="text-muted-foreground">
-                  ↳{" "}
-                  <span className="text-foreground">late_fee.ts</span>{" "}
-                  <span className="text-tertiary">[live]</span>
-                </div>
-                <div className="text-muted-foreground">
-                  <span className="text-primary/80">$</span> cat ./tools/cost.txt
-                </div>
-                <div className="text-muted-foreground">
-                  ↳ <span className="text-tertiary">$0.00</span>
-                  <span className="caret ml-1 inline-block h-[1em] w-[7px] align-text-bottom bg-primary" />
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -295,7 +244,7 @@ export default function ToolsIndexPage() {
           <Reveal className="mb-12">
             <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §01 - The toolbox
+              // 01 · the toolbox
             </div>
             <h2 className="max-w-2xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl">
               Free, instant, and{" "}
@@ -304,7 +253,7 @@ export default function ToolsIndexPage() {
           </Reveal>
 
           <StaggerGroup
-            className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60 sm:grid-cols-2"
+            className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60 md:grid-cols-3"
             staggerChildren={0.1}
           >
             {TOOLS.map((tool, i) => {
@@ -319,8 +268,7 @@ export default function ToolsIndexPage() {
                 >
                   <div className="flex items-center justify-between font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
                     <span>
-                      {String(i + 1).padStart(2, "0")} /{" "}
-                      {String(TOOLS.length).padStart(2, "0")}
+                      {String(i + 1).padStart(2, "0")} / 03
                     </span>
                     <span className="text-primary/70">{tool.code}</span>
                   </div>
@@ -333,7 +281,7 @@ export default function ToolsIndexPage() {
                       </span>
                     )}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                     {tool.description}
                   </p>
 
@@ -384,6 +332,68 @@ export default function ToolsIndexPage() {
                 </StaggerItem>
               );
             })}
+
+            {/* Third card — beta CTA with waitlist form */}
+            <StaggerItem className="relative overflow-hidden bg-background">
+              <div className="pointer-events-none absolute inset-0 mesh" aria-hidden />
+              <div className="tech-grid tech-grid-mask pointer-events-none absolute inset-0" aria-hidden />
+              <article className="relative h-full p-7">
+                <div className="flex items-center justify-between font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <span>03 / 03</span>
+                  <span className="text-primary/70">// 00 · the next step</span>
+                </div>
+
+                <h3 className="mt-5 text-2xl font-semibold tracking-tight">
+                  Want PayShield to chase your invoices for you?
+                </h3>
+                <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                  Free tools are great. Auto-pilot is better. Join the closed
+                  beta to get the full 5-stage payment escalation, on every
+                  invoice.
+                </p>
+
+                <form
+                  action="/api/waitlist"
+                  method="POST"
+                  className="mt-6"
+                >
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <svg
+                        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.5}
+                        stroke="currentColor"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                      </svg>
+                      <input
+                        type="email"
+                        name="email"
+                        required
+                        placeholder="you@company.com"
+                        className="w-full rounded-md border border-border/60 bg-background/60 py-2.5 pl-10 pr-3 font-[family-name:var(--font-tech-mono)] text-[12px] text-foreground placeholder:text-muted-foreground/60 focus:border-primary/60 focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="shrink-0 rounded-md bg-primary px-4 py-2.5 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
+                    >
+                      Join beta
+                    </button>
+                  </div>
+                  <input type="hidden" name="source" value="tools-page-card" />
+                </form>
+
+                <div className="mt-7 flex items-center border-t border-dashed border-border/60 pt-5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest">
+                  <span className="text-primary">
+                    <span className="mr-2 inline-block size-1.5 translate-y-[-1px] animate-pulse rounded-full bg-primary align-middle" />
+                    accepting freelancers
+                  </span>
+                </div>
+              </article>
+            </StaggerItem>
           </StaggerGroup>
         </div>
       </section>
@@ -394,7 +404,7 @@ export default function ToolsIndexPage() {
           <Reveal className="mx-auto max-w-3xl text-center">
             <div className="mb-4 flex items-center justify-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §02 - Why these are free
+              // 02 · why these are free
               <span className="inline-block h-px w-8 bg-primary/60" />
             </div>
             <h2 className="text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl">
@@ -422,10 +432,10 @@ export default function ToolsIndexPage() {
 
             <div className="mt-8">
               <Link
-                href="/#waitlist"
+                href="/#pricing"
                 className="group inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary"
               >
-                Join the PayShield beta
+                See pricing
                 <span className="transition-transform group-hover:translate-x-0.5">
                   →
                 </span>

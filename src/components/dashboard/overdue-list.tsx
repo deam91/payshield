@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { formatCurrency, formatDate, daysOverdue } from "@/lib/utils";
 import { SendReminderButton } from "@/components/dashboard/send-reminder-button";
-import { listItem, staggerContainer, noMotion, noMotionContainer } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { listItem, noMotion, noMotionContainer, staggerContainer } from "@/lib/motion";
+import { daysOverdue, formatCurrency, formatDate } from "@/lib/utils";
 import type { Invoice, ReminderStage } from "@/types";
+import { motion } from "framer-motion";
+import Link from "next/link";
 
 interface OverdueInvoice extends Invoice {
   reminder_stage?: ReminderStage | null;
@@ -60,7 +60,7 @@ export function OverdueList({ invoices }: OverdueListProps) {
       <div className="flex items-end justify-between">
         <div>
           <div className="flex items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-            <span className="text-primary/60">§02</span>
+            <span className="text-primary/60">//02</span>
             <span className="opacity-30">/</span>
             <span className="text-foreground/80">overdue.list</span>
           </div>

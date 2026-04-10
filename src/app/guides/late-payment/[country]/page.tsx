@@ -130,10 +130,10 @@ export default async function JurisdictionPage({ params }: Props) {
           </nav>
           <div className="flex items-center gap-2">
             <Link
-              href="/#waitlist"
+              href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Join beta <span aria-hidden>→</span>
+              Sign in <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -201,7 +201,7 @@ export default async function JurisdictionPage({ params }: Props) {
                   <dd className="mt-2 text-lg font-semibold text-foreground">
                     {j.interestFormula}
                   </dd>
-                  <dd className="mt-1 text-sm text-muted-foreground">
+                  <dd className="mt-1 text-base text-muted-foreground">
                     {j.effectiveRateHint}
                   </dd>
                 </div>
@@ -212,7 +212,7 @@ export default async function JurisdictionPage({ params }: Props) {
                   <dd className="mt-2 text-lg font-semibold text-foreground">
                     {j.flatFeeAmount}
                   </dd>
-                  <dd className="mt-1 text-sm text-muted-foreground">
+                  <dd className="mt-1 text-base text-muted-foreground">
                     {j.flatFeeLabel}
                   </dd>
                 </div>
@@ -379,7 +379,7 @@ export default async function JurisdictionPage({ params }: Props) {
             </div>
           </aside>
 
-          <p className="mt-10 text-sm text-muted-foreground">
+          <p className="mt-10 text-base text-muted-foreground">
             This guide is a plain-language summary of {j.statuteShortName} as
             it applies to freelancers and small suppliers. It is not legal
             advice. For disputes over larger amounts, or anything with a

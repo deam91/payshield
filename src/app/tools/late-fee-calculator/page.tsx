@@ -273,15 +273,9 @@ export default function LateFeeCalculatorPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/#waitlist"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
             >
-              Join beta <span aria-hidden>→</span>
+              Sign in <span aria-hidden>→</span>
             </Link>
           </div>
         </div>

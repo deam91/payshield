@@ -151,7 +151,7 @@ function FormView({ form, update, onSubmit, computing }: FormViewProps) {
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
           <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
         </span>
-        §01 - late_fee.ts · live
+        free · no signup · open source-y
       </div>
 
       <h1
@@ -164,7 +164,7 @@ function FormView({ form, update, onSubmit, computing }: FormViewProps) {
       </h1>
 
       <p
-        className="fade-up mx-auto mt-6 max-w-xl text-center text-base text-muted-foreground sm:text-lg"
+        className="fade-up mx-auto mt-6 max-w-xl text-center text-lg text-muted-foreground sm:text-xl"
         style={{ animationDelay: "240ms" }}
       >
         Statutory late-payment interest under EU Directive 2011/7, UK LPCDA
@@ -360,7 +360,7 @@ function ResultView({ result, currency, onStartOver }: ResultViewProps) {
       <div className="fade-up text-center">
         <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-tertiary">
           <span className="inline-block h-px w-8 bg-tertiary/60" />
-          §02 - output · ready
+          // 02 · output · ready
           <span className="inline-block h-px w-8 bg-tertiary/60" />
         </div>
         <h1 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
@@ -497,7 +497,7 @@ function WaitlistCta() {
       <div className="relative">
         <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
           <span className="inline-block h-px w-8 bg-primary/60" />
-          §03 - the catch
+          // 03 · the catch
         </div>
         <h2 className="text-2xl font-semibold leading-[1.1] tracking-tight sm:text-3xl">
           Knowing the math is <span className="text-primary">step one</span>.

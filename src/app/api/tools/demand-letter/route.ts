@@ -5,6 +5,7 @@ import {
   type TemplateVariables,
 } from "@/lib/demand-letters/templates";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { convert } from "html-to-text";
 
 const VALID_CURRENCIES = ["EUR", "USD", "GBP"] as const;
 type Currency = (typeof VALID_CURRENCIES)[number];
@@ -83,7 +84,8 @@ export async function POST(request: Request) {
     };
 
     const html = fillTemplate(templateKey, variables);
-    return NextResponse.json({ html });
+    const text = convert(html, { wordwrap: 80 });
+    return NextResponse.json({ html, text });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Internal server error" },

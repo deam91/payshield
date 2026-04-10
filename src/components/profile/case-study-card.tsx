@@ -1,8 +1,8 @@
 "use client";
 
+import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 import type { CaseStudy } from "@/types";
 import { CheckBadgeIcon, PencilIcon, TrashIcon } from "@heroicons/react/16/solid";
-import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
 
 interface CaseStudyCardProps {
   caseStudy: CaseStudy;
@@ -51,7 +51,7 @@ export function CaseStudyCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/70">
-              <span className="text-primary/60">§</span>
+              <span className="text-primary/60">//</span>
               <span>case_study.{label}</span>
             </div>
             <h3 className="text-base font-semibold leading-snug tracking-tight text-foreground">

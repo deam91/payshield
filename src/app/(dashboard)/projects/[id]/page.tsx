@@ -27,7 +27,7 @@ export default async function ProjectHubPage({
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §06.detail - projects.view
+          //06.detail - projects.view
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Project <span className="text-primary">detail</span>

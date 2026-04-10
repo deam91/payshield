@@ -292,7 +292,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           <section className={cardSection}>
             <div className={sectionHeader}>
               <span>
-                <span className="text-primary/60">§</span> invoice.details
+                <span className="text-primary/60">//</span> invoice.details
               </span>
               <div className="flex items-center gap-2">
                 {isEditMode && saveStatus === "saving" && (
@@ -475,7 +475,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           <section className={cardSection}>
             <div className={sectionHeader}>
               <span>
-                <span className="text-primary/60">§</span> invoice.activity
+                <span className="text-primary/60">//</span> invoice.activity
               </span>
             </div>
             <div className="p-5">
@@ -539,7 +539,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             <section className={cardSection}>
               <div className={sectionHeader}>
                 <span>
-                  <span className="text-primary/60">§</span> invoice.reminders
+                  <span className="text-primary/60">//</span> invoice.reminders
                 </span>
                 {invoice.status !== "paid" && invoice.status !== "cancelled" && (
                   <span className="rounded-sm border border-primary/40 bg-primary/10 px-1.5 py-[1px] text-[9px] font-semibold text-primary">
@@ -560,7 +560,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
             <section className={cardSection}>
               <div className={sectionHeader}>
                 <span>
-                  <span className="text-primary/60">§</span> invoice.escalation
+                  <span className="text-primary/60">//</span> invoice.escalation
                 </span>
               </div>
               <div className="p-5">
@@ -577,7 +577,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           <section className={cardSection}>
             <div className={sectionHeader}>
               <span>
-                <span className="text-primary/60">§</span> invoice.client
+                <span className="text-primary/60">//</span> invoice.client
               </span>
             </div>
             <div className="p-5">
@@ -614,7 +614,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
               <section className={cardSection}>
                 <div className={sectionHeader}>
                   <span>
-                    <span className="text-primary/60">§</span> invoice.late_fee
+                    <span className="text-primary/60">//</span> invoice.late_fee
                   </span>
                 </div>
                 <div className="p-5">
@@ -633,7 +633,7 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
           <section className={cardSection}>
             <div className={sectionHeader}>
               <span>
-                <span className="text-primary/60">§</span> invoice.tracking
+                <span className="text-primary/60">//</span> invoice.tracking
               </span>
             </div>
             <div className="space-y-1.5 p-5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest">

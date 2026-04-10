@@ -9,7 +9,8 @@ import { redirect } from "next/navigation";
 import { Reveal } from "./(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "./(marketing)/_components/stagger";
 import { TechPricingCta } from "./(marketing)/_components/tech-pricing-cta";
-import { TechWaitlist } from "./(marketing)/_components/tech-waitlist";
+import { SeePricingCta } from "./(marketing)/_components/see-pricing-cta";
+import { WorkflowDiagram } from "./(marketing)/_components/workflow-diagram";
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
@@ -73,7 +74,7 @@ const techMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "PayShield - Ship proposals. Sign contracts. Get paid.",
   description:
-    "The operating system for independent professionals. Invoicing, contracts, proposals, projects, and client portals - all in one place, for $19/mo. Zero platform fees.",
+    "The operating system for independent professionals. Invoicing, contracts, proposals, projects, and client portals - all in one place. Zero platform fees.",
   openGraph: {
     title: "PayShield - The OS for freelancers",
     description:
@@ -97,9 +98,9 @@ interface Feature {
 
 const FEATURES: Feature[] = [
   {
-    code: "invoicing",
-    name: "Invoices",
-    body: "Auto-numbered, PDF-ready, with line items, taxes, and escalating reminders that chase late payers for you.",
+    code: "proposals",
+    name: "Proposals",
+    body: "Build, send, track, get accepted - then auto-flow into a signed contract and a live, tracked project.",
   },
   {
     code: "contracts",
@@ -107,24 +108,24 @@ const FEATURES: Feature[] = [
     body: "A freelancer-tuned clause library, presets you can fork, and e-signatures via DocuSign or Dropbox Sign.",
   },
   {
-    code: "proposals",
-    name: "Proposals",
-    body: "Build, send, track, get accepted - then auto-flow into a signed contract and a live, tracked project.",
-  },
-  {
     code: "projects",
     name: "Projects & Milestones",
     body: "Track scope, deliverables, change orders, and revisions. Every client knows exactly what's expected.",
   },
   {
+    code: "timer",
+    name: "Time Tracking",
+    body: "Live timer per project, billable hours roll into the next invoice automatically. Mac menubar + browser.",
+  },
+  {
+    code: "invoicing",
+    name: "Invoices",
+    body: "Auto-numbered, PDF-ready, with line items, taxes, and escalating reminders that chase late payers for you.",
+  },
+  {
     code: "portal",
     name: "Client Portal",
     body: "Token-based share links - no login required. Clients approve milestones and request revisions in one tap.",
-  },
-  {
-    code: "profile",
-    name: "Public Profile",
-    body: "Your portfolio page with specialty stack, case studies, and a shareable slug. Your brand, not ours.",
   },
 ];
 
@@ -265,25 +266,22 @@ function MockPortal() {
   );
 }
 
-function MockProfile() {
+function MockTimer() {
   return (
     <div className="rounded-md border border-border/60 bg-background/60 p-3 font-[family-name:var(--font-tech-mono)] text-[10px]">
-      <div className="flex items-center gap-2">
-        <div className="size-7 rounded-full bg-primary/20 ring-1 ring-primary/40" />
-        <div>
-          <div className="font-medium text-foreground">Your Name</div>
-          <div className="text-muted-foreground">payshield.app/@you</div>
-        </div>
+      <div className="flex items-center justify-between">
+        <span className="text-primary/80">prj_0013</span>
+        <span className="text-muted-foreground">billable</span>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1 text-[9px]">
-        <span className="rounded-sm border border-border/60 px-1.5 py-0.5 text-muted-foreground">
-          product design
+      <div className="mt-2 text-center font-medium text-foreground text-2xl tracking-wider">
+        04:21:08
+      </div>
+      <div className="mt-2 flex justify-center gap-2">
+        <span className="rounded-sm border border-primary/40 bg-primary/10 px-2.5 py-1 text-primary">
+          ⏸ pause
         </span>
-        <span className="rounded-sm border border-border/60 px-1.5 py-0.5 text-muted-foreground">
-          saas
-        </span>
-        <span className="rounded-sm border border-border/60 px-1.5 py-0.5 text-muted-foreground">
-          b2b
+        <span className="rounded-sm border border-border/60 px-2.5 py-1 text-muted-foreground">
+          → invoice
         </span>
       </div>
     </div>
@@ -291,12 +289,12 @@ function MockProfile() {
 }
 
 const FEATURE_MOCKS = [
-  MockInvoice,
-  MockContract,
   MockProposal,
+  MockContract,
   MockMilestones,
+  MockTimer,
+  MockInvoice,
   MockPortal,
-  MockProfile,
 ];
 
 export default async function LandingPage() {
@@ -419,16 +417,10 @@ export default async function LandingPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Sign in
-            </Link>
-            <a
-              href="#waitlist"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
             >
-              Join beta <span aria-hidden>→</span>
-            </a>
+              Sign in <span aria-hidden>→</span>
+            </Link>
           </div>
         </div>
       </header>
@@ -446,7 +438,7 @@ export default async function LandingPage() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            v0.1.0-beta · now accepting freelancers
+            free · no signup · open source-y
           </div>
 
           {/* Headline */}
@@ -468,87 +460,61 @@ export default async function LandingPage() {
 
           {/* Sub */}
           <p
-            className="fade-up mx-auto mt-8 max-w-2xl text-center text-base text-muted-foreground sm:text-lg"
+            className="fade-up mx-auto mt-8 max-w-2xl text-center text-lg text-muted-foreground sm:text-xl"
             style={{ animationDelay: "240ms" }}
           >
             The operating system for independent professionals. Invoicing,
             contracts, proposals, projects, and client portals - one
-            workspace, for $19/mo.
+            workspace. Zero platform fees.
           </p>
 
-          {/* Waitlist + secondary CTA */}
+          {/* CTA */}
           <div
             className="fade-up mx-auto mt-10 flex max-w-xl flex-col items-center gap-4"
             style={{ animationDelay: "360ms" }}
           >
-            <div className="w-full">
-              <TechWaitlist source="hero" buttonLabel="Join beta" />
-            </div>
-            <div className="flex items-center gap-4 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-              <a href="#features" className="transition-colors hover:text-foreground">
-                See the stack →
-              </a>
-              <span className="opacity-30">|</span>
-              <span>Free tier, no card required</span>
+            <SeePricingCta source="hero" label="See pricing" href="#pricing" />
+            <div className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+              Free tier, no card required
             </div>
           </div>
 
-          {/* Terminal preview block */}
+          {/* ─── Modules grid (promoted from Features section) ───── */}
           <div
-            className="fade-up mx-auto mt-16 max-w-4xl"
+            className="fade-up mx-auto mt-16 max-w-7xl"
             style={{ animationDelay: "480ms" }}
           >
-            <div className="glow-primary overflow-hidden rounded-xl border border-border/60 bg-surface-low/80 backdrop-blur-xl">
-              {/* Window chrome */}
-              <div className="flex items-center gap-2 border-b border-border/60 bg-background/60 px-4 py-2.5">
-                <div className="flex gap-1.5">
-                  <span className="size-2.5 rounded-full bg-destructive/60" />
-                  <span className="size-2.5 rounded-full bg-primary/40" />
-                  <span className="size-2.5 rounded-full bg-tertiary/60" />
-                </div>
-                <div className="ml-3 font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground">
-                  ~/payshield · main
-                </div>
-                <div className="ml-auto font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
-                  live
-                </div>
-              </div>
-              {/* Terminal body */}
-              <div className="grid grid-cols-1 gap-0 md:grid-cols-2">
-                <div className="space-y-3 p-6 font-[family-name:var(--font-tech-mono)] text-[12px] leading-relaxed">
-                  <div className="text-muted-foreground">
-                    <span className="text-primary/80">$</span> payshield proposal new
-                  </div>
-                  <div className="text-muted-foreground">
-                    ↳ drafted <span className="text-foreground">prp_0021</span>
-                  </div>
-                  <div className="text-muted-foreground">
-                    <span className="text-primary/80">$</span> payshield proposal send --to acme
-                  </div>
-                  <div className="text-muted-foreground">
-                    ↳ sent · viewed <span className="text-tertiary">12m later</span>
-                  </div>
-                  <div className="text-muted-foreground">
-                    <span className="text-primary/80">$</span> payshield proposal accept prp_0021
-                  </div>
-                  <div className="text-muted-foreground">
-                    ↳ contract <span className="text-foreground">ctr_0007</span> + project{" "}
-                    <span className="text-foreground">prj_0013</span> created
-                  </div>
-                  <div className="text-muted-foreground">
-                    <span className="text-primary/80">$</span> payshield invoice send m01
-                  </div>
-                  <div className="text-muted-foreground">
-                    ↳ <span className="text-tertiary">paid</span> in 2 days
-                    <span className="caret ml-1 inline-block h-[1em] w-[7px] align-text-bottom bg-primary" />
-                  </div>
-                </div>
-                <div className="space-y-3 border-l border-border/60 p-6">
-                  <MockMilestones />
-                  <MockInvoice />
-                </div>
-              </div>
-            </div>
+            <StaggerGroup
+              className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-3"
+              staggerChildren={0.08}
+            >
+              {FEATURES.map((feature, i) => {
+                const Mock = FEATURE_MOCKS[i];
+                return (
+                  <StaggerItem
+                    key={feature.name}
+                    as="article"
+                    className="group relative bg-background p-7 transition-all duration-300 hover:bg-surface-low/60 hover:-translate-y-0.5"
+                  >
+                    <div className="flex items-center justify-between font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                      <span>
+                        {String(i + 1).padStart(2, "0")} / {String(FEATURES.length).padStart(2, "0")}
+                      </span>
+                      <span className="text-primary/70">{feature.code}.ts</span>
+                    </div>
+                    <h3 className="mt-5 text-xl font-semibold tracking-tight">
+                      {feature.name}
+                    </h3>
+                    <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+                      {feature.body}
+                    </p>
+                    <div className="mt-6 transition-transform duration-500 group-hover:scale-[1.015]">
+                      <Mock />
+                    </div>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerGroup>
           </div>
 
           {/* Stat strip */}
@@ -575,35 +541,6 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* ─── What is PayShield? (AI-extractable definition) ───── */}
-      <section
-        id="what-is-payshield"
-        aria-labelledby="what-is-payshield-heading"
-        className="relative border-t border-border/60 bg-surface-low/20"
-      >
-        <div className="mx-auto max-w-4xl px-6 py-20 sm:py-24">
-          <Reveal>
-            <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-              <span className="inline-block h-px w-8 bg-primary/60" />
-              §01a - The definition
-            </div>
-            <h2
-              id="what-is-payshield-heading"
-              className="mb-5 text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl"
-            >
-              What is PayShield?
-            </h2>
-            <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              PayShield is an all-in-one platform for independent freelancers
-              that combines invoicing, contracts, proposals, project tracking,
-              and token-based client portals in a single workspace. It replaces
-              5+ separate tools with one subscription at $19/month, with zero
-              platform fees on client payments.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
       {/* ─── The late-payment problem (sourced stats for AI citation) ── */}
       <section
         id="late-payment-problem"
@@ -614,7 +551,7 @@ export default async function LandingPage() {
           <Reveal className="mb-10">
             <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §01b - The problem
+              // 01b · the problem
             </div>
             <h2
               id="late-payment-problem-heading"
@@ -623,6 +560,33 @@ export default async function LandingPage() {
               Freelancers lose thousands to late payments every year.
             </h2>
           </Reveal>
+
+          {/* Testimonial cards — Option A: monogram avatars */}
+          <StaggerGroup
+            className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3"
+            staggerChildren={0.1}
+          >
+            {[
+              { initials: "SK", name: "Sara", role: "Product designer", city: "Berlin", quote: "Three months. That\u2019s how long a client ghosted me on a \u20AC4,200 invoice. I didn\u2019t even know I was legally owed interest until I found this tool.", color: "bg-primary/20 text-primary" },
+              { initials: "JM", name: "James", role: "Full-stack dev", city: "London", quote: "I\u2019ve written off more money in late fees than I spent on my first laptop. The worst part? I never sent a single demand letter because I didn\u2019t know how.", color: "bg-tertiary/20 text-tertiary" },
+              { initials: "AL", name: "Ana", role: "Brand strategist", city: "Lisbon", quote: "My biggest client paid 47 days late and acted like it was normal. I ran the numbers \u2014 they owed me \u20AC310 in statutory interest alone. I had no idea.", color: "bg-orange-500/20 text-orange-400" },
+            ].map((t) => (
+              <StaggerItem key={t.initials} className="rounded-lg border border-border/60 bg-surface-low/30 p-5">
+                <div className="flex items-center gap-3">
+                  <div className={`flex size-9 items-center justify-center rounded-full font-[family-name:var(--font-tech-mono)] text-[11px] font-semibold ${t.color}`}>
+                    {t.initials}
+                  </div>
+                  <div>
+                    <div className="text-sm font-medium">{t.name}</div>
+                    <div className="font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground">{t.role} · {t.city}</div>
+                  </div>
+                </div>
+                <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                  &ldquo;{t.quote}&rdquo;
+                </p>
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
 
           <StaggerGroup
             as="ul"
@@ -726,60 +690,6 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* ─── Features ──────────────────────────────────────────── */}
-      <section id="features" className="relative border-t border-border/60">
-        <div className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
-          <Reveal className="mb-14 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-                <span className="inline-block h-px w-8 bg-primary/60" />
-                §02 - The modules
-              </div>
-              <h2 className="max-w-2xl text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
-                Every part of the freelance workflow,{" "}
-                <span className="text-primary">native</span>.
-              </h2>
-            </div>
-            <p className="max-w-sm text-muted-foreground">
-              Stop duct-taping five different tools together. PayShield replaces
-              your invoicing app, your contract tool, your proposal builder, and
-              your client portal - simultaneously.
-            </p>
-          </Reveal>
-
-          <StaggerGroup
-            className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-3"
-            staggerChildren={0.08}
-          >
-            {FEATURES.map((feature, i) => {
-              const Mock = FEATURE_MOCKS[i];
-              return (
-                <StaggerItem
-                  key={feature.name}
-                  as="article"
-                  className="group relative bg-background p-7 transition-all duration-300 hover:bg-surface-low/60 hover:-translate-y-0.5"
-                >
-                  <div className="flex items-center justify-between font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-                    <span>
-                      {String(i + 1).padStart(2, "0")} / {String(FEATURES.length).padStart(2, "0")}
-                    </span>
-                    <span className="text-primary/70">{feature.code}.ts</span>
-                  </div>
-                  <h3 className="mt-5 text-xl font-semibold tracking-tight">
-                    {feature.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {feature.body}
-                  </p>
-                  <div className="mt-6 transition-transform duration-500 group-hover:scale-[1.015]">
-                    <Mock />
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
-        </div>
-      </section>
 
       {/* ─── The stack ─────────────────────────────────────────── */}
       <section id="stack" className="relative border-t border-border/60 bg-surface-low/30">
@@ -788,7 +698,7 @@ export default async function LandingPage() {
             <Reveal className="lg:col-span-5">
               <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
                 <span className="inline-block h-px w-8 bg-primary/60" />
-                §03 - Inside the box
+                // 03 · inside the box
               </div>
               <h2 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
                 One platform.
@@ -802,80 +712,17 @@ export default async function LandingPage() {
               </p>
               <div className="mt-8">
                 <a
-                  href="#waitlist"
+                  href="#pricing"
                   className="group inline-flex items-center gap-2 rounded-md border border-border/60 bg-background/60 px-4 py-2.5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
                 >
-                  Join the beta
+                  See pricing
                   <span className="transition-transform group-hover:translate-x-0.5">→</span>
                 </a>
               </div>
             </Reveal>
 
             <Reveal className="lg:col-span-7" delay={0.15}>
-              <div className="glow-primary overflow-hidden rounded-xl border border-border/60 bg-background/60 backdrop-blur-xl">
-                <div className="flex items-center justify-between border-b border-border/60 bg-background/60 px-4 py-2.5">
-                  <div className="font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground">
-                    payshield.config.ts
-                  </div>
-                  <div className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
-                    read-only
-                  </div>
-                </div>
-                <pre className="overflow-x-auto p-6 font-[family-name:var(--font-tech-mono)] text-[12px] leading-relaxed">
-                  <code>
-                    <span className="text-primary/70">export default</span>{" "}
-                    <span className="text-foreground">{`{`}</span>
-                    {"\n"}
-                    {"  "}
-                    <span className="text-muted-foreground">// your business, assembled.</span>
-                    {"\n"}
-                    {"  "}
-                    <span className="text-primary">invoicing</span>
-                    <span className="text-muted-foreground">:</span>{" "}
-                    <span className="text-tertiary">{`"auto-numbered, reminders, late-fees"`}</span>
-                    <span className="text-muted-foreground">,</span>
-                    {"\n"}
-                    {"  "}
-                    <span className="text-primary">contracts</span>
-                    <span className="text-muted-foreground">:</span>{" "}
-                    <span className="text-tertiary">{`"clause library, e-sign, presets"`}</span>
-                    <span className="text-muted-foreground">,</span>
-                    {"\n"}
-                    {"  "}
-                    <span className="text-primary">proposals</span>
-                    <span className="text-muted-foreground">:</span>{" "}
-                    <span className="text-tertiary">{`"tracked, accepted → contract"`}</span>
-                    <span className="text-muted-foreground">,</span>
-                    {"\n"}
-                    {"  "}
-                    <span className="text-primary">projects</span>
-                    <span className="text-muted-foreground">:</span>{" "}
-                    <span className="text-tertiary">{`"milestones, change orders, revisions"`}</span>
-                    <span className="text-muted-foreground">,</span>
-                    {"\n"}
-                    {"  "}
-                    <span className="text-primary">portal</span>
-                    <span className="text-muted-foreground">:</span>{" "}
-                    <span className="text-tertiary">{`"token-link, no login required"`}</span>
-                    <span className="text-muted-foreground">,</span>
-                    {"\n"}
-                    {"  "}
-                    <span className="text-primary">ai</span>
-                    <span className="text-muted-foreground">:</span>{" "}
-                    <span className="text-tertiary">{`"contract summaries, demand letters"`}</span>
-                    <span className="text-muted-foreground">,</span>
-                    {"\n"}
-                    {"  "}
-                    <span className="text-primary">fees</span>
-                    <span className="text-muted-foreground">:</span>{" "}
-                    <span className="text-foreground">0</span>
-                    <span className="text-muted-foreground">,</span>{" "}
-                    <span className="text-muted-foreground">// yes, zero.</span>
-                    {"\n"}
-                    <span className="text-foreground">{`}`}</span>
-                  </code>
-                </pre>
-              </div>
+              <WorkflowDiagram />
             </Reveal>
           </div>
         </div>
@@ -887,7 +734,7 @@ export default async function LandingPage() {
           <Reveal className="mx-auto mb-14 max-w-2xl text-center">
             <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §04 - Pricing
+              // 04 · pricing
               <span className="inline-block h-px w-8 bg-primary/60" />
             </div>
             <h2 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
@@ -916,10 +763,10 @@ export default async function LandingPage() {
                   / month
                 </span>
               </div>
-              <p className="mt-4 text-sm text-muted-foreground">
+              <p className="mt-4 text-base text-muted-foreground">
                 For freelancers just getting started.
               </p>
-              <TechPricingCta tier="free" label="Join waitlist" />
+              <TechPricingCta tier="free" label="Get started free" />
               <ul className="mt-8 space-y-3 text-sm">
                 {FREE_FEATURES.map((feature) => (
                   <li key={feature} className="flex items-start gap-2.5 text-muted-foreground">
@@ -949,10 +796,10 @@ export default async function LandingPage() {
                   / month · or $190 / yr
                 </span>
               </div>
-              <p className="mt-4 text-sm text-muted-foreground">
+              <p className="mt-4 text-base text-muted-foreground">
                 For established freelancers who mean business.
               </p>
-              <TechPricingCta tier="pro" label="Join waitlist for Pro" />
+              <TechPricingCta tier="pro" label="Get started with Pro" />
               <div className="mt-8 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
                 // everything in free, plus -
               </div>
@@ -977,7 +824,7 @@ export default async function LandingPage() {
           <Reveal className="mb-14 text-center">
             <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
               <span className="inline-block h-px w-8 bg-primary/60" />
-              §05 - Queries
+              // 05 · queries
               <span className="inline-block h-px w-8 bg-primary/60" />
             </div>
             <h2 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
@@ -1021,7 +868,7 @@ export default async function LandingPage() {
 
       {/* ─── Final CTA ─────────────────────────────────────────── */}
       <section
-        id="waitlist"
+        id="cta"
         className="relative overflow-hidden border-t border-border/60"
       >
         <div className="pointer-events-none absolute inset-0 mesh" aria-hidden />
@@ -1029,7 +876,7 @@ export default async function LandingPage() {
         <Reveal className="relative mx-auto max-w-4xl px-6 py-24 text-center sm:py-32" y={24}>
           <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
             <span className="inline-block h-px w-8 bg-primary/60" />
-            §06 - The dispatch
+            // 06 · the dispatch
             <span className="inline-block h-px w-8 bg-primary/60" />
           </div>
           <h2 className="mx-auto max-w-2xl text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">
@@ -1037,14 +884,18 @@ export default async function LandingPage() {
             <br /> not the admin.
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-muted-foreground">
-            Join the closed beta. We&apos;re letting freelancers in in small
-            batches so every invite gets a proper welcome.
+            Free tools forever. Pro plan when you&apos;re ready to automate the
+            chase.
           </p>
-          <div className="mx-auto mt-10 max-w-xl">
-            <TechWaitlist source="cta-band" buttonLabel="Take a seat" />
-          </div>
-          <div className="mt-6 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-            no card · no spam · unsubscribe anytime
+          <div className="mx-auto mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+            <SeePricingCta source="cta-band" label="See pricing" href="#pricing" />
+            <Link
+              href="/tools"
+              className="group inline-flex items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[12px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Try the free tools
+              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
+            </Link>
           </div>
         </Reveal>
       </section>
@@ -1067,7 +918,7 @@ export default async function LandingPage() {
               />
               <span className="font-semibold">PayShield</span>
             </div>
-            <p className="mt-4 max-w-xs text-sm text-muted-foreground">
+            <p className="mt-4 max-w-xs text-base text-muted-foreground">
               The operating system for independent professionals. One platform.
               Zero fees.
             </p>
@@ -1077,12 +928,6 @@ export default async function LandingPage() {
               // links
             </div>
             <div className="flex flex-col gap-1.5">
-              <a href="#features" className="hover:text-foreground">
-                features
-              </a>
-              <a href="#stack" className="hover:text-foreground">
-                the stack
-              </a>
               <a href="#pricing" className="hover:text-foreground">
                 pricing
               </a>

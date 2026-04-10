@@ -8,9 +8,9 @@ import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS: { href: string; label: string; external?: boolean }[] = [
-  { href: "#features", label: "Features" },
   { href: "#pricing", label: "Pricing" },
   { href: "/tools", label: "Free tools", external: true },
+  { href: "/blog", label: "Blog", external: true },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -70,15 +70,9 @@ export function MarketingNav() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Link
-            href="/login"
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            Sign in
+          <Link href="/login">
+            <Button size="sm">Sign in</Button>
           </Link>
-          <a href="#waitlist">
-            <Button size="sm">Join waitlist</Button>
-          </a>
         </div>
 
         <button
@@ -118,15 +112,10 @@ export function MarketingNav() {
             )}
             <div className="flex flex-col gap-2 pt-2">
               <Link href="/login" onClick={() => setMobileOpen(false)}>
-                <Button variant="outline" size="sm" className="w-full">
+                <Button size="sm" className="w-full">
                   Sign in
                 </Button>
               </Link>
-              <a href="#waitlist" onClick={() => setMobileOpen(false)}>
-                <Button size="sm" className="w-full">
-                  Join waitlist
-                </Button>
-              </a>
             </div>
           </div>
         </div>

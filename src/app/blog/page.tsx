@@ -75,10 +75,10 @@ export default function BlogIndexPage() {
           </nav>
           <div className="flex items-center gap-2">
             <Link
-              href="/#waitlist"
+              href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Join beta <span aria-hidden>→</span>
+              Sign in <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -89,7 +89,7 @@ export default function BlogIndexPage() {
         <div className="mx-auto max-w-7xl px-6 pt-20 pb-14 sm:pt-28 sm:pb-16">
           <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
             <span className="inline-block h-px w-8 bg-primary/60" />
-            §00 - The playbook
+            // 00 · the playbook
           </div>
           <h1 className="max-w-3xl text-[clamp(2rem,5vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
             Guides for freelancers who
@@ -147,7 +147,7 @@ export default function BlogIndexPage() {
                       <h2 className="text-xl font-semibold tracking-tight transition-colors group-hover:text-primary sm:text-2xl">
                         {post.title}
                       </h2>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                      <p className="mt-2 text-base leading-relaxed text-muted-foreground sm:text-lg">
                         {post.description}
                       </p>
                       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">

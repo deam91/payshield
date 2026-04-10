@@ -5,7 +5,6 @@ import { duration, easing, noMotion, noMotionContainer } from "@/lib/motion";
 import type { Invoice } from "@/types";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import React from "react";
 
 interface ActivityFeedProps {
   invoices: Invoice[];
@@ -93,7 +92,7 @@ export function ActivityFeed({ invoices }: ActivityFeedProps) {
     <div className="space-y-4">
       <div>
         <div className="flex items-center gap-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-          <span className="text-primary/60">§03</span>
+          <span className="text-primary/60">//03</span>
           <span className="opacity-30">/</span>
           <span className="text-foreground/80">activity.log</span>
         </div>

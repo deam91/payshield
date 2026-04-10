@@ -232,7 +232,7 @@ export function PublicProfilePage({
             <div className="flex items-center gap-3 px-1">
               <span className="inline-block h-px w-8 bg-primary/60" />
               <span className={`${mono} text-[10px] uppercase tracking-widest text-primary`}>
-                §02 - case_studies / {caseStudies.length}
+                //02 - case_studies / {caseStudies.length}
               </span>
             </div>
             <div className="flex flex-col gap-4">

@@ -1,5 +1,6 @@
 "use client";
 
+import { SeePricingCta } from "@/app/(marketing)/_components/see-pricing-cta";
 import { trackEvent } from "@/components/analytics/track";
 import { DEMAND_LETTER_TEMPLATES } from "@/lib/demand-letters/templates";
 import { useState, type FormEvent } from "react";
@@ -37,6 +38,7 @@ export function DemandLetterTool() {
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [view, setView] = useState<"form" | "result">("form");
   const [letterHtml, setLetterHtml] = useState<string>("");
+  const [letterText, setLetterText] = useState<string>("");
   const [generating, setGenerating] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
@@ -85,6 +87,7 @@ export function DemandLetterTool() {
         return;
       }
       setLetterHtml(data.html);
+      setLetterText(data.text ?? "");
       setView("result");
       trackEvent("demand_letter_generated", "tools", form.templateKey);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -149,6 +152,8 @@ export function DemandLetterTool() {
         ) : (
           <ResultView
             letterHtml={letterHtml}
+            letterText={letterText}
+            templateKey={form.templateKey}
             onDownload={handleDownloadPdf}
             onStartOver={handleStartOver}
             downloading={downloading}
@@ -175,7 +180,7 @@ function FormView({ form, update, onSubmit, generating }: FormViewProps) {
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
           <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
         </span>
-        §01 - demand_letter.ts · live
+        // 01 · demand_letter.ts · live
       </div>
 
       {/* Headline */}
@@ -377,6 +382,8 @@ function FormView({ form, update, onSubmit, generating }: FormViewProps) {
 
 interface ResultViewProps {
   letterHtml: string;
+  letterText: string;
+  templateKey: string;
   onDownload: () => void;
   onStartOver: () => void;
   downloading: boolean;
@@ -384,16 +391,28 @@ interface ResultViewProps {
 
 function ResultView({
   letterHtml,
+  letterText,
+  templateKey,
   onDownload,
   onStartOver,
   downloading,
 }: ResultViewProps) {
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(letterText);
+      toast.success("Copied to clipboard");
+      trackEvent("demand_letter_copied", "tools", templateKey);
+    } catch {
+      toast.error("Could not copy — try selecting the text manually.");
+    }
+  }
+
   return (
     <div className="space-y-10">
       <div className="text-center">
         <div className="mb-4 inline-flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-tertiary">
           <span className="inline-block h-px w-8 bg-tertiary/60" />
-          §02 - output · ready
+          // 02 · output · ready
           <span className="inline-block h-px w-8 bg-tertiary/60" />
         </div>
         <h1 className="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
@@ -407,6 +426,18 @@ function ResultView({
 
       <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
         <button
+          onClick={onStartOver}
+          className="inline-flex items-center gap-2 rounded-md border border-border/60 bg-background/60 px-6 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
+        >
+          ← start over
+        </button>
+        <button
+          onClick={handleCopy}
+          className="group inline-flex items-center gap-2 rounded-md border border-border/60 bg-background/60 px-6 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
+        >
+          copy text
+        </button>
+        <button
           onClick={onDownload}
           disabled={downloading}
           className="group inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:opacity-50"
@@ -419,20 +450,8 @@ function ResultView({
             ↓
           </span>
         </button>
-        <button
-          onClick={onStartOver}
-          className="inline-flex items-center gap-2 rounded-md border border-border/60 bg-background/60 px-6 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
-        >
-          ← start over
-        </button>
       </div>
 
-      {/*
-        Sandboxed iframe with srcDoc isolates the rendered letter from the
-        parent document. The API also escapes user input before template
-        substitution, so scripts cannot reach this iframe - and even if they
-        did, sandbox="" blocks script execution and same-origin access.
-      */}
       <div className="glow-primary overflow-hidden rounded-xl border border-border/60 bg-surface-low/80 backdrop-blur-xl">
         <div className="flex items-center gap-2 border-b border-border/60 bg-background/60 px-4 py-2.5">
           <div className="flex gap-1.5">
@@ -455,113 +474,32 @@ function ResultView({
         />
       </div>
 
-      <WaitlistCta />
-    </div>
-  );
-}
-
-function WaitlistCta() {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState(false);
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!email.trim() || loading) return;
-
-    setLoading(true);
-    try {
-      const res = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source: "demand_letter" }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        toast.error(data.error ?? "Something went wrong. Try again.");
-        return;
-      }
-      trackEvent("waitlist_signup", "tools", "demand_letter");
-      if (data.already_subscribed) {
-        toast.success("You're already on the list - we'll be in touch.");
-      } else {
-        toast.success("You're on the list. Check your inbox.");
-      }
-      setDone(true);
-      setEmail("");
-    } catch {
-      toast.error("Network error. Try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="relative overflow-hidden rounded-xl border border-border/60 bg-background/60 p-7 sm:p-10">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-60 mesh"
-        aria-hidden
-      />
-      <div className="relative">
-        <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-          <span className="inline-block h-px w-8 bg-primary/60" />
-          §03 - the catch
-        </div>
-        <h2 className="text-2xl font-semibold leading-[1.1] tracking-tight sm:text-3xl">
-          This is letter <span className="text-primary">#4 of 5</span>.
-          <br />
-          PayShield fires the other 4{" "}
-          <span className="text-primary">automatically</span>.
-        </h2>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          Friendly nudge → first reminder → second reminder → demand letter →
-          final notice. We watch your invoices and send each one on the right
-          day, so you never have to remember (or feel awkward).
-        </p>
-
-        {done ? (
-          <div className="mt-6 inline-flex items-center gap-2 rounded-md border border-tertiary/30 bg-tertiary/10 px-4 py-3 font-[family-name:var(--font-tech-mono)] text-[12px] text-tertiary">
-            <span className="text-tertiary/70">$</span> waitlist.add -&nbsp;
-            <span className="text-foreground">ok</span>
-            <span className="ml-2 text-muted-foreground">
-              // we&apos;ll email when your seat opens
-            </span>
+      {/* See pricing pitch */}
+      <div className="relative overflow-hidden rounded-xl border border-border/60 bg-background/60 p-7 sm:p-10">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60 mesh"
+          aria-hidden
+        />
+        <div className="relative">
+          <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+            <span className="inline-block h-px w-8 bg-primary/60" />
+            // 03 · the catch
           </div>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="mt-6 flex max-w-md flex-col gap-2 sm:flex-row"
-          >
-            <div className="flex flex-1 items-stretch overflow-hidden rounded-md border border-border bg-background/60 backdrop-blur-sm transition-colors focus-within:border-primary/60">
-              <span className="flex items-center pl-3.5 font-[family-name:var(--font-tech-mono)] text-sm text-primary/80 select-none">
-                $
-              </span>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                disabled={loading}
-                aria-label="Email address"
-                className="flex-1 bg-transparent px-2.5 py-3 font-[family-name:var(--font-tech-mono)] text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none disabled:opacity-50"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading || !email.trim()}
-              className="group inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary disabled:opacity-40"
-            >
-              {loading ? "…" : "join beta"}
-              <span
-                aria-hidden
-                className="transition-transform group-hover:translate-x-0.5"
-              >
-                →
-              </span>
-            </button>
-          </form>
-        )}
+          <h2 className="text-2xl font-semibold leading-[1.1] tracking-tight sm:text-3xl">
+            This is letter <span className="text-primary">#4 of 5</span>.
+            <br />
+            PayShield fires the other 4{" "}
+            <span className="text-primary">automatically</span>.
+          </h2>
+          <p className="mt-4 max-w-2xl text-muted-foreground">
+            Friendly nudge → first reminder → second reminder → demand letter →
+            final notice. We watch your invoices and send each one on the right
+            day, so you never have to remember (or feel awkward).
+          </p>
+          <div className="mt-6">
+            <SeePricingCta source="demand_letter_result" label="See pricing" href="/#pricing" />
+          </div>
+        </div>
       </div>
     </div>
   );

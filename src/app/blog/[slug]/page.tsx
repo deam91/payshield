@@ -135,10 +135,10 @@ export default async function BlogPostPage({ params }: Props) {
           </nav>
           <div className="flex items-center gap-2">
             <Link
-              href="/#waitlist"
+              href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Join beta <span aria-hidden>→</span>
+              Sign in <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -355,10 +355,10 @@ export default async function BlogPostPage({ params }: Props) {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                href="/#waitlist"
+                href="/#pricing"
                 className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
               >
-                Join the beta <span aria-hidden>→</span>
+                See pricing <span aria-hidden>→</span>
               </Link>
               <Link
                 href="/tools"

@@ -53,7 +53,7 @@ export default function UpgradePage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
             <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
           </span>
-          §12 - upgrade.pro
+          //12 - upgrade.pro
         </div>
         <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1] tracking-[-0.03em]">
           Upgrade to <span className="text-primary">pro</span>

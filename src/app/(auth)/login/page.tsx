@@ -148,7 +148,7 @@ export default function LoginPage() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            §01 - session.resume
+            //01 - session.resume
           </div>
 
           <h1

@@ -114,10 +114,10 @@ export default function GuidesLatePaymentIndexPage() {
           </nav>
           <div className="flex items-center gap-2">
             <Link
-              href="/#waitlist"
+              href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Join beta <span aria-hidden>→</span>
+              Sign in <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
