@@ -1,4 +1,3 @@
-import { isAdminEmail } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
@@ -12,5 +11,6 @@ export async function GET() {
     return NextResponse.json({ isAdmin: false });
   }
 
-  return NextResponse.json({ isAdmin: isAdminEmail(user.email) });
+  const isAdmin = user.app_metadata?.is_admin === true;
+  return NextResponse.json({ isAdmin });
 }

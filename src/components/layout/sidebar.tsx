@@ -27,6 +27,7 @@ import { UserMenu } from "./user-menu";
 
 interface SidebarProps {
   profile: Profile | null;
+  isAdmin?: boolean;
 }
 
 function slug(label: string) {
@@ -181,14 +182,7 @@ function NavLink({
   );
 }
 
-async function fetchIsAdmin(): Promise<boolean> {
-  const res = await fetch("/api/auth/me");
-  if (!res.ok) return false;
-  const data = await res.json();
-  return data.isAdmin === true;
-}
-
-export function Sidebar({ profile }: SidebarProps) {
+export function Sidebar({ profile, isAdmin = false }: SidebarProps) {
   const pathname = usePathname();
   const { prefersReduced } = useReducedMotion();
   const supabase = createClient();
@@ -201,12 +195,6 @@ export function Sidebar({ profile }: SidebarProps) {
   const { data: pendingCount } = useQuery({
     queryKey: queryKeys.tasks.pendingCount(),
     queryFn: () => fetchPendingTasksCount(supabase),
-  });
-
-  const { data: isAdmin } = useQuery({
-    queryKey: ["auth", "me"],
-    queryFn: fetchIsAdmin,
-    staleTime: 5 * 60 * 1000,
   });
 
   useRealtimeInvalidation(["invoices", "tasks", "promotions", "promotion_dismissals", "subscription_details", "contracts", "expenses", "projects"]);
@@ -239,7 +227,7 @@ export function Sidebar({ profile }: SidebarProps) {
 
   const dynamicBottomNav: NavItem[] = [
     { ...feedbackNavItem, onClick: () => setFeedbackOpen(true) },
-    ...(isAdmin === true ? [adminNavItem] : []),
+    ...(isAdmin ? [adminNavItem] : []),
     ...bottomNavItems,
   ];
 

@@ -92,7 +92,7 @@ export default async function DashboardLayout({
         }
       `}</style>
 
-      <Sidebar profile={typedProfile} />
+      <Sidebar profile={typedProfile} isAdmin={user.app_metadata?.is_admin === true} />
       <div className="md:pl-64 bg-sidebar min-h-screen flex flex-col">
         <div className="scanline relative ml-4 mt-4 mb-0 rounded-tl-2xl overflow-hidden border-t border-l border-white/10 dark:border-white/15 bg-background flex-1">
           <div className="pointer-events-none absolute inset-0 mesh-auth" aria-hidden />
