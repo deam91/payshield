@@ -336,66 +336,51 @@ export default function ToolsIndexPage() {
               );
             })}
 
-            {/* Third card — beta CTA with waitlist form */}
+            {/* Third card — pricing CTA */}
             <StaggerItem className="relative overflow-hidden bg-background">
               <div className="pointer-events-none absolute inset-0 mesh" aria-hidden />
               <div className="tech-grid tech-grid-mask pointer-events-none absolute inset-0" aria-hidden />
-              <article className="relative h-full p-7">
-                <div className="flex items-center justify-between font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-                  <span>03 / 03</span>
-                  <span className="text-primary/70">// 00 · the next step</span>
-                </div>
-
-                <h3 className="mt-5 text-2xl font-semibold tracking-tight">
-                  Want PayShield to chase your invoices for you?
-                </h3>
-                <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                  Free tools are great. Auto-pilot is better. Join the closed
-                  beta to get the full 5-stage payment escalation, on every
-                  invoice.
-                </p>
-
-                <form
-                  action="/api/waitlist"
-                  method="POST"
-                  className="mt-6"
-                >
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <svg
-                        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        strokeWidth={1.5}
-                        stroke="currentColor"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-                      </svg>
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        placeholder="you@company.com"
-                        className="w-full rounded-md border border-border/60 bg-background/60 py-2.5 pl-10 pr-3 font-[family-name:var(--font-tech-mono)] text-[12px] text-foreground placeholder:text-muted-foreground/60 focus:border-primary/60 focus:outline-none"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="shrink-0 rounded-md bg-primary px-4 py-2.5 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
-                    >
-                      Join beta
-                    </button>
+              <Link href="/#pricing" className="block h-full">
+                <article className="group relative h-full p-7 transition-all duration-300 hover:-translate-y-0.5">
+                  <div className="flex items-center justify-between font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                    <span>03 / 03</span>
+                    <span className="text-primary/70">// 00 · the next step</span>
                   </div>
-                  <input type="hidden" name="source" value="tools-page-card" />
-                </form>
 
-                <div className="mt-7 flex items-center border-t border-dashed border-border/60 pt-5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest">
-                  <span className="text-primary">
-                    <span className="mr-2 inline-block size-1.5 translate-y-[-1px] animate-pulse rounded-full bg-primary align-middle" />
-                    accepting freelancers
-                  </span>
-                </div>
-              </article>
+                  <h3 className="mt-5 text-2xl font-semibold tracking-tight">
+                    Want PayShield to chase your invoices for you?
+                  </h3>
+                  <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                    Free tools are great. Auto-pilot is better. Get the full
+                    5-stage payment escalation on every invoice, automatically.
+                  </p>
+
+                  <ul className="mt-5 space-y-1.5 font-[family-name:var(--font-tech-mono)] text-[11px] text-muted-foreground">
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary/60">›</span>
+                      <span>5-stage automated escalation</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary/60">›</span>
+                      <span>Unlimited invoices & contracts</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary/60">›</span>
+                      <span>AI-powered demand letters</span>
+                    </li>
+                  </ul>
+
+                  <div className="mt-7 flex items-center justify-between border-t border-dashed border-border/60 pt-5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest">
+                    <span className="text-primary">
+                      <span className="mr-2 inline-block size-1.5 translate-y-[-1px] animate-pulse rounded-full bg-primary align-middle" />
+                      live
+                    </span>
+                    <span className="text-primary transition-transform group-hover:translate-x-0.5">
+                      See pricing →
+                    </span>
+                  </div>
+                </article>
+              </Link>
             </StaggerItem>
           </StaggerGroup>
         </div>
