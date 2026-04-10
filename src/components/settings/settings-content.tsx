@@ -188,13 +188,6 @@ export function SettingsContent({ userId }: SettingsContentProps) {
     window.location.href = url;
   }
 
-  function handleConnectDropboxSign() {
-    const clientId = process.env.NEXT_PUBLIC_DROPBOX_SIGN_CLIENT_ID ?? "";
-    const redirectUri = `${window.location.origin}/api/auth/dropbox-sign/callback`;
-    const url = `https://app.hellosign.com/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}`;
-    window.location.href = url;
-  }
-
   const hasSigningProvider = !!profile.signing_provider;
   const isPro = profile.subscription_tier === "pro";
 
@@ -552,7 +545,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
                 <div className="flex flex-wrap items-center gap-3 rounded-md border border-border/60 bg-background/30 px-3 py-2.5">
                   <span className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground/80">
                     [provider]{" "}
-                    {profile.signing_provider === "docusign" ? "docusign" : "dropbox_sign"}
+                    {profile.signing_provider ?? "none"}
                   </span>
                   <span
                     className={cn(
@@ -588,14 +581,6 @@ export function SettingsContent({ userId }: SettingsContentProps) {
                     className={ghostBtnClass}
                   >
                     $ connect_docusign
-                    <span aria-hidden>→</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleConnectDropboxSign}
-                    className={ghostBtnClass}
-                  >
-                    $ connect_dropbox_sign
                     <span aria-hidden>→</span>
                   </button>
                 </div>

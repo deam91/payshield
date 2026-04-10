@@ -8,7 +8,7 @@ export interface Profile {
   email: string | null;
   default_payment_terms_days: number;
   stripe_customer_id: string | null;
-  signing_provider: "docusign" | "dropbox_sign" | null;
+  signing_provider: "docusign" | null;
   signing_access_token: string | null;
   signing_refresh_token: string | null;
   address_line1: string | null;
@@ -122,7 +122,7 @@ export interface Contract {
   pdf_url: string | null;
   status: ContractStatus;
   sent_at: string | null;
-  signing_provider: "docusign" | "dropbox_sign" | "external" | null;
+  signing_provider: "docusign" | "external" | null;
   signing_envelope_id: string | null;
   signing_url: string | null;
   client_signed_at: string | null;

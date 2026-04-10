@@ -16,7 +16,7 @@ const externalSigningLinks = [
 ];
 
 interface SigningOptionsProps {
-  signingProvider: "docusign" | "dropbox_sign" | null;
+  signingProvider: "docusign" | null;
   contractId: string;
   contractStatus?: string;
   hasPdf?: boolean;

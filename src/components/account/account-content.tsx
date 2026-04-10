@@ -161,7 +161,7 @@ export function AccountContent({ userId, userEmail }: AccountContentProps) {
                       "border-tertiary/40 bg-tertiary/10 text-tertiary"
                     )}
                   >
-                    {profile.signing_provider === "docusign" ? "docusign" : "dropbox_sign"}
+                    {profile.signing_provider ?? "none"}
                   </span>
                 ) : (
                   <span className="text-muted-foreground/40">not_connected</span>
