@@ -16,9 +16,11 @@ const techMono = JetBrains_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 export const metadata: Metadata = {
-  title: { absolute: "About PayShield — freelancers chasing late invoices" },
+  title: {
+    absolute: "About PayShield — Freelance Management Software by Freelancers",
+  },
   description:
-    "PayShield is built by independent freelancers for independent freelancers. Learn who is behind the platform, why it exists, and what problem it solves.",
+    "PayShield is freelance management software built by independent professionals. Learn who is behind the platform, why it exists, and what problem it solves.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About PayShield",

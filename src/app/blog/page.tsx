@@ -16,7 +16,7 @@ const techMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Freelance Finance, Late Payments & Contracts",
   description:
-    "Practical guides for independent freelancers: late payments, demand letters, contracts, and the business side of going solo.",
+    "Practical guides and free resources for freelancers: late payments, demand letters, contracts, project management, and the business side of going solo.",
   alternates: { canonical: "/blog" },
   openGraph: {
     title: "PayShield Blog — Freelance Finance, Late Payments & Contracts",

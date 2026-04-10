@@ -19,7 +19,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 export const metadata: Metadata = {
   title: "Free Demand Letter Generator for Freelancers",
   description:
-    "Generate a professional demand letter for an unpaid freelance invoice in 60 seconds. Free, no signup, downloadable PDF. Built for freelancers chasing late payments.",
+    "Generate a professional demand letter for an unpaid freelance invoice in 60 seconds. Free late-payment recovery tool — no signup, downloadable PDF.",
   alternates: { canonical: "/tools/demand-letter" },
   openGraph: {
     title: "Free Demand Letter Generator for Freelancers",

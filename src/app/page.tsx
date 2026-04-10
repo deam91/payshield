@@ -26,9 +26,9 @@ const organizationSchema = {
     width: 512,
     height: 512,
   },
-  slogan: "The OS for freelancers",
+  slogan: "Freelance management software",
   description:
-    "All-in-one platform for independent freelancers - invoicing, contracts, proposals, projects, and client portals in a single workspace. Zero platform fees.",
+    "All-in-one freelance management platform — invoicing, contracts, proposals, project tracking, and client portals in a single workspace. Zero platform fees.",
   foundingDate: "2025",
   // Every URL in sameAs must exist and return 200. Remove any entry whose
   // target is not yet live - a 404 here hurts more than the field helps.
@@ -56,7 +56,9 @@ const softwareApplicationSchema = {
   operatingSystem: "Web",
   url: SITE_URL,
   description:
-    "Invoicing, contracts, proposals, projects, and client portals for freelancers. Zero platform fees.",
+    "All-in-one freelance management software: invoicing, contracts, proposals, project tracking, and client portals. Zero platform fees.",
+  keywords:
+    "freelance software, freelance management platform, freelance project management tools, invoicing software for freelancers, productivity tools for freelancers",
   offers: {
     "@type": "Offer",
     price: "19",
@@ -72,21 +74,24 @@ const techMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PayShield - Ship proposals. Sign contracts. Get paid.",
+  title: {
+    absolute:
+      "Freelance Software for Proposals, Contracts & Invoicing | PayShield",
+  },
   description:
-    "The operating system for independent professionals. Invoicing, contracts, proposals, projects, and client portals - all in one place. Zero platform fees.",
+    "All-in-one freelance management platform: proposals, contracts, project tracking, invoicing, and client portals. Free tools included. Zero platform fees.",
   openGraph: {
-    title: "PayShield - The OS for freelancers",
+    title: "PayShield — Freelance Management Software",
     description:
-      "Invoicing, contracts, proposals, projects, and client portals. One platform. Zero fees.",
+      "Proposals, contracts, projects, invoicing, and client portals for freelancers. One platform. Zero fees.",
     type: "website",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PayShield - The OS for freelancers",
+    title: "PayShield — Freelance Management Software",
     description:
-      "Invoicing, contracts, proposals, projects, and client portals. One platform. Zero fees.",
+      "Proposals, contracts, projects, invoicing, and client portals for freelancers. One platform. Zero fees.",
   },
 };
 

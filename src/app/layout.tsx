@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     template: "%s · PayShield",
   },
   description:
-    "Invoicing, contracts, proposals, projects, and client portals for independent professionals. One platform. Zero platform fees.",
+    "Freelance management software: invoicing, contracts, proposals, projects, and client portals. One platform. Zero platform fees.",
   applicationName: "PayShield",
   alternates: { canonical: "/" },
   robots: {

@@ -16,22 +16,25 @@ const techMono = JetBrains_Mono({
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 export const metadata: Metadata = {
-  title: { absolute: "Free Demand Letter & Late-Fee Tools for Freelancers" },
+  title: {
+    absolute:
+      "Free Freelancer Tools — Demand Letter Generator & Late-Fee Calculator",
+  },
   description:
-    "Free tools for freelancers chasing late payments: a demand letter generator and a statutory late-fee calculator. No signup, no email, no catch.",
+    "Free productivity tools for freelancers chasing late payments. Generate demand letters, calculate statutory late fees. No signup, no email, no catch.",
   alternates: { canonical: "/tools" },
   openGraph: {
-    title: "Free Demand Letter Generator & Late-Fee Calculator for Freelancers",
+    title: "Free Freelancer Tools — Demand Letters & Late-Fee Calculator",
     description:
-      "Free tools for freelancers chasing late payments. Demand letters, late-fee math, no signup.",
+      "Free productivity tools for freelancers chasing late payments. Demand letters, late-fee math, no signup.",
     type: "website",
     url: "/tools",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Demand Letter Generator & Late-Fee Calculator for Freelancers",
+    title: "Free Freelancer Tools — Demand Letters & Late-Fee Calculator",
     description:
-      "Free tools for freelancers chasing late payments. Demand letters, late-fee math, no signup.",
+      "Free productivity tools for freelancers chasing late payments. Demand letters, late-fee math, no signup.",
   },
 };
 
@@ -47,10 +50,10 @@ const breadcrumbSchema = {
 const collectionSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Free Tools for Freelancers",
+  name: "Free Freelancer Tools",
   url: `${SITE_URL}/tools`,
   description:
-    "Free tools for freelancers chasing late payments: demand letter generator and late-fee calculator.",
+    "Free productivity tools for freelancers chasing late payments: demand letter generator and late-fee calculator.",
   hasPart: [
     {
       "@type": "SoftwareApplication",
