@@ -14,9 +14,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { CommandSearch } from "./command-search";
+import { FeedbackSheet } from "./feedback-sheet";
 import type { BadgeKey, NavItem } from "./nav-items";
-import { bottomNavItems, mainNavItems } from "./nav-items";
+import { adminNavItem, bottomNavItems, feedbackNavItem, mainNavItems } from "./nav-items";
 import { NotificationDropdown } from "./notification-dropdown";
 import { PromotionCard } from "./promotion-card";
 import { ThemeToggle } from "./theme-toggle";
@@ -52,7 +54,7 @@ function NavBadge({ badgeKey, counts }: { badgeKey: BadgeKey; counts: Record<Bad
   );
 }
 
-function NavLink({
+function NavLinkContent({
   item,
   index,
   isActive,
@@ -69,15 +71,7 @@ function NavLink({
   const label = slug(item.label);
 
   return (
-    <Link
-      href={item.href}
-      className={cn(
-        "group relative flex items-center gap-2.5 rounded-md pl-4 pr-3 py-2 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest transition-colors",
-        isActive
-          ? "text-primary"
-          : "text-muted-foreground hover:text-foreground"
-      )}
-    >
+    <>
       {/* Active background */}
       {isActive && (
         <motion.div
@@ -138,8 +132,60 @@ function NavLink({
         <span className="flex-1 truncate">{label}</span>
         {item.badge && <NavBadge badgeKey={item.badge} counts={counts} />}
       </span>
+    </>
+  );
+}
+
+const navLinkClassName = (isActive: boolean) =>
+  cn(
+    "group relative flex w-full items-center gap-2.5 rounded-md pl-4 pr-3 py-2 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest transition-colors",
+    isActive
+      ? "text-primary"
+      : "text-muted-foreground hover:text-foreground"
+  );
+
+function NavLink({
+  item,
+  index,
+  isActive,
+  prefersReduced,
+  counts,
+}: {
+  item: NavItem;
+  index?: string;
+  isActive: boolean;
+  prefersReduced: boolean;
+  counts: Record<BadgeKey, number | undefined>;
+}) {
+  const shared = { item, index, isActive, prefersReduced, counts };
+
+  if (item.onClick) {
+    return (
+      <button
+        type="button"
+        onClick={item.onClick}
+        className={cn(navLinkClassName(isActive), "text-left")}
+      >
+        <NavLinkContent {...shared} />
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      href={item.href}
+      className={navLinkClassName(isActive)}
+    >
+      <NavLinkContent {...shared} />
     </Link>
   );
+}
+
+async function fetchIsAdmin(): Promise<boolean> {
+  const res = await fetch("/api/auth/me");
+  if (!res.ok) return false;
+  const data = await res.json();
+  return data.isAdmin === true;
 }
 
 export function Sidebar({ profile }: SidebarProps) {
@@ -155,6 +201,12 @@ export function Sidebar({ profile }: SidebarProps) {
   const { data: pendingCount } = useQuery({
     queryKey: queryKeys.tasks.pendingCount(),
     queryFn: () => fetchPendingTasksCount(supabase),
+  });
+
+  const { data: isAdmin } = useQuery({
+    queryKey: ["auth", "me"],
+    queryFn: fetchIsAdmin,
+    staleTime: 5 * 60 * 1000,
   });
 
   useRealtimeInvalidation(["invoices", "tasks", "promotions", "promotion_dismissals", "subscription_details", "contracts", "expenses", "projects"]);
@@ -178,10 +230,18 @@ export function Sidebar({ profile }: SidebarProps) {
     }
   }
 
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
   const counts: Record<BadgeKey, number | undefined> = {
     "overdue-invoices": overdueInvoices?.length,
     "pending-tasks": pendingCount,
   };
+
+  const dynamicBottomNav: NavItem[] = [
+    { ...feedbackNavItem, onClick: () => setFeedbackOpen(true) },
+    ...(isAdmin === true ? [adminNavItem] : []),
+    ...bottomNavItems,
+  ];
 
   const name = profile?.display_name ?? profile?.business_name ?? "Account";
   const email = profile?.email ?? "";
@@ -189,6 +249,7 @@ export function Sidebar({ profile }: SidebarProps) {
   const initial = name.charAt(0).toUpperCase();
 
   return (
+    <>
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar md:flex antialiased">
       {/* Subtle grid background overlay */}
       <div
@@ -332,11 +393,11 @@ export function Sidebar({ profile }: SidebarProps) {
         {/* Bottom nav */}
         <nav className="bg-background/20 px-2 pb-3 backdrop-blur-sm">
           <div className="space-y-0.5">
-            {bottomNavItems.map((item, i) => {
-              const isActive = pathname.startsWith(item.href);
+            {dynamicBottomNav.map((item, i) => {
+              const isActive = item.href !== "#" && pathname.startsWith(item.href);
               return (
                 <NavLink
-                  key={item.href}
+                  key={item.label}
                   item={item}
                   index={String(i + 1).padStart(2, "0")}
                   isActive={isActive}
@@ -360,5 +421,7 @@ export function Sidebar({ profile }: SidebarProps) {
         </nav>
       </div>
     </aside>
+    <FeedbackSheet open={feedbackOpen} onOpenChange={setFeedbackOpen} />
+    </>
   );
 }

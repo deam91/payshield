@@ -438,3 +438,20 @@ export interface Match {
   project?: Project;
   freelancer?: Profile;
 }
+
+// ─── Feedback ────────────────────────────────────────────────────────────────
+
+export type FeedbackCategory = "bug" | "feature";
+export type FeedbackStatus = "new" | "reviewed" | "resolved";
+
+export interface Feedback {
+  id: string;
+  user_id: string;
+  category: FeedbackCategory;
+  title: string;
+  description: string;
+  screenshot_url: string | null;
+  page_url: string;
+  status: FeedbackStatus;
+  created_at: string;
+}

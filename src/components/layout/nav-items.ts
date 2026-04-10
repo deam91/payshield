@@ -1,31 +1,35 @@
 import {
-  HomeIcon,
   BanknotesIcon,
-  UserGroupIcon,
-  DocumentCheckIcon,
-  ClipboardDocumentListIcon,
   BriefcaseIcon,
-  ClockIcon,
+  ChatBubbleBottomCenterTextIcon,
   CheckCircleIcon,
-  CreditCardIcon,
+  ClipboardDocumentListIcon,
+  ClockIcon,
   Cog6ToothIcon,
+  CreditCardIcon,
+  DocumentCheckIcon,
+  HomeIcon,
   LifebuoyIcon,
+  ShieldCheckIcon,
   UserCircleIcon,
+  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 
 import {
-  HomeIcon as HomeSolidIcon,
   BanknotesIcon as BanknotesSolidIcon,
-  UserGroupIcon as UserGroupSolidIcon,
-  DocumentCheckIcon as DocumentCheckSolidIcon,
-  ClipboardDocumentListIcon as ClipboardDocumentListSolidIcon,
   BriefcaseIcon as BriefcaseSolidIcon,
-  ClockIcon as ClockSolidIcon,
+  ChatBubbleBottomCenterTextIcon as ChatBubbleBottomCenterTextSolidIcon,
   CheckCircleIcon as CheckCircleSolidIcon,
-  CreditCardIcon as CreditCardSolidIcon,
+  ClipboardDocumentListIcon as ClipboardDocumentListSolidIcon,
+  ClockIcon as ClockSolidIcon,
   Cog6ToothIcon as Cog6ToothSolidIcon,
+  CreditCardIcon as CreditCardSolidIcon,
+  DocumentCheckIcon as DocumentCheckSolidIcon,
+  HomeIcon as HomeSolidIcon,
   LifebuoyIcon as LifebuoySolidIcon,
+  ShieldCheckIcon as ShieldCheckSolidIcon,
   UserCircleIcon as UserCircleSolidIcon,
+  UserGroupIcon as UserGroupSolidIcon,
 } from "@heroicons/react/24/solid";
 
 import type { ComponentType, SVGProps } from "react";
@@ -38,12 +42,13 @@ export interface NavItem {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   activeIcon: ComponentType<SVGProps<SVGSVGElement>>;
   badge?: BadgeKey;
+  onClick?: () => void;
 }
 
 export const mainNavItems: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: HomeIcon, activeIcon: HomeSolidIcon },
   { label: "Profile", href: "/profile", icon: UserCircleIcon, activeIcon: UserCircleSolidIcon },
-{ label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
+  { label: "Invoices", href: "/invoices", icon: BanknotesIcon, activeIcon: BanknotesSolidIcon, badge: "overdue-invoices" },
   { label: "Clients", href: "/clients", icon: UserGroupIcon, activeIcon: UserGroupSolidIcon },
   { label: "Contracts", href: "/contracts", icon: DocumentCheckIcon, activeIcon: DocumentCheckSolidIcon },
   { label: "Proposals", href: "/proposals", icon: ClipboardDocumentListIcon, activeIcon: ClipboardDocumentListSolidIcon },
@@ -52,6 +57,20 @@ export const mainNavItems: NavItem[] = [
   { label: "Tasks", href: "/tasks", icon: CheckCircleIcon, activeIcon: CheckCircleSolidIcon, badge: "pending-tasks" },
   { label: "Expenses", href: "/expenses", icon: CreditCardIcon, activeIcon: CreditCardSolidIcon },
 ];
+
+export const feedbackNavItem: NavItem = {
+  label: "Feedback",
+  href: "#",
+  icon: ChatBubbleBottomCenterTextIcon,
+  activeIcon: ChatBubbleBottomCenterTextSolidIcon,
+};
+
+export const adminNavItem: NavItem = {
+  label: "Admin",
+  href: "/admin",
+  icon: ShieldCheckIcon,
+  activeIcon: ShieldCheckSolidIcon,
+};
 
 export const bottomNavItems: NavItem[] = [
   { label: "Settings", href: "/settings", icon: Cog6ToothIcon, activeIcon: Cog6ToothSolidIcon },

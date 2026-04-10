@@ -33,6 +33,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <a href="/admin/waitlist" className="hover:text-foreground">
               Waitlist
             </a>
+            <a href="/admin/feedback" className="hover:text-foreground">
+              Feedback
+            </a>
             <a href="/dashboard" className="hover:text-foreground">
               ← App
             </a>
