@@ -10,11 +10,12 @@ interface DocumentEditorProps {
   initialHtml: string
   onSave: (html: string) => Promise<void>
   className?: string
+  onEditorReady?: (editor: import("@tiptap/react").Editor) => void
 }
 
 type SaveStatus = "idle" | "saving" | "saved"
 
-export function DocumentEditor({ initialHtml, onSave, className }: DocumentEditorProps) {
+export function DocumentEditor({ initialHtml, onSave, className, onEditorReady }: DocumentEditorProps) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle")
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -52,6 +53,13 @@ export function DocumentEditor({ initialHtml, onSave, className }: DocumentEdito
       }, 1000)
     },
   })
+
+  // Call onEditorReady when editor is ready
+  useEffect(() => {
+    if (editor && onEditorReady) {
+      onEditorReady(editor)
+    }
+  }, [editor, onEditorReady])
 
   // Sync initialHtml prop changes into the editor
   useEffect(() => {
