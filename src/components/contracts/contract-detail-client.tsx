@@ -65,7 +65,7 @@ function AiEditorContainer({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "relative h-full",
+        "relative h-full overflow-hidden",
         isLoading && "[&_.tiptap]:pointer-events-none"
       )}
       data-ai-editor
