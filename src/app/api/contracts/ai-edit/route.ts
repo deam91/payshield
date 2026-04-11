@@ -18,6 +18,13 @@ export async function POST(request: Request) {
       );
     }
 
+    if (typeof contract_html !== "string" || contract_html.length > 50_000) {
+      return NextResponse.json(
+        { error: "Contract content is too large" },
+        { status: 400 }
+      );
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -65,8 +72,18 @@ Keep the legal language professional but clear.
 Respond in JSON format: { "suggestion": "<full updated contract HTML>", "description": "<brief description of what changed and why>" }`;
 
     // Build message history
-    const priorMessages: { role: "user" | "assistant"; content: string }[] =
-      Array.isArray(history) ? history.slice(-10) : [];
+    const priorMessages = (Array.isArray(history) ? history : [])
+      .slice(-10)
+      .filter(
+        (m: unknown): m is { role: "user" | "assistant"; content: string } =>
+          typeof m === "object" &&
+          m !== null &&
+          ("role" in m) &&
+          (m.role === "user" || m.role === "assistant") &&
+          ("content" in m) &&
+          typeof m.content === "string",
+      )
+      .map(({ role, content }: { role: "user" | "assistant"; content: string }) => ({ role, content }));
 
     // Build the current user message
     const userMessageParts: string[] = [];

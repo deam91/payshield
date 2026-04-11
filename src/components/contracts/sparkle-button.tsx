@@ -25,9 +25,10 @@ export function SparkleButton({ editor, onClickSparkle }: SparkleButtonProps) {
 
   useEffect(() => {
     if (!editor) return;
+    let cancelled = false;
 
     function handleSelectionUpdate() {
-      if (!editor) return;
+      if (!editor || cancelled) return;
       const { from, to } = editor.state.selection;
       const text = editor.state.doc.textBetween(from, to, " ");
 
@@ -61,7 +62,7 @@ export function SparkleButton({ editor, onClickSparkle }: SparkleButtonProps) {
     function handleBlur() {
       // Delay to allow click on sparkle button
       setTimeout(() => {
-        if (!editor?.isFocused) {
+        if (!cancelled && !editor?.isFocused) {
           setButtonState(HIDDEN_STATE);
         }
       }, 200);
@@ -70,6 +71,7 @@ export function SparkleButton({ editor, onClickSparkle }: SparkleButtonProps) {
     editor.on("blur", handleBlur);
 
     return () => {
+      cancelled = true;
       editor.off("selectionUpdate", handleSelectionUpdate);
       editor.off("blur", handleBlur);
     };

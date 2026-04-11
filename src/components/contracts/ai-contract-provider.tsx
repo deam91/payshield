@@ -6,6 +6,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
   type ReactNode,
@@ -51,6 +52,20 @@ export function AiContractProvider({
   const [isLoading, setIsLoading] = useState(false);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const messagesRef = useRef<ChatMessage[]>([]);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  // Strip HTML tags and event handlers for safe TipTap insertion
+  function sanitizeHtml(html: string): string {
+    return html
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/\bon\w+\s*=\s*["'][^"']*["']/gi, "")
+      .replace(/\bon\w+\s*=\s*\S+/gi, "")
+      .replace(/javascript\s*:/gi, "");
+  }
 
   const sendMessage = useCallback(
     async (
@@ -58,6 +73,8 @@ export function AiContractProvider({
       selectedText?: string,
       selectedRange?: { from: number; to: number },
     ) => {
+      if (isLoading) return;
+
       const userMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: "user",
@@ -71,8 +88,8 @@ export function AiContractProvider({
       setIsPanelOpen(true);
       setIsLoading(true);
 
-      // Build history for API
-      const history = messages.slice(-MAX_HISTORY).map((m) => ({
+      // Build history from ref to avoid stale closure
+      const history = messagesRef.current.slice(-MAX_HISTORY).map((m) => ({
         role: m.role as "user" | "assistant",
         content:
           m.role === "assistant" ? (m.suggestion ?? m.content) : m.content,
@@ -132,15 +149,16 @@ export function AiContractProvider({
         abortRef.current = null;
       }
     },
-    [messages, getContractHtml],
+    [isLoading, getContractHtml],
   );
 
   const acceptSuggestion = useCallback(
     (messageId: string) => {
-      const msg = messages.find((m) => m.id === messageId);
+      const msg = messagesRef.current.find((m) => m.id === messageId);
       if (!msg?.suggestion || !editorRef.current) return;
 
       const editor = editorRef.current;
+      const cleanHtml = sanitizeHtml(msg.suggestion);
 
       if (msg.selectedRange) {
         // Selection-based edit: replace the selected range
@@ -148,14 +166,14 @@ export function AiContractProvider({
           .chain()
           .focus()
           .deleteRange(msg.selectedRange)
-          .insertContentAt(msg.selectedRange.from, msg.suggestion)
+          .insertContentAt(msg.selectedRange.from, cleanHtml)
           .run();
       } else {
         // General edit: replace entire editor content
         editor
           .chain()
           .focus()
-          .setContent(msg.suggestion)
+          .setContent(cleanHtml)
           .run();
       }
 
@@ -165,7 +183,7 @@ export function AiContractProvider({
         ),
       );
     },
-    [messages, editorRef],
+    [editorRef],
   );
 
   const rejectSuggestion = useCallback((messageId: string) => {

@@ -216,6 +216,7 @@ export function ContractForm({
   const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
   const editorRef = useRef<Editor | null>(null);
+  const [editorInstance, setEditorInstance] = useState<Editor | null>(null);
 
   // Meta
   const [clientId, setClientId] = useState<string>(initialClientId);
@@ -265,6 +266,7 @@ export function ContractForm({
   const getContractHtml = useCallback(() => {
     if (editorRef.current) return editorRef.current.getHTML();
     return contentHtml ?? mdToHtml(buildFinalContract());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- buildFinalContract is unstable; editorRef.current is the primary path
   }, [contentHtml]);
 
   // ─── Handlers ──────────────────────────────────────────────────────────────
@@ -1131,11 +1133,12 @@ export function ContractForm({
                     }}
                     onEditorReady={(editor) => {
                       editorRef.current = editor;
+                      setEditorInstance(editor);
                     }}
                     canvasBg="bg-surface-low"
                     className="h-full"
                   />
-                  <AiSparkleManager editor={editorRef.current} />
+                  <AiSparkleManager editor={editorInstance} />
                   <AiChatPanel />
                   <AiLoadingOverlay />
                 </AiEditorContainer>
