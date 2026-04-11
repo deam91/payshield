@@ -11,11 +11,12 @@ interface DocumentEditorProps {
   onSave: (html: string) => Promise<void>
   className?: string
   onEditorReady?: (editor: import("@tiptap/react").Editor) => void
+  canvasBg?: string
 }
 
 type SaveStatus = "idle" | "saving" | "saved"
 
-export function DocumentEditor({ initialHtml, onSave, className, onEditorReady }: DocumentEditorProps) {
+export function DocumentEditor({ initialHtml, onSave, className, onEditorReady, canvasBg }: DocumentEditorProps) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle")
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -197,7 +198,7 @@ export function DocumentEditor({ initialHtml, onSave, className, onEditorReady }
       </div>
 
       {/* Editor content area - grey canvas with centred white "paper" */}
-      <div className="flex-1 overflow-y-auto bg-[#f0f0f0] dark:bg-neutral-700 p-8">
+      <div className={cn("flex-1 overflow-y-auto p-8", canvasBg ?? "bg-[#f0f0f0] dark:bg-neutral-700")}>
         <div className="mx-auto max-w-[680px] min-h-full bg-white shadow-[0_2px_12px_rgba(0,0,0,0.12)] rounded-sm text-neutral-900" style={{ colorScheme: "light" }}>
           <EditorContent
             editor={editor}
