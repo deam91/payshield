@@ -1,6 +1,7 @@
 "use client";
 
 import type { Editor } from "@tiptap/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 interface SparkleButtonProps {
@@ -37,7 +38,6 @@ export function SparkleButton({ editor, onClickSparkle }: SparkleButtonProps) {
         return;
       }
 
-      // Get the bounding rect of the selection end
       const editorView = editor.view;
       const endCoords = editorView.coordsAtPos(to);
       const editorContainer = editorView.dom.closest("[data-ai-editor]");
@@ -60,7 +60,6 @@ export function SparkleButton({ editor, onClickSparkle }: SparkleButtonProps) {
     editor.on("selectionUpdate", handleSelectionUpdate);
 
     function handleBlur() {
-      // Delay to allow click on sparkle button
       setTimeout(() => {
         if (!cancelled && !editor?.isFocused) {
           setButtonState(HIDDEN_STATE);
@@ -77,8 +76,6 @@ export function SparkleButton({ editor, onClickSparkle }: SparkleButtonProps) {
     };
   }, [editor]);
 
-  if (!visible || !position || !editor) return null;
-
   function handleClick(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
@@ -91,14 +88,24 @@ export function SparkleButton({ editor, onClickSparkle }: SparkleButtonProps) {
   }
 
   return (
-    <button
-      type="button"
-      onMouseDown={handleClick}
-      className="absolute z-30 flex size-[26px] items-center justify-center rounded-full bg-gradient-to-br from-[#6d71e8] to-[#b8c3ff] text-[12px] shadow-[0_0_14px_rgba(184,195,255,0.4)] transition-transform hover:scale-110"
-      style={{ top: position.top, left: position.left }}
-      aria-label="AI edit selected text"
-    >
-      ✦
-    </button>
+    <AnimatePresence>
+      {visible && position && editor && (
+        <motion.button
+          type="button"
+          onMouseDown={handleClick}
+          className="absolute z-30 flex size-[26px] items-center justify-center rounded-full bg-gradient-to-br from-[#6d71e8] to-[#b8c3ff] text-[12px] shadow-[0_0_14px_rgba(184,195,255,0.4)]"
+          style={{ top: position.top, left: position.left }}
+          aria-label="AI edit selected text"
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0, opacity: 0 }}
+          whileHover={{ scale: 1.2, boxShadow: "0 0 20px rgba(184,195,255,0.6)" }}
+          whileTap={{ scale: 0.85 }}
+          transition={{ type: "spring", stiffness: 500, damping: 22 }}
+        >
+          ✦
+        </motion.button>
+      )}
+    </AnimatePresence>
   );
 }

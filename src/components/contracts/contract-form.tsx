@@ -29,6 +29,7 @@ import { getTemplate } from "@/lib/contracts/templates";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { AnimatePresence } from "framer-motion";
 import type { Client, ContractClause, ProposalMilestone, SubscriptionTier } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -184,17 +185,20 @@ function AiSparkleManager({ editor }: { editor: Editor | null }) {
   return (
     <>
       <SparkleButton editor={editor} onClickSparkle={handleSparkleClick} />
-      {sparkleData && (
-        <SparklePopover
-          selectedText={sparkleData.text}
-          position={sparkleData.position}
-          onSubmit={(prompt) => {
-            sendMessage(prompt, sparkleData.text, sparkleData.range);
-            setSparkleData(null);
-          }}
-          onDismiss={() => setSparkleData(null)}
-        />
-      )}
+      <AnimatePresence>
+        {sparkleData && (
+          <SparklePopover
+            key="sparkle-popover"
+            selectedText={sparkleData.text}
+            position={sparkleData.position}
+            onSubmit={(prompt) => {
+              sendMessage(prompt, sparkleData.text, sparkleData.range);
+              setSparkleData(null);
+            }}
+            onDismiss={() => setSparkleData(null)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -612,6 +616,7 @@ export function ContractForm({
       </TerminalCard>
 
       {/* Tabbed wizard */}
+      <AiContractProvider editorRef={editorRef} getContractHtml={getContractHtml}>
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabValue)}>
         <TabsList className="flex w-full gap-1 rounded-md border border-border/60 bg-background/40 p-1">
           {TAB_VALUES.map((tab) => (
@@ -1113,7 +1118,6 @@ export function ContractForm({
 
         {/* ── Tab 5: Review ───────────────────────────────── */}
         <TabsContent value="review" className="mt-4">
-          <AiContractProvider editorRef={editorRef} getContractHtml={getContractHtml}>
             <TerminalCard>
               <WindowChrome
                 title="~/contracts/new/05.review"
@@ -1164,9 +1168,9 @@ export function ContractForm({
                 </div>
               </div>
             </TerminalCard>
-          </AiContractProvider>
         </TabsContent>
       </Tabs>
+      </AiContractProvider>
     </div>
   );
 

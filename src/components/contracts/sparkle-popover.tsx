@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 const mono = "font-[family-name:var(--font-tech-mono)]";
@@ -64,10 +65,14 @@ export function SparklePopover({
       : selectedText;
 
   return (
-    <div
+    <motion.div
       ref={containerRef}
       className="absolute z-40 w-[320px] rounded-xl border border-border/60 bg-surface-low/95 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.4)] backdrop-blur-xl"
       style={{ top: position.top + 32, left: Math.max(8, position.left - 160) }}
+      initial={{ opacity: 0, y: -6, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -6, scale: 0.96 }}
+      transition={{ type: "spring", stiffness: 500, damping: 30 }}
     >
       <p className={`${microMono} mb-2 text-muted-foreground/60`}>
         // edit selected text
@@ -84,15 +89,17 @@ export function SparklePopover({
           placeholder="describe the change..."
           className="flex-1 rounded-md border border-border/40 bg-background/80 px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/40 outline-none focus:border-primary/40"
         />
-        <button
+        <motion.button
           type="submit"
           disabled={!input.trim()}
-          className="flex size-7 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-[#6d71e8] to-[#b8c3ff] transition-opacity disabled:opacity-40"
+          className="flex size-7 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-[#6d71e8] to-[#b8c3ff] disabled:opacity-40"
           aria-label="Send"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.85 }}
         >
           <ArrowRightIcon className="size-3.5 text-background" />
-        </button>
+        </motion.button>
       </form>
-    </div>
+    </motion.div>
   );
 }
