@@ -4,7 +4,10 @@ import type { SubscriptionTier } from "@/types";
 import { NextResponse } from "next/server";
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
-const AI_MODEL = "google/gemma-4-31b-it:free";
+const AI_MODELS = [
+  "google/gemma-4-31b-it:free",
+  "google/gemini-2.5-pro",
+] as const;
 
 export async function POST(request: Request) {
   try {
@@ -94,58 +97,59 @@ Respond in JSON format: { "suggestion": "<full updated contract HTML>", "descrip
     userMessageParts.push(`Request: ${prompt}`);
     const userMessage = userMessageParts.join("\n\n");
 
-    // Set up 30-second timeout
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30_000);
+    const messages = [
+      { role: "system", content: systemPrompt },
+      ...priorMessages,
+      { role: "user", content: userMessage },
+    ];
 
-    let aiResponse: Response;
-    try {
-      aiResponse = await fetch(OPENROUTER_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-          "HTTP-Referer":
-            process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app",
-          "X-Title": "PayShield",
-        },
-        body: JSON.stringify({
-          model: AI_MODEL,
-          messages: [
-            { role: "system", content: systemPrompt },
-            ...priorMessages,
-            { role: "user", content: userMessage },
-          ],
-        }),
-        signal: controller.signal,
-      });
-    } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") {
-        return NextResponse.json(
-          { error: "AI request timed out. Please try again." },
-          { status: 504 }
-        );
+    let rawContent = "";
+
+    for (const model of AI_MODELS) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30_000);
+
+      let aiResponse: Response;
+      try {
+        aiResponse = await fetch(OPENROUTER_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+            "HTTP-Referer":
+              process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app",
+            "X-Title": "PayShield",
+          },
+          body: JSON.stringify({ model, messages }),
+          signal: controller.signal,
+        });
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return NextResponse.json(
+            { error: "AI request timed out. Please try again." },
+            { status: 504 }
+          );
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
       }
-      throw err;
-    } finally {
-      clearTimeout(timeoutId);
-    }
 
-    if (!aiResponse.ok) {
-      const errText = await aiResponse.text();
-      console.error("OpenRouter API error:", errText);
-      return NextResponse.json(
-        { error: "AI generation failed. Please try again." },
-        { status: 502 }
-      );
-    }
+      if (!aiResponse.ok) {
+        const errText = await aiResponse.text();
+        console.error(`OpenRouter API error (${model}):`, errText);
+        // Try next model
+        continue;
+      }
 
-    const aiData = await aiResponse.json();
-    const rawContent: string = aiData?.choices?.[0]?.message?.content ?? "";
+      const aiData = await aiResponse.json();
+      rawContent = aiData?.choices?.[0]?.message?.content ?? "";
+      if (rawContent) break;
+    }
 
     if (!rawContent) {
       return NextResponse.json(
-        { error: "Empty response from AI. Please try again." },
+        { error: "AI generation failed. Please try again." },
         { status: 502 }
       );
     }
