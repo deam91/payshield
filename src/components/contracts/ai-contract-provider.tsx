@@ -151,8 +151,12 @@ export function AiContractProvider({
           .insertContentAt(msg.selectedRange.from, msg.suggestion)
           .run();
       } else {
-        // General edit: insert at cursor position
-        editor.chain().focus().insertContent(msg.suggestion).run();
+        // General edit: replace entire editor content
+        editor
+          .chain()
+          .focus()
+          .setContent(msg.suggestion)
+          .run();
       }
 
       setMessages((prev) =>

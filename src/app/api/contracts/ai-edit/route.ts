@@ -60,13 +60,13 @@ Return ONLY the replacement text for the selected portion — nothing else, no e
 Keep the legal language professional but clear. Do not change anything the user did not ask about.
 Respond in JSON format: { "suggestion": "<replacement text>", "description": "<brief description of what changed and why>" }`
       : `You are a contract editing assistant for freelancers. The user wants to make edits to their contract.
-Return the specific section changes needed — do not rewrite the entire contract. Describe clearly what to change and provide the new text.
-Keep the legal language professional but clear. Do not change anything the user did not ask about.
-Respond in JSON format: { "suggestion": "<the new or revised text for the relevant section>", "description": "<brief description of what changed and why>" }`;
+Return the FULL updated contract HTML with your changes applied. Do not change anything the user did not ask about — only modify the relevant sections.
+Keep the legal language professional but clear.
+Respond in JSON format: { "suggestion": "<full updated contract HTML>", "description": "<brief description of what changed and why>" }`;
 
     // Build message history
     const priorMessages: { role: "user" | "assistant"; content: string }[] =
-      Array.isArray(history) ? history.slice(-5) : [];
+      Array.isArray(history) ? history.slice(-10) : [];
 
     // Build the current user message
     const userMessageParts: string[] = [];

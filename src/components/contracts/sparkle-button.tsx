@@ -39,8 +39,8 @@ export function SparkleButton({ editor, onClickSparkle }: SparkleButtonProps) {
       // Get the bounding rect of the selection end
       const editorView = editor.view;
       const endCoords = editorView.coordsAtPos(to);
-      const proseMirror = editorView.dom.closest(".ProseMirror");
-      const editorRect = proseMirror?.getBoundingClientRect();
+      const editorContainer = editorView.dom.closest("[data-ai-editor]");
+      const editorRect = editorContainer?.getBoundingClientRect();
 
       if (!editorRect) {
         setButtonState(HIDDEN_STATE);

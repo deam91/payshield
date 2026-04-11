@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 import type { Client, ContractClause, ProposalMilestone, SubscriptionTier } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { Editor } from "@tiptap/react";
 import { AiContractProvider, useAiContract } from "./ai-contract-provider";
@@ -107,15 +107,46 @@ const ghostBtnClass =
 
 // ─── AI helper components ────────────────────────────────────────────────────
 
+function AiEditorContainer({ children }: { children: React.ReactNode }) {
+  const { isLoading } = useAiContract();
+  return (
+    <div
+      className={cn(
+        "relative h-[600px] overflow-hidden rounded-md border border-border/60",
+        isLoading && "[&_.tiptap]:pointer-events-none"
+      )}
+      data-ai-editor
+    >
+      {children}
+    </div>
+  );
+}
+
 function AiLoadingOverlay() {
   const { isLoading } = useAiContract();
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setElapsed(0);
+      return;
+    }
+    const interval = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => clearInterval(interval);
+  }, [isLoading]);
+
   if (!isLoading) return null;
+
+  const remaining = Math.max(0, 30 - elapsed);
 
   return (
     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-md bg-background/60 backdrop-blur-[2px]">
       <div className="size-5 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
       <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
         generating suggestion...
+      </p>
+      <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground">
+        timeout in {remaining}s
       </p>
     </div>
   );
@@ -1092,7 +1123,7 @@ export function ContractForm({
                 <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
                   // review and edit the final contract before creating it
                 </p>
-                <div className="relative h-[600px] overflow-hidden rounded-md border border-border/60" data-ai-editor>
+                <AiEditorContainer>
                   <DocumentEditor
                     initialHtml={contentHtml ?? mdToHtml(buildFinalContract())}
                     onSave={async (html) => {
@@ -1101,12 +1132,13 @@ export function ContractForm({
                     onEditorReady={(editor) => {
                       editorRef.current = editor;
                     }}
+                    canvasBg="bg-surface-low"
                     className="h-full"
                   />
                   <AiSparkleManager editor={editorRef.current} />
                   <AiChatPanel />
                   <AiLoadingOverlay />
-                </div>
+                </AiEditorContainer>
                 <div className="flex items-center justify-between gap-2 border-t border-dashed border-border/50 pt-4">
                   <button
                     type="button"
