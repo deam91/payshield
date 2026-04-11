@@ -113,7 +113,7 @@ function AiEditorContainer({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "relative h-[calc(100vh-16rem)] min-h-[400px] overflow-hidden rounded-md border border-border/60",
+        "relative h-[calc(100dvh-22rem)] min-h-[320px] overflow-hidden rounded-md border border-border/60",
         isLoading && "[&_.tiptap]:pointer-events-none"
       )}
       data-ai-editor
