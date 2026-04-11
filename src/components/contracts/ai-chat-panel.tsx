@@ -13,6 +13,14 @@ import { useEffect, useRef, useState } from "react";
 const mono = "font-[family-name:var(--font-tech-mono)]";
 const microMono = `${mono} text-[10px] uppercase tracking-widest`;
 
+function sanitizeForDisplay(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/\bon\w+\s*=\s*["'][^"']*["']/gi, "")
+    .replace(/\bon\w+\s*=\s*\S+/gi, "")
+    .replace(/javascript\s*:/gi, "");
+}
+
 export function AiChatPanel() {
   const {
     messages,
@@ -160,13 +168,13 @@ export function AiChatPanel() {
 
                       {msg.suggestion && (
                         <motion.div
-                          className="mt-2 rounded border-l-2 border-primary/30 bg-primary/5 px-2 py-1.5 text-[11px] text-muted-foreground"
+                          className="mt-2 rounded border-l-2 border-primary/30 bg-primary/5 px-2 py-1.5 text-[11px] text-muted-foreground prose prose-xs prose-invert max-w-none [&_*]:text-muted-foreground [&_*]:m-0"
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           transition={{ duration: 0.2 }}
-                        >
-                          {msg.suggestion}
-                        </motion.div>
+                          // Content is sanitized via sanitizeForDisplay (strips scripts, event handlers, javascript: URIs)
+                          dangerouslySetInnerHTML={{ __html: sanitizeForDisplay(msg.suggestion) }}
+                        />
                       )}
 
                       {msg.status === "pending" && (
