@@ -32,10 +32,15 @@ import { cn } from "@/lib/utils";
 import type { Client, ContractClause, ProposalMilestone, SubscriptionTier } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import type { Editor } from "@tiptap/react";
+import { AiContractProvider, useAiContract } from "./ai-contract-provider";
+import { AiChatPanel } from "./ai-chat-panel";
 import { ClauseLibrary } from "./clause-library";
 import { ContractMilestoneList } from "./contract-milestone-list";
+import { SparkleButton } from "./sparkle-button";
+import { SparklePopover } from "./sparkle-popover";
 import { TemplateSelector } from "./template-selector";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -100,6 +105,69 @@ const primaryBtnClass =
 const ghostBtnClass =
   "inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-4 py-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
 
+// ─── AI helper components ────────────────────────────────────────────────────
+
+function AiLoadingOverlay() {
+  const { isLoading } = useAiContract();
+  if (!isLoading) return null;
+
+  return (
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-md bg-background/60 backdrop-blur-[2px]">
+      <div className="size-5 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+      <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+        generating suggestion...
+      </p>
+    </div>
+  );
+}
+
+function AiSparkleManager({ editor }: { editor: Editor | null }) {
+  const { sendMessage } = useAiContract();
+  const [sparkleData, setSparkleData] = useState<{
+    text: string;
+    range: { from: number; to: number };
+    position: { top: number; left: number };
+  } | null>(null);
+
+  function handleSparkleClick(
+    selectedText: string,
+    range: { from: number; to: number },
+  ) {
+    if (!editor) return;
+    const view = editor.view;
+    const endCoords = view.coordsAtPos(range.to);
+    const editorContainer = view.dom.closest("[data-ai-editor]");
+    const containerRect = editorContainer?.getBoundingClientRect();
+    if (!containerRect) return;
+
+    setSparkleData({
+      text: selectedText,
+      range,
+      position: {
+        top: endCoords.bottom - containerRect.top,
+        left: endCoords.left - containerRect.left,
+      },
+    });
+  }
+
+  return (
+    <>
+      <SparkleButton editor={editor} onClickSparkle={handleSparkleClick} />
+      {sparkleData && (
+        <SparklePopover
+          selectedText={sparkleData.text}
+          position={sparkleData.position}
+          onSubmit={(prompt) => {
+            sendMessage(prompt, sparkleData.text, sparkleData.range);
+            setSparkleData(null);
+          }}
+          onDismiss={() => setSparkleData(null)}
+        />
+      )}
+    </>
+  );
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function ContractForm({
@@ -116,6 +184,7 @@ export function ContractForm({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
+  const editorRef = useRef<Editor | null>(null);
 
   // Meta
   const [clientId, setClientId] = useState<string>(initialClientId);
@@ -161,6 +230,11 @@ export function ContractForm({
   // UI
   const [activeTab, setActiveTab] = useState<TabValue>("scope");
   const canUseClauseLibrary = tier === "pro";
+
+  const getContractHtml = useCallback(() => {
+    if (editorRef.current) return editorRef.current.getHTML();
+    return contentHtml ?? mdToHtml(buildFinalContract());
+  }, [contentHtml]);
 
   // ─── Handlers ──────────────────────────────────────────────────────────────
 
@@ -1006,48 +1080,56 @@ export function ContractForm({
 
         {/* ── Tab 5: Review ───────────────────────────────── */}
         <TabsContent value="review" className="mt-4">
-          <TerminalCard>
-            <WindowChrome
-              title="~/contracts/new/05.review"
-              tag={isPending ? "saving" : "review"}
-              tagTone={isPending ? "primary" : "tertiary"}
-              live={isPending}
-            />
-            <div className={sectionBodyClass}>
-              <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
-                // review and edit the final contract before creating it
-              </p>
-              <div className="h-[600px] overflow-hidden rounded-md border border-border/60">
-                <DocumentEditor
-                  initialHtml={contentHtml ?? mdToHtml(buildFinalContract())}
-                  onSave={async (html) => {
-                    setContentHtml(html);
-                  }}
-                  className="h-full"
-                />
+          <AiContractProvider editorRef={editorRef} getContractHtml={getContractHtml}>
+            <TerminalCard>
+              <WindowChrome
+                title="~/contracts/new/05.review"
+                tag={isPending ? "saving" : "review"}
+                tagTone={isPending ? "primary" : "tertiary"}
+                live={isPending}
+              />
+              <div className={sectionBodyClass}>
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+                  // review and edit the final contract before creating it
+                </p>
+                <div className="relative h-[600px] overflow-hidden rounded-md border border-border/60" data-ai-editor>
+                  <DocumentEditor
+                    initialHtml={contentHtml ?? mdToHtml(buildFinalContract())}
+                    onSave={async (html) => {
+                      setContentHtml(html);
+                    }}
+                    onEditorReady={(editor) => {
+                      editorRef.current = editor;
+                    }}
+                    className="h-full"
+                  />
+                  <AiSparkleManager editor={editorRef.current} />
+                  <AiChatPanel />
+                  <AiLoadingOverlay />
+                </div>
+                <div className="flex items-center justify-between gap-2 border-t border-dashed border-border/50 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("clauses")}
+                    className={ghostBtnClass}
+                  >
+                    ← $ back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={isPending || !title.trim()}
+                    className={primaryBtnClass}
+                  >
+                    {isPending ? "$ creating..." : "$ create_contract"}
+                    <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-2 border-t border-dashed border-border/50 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("clauses")}
-                  className={ghostBtnClass}
-                >
-                  ← $ back
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={isPending || !title.trim()}
-                  className={primaryBtnClass}
-                >
-                  {isPending ? "$ creating..." : "$ create_contract"}
-                  <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
-                    →
-                  </span>
-                </button>
-              </div>
-            </div>
-          </TerminalCard>
+            </TerminalCard>
+          </AiContractProvider>
         </TabsContent>
       </Tabs>
     </div>
