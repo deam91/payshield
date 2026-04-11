@@ -107,7 +107,7 @@ Respond in JSON format: { "suggestion": "<full updated contract HTML>", "descrip
 
     for (const model of AI_MODELS) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30_000);
+      const timeoutId = setTimeout(() => controller.abort(), 5_000);
 
       let aiResponse: Response;
       try {
