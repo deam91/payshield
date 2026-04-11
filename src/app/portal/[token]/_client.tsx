@@ -61,6 +61,7 @@ export default function ClientPortalPage() {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [revisionMilestone, setRevisionMilestone] = useState<Milestone | null>(null);
   const [revisionFeedback, setRevisionFeedback] = useState("");
+  const [expandedRevisions, setExpandedRevisions] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetch(`/api/portal/${token}`)
@@ -129,6 +130,10 @@ export default function ClientPortalPage() {
                       ...m,
                       status: "revision_requested" as const,
                       revision_count: (m.revision_count ?? 0) + 1,
+                      revision_requests: [
+                        ...(m.revision_requests ?? []),
+                        { feedback_text: feedback, requested_at: new Date().toISOString() },
+                      ],
                     }
                   : m
               ),
@@ -356,6 +361,66 @@ export default function ClientPortalPage() {
                           <MilestoneStatusBadge status={milestone.status} />
                         </div>
                       </div>
+
+                      {/* Revision feedback */}
+                      {milestone.revision_requests &&
+                        milestone.revision_requests.length > 0 && (() => {
+                          const revs = milestone.revision_requests;
+                          const latest = revs[revs.length - 1];
+                          const isExpanded = expandedRevisions.has(milestone.id);
+                          return (
+                            <div className="mt-3 space-y-2 rounded-md border border-destructive/30 bg-destructive/5 p-3">
+                              <div className="flex items-center gap-2">
+                                <span className={`${mono} text-[9px] uppercase tracking-widest font-semibold text-destructive/80`}>
+                                  › {milestone.status === "revision_requested"
+                                    ? "revision_requested"
+                                    : "your_feedback"}
+                                </span>
+                                <span className={`${microMono} ml-auto`}>
+                                  {new Date(latest.requested_at).toLocaleDateString()}
+                                </span>
+                              </div>
+                              <p className={`${mono} whitespace-pre-wrap text-[11px] text-foreground/90`}>
+                                {latest.feedback_text}
+                              </p>
+                              {revs.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setExpandedRevisions((prev) => {
+                                      const next = new Set(prev);
+                                      if (next.has(milestone.id)) next.delete(milestone.id);
+                                      else next.add(milestone.id);
+                                      return next;
+                                    })
+                                  }
+                                  className={`${mono} text-[10px] uppercase tracking-widest text-primary hover:underline`}
+                                >
+                                  {isExpanded
+                                    ? "$ hide_earlier"
+                                    : `$ show_${revs.length - 1}_earlier`}
+                                </button>
+                              )}
+                              {isExpanded && revs.length > 1 && (
+                                <ul className="space-y-2 border-t border-destructive/20 pt-2">
+                                  {revs
+                                    .slice(0, -1)
+                                    .reverse()
+                                    .map((rev, i) => (
+                                      <li key={i} className="space-y-1">
+                                        <p className={`${microMono}`}>
+                                          // {new Date(rev.requested_at).toLocaleDateString()}
+                                        </p>
+                                        <p className={`${mono} whitespace-pre-wrap text-[11px] text-foreground/90`}>
+                                          {rev.feedback_text}
+                                        </p>
+                                      </li>
+                                    ))}
+                                </ul>
+                              )}
+                            </div>
+                          );
+                        })()}
 
                       {/* Deliverable files */}
                       {milestone.deliverable_files &&

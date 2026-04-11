@@ -10,9 +10,21 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { error, data } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      // Send day-0 welcome email in background
       const user = data.session?.user;
-      if (user?.email) {
+
+      // Check if user already completed onboarding (has tos_accepted_at)
+      let alreadyOnboarded = false;
+      if (user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("tos_accepted_at")
+          .eq("id", user.id)
+          .single();
+        alreadyOnboarded = !!profile?.tos_accepted_at;
+      }
+
+      // Send day-0 welcome email for new users
+      if (user?.email && !alreadyOnboarded) {
         const welcome = WELCOME_SEQUENCE[0];
         sendEmail({
           to: user.email,
@@ -25,7 +37,10 @@ export async function GET(request: Request) {
             .eq("id", user.id)
         ).catch(() => {});
       }
-      return NextResponse.redirect(`${origin}/onboarding`);
+
+      return NextResponse.redirect(
+        `${origin}/${alreadyOnboarded ? "dashboard" : "onboarding"}`
+      );
     }
   }
   return NextResponse.redirect(`${origin}/login?error=auth_failed`);

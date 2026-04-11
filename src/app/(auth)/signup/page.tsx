@@ -23,6 +23,19 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  async function handleOAuth(provider: "google" | "github") {
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/api/auth/callback`,
+      },
+    });
+    if (error) {
+      setError(error.message);
+    }
+  }
+
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -240,6 +253,27 @@ export default function SignupPage() {
                 </span>
               </button>
 
+              {/* Divider */}
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-dashed border-border/60" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-surface-low/80 px-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                    // or via oauth
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <OAuthButton onClick={() => handleOAuth("google")}>
+                  google
+                </OAuthButton>
+                <OAuthButton onClick={() => handleOAuth("github")}>
+                  github
+                </OAuthButton>
+              </div>
+
               <div className="flex items-center justify-center gap-2 border-t border-dashed border-border/60 pt-4 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
                 <span className="text-primary/60">$</span>
                 <span>workspace.init</span>
@@ -313,6 +347,25 @@ function Field({
       </label>
       <div className="mt-2">{children}</div>
     </div>
+  );
+}
+
+function OAuthButton({
+  onClick,
+  children,
+}: {
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group inline-flex items-center justify-center gap-2 rounded-md border border-border/60 bg-background/60 px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
+    >
+      <span className="text-primary/60">$</span>
+      {children}
+    </button>
   );
 }
 

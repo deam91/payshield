@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { canUseAiSummary } from "@/lib/tier-limits";
 import type { SubscriptionTier } from "@/types";
+import { NextResponse } from "next/server";
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
-const AI_MODEL = "stepfun/step-3.5-flash";
+const AI_MODEL = "google/gemma-4-31b-it:free";
 
 export async function POST(request: Request) {
   try {

@@ -231,7 +231,7 @@ Respond as JSON only, no markdown: {"score": 85, "reasons": ["Has 3 fintech case
                 "X-Title": "PayShield",
               },
               body: JSON.stringify({
-                model: "stepfun/step-3.5-flash",
+                model: "google/gemma-4-31b-it:free",
                 messages: [{ role: "user", content: prompt }],
               }),
             }),

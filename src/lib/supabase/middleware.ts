@@ -41,7 +41,8 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/guides/late-payment/") || // programmatic jurisdiction pages
     pathname.startsWith("/api/tools/") ||      // tool APIs (no auth, server-side validated)
     pathname.startsWith("/api/portal/") ||     // portal API (token-auth'd internally)
-    pathname.startsWith("/api/proposals/view/"); // proposal view API (token-auth'd internally)
+    pathname.startsWith("/api/proposals/view/") || // proposal view API (token-auth'd internally)
+    pathname === "/api/auth/callback";            // OAuth callback (code exchange happens here)
 
   // Waitlist mode: lock the app to the landing page + public token routes.
   // Admins bypass so they can still reach /admin and the dashboard for testing.
