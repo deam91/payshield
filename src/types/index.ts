@@ -455,3 +455,17 @@ export interface Feedback {
   status: FeedbackStatus;
   created_at: string;
 }
+
+// ─── AI Contract Editor ──────────────────────────────────────────────────────
+
+export interface ChatMessage {
+  id: string
+  role: "user" | "assistant"
+  content: string
+  selectedText?: string
+  selectedRange?: { from: number; to: number }
+  suggestion?: string
+  description?: string
+  status?: "pending" | "accepted" | "rejected"
+  timestamp: number
+}
