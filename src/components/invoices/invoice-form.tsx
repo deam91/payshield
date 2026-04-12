@@ -179,7 +179,8 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
     return new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
   });
 
-  function handleMilestoneSelect(id: string) {
+  function handleMilestoneSelect(id: string | null) {
+    if (!id) return;
     setMilestoneId(id);
     const ms = milestones.find((m) => m.id === id);
     if (!ms) return;
