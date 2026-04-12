@@ -16,10 +16,23 @@ function fmtDate(dateStr: string): string {
   }).format(new Date(dateStr));
 }
 
-export function generateInvoicePdf(
+async function fetchImageAsBase64(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const buffer = await res.arrayBuffer();
+    const contentType = res.headers.get("content-type") || "image/png";
+    const base64 = Buffer.from(buffer).toString("base64");
+    return `data:${contentType};base64,${base64}`;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateInvoicePdf(
   invoice: Invoice,
   profile: Profile
-): ArrayBuffer {
+): Promise<ArrayBuffer> {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 20;
@@ -28,15 +41,32 @@ export function generateInvoicePdf(
   let y = margin;
 
   const businessName = profile.business_name || "My Business";
+  const photoUrl = profile.business_photo_url ?? profile.logo_url;
 
-  // --- Header: Business info (left) + INVOICE (right) ---
-  doc.setFontSize(18);
-  doc.setFont("helvetica", "bold");
-  doc.text(businessName, margin, y);
+  // --- Header: Business photo + name (left) + INVOICE (right) ---
+  const imgSize = 18;
+  let hasImage = false;
+  if (photoUrl) {
+    const imgData = await fetchImageAsBase64(photoUrl);
+    if (imgData) {
+      doc.addImage(imgData, margin, y - 4, imgSize, imgSize);
+      hasImage = true;
+    }
+  }
 
   doc.setFontSize(28);
   doc.setFont("courier", "normal");
   doc.text("INVOICE", rightEdge, y, { align: "right" });
+
+  // Push everything below the image
+  if (hasImage) {
+    y = margin - 4 + imgSize + 8;
+  }
+
+  // Business name
+  doc.setFontSize(18);
+  doc.setFont("helvetica", "bold");
+  doc.text(businessName, margin, y);
 
   y += 8;
   doc.setFontSize(9);

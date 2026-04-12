@@ -5,12 +5,11 @@ export interface Profile {
   display_name: string | null;
   business_name: string | null;
   logo_url: string | null;
+  business_photo_url: string | null;
   email: string | null;
   default_payment_terms_days: number;
   stripe_customer_id: string | null;
-  signing_provider: "docusign" | null;
-  signing_access_token: string | null;
-  signing_refresh_token: string | null;
+  signing_provider: "docusign" | "dropbox_sign" | null;
   address_line1: string | null;
   address_line2: string | null;
   country: string | null;

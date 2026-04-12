@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     const invoice = invoiceRes.data as Invoice;
     const profile = profileRes.data as Profile;
 
-    const pdfBuffer = generateInvoicePdf(invoice, profile);
+    const pdfBuffer = await generateInvoicePdf(invoice, profile);
 
     const pdfUrl = await storePdf(
       supabase,

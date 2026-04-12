@@ -50,7 +50,9 @@ export function SettingsContent({ userId }: SettingsContentProps) {
   });
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const businessPhotoInputRef = useRef<HTMLInputElement>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [businessPhotoUploading, setBusinessPhotoUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [displayName, setDisplayName] = useState<string | undefined>();
   const [businessName, setBusinessName] = useState<string | undefined>();
@@ -126,6 +128,47 @@ export function SettingsContent({ userId }: SettingsContentProps) {
     } finally {
       setAvatarUploading(false);
       if (avatarInputRef.current) avatarInputRef.current.value = "";
+    }
+  }
+
+  async function handleBusinessPhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setBusinessPhotoUploading(true);
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      const ext = file.name.split(".").pop();
+      const path = `${user.id}/business-photo.${ext}`;
+
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from("avatars")
+        .getPublicUrl(uploadData.path);
+
+      const res = await fetch("/api/settings/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ business_photo_url: publicUrl }),
+      });
+      if (!res.ok) throw new Error("Failed to update business photo");
+
+      await queryClient.invalidateQueries({ queryKey: queryKeys.profiles.all });
+      toast.success("Business photo updated");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload business photo");
+    } finally {
+      setBusinessPhotoUploading(false);
+      if (businessPhotoInputRef.current) businessPhotoInputRef.current.value = "";
     }
   }
 
@@ -256,6 +299,69 @@ export function SettingsContent({ userId }: SettingsContentProps) {
                 className="hidden"
                 onChange={handleAvatarChange}
                 disabled={avatarUploading}
+              />
+            </div>
+
+            {/* Business photo upload */}
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => !businessPhotoUploading && businessPhotoInputRef.current?.click()}
+                disabled={businessPhotoUploading}
+                className="relative group size-16 rounded-md border border-border/60 bg-background/40 shrink-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Upload business photo"
+              >
+                {profile.business_photo_url ? (
+                  <Image
+                    src={profile.business_photo_url}
+                    alt="Business photo"
+                    width={64}
+                    height={64}
+                    className="rounded-md object-cover size-16"
+                  />
+                ) : profile.logo_url ? (
+                  <Image
+                    src={profile.logo_url}
+                    alt="Fallback to profile photo"
+                    width={64}
+                    height={64}
+                    className="rounded-md object-cover size-16 opacity-40"
+                  />
+                ) : (
+                  <div className="size-16 bg-muted/20 text-muted-foreground/40 flex items-center justify-center">
+                    <svg className="size-6" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0 0 22.5 18.75V5.25A2.25 2.25 0 0 0 20.25 3H3.75A2.25 2.25 0 0 0 1.5 5.25v13.5A2.25 2.25 0 0 0 3.75 21Z" />
+                    </svg>
+                  </div>
+                )}
+                <div
+                  className={cn(
+                    "absolute inset-0 bg-black/60 flex items-center justify-center transition-opacity font-[family-name:var(--font-tech-mono)] text-[8px] uppercase tracking-widest text-white",
+                    businessPhotoUploading ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                  )}
+                >
+                  {businessPhotoUploading ? (
+                    <div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    "$ change"
+                  )}
+                </div>
+              </button>
+              <div className="flex flex-col gap-1">
+                <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-foreground/80">
+                  // business_photo
+                </p>
+                <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  {profile.business_photo_url ? "shown_on_invoices" : "appears_on_invoice_pdf"}
+                </p>
+              </div>
+              <input
+                ref={businessPhotoInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleBusinessPhotoChange}
+                disabled={businessPhotoUploading}
               />
             </div>
 

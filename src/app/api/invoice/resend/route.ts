@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     }
 
     // Regenerate PDF with latest data
-    const pdfBuffer = generateInvoicePdf(invoice, profile);
+    const pdfBuffer = await generateInvoicePdf(invoice, profile);
     const pdfUrl = await storePdf(supabase, user.id, "invoices", invoiceId, pdfBuffer);
 
     await supabase

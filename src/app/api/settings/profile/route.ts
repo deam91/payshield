@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
       "country", "phone", "tax_id",
       "late_fee_type", "late_fee_value", "late_fee_grace_days", "late_payment_limit_days",
       "logo_url",
+      "business_photo_url",
     ];
     const updateData: Record<string, unknown> = {};
     for (const field of allowedFields) {

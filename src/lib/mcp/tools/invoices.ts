@@ -163,7 +163,7 @@ export async function handleInvoicesCreate(
   // Generate and store PDF immediately - mirrors frontend behaviour so the
   // Edge Function can attach it when the invoice is sent via email.
   try {
-    const pdfBuffer = generateInvoicePdf(data as Invoice, profile);
+    const pdfBuffer = await generateInvoicePdf(data as Invoice, profile);
     const pdfUrl = await storePdf(supabase, profile.id, "invoices", data.id, pdfBuffer);
     await supabase.from("invoices").update({ pdf_url: pdfUrl }).eq("id", data.id);
     return toolResult({ ...data, pdf_url: pdfUrl });
