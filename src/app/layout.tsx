@@ -47,7 +47,11 @@ export const metadata: Metadata = {
   description:
     "Freelance management software: invoicing, contracts, proposals, projects, and client portals. One platform. Zero platform fees.",
   applicationName: "PayShield",
-  alternates: { canonical: "/" },
+  // Per-page canonicals are set in each page's generateMetadata / metadata
+  // export. Do NOT set a root canonical here — Next.js metadata merging can
+  // cause child canonicals to be ignored, which leads Google to treat every
+  // page as a duplicate of the homepage ("Alternate page with proper
+  // canonical tag" in GSC).
   robots: {
     index: true,
     follow: true,

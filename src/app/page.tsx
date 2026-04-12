@@ -6,6 +6,8 @@ import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { RefTracker } from "./(marketing)/_components/ref-tracker";
 import { Reveal } from "./(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "./(marketing)/_components/stagger";
 import { TechPricingCta } from "./(marketing)/_components/tech-pricing-cta";
@@ -80,6 +82,7 @@ export const metadata: Metadata = {
   },
   description:
     "All-in-one freelance management platform: proposals, contracts, project tracking, invoicing, and client portals. Free tools included. Zero platform fees.",
+  alternates: { canonical: "/" },
   openGraph: {
     title: "PayShield — Freelance Management Software",
     description:
@@ -326,6 +329,7 @@ export default async function LandingPage() {
     <div
       className={`dark ${techMono.variable} relative min-h-screen overflow-x-hidden bg-background text-foreground antialiased`}
     >
+      <Suspense fallback={null}><RefTracker /></Suspense>
       <JsonLd id="ld-organization" data={organizationSchema} />
       <JsonLd id="ld-software-application" data={softwareApplicationSchema} />
       <JsonLd id="ld-faq" data={faqSchema} />
@@ -972,6 +976,20 @@ export default async function LandingPage() {
             </div>
             <a href="mailto:hello@payshield.app" className="hover:text-foreground">
               hello@payshield.app
+            </a>
+            <a
+              href="https://www.producthunt.com/products/payshield?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-payshield"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 block"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                alt="PayShield - Ship proposals. Sign contracts. Get paid - 0% fees. | Product Hunt"
+                width={250}
+                height={54}
+                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1120899&theme=dark&t=1776013062859"
+              />
             </a>
           </StaggerItem>
         </StaggerGroup>
