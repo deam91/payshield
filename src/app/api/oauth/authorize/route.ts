@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   }
 
   // Store the pending auth request and get an ID
-  const authorizationId = storePendingAuth({
+  const authorizationId = await storePendingAuth({
     redirectUri,
     codeChallenge,
     codeChallengeMethod,

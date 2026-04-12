@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 
   if (consent !== "approve") {
     // User denied - consume the pending auth and redirect with error
-    const pending = consumePendingAuth(authorizationId);
+    const pending = await consumePendingAuth(authorizationId);
     if (pending?.redirectUri) {
       const redirectUrl = new URL(pending.redirectUri);
       redirectUrl.searchParams.set("error", "access_denied");
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
   }
 
   // Consume the pending auth
-  const pending = consumePendingAuth(authorizationId);
+  const pending = await consumePendingAuth(authorizationId);
   if (!pending) {
     return NextResponse.json(
       { error: "invalid_request", message: "Authorization request expired or not found" },
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
   }
 
   // Issue an authorization code mapped to the Supabase token
-  const code = issueCode({
+  const code = await issueCode({
     accessToken: session.access_token,
     refreshToken: session.refresh_token,
     redirectUri: pending.redirectUri,

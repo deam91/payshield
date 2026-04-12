@@ -1,21 +1,15 @@
 import { NextResponse } from "next/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createNotification } from "@/lib/notifications";
 import { autoCreateProjectFromContract } from "@/lib/contracts/auto-project";
-
-function getSupabaseAdmin() {
-  return createAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-}
+import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
 
 function verifyDocuSignSignature(
   rawBody: string,
   signature: string | null
 ): boolean {
-  const secret = process.env.DOCUSIGN_WEBHOOK_SECRET;
+  const secret = env.DOCUSIGN_WEBHOOK_SECRET;
   if (!secret || !signature) return false;
   const computed = createHmac("sha256", secret).update(rawBody).digest("base64");
   try {
@@ -33,10 +27,8 @@ export async function POST(request: Request) {
     const rawBody = await request.text();
     const signature = request.headers.get("X-DocuSign-Signature-1");
 
-    if (process.env.DOCUSIGN_WEBHOOK_SECRET) {
-      if (!verifyDocuSignSignature(rawBody, signature)) {
-        return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
-      }
+    if (!verifyDocuSignSignature(rawBody, signature)) {
+      return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
 
     const body = JSON.parse(rawBody);
@@ -51,7 +43,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = getSupabaseAdmin();
+    const supabase = createAdminClient();
 
     if (event === "envelope-completed" || body?.status === "completed") {
       const now = new Date().toISOString();

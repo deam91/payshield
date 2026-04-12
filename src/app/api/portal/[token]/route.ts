@@ -47,8 +47,17 @@ export async function GET(
       .order("created_at", { ascending: false })
       .limit(20);
 
+    // Only expose fields the client portal needs — strip user_id, portal_token, etc.
+    const safeProject = {
+      id: project.id,
+      name: project.name,
+      description: project.description,
+      status: project.status,
+      client: project.client,
+    };
+
     return NextResponse.json({
-      project,
+      project: safeProject,
       milestones: milestones ?? [],
       tasks: tasks ?? [],
       freelancer_details: freelancer ?? null,

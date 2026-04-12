@@ -3,9 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { createMcpServer } from "@/lib/mcp/server";
 import { authenticateRequest } from "@/lib/mcp/auth";
 import { requestContext } from "@/lib/mcp/context";
-import { RateLimiter } from "@/lib/mcp/rate-limiter";
-
-const rateLimiter = new RateLimiter();
+import { checkRateLimit } from "@/lib/mcp/rate-limiter";
 
 async function handleMcpRequest(request: Request): Promise<Response> {
   const authResult = await authenticateRequest(request);
@@ -16,7 +14,7 @@ async function handleMcpRequest(request: Request): Promise<Response> {
   const { supabase, user, profile } = authResult;
   const tier = profile.subscription_tier;
 
-  const rateCheck = rateLimiter.check(user.id, tier);
+  const rateCheck = await checkRateLimit(supabase, user.id, tier);
   if (!rateCheck.allowed) {
     return NextResponse.json(
       {

@@ -61,6 +61,13 @@ export async function POST(request: Request) {
     if (!pageUrl) {
       return NextResponse.json({ error: "Page URL is required" }, { status: 400 });
     }
+    // Only accept relative paths or URLs from our own app
+    const appHost = new URL(env.NEXT_PUBLIC_APP_URL).host;
+    const isRelative = pageUrl.startsWith("/");
+    const isSameHost = (() => { try { return new URL(pageUrl).host === appHost; } catch { return false; } })();
+    if (!isRelative && !isSameHost) {
+      return NextResponse.json({ error: "Invalid page URL" }, { status: 400 });
+    }
 
     let screenshotUrl: string | null = null;
 

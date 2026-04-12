@@ -1,57 +1,44 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { RateLimiter } from "./rate-limiter";
+import { describe, it, expect, vi } from "vitest";
+import { checkRateLimit } from "./rate-limiter";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-describe("RateLimiter", () => {
-  let limiter: RateLimiter;
+function mockSupabase(rpcResult: { data: unknown; error: unknown }) {
+  return { rpc: vi.fn().mockResolvedValue(rpcResult) } as unknown as SupabaseClient;
+}
 
-  beforeEach(() => {
-    limiter = new RateLimiter();
-    vi.useFakeTimers();
+describe("checkRateLimit", () => {
+  it("returns allowed when RPC says allowed", async () => {
+    const sb = mockSupabase({ data: { allowed: true }, error: null });
+    const result = await checkRateLimit(sb, "user-1", "free");
+    expect(result.allowed).toBe(true);
+    expect(sb.rpc).toHaveBeenCalledWith("mcp_rate_limit_check", {
+      p_user_id: "user-1",
+      p_limit: 60,
+    });
   });
 
-  it("allows requests under the free limit", () => {
-    for (let i = 0; i < 60; i++) {
-      expect(limiter.check("user-1", "free").allowed).toBe(true);
-    }
-  });
-
-  it("blocks requests over the free limit", () => {
-    for (let i = 0; i < 60; i++) {
-      limiter.check("user-1", "free");
-    }
-    const result = limiter.check("user-1", "free");
+  it("returns blocked with retry when RPC says not allowed", async () => {
+    const sb = mockSupabase({
+      data: { allowed: false, retry_after_seconds: 42 },
+      error: null,
+    });
+    const result = await checkRateLimit(sb, "user-1", "free");
     expect(result.allowed).toBe(false);
-    expect(result.retryAfterSeconds).toBeGreaterThan(0);
+    expect(result.retryAfterSeconds).toBe(42);
   });
 
-  it("allows more requests for pro users", () => {
-    for (let i = 0; i < 120; i++) {
-      expect(limiter.check("user-1", "pro").allowed).toBe(true);
-    }
+  it("uses pro limit of 120", async () => {
+    const sb = mockSupabase({ data: { allowed: true }, error: null });
+    await checkRateLimit(sb, "user-1", "pro");
+    expect(sb.rpc).toHaveBeenCalledWith("mcp_rate_limit_check", {
+      p_user_id: "user-1",
+      p_limit: 120,
+    });
   });
 
-  it("blocks pro users over their limit", () => {
-    for (let i = 0; i < 120; i++) {
-      limiter.check("user-1", "pro");
-    }
-    expect(limiter.check("user-1", "pro").allowed).toBe(false);
-  });
-
-  it("resets after the window expires", () => {
-    for (let i = 0; i < 60; i++) {
-      limiter.check("user-1", "free");
-    }
-    expect(limiter.check("user-1", "free").allowed).toBe(false);
-
-    vi.advanceTimersByTime(60_000);
-    expect(limiter.check("user-1", "free").allowed).toBe(true);
-  });
-
-  it("tracks users independently", () => {
-    for (let i = 0; i < 60; i++) {
-      limiter.check("user-1", "free");
-    }
-    expect(limiter.check("user-1", "free").allowed).toBe(false);
-    expect(limiter.check("user-2", "free").allowed).toBe(true);
+  it("fails open when RPC errors", async () => {
+    const sb = mockSupabase({ data: null, error: { message: "connection failed" } });
+    const result = await checkRateLimit(sb, "user-1", "free");
+    expect(result.allowed).toBe(true);
   });
 });

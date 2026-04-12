@@ -1,4 +1,5 @@
 import { randomBytes } from "crypto";
+import { createClient } from "@supabase/supabase-js";
 
 const CODE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -20,74 +21,119 @@ interface IssuedCode {
   createdAt: number;
 }
 
-const pendingAuths = new Map<string, PendingAuth>();
-const issuedCodes = new Map<string, IssuedCode>();
-
-function cleanup() {
-  const now = Date.now();
-  for (const [key, val] of pendingAuths) {
-    if (now - val.createdAt > CODE_TTL_MS) pendingAuths.delete(key);
-  }
-  for (const [key, val] of issuedCodes) {
-    if (now - val.createdAt > CODE_TTL_MS) issuedCodes.delete(key);
-  }
-}
-
-// Run cleanup every minute
-if (typeof setInterval !== "undefined") {
-  setInterval(cleanup, 60_000).unref?.();
+function getAdmin() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
 }
 
 export function generateId(): string {
   return randomBytes(32).toString("hex");
 }
 
-export function storePendingAuth(params: {
+export async function storePendingAuth(params: {
   redirectUri: string;
   codeChallenge: string;
   codeChallengeMethod: string;
   state: string;
   clientId: string;
-}): string {
-  cleanup();
+}): Promise<string> {
+  const admin = getAdmin();
+  // Cleanup expired entries
+  await admin.rpc("mcp_oauth_cleanup").then(() => {}, () => {});
+
   const id = generateId();
-  pendingAuths.set(id, { ...params, createdAt: Date.now() });
+  await admin.from("mcp_oauth_pending").insert({
+    id,
+    redirect_uri: params.redirectUri,
+    code_challenge: params.codeChallenge,
+    code_challenge_method: params.codeChallengeMethod,
+    state: params.state,
+    client_id: params.clientId,
+  });
   return id;
 }
 
-export function getPendingAuth(id: string): PendingAuth | undefined {
-  const entry = pendingAuths.get(id);
-  if (!entry) return undefined;
-  if (Date.now() - entry.createdAt > CODE_TTL_MS) {
-    pendingAuths.delete(id);
+export async function getPendingAuth(id: string): Promise<PendingAuth | undefined> {
+  const admin = getAdmin();
+  const { data } = await admin
+    .from("mcp_oauth_pending")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (!data) return undefined;
+
+  const createdAt = new Date(data.created_at).getTime();
+  if (Date.now() - createdAt > CODE_TTL_MS) {
+    await admin.from("mcp_oauth_pending").delete().eq("id", id);
     return undefined;
+  }
+
+  return {
+    redirectUri: data.redirect_uri,
+    codeChallenge: data.code_challenge,
+    codeChallengeMethod: data.code_challenge_method,
+    state: data.state,
+    clientId: data.client_id,
+    createdAt,
+  };
+}
+
+export async function consumePendingAuth(id: string): Promise<PendingAuth | undefined> {
+  const entry = await getPendingAuth(id);
+  if (entry) {
+    const admin = getAdmin();
+    await admin.from("mcp_oauth_pending").delete().eq("id", id);
   }
   return entry;
 }
 
-export function consumePendingAuth(id: string): PendingAuth | undefined {
-  const entry = getPendingAuth(id);
-  if (entry) pendingAuths.delete(id);
-  return entry;
-}
-
-export function issueCode(params: {
+export async function issueCode(params: {
   accessToken: string;
   refreshToken?: string;
   redirectUri: string;
   codeChallenge: string;
   codeChallengeMethod: string;
-}): string {
-  cleanup();
+}): Promise<string> {
+  const admin = getAdmin();
+  await admin.rpc("mcp_oauth_cleanup").then(() => {}, () => {});
+
   const code = generateId();
-  issuedCodes.set(code, { ...params, createdAt: Date.now() });
+  await admin.from("mcp_oauth_codes").insert({
+    code,
+    access_token: params.accessToken,
+    refresh_token: params.refreshToken ?? null,
+    redirect_uri: params.redirectUri,
+    code_challenge: params.codeChallenge,
+    code_challenge_method: params.codeChallengeMethod,
+  });
   return code;
 }
 
-export function consumeCode(code: string): IssuedCode | undefined {
-  const entry = issuedCodes.get(code);
-  if (!entry) return undefined;
-  issuedCodes.delete(code);
-  if (Date.now() - entry.createdAt > CODE_TTL_MS) return undefined;
-  return entry;
+export async function consumeCode(code: string): Promise<IssuedCode | undefined> {
+  const admin = getAdmin();
+  const { data } = await admin
+    .from("mcp_oauth_codes")
+    .select("*")
+    .eq("code", code)
+    .single();
+
+  if (!data) return undefined;
+
+  // Delete immediately (single use)
+  await admin.from("mcp_oauth_codes").delete().eq("code", code);
+
+  const createdAt = new Date(data.created_at).getTime();
+  if (Date.now() - createdAt > CODE_TTL_MS) return undefined;
+
+  return {
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token ?? undefined,
+    redirectUri: data.redirect_uri,
+    codeChallenge: data.code_challenge,
+    codeChallengeMethod: data.code_challenge_method,
+    createdAt,
+  };
 }

@@ -1,18 +1,12 @@
 import { autoCreateProjectFromContract } from "@/lib/contracts/auto-project";
 import { createNotification } from "@/lib/notifications";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { env } from "@/lib/env";
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-function getSupabaseAdmin() {
-  return createAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-}
-
 function verifyDropboxSignEvent(event: Record<string, unknown>): boolean {
-  const apiKey = process.env.DROPBOX_SIGN_API_KEY;
+  const apiKey = env.DROPBOX_SIGN_API_KEY;
   if (!apiKey) return false;
   const eventHash = event?.event_hash as string | undefined;
   if (!eventHash) return false;
@@ -44,13 +38,11 @@ export async function POST(request: Request) {
       return new Response("Hello API Event Received", { status: 200 });
     }
 
-    if (process.env.DROPBOX_SIGN_API_KEY && event) {
-      if (!verifyDropboxSignEvent(event)) {
-        return NextResponse.json({ error: "Invalid event hash" }, { status: 401 });
-      }
+    if (!verifyDropboxSignEvent(event)) {
+      return NextResponse.json({ error: "Invalid event hash" }, { status: 401 });
     }
 
-    const supabase = getSupabaseAdmin();
+    const supabase = createAdminClient();
 
     if (
       eventType === "signature_request_all_signed" ||

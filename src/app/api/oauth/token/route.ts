@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   }
 
   // Look up and consume the authorization code
-  const issued = consumeCode(code);
+  const issued = await consumeCode(code);
   if (!issued) {
     return NextResponse.json(
       { error: "invalid_grant", message: "Invalid or expired authorization code" },

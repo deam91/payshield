@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { createReminderSchedule } from "@/lib/reminders";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { env } from "@/lib/env";
 import type Stripe from "stripe";
 
 // Use service role client for webhook handlers (no user session)
 function getSupabaseAdmin() {
   return createAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.SUPABASE_SERVICE_ROLE_KEY
   );
 }
 
@@ -100,7 +101,7 @@ export async function POST(request: Request) {
     event = stripe.webhooks.constructEvent(
       body,
       signature,
-      process.env.STRIPE_WEBHOOK_SECRET!
+      env.STRIPE_WEBHOOK_SECRET
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Invalid signature";

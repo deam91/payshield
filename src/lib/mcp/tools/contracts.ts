@@ -224,13 +224,14 @@ export async function handleContractsSend(
     return toolError("provider_error", err instanceof Error ? err.message : "Failed to send email");
   }
 
-  // Use admin-level supabase for contract_workflow writes
+  // Use admin-level supabase for contract_workflow writes (no user UPDATE RLS policy)
   const { createAdminClient } = await import("@/lib/supabase/admin");
   const admin = createAdminClient();
   const { error: wfErr } = await admin
     .from("contract_workflow")
     .update({ status: "sent", sent_at: new Date().toISOString() })
-    .eq("contract_id", params.id);
+    .eq("contract_id", params.id)
+    .eq("user_id", profile.id);
 
   if (wfErr) return toolError("provider_error", wfErr.message);
 
@@ -268,7 +269,8 @@ export async function handleContractsSendForSigning(
   const { error: wfErr } = await admin
     .from("contract_workflow")
     .update({ status: "signing_pending" })
-    .eq("contract_id", params.id);
+    .eq("contract_id", params.id)
+    .eq("user_id", profile.id);
 
   if (wfErr) return toolError("provider_error", wfErr.message);
 

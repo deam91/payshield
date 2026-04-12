@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { calculateLateFee, shouldApplyLateFee } from "@/lib/late-fees";
+import { env } from "@/lib/env";
 
 function getSupabaseAdmin() {
   return createAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.SUPABASE_SERVICE_ROLE_KEY
   );
 }
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
 
-  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+  if (authHeader !== `Bearer ${env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -74,7 +74,6 @@ export async function GET(request: Request) {
   );
 
   let applied = 0;
-  const results: { invoiceId: string; fee: number }[] = [];
 
   for (const invoice of eligibleInvoices) {
     const profile = profileMap.get(invoice.user_id);
@@ -97,9 +96,8 @@ export async function GET(request: Request) {
 
     if (!error) {
       applied++;
-      results.push({ invoiceId: invoice.id, fee });
     }
   }
 
-  return NextResponse.json({ applied, results });
+  return NextResponse.json({ applied });
 }

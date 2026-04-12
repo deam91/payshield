@@ -14,7 +14,14 @@ export async function POST(request: Request) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // Find next pending reminder for this invoice
+    // Verify invoice ownership first, then find pending reminder
+    const [invoiceRes, profileRes] = await Promise.all([
+      supabase.from("invoices").select("*, client:clients(*)").eq("id", invoiceId).eq("user_id", user.id).single(),
+      supabase.from("profiles").select("*").eq("id", user.id).single(),
+    ]);
+
+    if (!invoiceRes.data) return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
+
     const { data: nextReminder, error: reminderError } = await supabase
       .from("reminder_stages")
       .select("*")
@@ -31,14 +38,6 @@ export async function POST(request: Request) {
     }
 
     const reminder = nextReminder as ReminderStageRecord;
-
-    // Fetch invoice + client + profile
-    const [invoiceRes, profileRes] = await Promise.all([
-      supabase.from("invoices").select("*, client:clients(*)").eq("id", invoiceId).eq("user_id", user.id).single(),
-      supabase.from("profiles").select("*").eq("id", user.id).single(),
-    ]);
-
-    if (!invoiceRes.data) return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
 
     const invoice = invoiceRes.data as Invoice;
     const client = invoice.client as Client | undefined;

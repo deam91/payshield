@@ -49,14 +49,20 @@ export async function GET(request: Request) {
 
     const tokens = await tokenResponse.json();
 
-    // Save tokens in profile
+    // Save tokens in signing_credentials (not profiles — tokens are sensitive)
     await supabase
-      .from("profiles")
-      .update({
+      .from("signing_credentials")
+      .upsert({
+        user_id: user.id,
         signing_provider: "docusign",
         signing_access_token: tokens.access_token,
         signing_refresh_token: tokens.refresh_token,
-      })
+      }, { onConflict: "user_id" });
+
+    // Update provider reference on profile (no tokens)
+    await supabase
+      .from("profiles")
+      .update({ signing_provider: "docusign" })
       .eq("id", user.id);
 
     return NextResponse.redirect(`${appUrl}/settings?signing=connected`);

@@ -30,12 +30,16 @@ export async function PATCH(request: Request) {
       .update({ read: true })
       .eq("user_id", user.id)
       .eq("read", false);
-  } else if (body.ids?.length) {
+  } else if (Array.isArray(body.ids) && body.ids.length > 0) {
+    const ids = body.ids.filter((id: unknown) => typeof id === "string" && id.length > 0);
+    if (ids.length === 0) {
+      return NextResponse.json({ error: "Invalid ids" }, { status: 400 });
+    }
     await supabase
       .from("notifications")
       .update({ read: true })
       .eq("user_id", user.id)
-      .in("id", body.ids);
+      .in("id", ids);
   }
 
   return NextResponse.json({ success: true });

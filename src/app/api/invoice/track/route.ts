@@ -1,6 +1,7 @@
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { verifyTrackingToken } from "@/lib/tracking-token";
 import { createNotification } from "@/lib/notifications";
+import { env } from "@/lib/env";
 
 // 1x1 transparent GIF as a Buffer
 const TRANSPARENT_GIF = Buffer.from(
@@ -10,8 +11,8 @@ const TRANSPARENT_GIF = Buffer.from(
 
 function getSupabaseAdmin() {
   return createAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.SUPABASE_SERVICE_ROLE_KEY
   );
 }
 
