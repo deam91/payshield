@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -57,12 +57,6 @@ export async function GET(request: Request) {
         signing_access_token: tokens.access_token,
         signing_refresh_token: tokens.refresh_token,
       }, { onConflict: "user_id" });
-
-    // Update provider reference on profile (no tokens)
-    await supabase
-      .from("profiles")
-      .update({ signing_provider: "dropbox_sign" })
-      .eq("id", user.id);
 
     return NextResponse.redirect(`${appUrl}/settings?signing=connected`);
   } catch (err) {

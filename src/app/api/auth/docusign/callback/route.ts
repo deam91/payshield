@@ -49,8 +49,8 @@ export async function GET(request: Request) {
 
     const tokens = await tokenResponse.json();
 
-    // Save tokens in signing_credentials (not profiles — tokens are sensitive)
-    await supabase
+    // Save tokens in signing_credentials
+    const { error: upsertError } = await supabase
       .from("signing_credentials")
       .upsert({
         user_id: user.id,
@@ -59,11 +59,12 @@ export async function GET(request: Request) {
         signing_refresh_token: tokens.refresh_token,
       }, { onConflict: "user_id" });
 
-    // Update provider reference on profile (no tokens)
-    await supabase
-      .from("profiles")
-      .update({ signing_provider: "docusign" })
-      .eq("id", user.id);
+    if (upsertError) {
+      console.error("DocuSign credential upsert failed:", upsertError);
+      return NextResponse.redirect(
+        `${appUrl}/settings?error=docusign_save_failed`
+      );
+    }
 
     return NextResponse.redirect(`${appUrl}/settings?signing=connected`);
   } catch (err) {

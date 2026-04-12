@@ -151,7 +151,7 @@ export function SigningOptions({
                         const appBase = (process.env.NEXT_PUBLIC_DOCUSIGN_BASE_URL ?? "").includes(
                           "demo"
                         )
-                          ? "https://demo.docusign.net"
+                          ? "https://appdemo.docusign.com"
                           : "https://app.docusign.com";
                         window.open(
                           `${appBase}/documents/details/${envelopeId}`,

@@ -110,8 +110,15 @@ export async function POST(request: Request) {
         signingCreds.signing_refresh_token
       );
       accessToken = refreshed.accessToken;
-    } catch {
-      // Token might still be valid, try with existing one
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.includes("400") || msg.includes("401") || msg.includes("invalid_grant")) {
+        return NextResponse.json(
+          { error: "DocuSign session expired. Please reconnect DocuSign in Settings." },
+          { status: 401 }
+        );
+      }
+      // Other errors (network etc.) — try with existing token
     }
 
     // Download PDF from storage (pdf_url is now a storage path)
@@ -126,13 +133,26 @@ export async function POST(request: Request) {
     const pdfBuffer = Buffer.from(await pdfData.arrayBuffer());
 
     // Upload to DocuSign as draft
-    const { envelopeId, docusignUrl } = await uploadToDraft({
-      accessToken,
-      accountId,
-      baseUrl,
-      pdfBuffer,
-      contractTitle: typed.title,
-    });
+    let envelopeId: string;
+    let docusignUrl: string;
+    try {
+      ({ envelopeId, docusignUrl } = await uploadToDraft({
+        accessToken,
+        accountId,
+        baseUrl,
+        pdfBuffer,
+        contractTitle: typed.title,
+      }));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.includes("401") || msg.includes("expired") || msg.includes("revoked")) {
+        return NextResponse.json(
+          { error: "DocuSign session expired. Please reconnect DocuSign in Settings." },
+          { status: 401 }
+        );
+      }
+      throw err;
+    }
 
     // Update contract status (admin client: status and signing_envelope_id are on contract_workflow)
     const admin = createAdminClient();
