@@ -40,7 +40,7 @@ export function ContractStatusActions({
 
   const nextStatus = statusFlow[currentStatus];
 
-  if (!nextStatus) return null;
+  if (!nextStatus || currentStatus === "draft") return null;
 
   function handleAdvance() {
     startTransition(async () => {

@@ -14,13 +14,13 @@ import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
 import { fetchContractDetail, fetchCurrentProfile } from "@/lib/supabase/queries";
 import { cn, formatDate } from "@/lib/utils";
-import type { Editor } from "@tiptap/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Editor } from "@tiptap/react";
 import { AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AiContractProvider, useAiContract } from "./ai-contract-provider";
 import { AiChatPanel } from "./ai-chat-panel";
+import { AiContractProvider, useAiContract } from "./ai-contract-provider";
 import { SparkleButton } from "./sparkle-button";
 import { SparklePopover } from "./sparkle-popover";
 
@@ -238,7 +238,22 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
         right={
           <div className="flex flex-col gap-5 p-6">
             {/* Breadcrumb strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-border/50 pb-3">
+            <div className="space-y-2 border-b border-dashed border-border/50 pb-3">
+              <div className="flex items-center justify-between gap-4">
+                <Link
+                  href="/contracts"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground"
+                >
+                  ← $ back
+                </Link>
+                <div className="flex items-center gap-3">
+                  <ContractStatusBadge status={contract.status} />
+                  <ContractStatusActions
+                    contractId={contract.id}
+                    currentStatus={contract.status}
+                  />
+                </div>
+              </div>
               <div className="flex flex-col gap-0.5">
                 <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground/80">
                   ~/payshield/contracts/<span className="text-primary">{slug}</span>
@@ -252,19 +267,6 @@ export function ContractDetailClient({ id, userId }: ContractDetailClientProps) 
                     </>
                   )}
                 </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href="/contracts"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-all hover:border-border hover:bg-background hover:text-foreground"
-                >
-                  ← $ back
-                </Link>
-                <ContractStatusBadge status={contract.status} />
-                <ContractStatusActions
-                  contractId={contract.id}
-                  currentStatus={contract.status}
-                />
               </div>
             </div>
 

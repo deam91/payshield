@@ -38,9 +38,19 @@ export async function GET(
       .eq("id", project.user_id)
       .single();
 
+    // Fetch recent tasks for the project
+    const { data: tasks } = await admin
+      .from("tasks")
+      .select("id, title, description, status, status_changed_at, created_at")
+      .eq("project_id", project.id)
+      .order("status_changed_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .limit(20);
+
     return NextResponse.json({
       project,
       milestones: milestones ?? [],
+      tasks: tasks ?? [],
       freelancer_details: freelancer ?? null,
     });
   } catch (err) {

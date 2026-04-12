@@ -33,6 +33,7 @@ import { ArrowLeftIcon, EyeIcon } from "@heroicons/react/24/outline";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 interface InvoiceDetailClientProps {
   id: string;
@@ -96,6 +97,9 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
   const [displayPdfUrl, setDisplayPdfUrl] = useState<string | null>(null);
   const [pdfRefreshKey, setPdfRefreshKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
+  const [hasUnsyncedPdf, setHasUnsyncedPdf] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const initialized = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -231,6 +235,55 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
     }
     setIsSaving(false);
     setIsEditMode(false);
+    if (invoice && invoice.status !== "draft") {
+      setHasUnsyncedPdf(true);
+    }
+  }
+
+  async function handleRegeneratePdf() {
+    setIsRegenerating(true);
+    try {
+      const res = await fetch("/api/invoice/generate-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoiceId: id }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { pdf_url: string };
+        setDisplayPdfUrl(data.pdf_url);
+        setPdfRefreshKey((k) => k + 1);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        queryClient.setQueryData(queryKeys.invoices.detail(id), (old: any) =>
+          old ? { ...old, pdf_url: data.pdf_url } : old
+        );
+        toast.success("PDF regenerated");
+      }
+    } finally {
+      setIsRegenerating(false);
+    }
+  }
+
+  async function handleResend() {
+    setIsResending(true);
+    try {
+      const res = await fetch("/api/invoice/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ invoiceId: id }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error ?? "Failed to resend");
+      }
+      toast.success("Updated invoice sent to client");
+      setHasUnsyncedPdf(false);
+      setPdfRefreshKey((k) => k + 1);
+      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "An error occurred");
+    } finally {
+      setIsResending(false);
+    }
   }
 
   if (!invoice) return null;
@@ -287,6 +340,34 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
               <InvoiceActions invoice={invoice} />
             </div>
           </div>
+
+          {/* Updated invoice actions */}
+          {hasUnsyncedPdf && !isEditMode && (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3">
+              <span className="flex-1 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
+                // invoice updated — pdf is out of sync
+              </span>
+              <button
+                type="button"
+                onClick={handleRegeneratePdf}
+                disabled={isRegenerating || isResending}
+                className={monoButton}
+              >
+                {isRegenerating ? "$ regenerating..." : "$ regenerate_pdf"}
+              </button>
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={isRegenerating || isResending}
+                className={monoButtonPrimary}
+              >
+                {isResending ? "$ sending..." : "$ resend_to_client"}
+                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
+              </button>
+            </div>
+          )}
 
           {/* Invoice Details */}
           <section className={cardSection}>
@@ -541,11 +622,39 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                 <span>
                   <span className="text-primary/60">//</span> invoice.reminders
                 </span>
-                {invoice.status !== "paid" && invoice.status !== "cancelled" && (
-                  <span className="rounded-sm border border-primary/40 bg-primary/10 px-1.5 py-[1px] text-[9px] font-semibold text-primary">
-                    [ active ]
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  {(() => {
+                    if (invoice.status === "paid" || invoice.status === "cancelled") return null;
+                    const next = [...reminders]
+                      .sort((a, b) => a.stage_number - b.stage_number)
+                      .find((r) => !r.sent_at && !r.is_skipped);
+                    if (next) {
+                      return (
+                        <span className="text-[9px] text-muted-foreground/70">
+                          next: {formatDate(next.scheduled_for)}
+                          {next.is_paused && " (paused)"}
+                        </span>
+                      );
+                    }
+                    // All reminders sent — show when the last one was sent
+                    const lastSent = [...reminders]
+                      .filter((r) => r.sent_at)
+                      .sort((a, b) => b.stage_number - a.stage_number)[0];
+                    if (lastSent) {
+                      return (
+                        <span className="text-[9px] text-muted-foreground/70">
+                          all sent
+                        </span>
+                      );
+                    }
+                    return null;
+                  })()}
+                  {invoice.status !== "paid" && invoice.status !== "cancelled" && (
+                    <span className="rounded-sm border border-primary/40 bg-primary/10 px-1.5 py-[1px] text-[9px] font-semibold text-primary">
+                      [ active ]
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="p-5">
                 <ReminderTimeline stages={reminders} />
@@ -569,6 +678,30 @@ export function InvoiceDetailClient({ id, userId }: InvoiceDetailClientProps) {
                   reminders={reminders}
                   isPro={profile?.subscription_tier === "pro"}
                 />
+              </div>
+            </section>
+          )}
+
+          {/* Contract / Milestone link */}
+          {invoice.contract && (
+            <section className={cardSection}>
+              <div className={sectionHeader}>
+                <span>
+                  <span className="text-primary/60">//</span> invoice.contract
+                </span>
+              </div>
+              <div className="p-5 space-y-1.5">
+                <Link
+                  href={`/contracts/${invoice.contract.id}`}
+                  className="font-[family-name:var(--font-tech-mono)] text-[12px] font-semibold uppercase tracking-wider text-primary hover:underline"
+                >
+                  {invoice.contract.title}
+                </Link>
+                {invoice.milestone && (
+                  <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/80">
+                    // milestone: {invoice.milestone.title}
+                  </p>
+                )}
               </div>
             </section>
           )}

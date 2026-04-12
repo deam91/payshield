@@ -1,5 +1,10 @@
 import type { SubscriptionTier } from "@/types";
-import { getReminderStagesForTier } from "./tier-limits";
+
+const REMINDER_STAGES = [
+  { name: "reminder_friendly", tone: "warm" },
+  { name: "reminder_firm", tone: "firm" },
+  { name: "reminder_final", tone: "final" },
+] as const;
 
 const STAGE_CONFIG = {
   1: {
@@ -34,25 +39,76 @@ const STAGE_CONFIG = {
   },
 } as const;
 
+/**
+ * Create a dynamically-spaced reminder schedule.
+ *
+ * Free tier:  1 friendly reminder at the midpoint of the late-payment window.
+ * Pro tier:   3 reminders evenly spaced within the window,
+ *             + late_fee_warning at window+1,
+ *             + demand_letter at window+1+demandLetterOffsetDays.
+ */
 export function createReminderSchedule(
   dueDate: string,
-  tier: SubscriptionTier
+  tier: SubscriptionTier,
+  latePaymentLimitDays = 14,
+  demandLetterOffsetDays = 3,
 ) {
   const due = new Date(dueDate);
-  const stages = getReminderStagesForTier(tier);
+  const result: {
+    stage: string;
+    stage_number: number;
+    scheduled_for: string;
+    channel: string;
+  }[] = [];
 
-  return stages.map((num) => {
-    const config = STAGE_CONFIG[num as keyof typeof STAGE_CONFIG];
-    const scheduledDate = new Date(due);
-    scheduledDate.setDate(scheduledDate.getDate() + config.dayOffset);
-
-    return {
-      stage: config.name,
-      stage_number: num,
-      scheduled_for: scheduledDate.toISOString(),
+  if (tier === "free") {
+    // Free: single friendly reminder at midpoint
+    const dayOffset = Math.max(1, Math.round(latePaymentLimitDays / 2));
+    const date = new Date(due);
+    date.setDate(date.getDate() + dayOffset);
+    result.push({
+      stage: "reminder_friendly",
+      stage_number: 1,
+      scheduled_for: date.toISOString(),
       channel: "email",
-    };
-  });
+    });
+  } else {
+    // Pro: 3 reminders evenly distributed within the window
+    const reminderCount = REMINDER_STAGES.length;
+    for (let i = 0; i < reminderCount; i++) {
+      const dayOffset = Math.max(1, Math.round(latePaymentLimitDays * (i + 1) / (reminderCount + 1)));
+      const date = new Date(due);
+      date.setDate(date.getDate() + dayOffset);
+      result.push({
+        stage: REMINDER_STAGES[i].name,
+        stage_number: i + 1,
+        scheduled_for: date.toISOString(),
+        channel: "email",
+      });
+    }
+
+    // Late fee warning: 1 day after the window
+    const lateFeeDate = new Date(due);
+    lateFeeDate.setDate(lateFeeDate.getDate() + latePaymentLimitDays + 1);
+    result.push({
+      stage: "late_fee_warning",
+      stage_number: 4,
+      scheduled_for: lateFeeDate.toISOString(),
+      channel: "email",
+    });
+
+    // Demand letter: after late fee warning + offset
+    const demandDate = new Date(due);
+    demandDate.setDate(demandDate.getDate() + latePaymentLimitDays + 1 + demandLetterOffsetDays);
+    result.push({
+      stage: "demand_letter",
+      stage_number: 5,
+      scheduled_for: demandDate.toISOString(),
+      channel: "email",
+    });
+  }
+
+  return result;
 }
 
 export function getReminderEmailHtml(

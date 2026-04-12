@@ -28,6 +28,15 @@ interface FreelancerDetails {
   logo_url: string | null;
 }
 
+interface PortalTask {
+  id: string;
+  title: string;
+  description: string | null;
+  status: "todo" | "in_progress" | "done";
+  status_changed_at: string | null;
+  created_at: string;
+}
+
 interface PortalProject {
   id: string;
   name: string;
@@ -38,7 +47,23 @@ interface PortalProject {
 interface PortalData {
   project: PortalProject;
   milestones: Milestone[];
+  tasks: PortalTask[];
   freelancer_details: FreelancerDetails | null;
+}
+
+function getRelativeTime(dateStr: string): string {
+  const now = new Date();
+  const date = new Date(dateStr);
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffMins < 1) return "just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date);
 }
 
 const mono = "font-[family-name:var(--font-tech-mono)]";
@@ -181,7 +206,7 @@ export default function ClientPortalPage() {
     );
   }
 
-  const { project, milestones, freelancer_details } = data;
+  const { project, milestones, tasks, freelancer_details } = data;
   const freelancerName =
     freelancer_details?.business_name ?? freelancer_details?.display_name ?? "Your freelancer";
   const projectRef = `prj_${project.id.slice(0, 6)}`;
@@ -256,7 +281,7 @@ export default function ClientPortalPage() {
         </DialogContent>
       </Dialog>
 
-      <div className="mx-auto max-w-3xl space-y-6 px-5 pb-24 pt-10 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-6 px-5 pb-24 pt-10 sm:px-6">
         {/* Project heading */}
         <header className="space-y-3">
           <div className={`${microMono} flex items-center gap-3`}>
@@ -273,33 +298,36 @@ export default function ClientPortalPage() {
           )}
         </header>
 
-        {/* Progress strip */}
-        {total > 0 && (
-          <TerminalCard>
-            <WindowChrome
-              title="~/payshield/portal/progress"
-              tag={`${approved}/${total}`}
-              tagTone="primary"
-            />
-            <div className="space-y-3 p-5">
-              <div className="flex items-center justify-between">
-                <span className={`${microMono}`}>// approved milestones</span>
-                <span className={`${mono} text-sm font-semibold text-foreground`}>
-                  {approved}/{total}
-                </span>
-              </div>
-              <div className="h-1 w-full overflow-hidden rounded-full bg-border/60">
-                <div
-                  className="h-full bg-primary transition-all"
-                  style={{ width: `${total === 0 ? 0 : (approved / total) * 100}%` }}
+        {/* Bento: Progress + Milestones (left) / Activity (right) */}
+        <div className="grid items-start gap-6 lg:grid-cols-5">
+          <div className="space-y-6 lg:col-span-3">
+            {/* Progress strip */}
+            {total > 0 && (
+              <TerminalCard>
+                <WindowChrome
+                  title="~/payshield/portal/progress"
+                  tag={`${approved}/${total}`}
+                  tagTone="primary"
                 />
-              </div>
-            </div>
-          </TerminalCard>
-        )}
+                <div className="space-y-3 p-5">
+                  <div className="flex items-center justify-between">
+                    <span className={`${microMono}`}>// approved milestones</span>
+                    <span className={`${mono} text-sm font-semibold text-foreground`}>
+                      {approved}/{total}
+                    </span>
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-border/60">
+                    <div
+                      className="h-full bg-primary transition-all"
+                      style={{ width: `${total === 0 ? 0 : (approved / total) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              </TerminalCard>
+            )}
 
-        {/* Milestones */}
-        {milestones.length === 0 ? (
+            {/* Milestones */}
+            {milestones.length === 0 ? (
           <TerminalCard>
             <WindowChrome title="~/payshield/portal/milestones" />
             <p className={`${mono} px-5 py-10 text-center text-[11px] uppercase tracking-widest text-muted-foreground`}>
@@ -484,6 +512,61 @@ export default function ClientPortalPage() {
             </div>
           </TerminalCard>
         )}
+          </div>{/* close left column */}
+
+          {/* Recent Activity — Tasks */}
+          {tasks.length > 0 && (
+            <div className="overflow-hidden rounded-xl lg:col-span-2 border border-border/60 bg-surface-low/80 backdrop-blur-xl lg:sticky lg:top-20">
+              {/* Window chrome */}
+              <div className="flex items-center gap-2 border-b border-border/60 bg-background/60 px-4 py-2.5">
+                <div className="flex gap-1.5">
+                  <span className="size-2.5 rounded-full bg-destructive/60" />
+                  <span className="size-2.5 rounded-full bg-primary/40" />
+                  <span className="size-2.5 rounded-full bg-tertiary/60" />
+                </div>
+                <div className={`ml-3 ${mono} text-[10px] text-muted-foreground`}>
+                  $ tail -f activity.log
+                </div>
+              </div>
+
+              <div className="relative p-5">
+                <ul className="space-y-3">
+                  {tasks.map((task) => {
+                    const tagStyle =
+                      task.status === "done"
+                        ? "text-tertiary"
+                        : task.status === "in_progress"
+                          ? "text-primary"
+                          : "text-muted-foreground";
+
+                    const timeStr = task.status_changed_at ?? task.created_at;
+                    const relTime = getRelativeTime(timeStr);
+
+                    return (
+                      <li
+                        key={task.id}
+                        className={`flex items-start gap-3 ${mono} text-[11px] leading-relaxed`}
+                      >
+                        <span className={`shrink-0 uppercase tracking-widest ${tagStyle}`}>
+                          [{task.status === "in_progress" ? "wip" : task.status}]
+                        </span>
+                        <span className="flex-1 text-foreground/90">
+                          {task.title}
+                          {task.description && (
+                            <span className="text-muted-foreground/60"> — {task.description}</span>
+                          )}
+                        </span>
+                        <span className="shrink-0 text-[10px] uppercase tracking-widest text-muted-foreground/60">
+                          {relTime}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          )}
+        </div>{/* close grid */}
       </div>
     </PublicShell>
   );

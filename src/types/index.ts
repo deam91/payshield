@@ -19,6 +19,7 @@ export interface Profile {
   late_fee_type: "flat" | "percentage";
   late_fee_value: number;
   late_fee_grace_days: number;
+  late_payment_limit_days: number;
   subscription_tier: SubscriptionTier;
   tos_accepted_at: string | null;
   created_at: string;
@@ -75,8 +76,12 @@ export interface Invoice {
   view_count: number;
   first_viewed_at: string | null;
   last_viewed_at: string | null;
+  contract_id: string | null;
+  milestone_id: string | null;
   created_at: string;
   client?: Client;
+  contract?: Contract;
+  milestone?: Milestone;
 }
 
 export type ReminderStage = "reminder_friendly" | "reminder_firm" | "reminder_final" | "late_fee_warning" | "demand_letter";
@@ -360,6 +365,8 @@ export interface ContractDetails {
   ip_transfer_terms: 'on_delivery' | 'on_payment' | 'retained' | null;
   plain_language_summary: string | null;
   versions: ContractVersion[];
+  late_payment_limit_days: number;
+  demand_letter_offset_days: number;
 }
 
 // ─── Phase 1: Milestones & Change Orders ─────────────────────────────────────

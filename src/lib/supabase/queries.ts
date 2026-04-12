@@ -5,6 +5,7 @@ import type {
     Contract,
     Expense,
     Invoice,
+    Milestone,
     Profile,
     Project,
     Promotion,
@@ -78,7 +79,7 @@ export async function fetchInvoiceDetail(
 ): Promise<Invoice> {
   const { data, error } = await supabase
     .from("invoices")
-    .select("*, client:clients(*), invoice_metrics(*)")
+    .select("*, client:clients(*), contract:contracts(id, title), milestone:milestones(id, title), invoice_metrics(*)")
     .eq("id", id)
     .single();
   if (error) throw error;
@@ -437,6 +438,51 @@ export async function fetchInvoiceReminderStages(
     .order("stage_number");
   if (error) throw error;
   return (data ?? []) as ReminderStageRecord[];
+}
+
+// ---------------------------------------------------------------------------
+// Contracts by client (for invoice linking)
+// ---------------------------------------------------------------------------
+
+export async function fetchContractsByClient(
+  supabase: SupabaseClient,
+  clientId: string
+): Promise<Contract[]> {
+  const { data, error } = await supabase
+    .from("contracts")
+    .select("*, contract_workflow!inner(status)")
+    .eq("client_id", clientId)
+    .in("contract_workflow.status", ["active", "signed_by_both", "signed_by_client", "sent"])
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as Contract[];
+}
+
+// ---------------------------------------------------------------------------
+// Milestones by contract (excluding already-invoiced)
+// ---------------------------------------------------------------------------
+
+export async function fetchAvailableMilestones(
+  supabase: SupabaseClient,
+  contractId: string
+): Promise<Milestone[]> {
+  // Get milestones for this contract
+  const { data: milestones, error } = await supabase
+    .from("milestones")
+    .select("*")
+    .eq("contract_id", contractId)
+    .order("display_order");
+  if (error) throw error;
+
+  // Get milestone IDs already linked to invoices
+  const { data: linked } = await supabase
+    .from("invoices")
+    .select("milestone_id")
+    .eq("contract_id", contractId)
+    .not("milestone_id", "is", null);
+
+  const linkedIds = new Set((linked ?? []).map((r) => r.milestone_id));
+  return ((milestones ?? []) as Milestone[]).filter((m) => !linkedIds.has(m.id));
 }
 
 // ---------------------------------------------------------------------------

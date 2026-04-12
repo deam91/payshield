@@ -122,15 +122,18 @@ export function AiContractProvider({
           return;
         }
 
+        const hasSuggestion = !!data.suggestion && data.suggestion !== data.description;
         const assistantMsg: ChatMessage = {
           id: crypto.randomUUID(),
           role: "assistant",
-          content: data.description ?? "Here's my suggestion:",
-          suggestion: data.suggestion,
+          content: hasSuggestion
+            ? (data.description ?? "Here's my suggestion:")
+            : (data.description || data.suggestion || "No response."),
+          suggestion: hasSuggestion ? data.suggestion : undefined,
           description: data.description,
           selectedText,
           selectedRange,
-          status: "pending",
+          status: hasSuggestion ? "pending" : undefined,
           timestamp: Date.now(),
         };
 

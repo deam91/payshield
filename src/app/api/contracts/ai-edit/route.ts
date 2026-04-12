@@ -69,10 +69,14 @@ export async function POST(request: Request) {
 Return ONLY the replacement text for the selected portion — nothing else, no explanation, no preamble, no markdown fences.
 Keep the legal language professional but clear. Do not change anything the user did not ask about.
 Respond in JSON format: { "suggestion": "<replacement text>", "description": "<brief description of what changed and why>" }`
-      : `You are a contract editing assistant for freelancers. The user wants to make edits to their contract.
-Return the FULL updated contract HTML with your changes applied. Do not change anything the user did not ask about — only modify the relevant sections.
-Keep the legal language professional but clear.
-Respond in JSON format: { "suggestion": "<full updated contract HTML>", "description": "<brief description of what changed and why>" }`;
+      : `You are a contract editing assistant for freelancers.
+
+If the user is asking a question about the contract (e.g. "what does this clause mean?", "is this enforceable?", "what's the payment term?"), answer directly in plain text. Do NOT wrap your answer in JSON. Do NOT include a "suggestion" field. Just answer the question.
+
+If the user is requesting an edit or change to the contract, return the FULL updated contract HTML with your changes applied. Do not change anything the user did not ask about — only modify the relevant sections. Keep the legal language professional but clear.
+For edits, respond in JSON format: { "suggestion": "<full updated contract HTML>", "description": "<brief description of what changed and why>" }
+
+Never start with filler like "Sure!", "Of course!", or "Here's...". Start directly with the content.`;
 
     // Build message history
     const priorMessages = (Array.isArray(history) ? history : [])
@@ -155,7 +159,7 @@ Respond in JSON format: { "suggestion": "<full updated contract HTML>", "descrip
     }
 
     // Parse JSON from response — handle optional markdown code fences
-    let suggestion: string = rawContent;
+    let suggestion: string | undefined;
     let description: string = "";
 
     try {
@@ -164,12 +168,11 @@ Respond in JSON format: { "suggestion": "<full updated contract HTML>", "descrip
         rawContent.match(/(\{[\s\S]*\})/);
       const jsonStr = jsonMatch ? jsonMatch[1].trim() : rawContent.trim();
       const parsed = JSON.parse(jsonStr);
-      suggestion = parsed.suggestion ?? rawContent;
+      suggestion = parsed.suggestion ?? undefined;
       description = parsed.description ?? "";
     } catch {
-      // Parsing failed — use raw content as-is
-      suggestion = rawContent;
-      description = "";
+      // No JSON found — treat as a plain text answer (question response)
+      description = rawContent;
     }
 
     return NextResponse.json({ suggestion, description });

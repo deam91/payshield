@@ -62,6 +62,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
   const [lateFeeType, setLateFeeType] = useState<"flat" | "percentage" | undefined>();
   const [lateFeeValue, setLateFeeValue] = useState<string | undefined>();
   const [lateFeeGraceDays, setLateFeeGraceDays] = useState<string | undefined>();
+  const [latePaymentLimitDays, setLatePaymentLimitDays] = useState<string | undefined>();
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -85,6 +86,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
   const currentLateFeeType = lateFeeType ?? profile.late_fee_type ?? "percentage";
   const currentLateFeeValue = lateFeeValue ?? String(profile.late_fee_value ?? 5);
   const currentLateFeeGraceDays = lateFeeGraceDays ?? String(profile.late_fee_grace_days ?? 7);
+  const currentLatePaymentLimitDays = latePaymentLimitDays ?? String(profile.late_payment_limit_days ?? 14);
 
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -166,6 +168,7 @@ export function SettingsContent({ userId }: SettingsContentProps) {
           late_fee_type: currentLateFeeType,
           late_fee_value: Number(currentLateFeeValue),
           late_fee_grace_days: Number(currentLateFeeGraceDays),
+          late_payment_limit_days: Number(currentLatePaymentLimitDays),
         }),
       });
       if (!res.ok) {
@@ -445,6 +448,24 @@ export function SettingsContent({ userId }: SettingsContentProps) {
                     // days_after_warning_before_fee_is_applied
                   </p>
                 )}
+              </div>
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <NumberedFieldLabel index="11" name="late_payment_limit · days" htmlFor="set-late-payment-limit" />
+                <TerminalFieldWrap>
+                  <Input
+                    id="set-late-payment-limit"
+                    type="number"
+                    min="1"
+                    max="90"
+                    value={currentLatePaymentLimitDays}
+                    onChange={(e) => setLatePaymentLimitDays(e.target.value)}
+                    placeholder="14"
+                    className={cn(terminalInputClass, "w-full")}
+                  />
+                </TerminalFieldWrap>
+                <p className="font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                  // default_window_for_reminders_on_standalone_invoices
+                </p>
               </div>
             </div>
           </div>

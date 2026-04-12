@@ -21,7 +21,7 @@ export function WeeklyView({
 }) {
   const projectMap = new Map(projects.map((p) => [p.id, p]));
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
-  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, 6 - i));
 
   const entriesByDay = days.map((day) => ({
     date: day,

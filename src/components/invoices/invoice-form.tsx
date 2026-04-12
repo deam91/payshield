@@ -26,11 +26,12 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { queryKeys } from "@/lib/query";
 import { createClient } from "@/lib/supabase/client";
+import { fetchAvailableMilestones, fetchContractsByClient } from "@/lib/supabase/queries";
 import { calculateLineItemsTotal, formatCurrency, generateInvoiceNumber } from "@/lib/utils";
-import type { Client, LineItem } from "@/types";
+import type { Client, Contract, LineItem, Milestone } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 interface InvoiceFormProps {
@@ -67,6 +68,29 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
     queryClient.invalidateQueries({ queryKey: queryKeys.clients.all });
   }
 
+  const [contractId, setContractId] = useState<string>("");
+  const [milestoneId, setMilestoneId] = useState<string>("");
+  const [contracts, setContracts] = useState<Contract[]>([]);
+  const [milestones, setMilestones] = useState<Milestone[]>([]);
+
+  // Fetch contracts when client changes
+  useEffect(() => {
+    setContractId("");
+    setMilestoneId("");
+    setContracts([]);
+    setMilestones([]);
+    if (!clientId) return;
+    fetchContractsByClient(supabase, clientId).then(setContracts).catch(() => {});
+  }, [clientId, supabase]);
+
+  // Fetch milestones when contract changes
+  useEffect(() => {
+    setMilestoneId("");
+    setMilestones([]);
+    if (!contractId) return;
+    fetchAvailableMilestones(supabase, contractId).then(setMilestones).catch(() => {});
+  }, [contractId, supabase]);
+
   const [lineItems, setLineItems] = useState<LineItem[]>([
     { description: "", quantity: 1, rate: 0, amount: 0 },
   ]);
@@ -86,7 +110,6 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
     setLoading(true);
 
     const formData = new FormData(e.currentTarget);
-    const dueDate = formData.get("due_date") as string;
     const supplyDate = (formData.get("supply_date") as string) || null;
     const notes = (formData.get("notes") as string) || null;
 
@@ -116,6 +139,8 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
       .insert({
         user_id: user.id,
         client_id: clientId,
+        contract_id: contractId || null,
+        milestone_id: milestoneId || null,
         invoice_number: invoiceNumber,
         status: "draft",
         amount: grandTotal,
@@ -150,10 +175,27 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
     router.push(`/invoices/${data.id}`);
   }
 
-  // Default due date: 30 days from now
-  const defaultDueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
+  const [dueDate, setDueDate] = useState(() => {
+    return new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+  });
+
+  function handleMilestoneSelect(id: string) {
+    setMilestoneId(id);
+    const ms = milestones.find((m) => m.id === id);
+    if (!ms) return;
+    // Auto-fill from milestone
+    if (ms.amount) {
+      setLineItems([{
+        description: ms.title,
+        quantity: 1,
+        rate: ms.amount,
+        amount: ms.amount,
+      }]);
+    }
+    if (ms.due_date) {
+      setDueDate(ms.due_date.split("T")[0]);
+    }
+  }
 
   const selectedClient = clients.find((c) => c.id === clientId);
 
@@ -216,6 +258,53 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
           </div>
         </div>
 
+        {/* Contract / Milestone linking (optional, shown when client has contracts) */}
+        {clientId && contracts.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <NumberedFieldLabel index="·" name="contract · optional" htmlFor="if-contract" />
+              <TerminalFieldWrap>
+                <Select value={contractId} onValueChange={(v) => setContractId(v ?? "")}>
+                  <SelectTrigger id="if-contract" className={`w-full ${terminalSelectTriggerClass}`}>
+                    <SelectValue placeholder="link to contract">
+                      {contracts.find((c) => c.id === contractId)?.title}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {contracts.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </TerminalFieldWrap>
+            </div>
+            {contractId && milestones.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <NumberedFieldLabel index="·" name="milestone · optional" htmlFor="if-milestone" />
+                <TerminalFieldWrap>
+                  <Select value={milestoneId} onValueChange={handleMilestoneSelect}>
+                    <SelectTrigger id="if-milestone" className={`w-full ${terminalSelectTriggerClass}`}>
+                      <SelectValue placeholder="select milestone">
+                        {milestones.find((m) => m.id === milestoneId)?.title}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {milestones.map((m) => (
+                        <SelectItem key={m.id} value={m.id}>
+                          {m.title}
+                          {m.amount ? ` — ${formatCurrency(m.amount)}` : ""}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </TerminalFieldWrap>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* 03 - Due date / 04 - Supply date */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
@@ -224,7 +313,8 @@ export function InvoiceForm({ clients: initialClients, nextInvoiceNumber }: Invo
               id="if-due"
               name="due_date"
               required
-              defaultValue={defaultDueDate}
+              value={dueDate}
+              onChange={setDueDate}
             />
           </div>
           <div className="flex flex-col gap-1.5">

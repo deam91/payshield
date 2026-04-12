@@ -5,7 +5,7 @@ import type { SubscriptionTier } from "@/types";
 import { NextResponse } from "next/server";
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
-const AI_MODEL = "google/gemma-4-31b-it:free";
+const AI_MODELS = ["google/gemma-4-31b-it:free", "google/gemini-2.5-pro"];
 
 export async function POST(request: Request) {
   try {
@@ -63,42 +63,46 @@ export async function POST(request: Request) {
       );
     }
 
-    // Call OpenRouter API
-    const aiResponse = await fetch(OPENROUTER_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
-        "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app",
-        "X-Title": "PayShield",
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        messages: [
-          {
-            role: "user",
-            content: `Summarize the following contract in plain language a non-lawyer can understand. Focus on: what each party is committing to, payment terms, what happens if things go wrong, and any key protections. Be concise. Format as bullet points.\n\n---\n\n${contract.content_md}`,
-          },
-        ],
-      }),
-    });
+    // Call OpenRouter API with model fallback
+    let summary = "";
 
-    if (!aiResponse.ok) {
-      const errText = await aiResponse.text();
-      console.error("OpenRouter API error:", errText);
-      return NextResponse.json(
-        { error: "AI generation failed. Please try again." },
-        { status: 502 }
-      );
+    for (const model of AI_MODELS) {
+      const aiResponse = await fetch(OPENROUTER_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`,
+          "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app",
+          "X-Title": "PayShield",
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            {
+              role: "system",
+              content: "You are a contract summarizer. Start directly with the content — never begin with filler like \"Sure!\", \"Here is the summary:\", \"Of course!\", or any greeting. Just write the summary.",
+            },
+            {
+              role: "user",
+              content: `Summarize the following contract in plain language a non-lawyer can understand. Focus on: what each party is committing to, payment terms, what happens if things go wrong, and any key protections. Be concise.\n\n---\n\n${contract.content_md}`,
+            },
+          ],
+        }),
+      });
+
+      if (!aiResponse.ok) {
+        console.error(`OpenRouter API error (${model}):`, await aiResponse.text());
+        continue;
+      }
+
+      const aiData = await aiResponse.json();
+      summary = aiData?.choices?.[0]?.message?.content ?? "";
+      if (summary) break;
     }
-
-    const aiData = await aiResponse.json();
-    const summary: string =
-      aiData?.choices?.[0]?.message?.content ?? "";
 
     if (!summary) {
       return NextResponse.json(
-        { error: "Empty response from AI. Please try again." },
+        { error: "AI generation failed. Please try again." },
         { status: 502 }
       );
     }

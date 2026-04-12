@@ -256,6 +256,8 @@ export function ContractForm({
   const [killFeePercentage, setKillFeePercentage] = useState<number | "">(25);
   const [ipTransferTerms, setIpTransferTerms] = useState<IpTransferTerms>("on_payment");
   const [ndaEnabled, setNdaEnabled] = useState(false);
+  const [latePaymentLimitDays, setLatePaymentLimitDays] = useState<number>(14);
+  const [demandLetterOffsetDays, setDemandLetterOffsetDays] = useState<number>(3);
 
   // Clauses tab
   const [clauses, setClauses] = useState<ContractClause[]>([]);
@@ -484,6 +486,8 @@ export function ContractForm({
           revision_limit: revisionLimit === "" ? null : revisionLimit,
           kill_fee_percentage: killFeePercentage === "" ? null : killFeePercentage,
           ip_transfer_terms: ipTransferTerms,
+          late_payment_limit_days: latePaymentLimitDays,
+          demand_letter_offset_days: demandLetterOffsetDays,
           plain_language_summary: null,
           versions: [],
         },
@@ -1075,6 +1079,38 @@ export function ContractForm({
                   >
                     include_nda_clause
                   </label>
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="05" name="late_payment_limit · days" htmlFor="cf-late-limit" />
+                  <TerminalFieldWrap>
+                    <Input
+                      id="cf-late-limit"
+                      type="number"
+                      min={1}
+                      max={90}
+                      value={latePaymentLimitDays}
+                      onChange={(e) => setLatePaymentLimitDays(parseInt(e.target.value, 10) || 14)}
+                      placeholder="14"
+                      className={terminalInputClass}
+                    />
+                  </TerminalFieldWrap>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <NumberedFieldLabel index="06" name="demand_letter_offset · days" htmlFor="cf-demand-offset" />
+                  <TerminalFieldWrap>
+                    <Input
+                      id="cf-demand-offset"
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={demandLetterOffsetDays}
+                      onChange={(e) => setDemandLetterOffsetDays(parseInt(e.target.value, 10) || 3)}
+                      placeholder="3"
+                      className={terminalInputClass}
+                    />
+                  </TerminalFieldWrap>
                 </div>
               </div>
               <NavRow
