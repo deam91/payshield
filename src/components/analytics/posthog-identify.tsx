@@ -10,6 +10,11 @@ export function PostHogIdentify() {
   useEffect(() => {
     if (!posthog) return;
 
+    if (process.env.NODE_ENV !== "production") {
+      posthog.opt_out_capturing();
+      return;
+    }
+
     const supabase = createClient();
 
     // Identify on mount (covers page reload)

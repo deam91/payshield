@@ -7,19 +7,12 @@ import {
   ChatBubbleLeftIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
+import DOMPurify from "dompurify";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 const mono = "font-[family-name:var(--font-tech-mono)]";
 const microMono = `${mono} text-[10px] uppercase tracking-widest`;
-
-function sanitizeForDisplay(html: string): string {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/\bon\w+\s*=\s*["'][^"']*["']/gi, "")
-    .replace(/\bon\w+\s*=\s*\S+/gi, "")
-    .replace(/javascript\s*:/gi, "");
-}
 
 export function AiChatPanel() {
   const {
@@ -172,8 +165,7 @@ export function AiChatPanel() {
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           transition={{ duration: 0.2 }}
-                          // Content is sanitized via sanitizeForDisplay (strips scripts, event handlers, javascript: URIs)
-                          dangerouslySetInnerHTML={{ __html: sanitizeForDisplay(msg.suggestion) }}
+                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(msg.suggestion) }}
                         />
                       )}
 
