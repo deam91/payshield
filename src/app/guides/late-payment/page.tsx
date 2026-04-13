@@ -3,6 +3,7 @@ import { getAllJurisdictions } from "@/lib/guides/late-payment";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
+import { TrackedLink } from "@/components/analytics/tracked-link";
 import Link from "next/link";
 
 const techMono = JetBrains_Mono({
@@ -148,18 +149,24 @@ export default function GuidesLatePaymentIndexPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-            <Link
+            <TrackedLink
               href="/blog/late-payment-laws-by-country"
+              eventName="guide_cta_click"
+              eventCategory="content"
+              eventLabel="overview_blog"
               className="rounded-sm border border-border/60 bg-surface-low/50 px-2 py-1 transition-colors hover:text-foreground"
             >
               ← Read the overview
-            </Link>
-            <Link
+            </TrackedLink>
+            <TrackedLink
               href="/tools/late-fee-calculator"
+              eventName="guide_cta_click"
+              eventCategory="content"
+              eventLabel="late_fee_calculator"
               className="rounded-sm border border-border/60 bg-surface-low/50 px-2 py-1 transition-colors hover:text-foreground"
             >
               Late-fee calculator
-            </Link>
+            </TrackedLink>
           </div>
         </div>
       </section>

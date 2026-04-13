@@ -4,6 +4,7 @@ import { JsonLd } from "@/lib/seo/JsonLd";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
+import { TrackedLink } from "@/components/analytics/tracked-link";
 import Link from "next/link";
 
 const techMono = JetBrains_Mono({
@@ -340,7 +341,7 @@ export default function ToolsIndexPage() {
             <StaggerItem className="relative overflow-hidden bg-background">
               <div className="pointer-events-none absolute inset-0 mesh" aria-hidden />
               <div className="tech-grid tech-grid-mask pointer-events-none absolute inset-0" aria-hidden />
-              <Link href="/#pricing" className="block h-full">
+              <TrackedLink href="/#pricing" eventName="tools_cta_click" eventCategory="content" eventLabel="pricing_card" className="block h-full">
                 <article className="group relative h-full p-7 transition-all duration-300 hover:-translate-y-0.5">
                   <div className="flex items-center justify-between font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
                     <span>03 / 03</span>
@@ -380,7 +381,7 @@ export default function ToolsIndexPage() {
                     </span>
                   </div>
                 </article>
-              </Link>
+              </TrackedLink>
             </StaggerItem>
           </StaggerGroup>
         </div>
@@ -419,15 +420,18 @@ export default function ToolsIndexPage() {
             </div>
 
             <div className="mt-8">
-              <Link
+              <TrackedLink
                 href="/#pricing"
+                eventName="tools_cta_click"
+                eventCategory="content"
+                eventLabel="see_pricing_pitch"
                 className="group inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary"
               >
                 See pricing
                 <span className="transition-transform group-hover:translate-x-0.5">
                   →
                 </span>
-              </Link>
+              </TrackedLink>
             </div>
           </Reveal>
         </div>

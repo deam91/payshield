@@ -8,6 +8,7 @@ import {
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
+import { TrackedLink } from "@/components/analytics/tracked-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -357,18 +358,24 @@ export default async function BlogPostPage({ params }: Props) {
               → final notice. Automatic, on the right day, every time.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link
+              <TrackedLink
                 href="/#pricing"
+                eventName="blog_cta_click"
+                eventCategory="content"
+                eventLabel="see_pricing"
                 className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
               >
                 See pricing <span aria-hidden>→</span>
-              </Link>
-              <Link
+              </TrackedLink>
+              <TrackedLink
                 href="/tools"
+                eventName="blog_cta_click"
+                eventCategory="content"
+                eventLabel="free_tools"
                 className="inline-flex items-center gap-2 rounded-md border border-border/60 bg-background px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-muted-foreground transition-all hover:text-foreground"
               >
                 Try the free tools
-              </Link>
+              </TrackedLink>
             </div>
           </aside>
         </article>

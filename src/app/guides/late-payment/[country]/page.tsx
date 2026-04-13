@@ -10,6 +10,7 @@ import {
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
+import { TrackedLink } from "@/components/analytics/tracked-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -364,18 +365,24 @@ export default async function JurisdictionPage({ params }: Props) {
               letter.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link
+              <TrackedLink
                 href="/tools/late-fee-calculator"
+                eventName="guide_cta_click"
+                eventCategory="content"
+                eventLabel="late_fee_calculator"
                 className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
               >
                 Calculate late fee <span aria-hidden>→</span>
-              </Link>
-              <Link
+              </TrackedLink>
+              <TrackedLink
                 href="/tools/demand-letter"
+                eventName="guide_cta_click"
+                eventCategory="content"
+                eventLabel="demand_letter"
                 className="inline-flex items-center gap-2 rounded-md border border-border/60 bg-background px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-muted-foreground transition-all hover:text-foreground"
               >
                 Generate demand letter
-              </Link>
+              </TrackedLink>
             </div>
           </aside>
 
