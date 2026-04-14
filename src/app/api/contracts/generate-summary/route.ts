@@ -1,3 +1,4 @@
+import { checkAiRateLimit } from "@/lib/ai/rate-limiter";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { canUseAiSummary } from "@/lib/tier-limits";
@@ -40,6 +41,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "upgrade_required", feature: "ai_summary" },
         { status: 403 }
+      );
+    }
+
+    const rateCheck = await checkAiRateLimit(supabase, user.id, tier);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: "rate_limited", message: `Rate limit exceeded. Try again in ${rateCheck.retryAfterSeconds}s` },
+        { status: 429, headers: { "Retry-After": String(rateCheck.retryAfterSeconds ?? 60) } }
       );
     }
 
