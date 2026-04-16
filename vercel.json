@@ -9,7 +9,7 @@
       "schedule": "0 9 * * *"
     },
     {
-      "path": "/api/cron/waitlist-nurture",
+      "path": "/api/cron/lead-nurture",
       "schedule": "0 10 * * *"
     }
   ]

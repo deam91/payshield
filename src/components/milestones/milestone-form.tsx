@@ -95,7 +95,7 @@ export function MilestoneForm({
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground/70">
           // free accounts track up to 3 milestone · upgrade for unlimited
         </p>
-        <Link href="/upgrade" className={`${primaryBtnClass} mt-2`}>
+        <Link href="/upgrade?from=milestone_limit" className={`${primaryBtnClass} mt-2`}>
           $ upgrade_to_pro →
         </Link>
       </div>

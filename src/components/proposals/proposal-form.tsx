@@ -159,7 +159,7 @@ export function ProposalForm({ clients, tier }: ProposalFormProps) {
           <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
             // upgrade to create and send proposals to your clients
           </p>
-          <Link href="/upgrade" className={`${primaryBtnClass} mt-3`}>
+          <Link href="/upgrade?from=proposal_locked" className={`${primaryBtnClass} mt-3`}>
             $ upgrade_to_pro
             <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
               →

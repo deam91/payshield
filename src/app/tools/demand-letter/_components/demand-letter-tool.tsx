@@ -1,6 +1,7 @@
 "use client";
 
 import { SeePricingCta } from "@/app/(marketing)/_components/see-pricing-cta";
+import { ToolEmailCapture } from "@/app/tools/_components/tool-email-capture";
 import { trackEvent } from "@/components/analytics/track";
 import { DEMAND_LETTER_TEMPLATES } from "@/lib/demand-letters/templates";
 import { useState, type FormEvent } from "react";
@@ -473,6 +474,19 @@ function ResultView({
           className="h-[720px] w-full border-0 bg-white"
         />
       </div>
+
+      <ToolEmailCapture
+        source="demand_letter"
+        eyebrow="// 03 · before you send"
+        headline={
+          <>
+            Want PayShield to fire the{" "}
+            <span className="text-primary">other 4 letters</span> automatically?
+          </>
+        }
+        body="This was letter #4 of 5. Drop your email and we'll send a free playbook on chasing late payments — the kind that gets clients to pay before letter #5 ever ships."
+        buttonLabel="Email me the playbook"
+      />
 
       {/* See pricing pitch */}
       <div className="relative overflow-hidden rounded-xl border border-border/60 bg-background/60 p-7 sm:p-10">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-interface WaitlistRow {
+interface LeadRow {
   id: string;
   email: string;
   source: string | null;
@@ -15,7 +15,7 @@ interface PageProps {
 const PAGE_SIZE = 50;
 const SOURCES = ["all", "hero", "cta-band", "footer", "unknown"] as const;
 
-export default async function AdminWaitlistPage({ searchParams }: PageProps) {
+export default async function AdminLeadsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const sourceFilter = params.source ?? "all";
   const page = Math.max(1, Number(params.page) || 1);
@@ -24,7 +24,7 @@ export default async function AdminWaitlistPage({ searchParams }: PageProps) {
   const admin = createAdminClient();
 
   let query = admin
-    .from("waitlist")
+    .from("leads")
     .select("id, email, source, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(offset, offset + PAGE_SIZE - 1);
@@ -34,11 +34,11 @@ export default async function AdminWaitlistPage({ searchParams }: PageProps) {
   }
 
   const { data, count, error } = await query;
-  const rows = (data ?? []) as WaitlistRow[];
+  const rows = (data ?? []) as LeadRow[];
 
   // Per-source totals (always all-time, ignores pagination + filter).
   const { data: bySource } = await admin
-    .from("waitlist")
+    .from("leads")
     .select("source");
   const sourceCounts = (bySource ?? []).reduce<Record<string, number>>(
     (acc, row) => {
@@ -56,13 +56,13 @@ export default async function AdminWaitlistPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Waitlist</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Leads</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {total.toLocaleString()} signups across all sources
+            {total.toLocaleString()} captures across all sources
           </p>
         </div>
         <a
-          href="/api/admin/waitlist/export"
+          href="/api/admin/leads/export"
           className="rounded-md border border-border bg-surface-low px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-foreground transition-colors hover:bg-surface-high"
         >
           Export CSV
@@ -91,7 +91,7 @@ export default async function AdminWaitlistPage({ searchParams }: PageProps) {
           return (
             <Link
               key={src}
-              href={src === "all" ? "/admin/waitlist" : `/admin/waitlist?source=${src}`}
+              href={src === "all" ? "/admin/leads" : `/admin/leads?source=${src}`}
               className={
                 isActive
                   ? "rounded-sm border border-primary/50 bg-primary/10 px-2 py-1 text-primary"
@@ -111,7 +111,7 @@ export default async function AdminWaitlistPage({ searchParams }: PageProps) {
         </div>
       ) : rows.length === 0 ? (
         <div className="rounded-md border border-border bg-surface-low p-8 text-center text-sm text-muted-foreground">
-          No signups yet for this filter.
+          No leads yet for this filter.
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border border-border">
@@ -177,5 +177,5 @@ function buildHref(source: string, page: number): string {
   if (source !== "all") params.set("source", source);
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
-  return qs ? `/admin/waitlist?${qs}` : "/admin/waitlist";
+  return qs ? `/admin/leads?${qs}` : "/admin/leads";
 }

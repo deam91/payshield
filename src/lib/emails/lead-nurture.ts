@@ -1,12 +1,12 @@
 /**
- * Waitlist nurture email sequence.
+ * Lead nurture email sequence.
  *
- * Sent to waitlist subscribers on a day-offset from signup to keep
- * them engaged until the beta invite is ready.
+ * Sent to leads (anonymous email captures from free tools and the landing
+ * page) on a day-offset from capture to push them toward a free signup.
  *
  * 1. Founder story — why PayShield exists (day 1)
  * 2. Horror story — a real late-payment scenario (day 3)
- * 3. Escalation engine sneak peek — what's coming (day 6)
+ * 3. Escalation engine sneak peek — what's already shipped (day 6)
  */
 
 export interface NurtureEmail {
@@ -38,7 +38,7 @@ export const NURTURE_SEQUENCE: NurtureEmail[] = [
           <li>Generates demand letters when nothing else works</li>
         </ul>
         <p>Not an accounting tool. Not a bank. A <strong>payment protection layer</strong> for people who work for themselves.</p>
-        <p>You signed up for the waitlist, and I'm genuinely grateful. I'll share more about what PayShield can do over the next few days.</p>
+        <p>You dropped your email, and I'm genuinely grateful. I'll share more about what PayShield can do over the next few days — and you can always skip ahead and start free at <a href="${appUrl}/login?intent=signup" style="color:#6750A4">${appUrl}/login</a>.</p>
         <p style="margin-top:24px;font-size:13px;color:#79747E">- Damian, founder of PayShield<br/>Hit reply if you want to share your own late-payment story — I read every one.</p>
       </div>`,
   },
@@ -98,7 +98,7 @@ export const NURTURE_SEQUENCE: NurtureEmail[] = [
         <p>Each stage is automatic — you set it up once and PayShield handles the rest. Late fees are calculated and applied based on your contract terms. If it reaches stage 5, you get a formal demand letter ready to send or hand to a lawyer.</p>
         <p>No awkward conversations. No chasing. Just a professional process that protects your income.</p>
         <p style="margin-top:24px">${btn(`${appUrl}/tools/demand-letter-generator`, "Try the Demand Letter Generator")}</p>
-        <p style="margin-top:16px;font-size:13px;color:#79747E">Free tool — generate a demand letter in under a minute. We'll notify you as soon as your beta access is ready.</p>
+        <p style="margin-top:16px;font-size:13px;color:#79747E">Free tool — generate a demand letter in under a minute. The 5-stage chase is already live on Pro accounts.</p>
       </div>`,
   },
 ];

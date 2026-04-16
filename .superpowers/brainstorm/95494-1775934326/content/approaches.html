@@ -1,0 +1,63 @@
+<h2>AI Contract Editor — Approach Comparison</h2>
+<p class="subtitle">Two architecture approaches for integrating AI editing into the contract review step</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Unified Panel Approach</h3>
+      <p><strong>Single floating chat panel</strong> handles both general requests AND text-selection edits.</p>
+      <ul style="margin-top:8px;font-size:13px;color:#999;list-style:disc;padding-left:16px;">
+        <li>Floating button (bottom-right) opens a slide-up chat panel</li>
+        <li>When text is selected → sparkle button appears → clicking it opens the <em>same</em> chat panel but pre-fills context: "Edit selected text: [excerpt]"</li>
+        <li>All suggestions appear in the chat with Accept/Reject buttons</li>
+        <li>One component to build and maintain</li>
+        <li>Conversation history lives in one place</li>
+      </ul>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Simpler architecture — one panel, one API</li><li>Chat history captures all edits</li><li>Consistent UX for both interaction types</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Panel may feel heavy for quick inline edits</li><li>User's eye moves away from the selected text to the panel</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Dual Component Approach</h3>
+      <p><strong>Two separate UI components</strong> — chat panel for general requests, inline popover for text selections.</p>
+      <ul style="margin-top:8px;font-size:13px;color:#999;list-style:disc;padding-left:16px;">
+        <li>Floating button → opens chat panel (general contract-wide requests)</li>
+        <li>Text selection → sparkle button → opens a small popover <em>anchored near the selection</em> with its own input + accept/reject</li>
+        <li>Popover is lightweight — no history, just the current edit</li>
+        <li>Chat panel keeps its own conversation history</li>
+        <li>Both share the same API endpoint and loading/freeze behavior</li>
+      </ul>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Inline edits feel snappy — eyes stay on the text</li><li>Popover is contextual and minimal</li><li>Clear separation: quick edits vs. conversational changes</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Two UI components to build</li><li>Inline popover edits don't appear in chat history</li><li>Slightly more complex state management</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Hybrid — Popover Routes to Panel</h3>
+      <p><strong>Best of both:</strong> inline sparkle popover for input, but suggestions render in the chat panel.</p>
+      <ul style="margin-top:8px;font-size:13px;color:#999;list-style:disc;padding-left:16px;">
+        <li>Text selection → sparkle button → small popover with just a text input</li>
+        <li>Submitting the popover auto-opens the chat panel with the request + suggestion</li>
+        <li>Accept/Reject always happens in the chat panel</li>
+        <li>All edits (general + inline) tracked in one conversation history</li>
+        <li>Floating chat button for general requests works independently</li>
+      </ul>
+      <div class="pros-cons" style="margin-top:12px;">
+        <div class="pros"><h4>Pros</h4><ul><li>Inline input feels quick and contextual</li><li>All suggestions in one place — unified history</li><li>Accept/Reject is consistent regardless of entry point</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Popover-to-panel transition might feel like an extra step</li><li>Slightly more wiring between components</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p style="margin-top:24px;color:#888;font-size:13px;"><strong>My recommendation:</strong> <strong>Option C (Hybrid)</strong> — it gives you the quick contextual input from the sparkle button while keeping all suggestions and history in one unified panel. The popover stays minimal (just input), and the chat panel is the single source of truth for all AI interactions.</p>

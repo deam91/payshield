@@ -1,0 +1,145 @@
+<h2>Review Step — AI Integration Layout (v2)</h2>
+<p class="subtitle">Sparkle button below selection, arrow icon instead of SEND</p>
+
+<div class="mockup" style="position:relative;min-height:620px;overflow:hidden;">
+  <div class="mockup-header">~/contracts/new/05.review</div>
+  <div class="mockup-body" style="padding:0;background:#111113;position:relative;">
+
+    <!-- Document area -->
+    <div style="padding:20px;">
+      <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#666;margin-bottom:16px;font-family:monospace;">// review and edit the final contract before creating it</p>
+
+      <div style="background:#111113;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0;min-height:420px;position:relative;">
+
+        <!-- Toolbar -->
+        <div style="display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;color:#666;">
+          <span style="padding:2px 8px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;cursor:pointer;">B</span>
+          <span style="padding:2px 8px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;cursor:pointer;font-style:italic;">I</span>
+          <span style="padding:2px 8px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;cursor:pointer;">H1</span>
+          <span style="padding:2px 8px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;cursor:pointer;">H2</span>
+          <span style="width:1px;background:rgba(255,255,255,0.1);margin:0 4px;"></span>
+          <span style="padding:2px 8px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;cursor:pointer;">• List</span>
+          <span style="padding:2px 8px;border:1px solid rgba(255,255,255,0.1);border-radius:4px;cursor:pointer;">1. List</span>
+        </div>
+
+        <!-- Contract content -->
+        <div style="padding:24px 32px;font-size:13px;line-height:1.7;color:#e4e4e7;">
+          <h3 style="font-size:16px;font-weight:600;color:#fafafa;margin-bottom:12px;">FREELANCE SERVICE AGREEMENT</h3>
+          <p style="margin-bottom:10px;">This Agreement is entered into as of January 15, 2026, between <strong>Acme Design Studio</strong> ("Provider") and <strong>TechCorp Inc.</strong> ("Client").</p>
+
+          <h4 style="font-size:13px;font-weight:600;color:#fafafa;margin:16px 0 8px;">1. SCOPE OF WORK</h4>
+          <p style="margin-bottom:10px;">Provider agrees to deliver the following services: Complete website redesign including wireframes, visual design, and responsive development.</p>
+
+          <!-- Selected text with sparkle button BELOW -->
+          <div style="position:relative;display:inline;">
+            <span style="background:rgba(184,195,255,0.15);border-radius:2px;padding:1px 0;">Provider shall complete all deliverables within 8 weeks of the effective date, subject to timely feedback from Client.</span>
+            <!-- Sparkle button — positioned below the selection -->
+            <div style="position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);width:28px;height:28px;background:linear-gradient(135deg,#6d71e8,#b8c3ff);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 16px rgba(184,195,255,0.4);font-size:14px;">
+              ✦
+            </div>
+          </div>
+
+          <h4 style="font-size:13px;font-weight:600;color:#fafafa;margin:32px 0 8px;">2. PAYMENT TERMS</h4>
+          <p style="margin-bottom:10px;">Client agrees to pay Provider a total fee of $12,000 USD, structured as follows...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating chat button -->
+    <div style="position:absolute;bottom:20px;right:20px;width:44px;height:44px;background:linear-gradient(135deg,#6d71e8,#b8c3ff);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 24px rgba(184,195,255,0.3);font-size:18px;z-index:10;">
+      💬
+    </div>
+  </div>
+</div>
+
+<h2 style="margin-top:32px;">Sparkle Popover — Text Input</h2>
+<p class="subtitle">Appears near selected text — arrow icon for submit</p>
+
+<div class="mockup" style="min-height:180px;">
+  <div class="mockup-header">Sparkle Popover (anchored near selection)</div>
+  <div class="mockup-body" style="padding:24px;background:#111113;display:flex;justify-content:center;">
+    <div style="width:340px;background:#18181b;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
+      <p style="font-size:9px;text-transform:uppercase;letter-spacing:0.12em;color:#666;font-family:monospace;margin-bottom:8px;">// edit selected text</p>
+      <p style="font-size:11px;color:#a1a1aa;margin-bottom:10px;border-left:2px solid rgba(184,195,255,0.3);padding-left:8px;font-style:italic;">"Provider shall complete all deliverables within 8 weeks..."</p>
+      <div style="display:flex;gap:6px;">
+        <input style="flex:1;background:#09090b;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 10px;font-size:12px;color:#fafafa;outline:none;" placeholder="make this more specific about milestones..." />
+        <button style="background:linear-gradient(135deg,#6d71e8,#b8c3ff);border:none;border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 style="margin-top:32px;">Chat Panel</h2>
+<p class="subtitle">All suggestions with Accept/Reject — arrow icon for submit</p>
+
+<div class="mockup" style="min-height:400px;">
+  <div class="mockup-header">AI Chat Panel</div>
+  <div class="mockup-body" style="padding:0;background:#111113;">
+    <div style="width:100%;max-width:380px;margin:0 auto;background:#18181b;border:1px solid rgba(255,255,255,0.1);border-radius:12px;overflow:hidden;">
+
+      <!-- Panel header -->
+      <div style="display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#b8c3ff;font-family:monospace;font-weight:600;">✦ contract assistant</span>
+        <span style="margin-left:auto;font-size:10px;color:#666;font-family:monospace;">3 messages</span>
+      </div>
+
+      <!-- Messages -->
+      <div style="padding:12px 14px;max-height:260px;overflow-y:auto;">
+
+        <!-- User message -->
+        <div style="margin-bottom:12px;">
+          <p style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#666;font-family:monospace;margin-bottom:4px;">you</p>
+          <div style="background:#09090b;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;font-size:12px;color:#e4e4e7;">
+            Make the payment terms section more protective for the freelancer
+          </div>
+        </div>
+
+        <!-- AI suggestion (accepted) -->
+        <div style="margin-bottom:12px;">
+          <p style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#b8c3ff;font-family:monospace;margin-bottom:4px;">assistant</p>
+          <div style="background:#09090b;border:1px solid rgba(184,195,255,0.15);border-radius:8px;padding:8px 10px;font-size:12px;color:#e4e4e7;">
+            <p style="margin-bottom:8px;">I've strengthened the payment terms with a 50% upfront deposit requirement and late payment penalties:</p>
+            <div style="background:rgba(184,195,255,0.06);border-radius:4px;padding:6px 8px;font-size:11px;color:#a1a1aa;margin-bottom:8px;border-left:2px solid rgba(184,195,255,0.3);">
+              "Client shall pay a non-refundable deposit of 50% ($6,000) before work commences. Late payments incur 1.5% monthly interest..."
+            </div>
+            <span style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:oklch(0.65 0.2 155);font-family:monospace;">✓ accepted</span>
+          </div>
+        </div>
+
+        <!-- User message (from sparkle) -->
+        <div style="margin-bottom:12px;">
+          <p style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#666;font-family:monospace;margin-bottom:4px;">you <span style="color:#b8c3ff;margin-left:4px;">• selected text</span></p>
+          <div style="background:#09090b;border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:8px 10px;font-size:12px;color:#e4e4e7;">
+            <p style="font-size:10px;color:#666;border-left:2px solid rgba(255,255,255,0.1);padding-left:6px;margin-bottom:6px;font-style:italic;">"Provider shall complete all deliverables within 8 weeks..."</p>
+            make this more specific about milestones
+          </div>
+        </div>
+
+        <!-- AI suggestion (pending) -->
+        <div style="margin-bottom:12px;">
+          <p style="font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:#b8c3ff;font-family:monospace;margin-bottom:4px;">assistant</p>
+          <div style="background:#09090b;border:1px solid rgba(184,195,255,0.15);border-radius:8px;padding:8px 10px;font-size:12px;color:#e4e4e7;">
+            <p style="margin-bottom:8px;">Here's a milestone-specific version:</p>
+            <div style="background:rgba(184,195,255,0.06);border-radius:4px;padding:6px 8px;font-size:11px;color:#a1a1aa;margin-bottom:10px;border-left:2px solid rgba(184,195,255,0.3);">
+              "Provider shall complete deliverables according to the milestone schedule: Wireframes (Week 2), Visual Design (Week 4), Development (Week 6), Final Review (Week 8). Each milestone requires Client approval before proceeding."
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button style="background:rgba(184,195,255,0.1);border:1px solid rgba(184,195,255,0.3);border-radius:6px;padding:4px 12px;font-size:9px;font-weight:600;color:#b8c3ff;cursor:pointer;text-transform:uppercase;letter-spacing:0.08em;font-family:monospace;">✓ Accept</button>
+              <button style="background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:4px 12px;font-size:9px;font-weight:600;color:#666;cursor:pointer;text-transform:uppercase;letter-spacing:0.08em;font-family:monospace;">✕ Reject</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input area -->
+      <div style="border-top:1px solid rgba(255,255,255,0.08);padding:10px 14px;display:flex;gap:6px;">
+        <input style="flex:1;background:#09090b;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:6px 10px;font-size:12px;color:#fafafa;outline:none;" placeholder="ask about this contract..." />
+        <button style="background:linear-gradient(135deg,#6d71e8,#b8c3ff);border:none;border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

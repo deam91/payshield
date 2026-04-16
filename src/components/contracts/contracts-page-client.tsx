@@ -56,8 +56,9 @@ export function ContractsPageClient() {
 
       {showUpgradeBanner && (
         <UpgradeBanner
-          message="You've used your 1 free contract this month. Upgrade for unlimited."
-          feature="contracts"
+          feature="contract_limit"
+          headline="Lock in your next contract before the work starts"
+          message="You've used your 1 free contract this month — Pro unlocks unlimited contracts plus the clause library and AI plain-language summaries."
         />
       )}
 

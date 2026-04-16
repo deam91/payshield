@@ -95,30 +95,22 @@ execution work from here.
 - ~~Rich Results validation.~~ ✓ **Done 2026-04-09** — Article/BreadcrumbList,
   SoftwareApplication/FAQPage/HowTo, Person/ProfilePage all validate clean.
 
-### 2. Zero off-platform footprint
+### 2. Off-platform footprint — PARTIALLY ADDRESSED (2026-04-13)
 
-- Zero backlinks beyond your own social profiles
-- Not listed on G2, Capterra, GetApp, SaaSworthy, AlternativeTo, Product Hunt,
-  BetaList, IndieHackers
-- No digital PR (HARO/Qwoted/Connectively responses)
-- No guest posts on freelance-adjacent publications
-- No podcast placements
-- No comparison content living on third-party sites
+- ✓ Directory listings done (Product Hunt, G2, Capterra, AlternativeTo,
+  BetaList, IndieHackers, SaaSHub, SaaSworthy, StackShare, etc.)
+- Still zero: digital PR (HARO/Qwoted/Connectively), guest posts, podcast
+  placements
 
-### 3. Content volume is thin (one pillar guide is not a blog)
+### 3. Content volume ✓ COMPLETE (2026-04-13)
 
-One pillar guide does not build topical authority. Google's evaluation of "is
-this site an expert on X" is corpus-based — you need at minimum 4-5 interlinking
-guides plus programmatic depth to register as a legitimate resource on freelance
-finance/late payments. The plan's other 3 priority guides are drafted in outline
-only.
+All 10 pillar guides published, 4 comparison pages live, programmatic
+jurisdiction pages live. Topical authority cluster is solid.
 
-### 4. No "vs" / comparison content
+### 4. Comparison content ✓ COMPLETE (2026-04-13)
 
-Zero pages targeting comparison intent ("PayShield vs Bonsai", "PayShield vs
-HoneyBook", "PayShield vs FreshBooks"). Comparison keywords are high-intent,
-high-conversion, and relatively winnable because competitors won't write them
-for you.
+4 comparison pages live: PayShield vs Bonsai, vs HoneyBook, vs FreshBooks, and
+Bonsai alternatives.
 
 ### 5. No programmatic jurisdiction pages
 
@@ -134,7 +126,7 @@ blocking, but every new pillar guide is an opportunity to pull one clear keyword
 into a dedicated surface:
 
 - "freelance invoicing software" (2.9k/mo, medium)
-- "freelance contract template" (8.1k/mo, low-medium) — **pillar guide #2**
+- "freelance contract template" (8.1k/mo, low-medium) — **pillar guide #2 ✓**
 - "late payment demand letter" (1.3k/mo, low) — **pillar guide #1 ✓**
 - "freelance business management software" (500/mo, low)
 
@@ -156,76 +148,31 @@ Article/BreadcrumbList, SoftwareApplication/FAQPage/HowTo, Person/ProfilePage �
 all pass clean. **1.6 — SEO title fixes** ✓ Done. All pages ≤62 chars, keywords
 preserved, `seoTitle` frontmatter added to blog loader.
 
-### Step 2 — Off-platform Track B: directory listings (TOMORROW, 2026-04-10, you, ~2-3 hrs)
+### Step 2 — Off-platform Track B: directory listings ✓ COMPLETE (2026-04-13)
 
-Full execution list is in `marketing_plan/launch-marketing-plan.md` under
-"Tomorrow (2026-04-10) — SEO Off-Platform Track B". Order:
+Submitted to Product Hunt, G2, Capterra/GetApp/Software Advice, AlternativeTo,
+BetaList, IndieHackers, SaaSHub, SaaSworthy, StackShare, TinyLaunch, Fazier,
+Peerlist. Full execution list in `marketing_plan/launch-marketing-plan.md`.
 
-1. Product Hunt (claim page only — do NOT launch yet)
-2. G2 (submit listing, start collecting beta-user reviews)
-3. Capterra / GetApp / Software Advice (Gartner network — one form, three
-   listings)
-4. AlternativeTo (list PayShield + cross-reference Bonsai/HoneyBook/FreshBooks)
-5. BetaList (pre-launch page)
-6. IndieHackers (product page + first build-in-public post)
-7. Batch: SaaSHub, SaaSworthy, StackShare, TinyLaunch, Fazier, Peerlist
+### Step 3 — Content volume ✓ COMPLETE (2026-04-13)
 
-Track each in a spreadsheet: name · submitted · approved · backlink live (y/n).
+All 4 pillar guides drafted and published:
 
-### Step 3 — Content volume (Week 2, me drafts, you edits)
+- Pillar #1: "Demand letter for unpaid invoices" ✓
+- Pillar #2: "Freelance contract template" ✓
+- Pillar #3: "Client won't pay — escalation playbook" ✓
+- Pillar #4: "Late payment laws by country" ✓
+- Programmatic jurisdiction pages ✓
+- Pillar guides #5-10 ✓
 
-Drafting order, one per ~2 days:
+### Step 4 — Comparison pages ✓ COMPLETE (2026-04-13)
 
-**Pillar guide #2: "Freelance contract template — the complete guide"**
-(`content/blog/freelance-contract-template.md`)
+All 4 comparison pages live:
 
-- Target "freelance contract template" — 8.1k/mo, the highest-volume keyword in
-  the plan
-- 2500-3500 words, H1 + proper H2/H3
-- Embed 3-5 clause templates (scope, payment terms, IP ownership, kill fee, late
-  fees)
-- `Article` + `HowTo` JSON-LD
-- Internal links to demand-letter guide + late-fee calculator + (future)
-  late-payment-laws guide
-- End-of-article CTA to the waitlist + "use the free tools" secondary CTA
-
-**Pillar guide #3: "Client won't pay — the escalation playbook"**
-(`content/blog/client-wont-pay-escalation-playbook.md`)
-
-- Target "client won't pay freelancer" — ~880/mo, underserved
-- 2000-2500 words, walks the full escalation flow: reminder → demand letter →
-  collections → small claims → write-off
-- Internal links to pillar #1 (demand letter guide) and the free demand letter
-  generator tool
-
-**Pillar guide #4: "Late payment laws by country"**
-(`content/blog/late-payment-laws-by-country.md`)
-
-- Target "late payment laws" — ~1.1k/mo
-- Anchors the Phase 1.3 programmatic jurisdiction pages below
-- EU Directive 2011/7, UK LPCDA 1998, US state overview, AU/CA mentions
-- Links to each jurisdiction's programmatic sub-page (once built)
-
-**Programmatic jurisdiction template** — parallel to guide #4:
-
-- `src/app/guides/late-payment/[country]/page.tsx` — one template
-- `content/late-payment-jurisdictions.json` — data source, start with 10-15
-  countries (DE, FR, NL, ES, IT, UK, IE, US, CA, AU, plus 5 more EU)
-- Each page ~600-1000 words generated from the data + a narrative template
-- `Article` + `BreadcrumbList` schema, canonical, OG image
-
-### Step 4 — Comparison pages (Week 2-3, me)
-
-Per locked decisions:
-
-1. `/compare/payshield-vs-bonsai` — first
-2. `/compare/payshield-vs-honeybook`
-3. `/compare/payshield-vs-freshbooks`
-4. `/alternatives/bonsai` (ranks for "Bonsai alternatives")
-
-Each 1500-2500 words, honest tables, pros/cons, "who should pick which".
-`src/app/compare/[slug]/page.tsx` as a shared template with MDX-per-comparison
-data.
+1. `/compare/payshield-vs-bonsai` ✓
+2. `/compare/payshield-vs-honeybook` ✓
+3. `/compare/payshield-vs-freshbooks` ✓
+4. `/alternatives/bonsai` ✓
 
 ### Step 5 — Core Web Vitals check (Week 2, 15 min)
 
@@ -267,25 +214,24 @@ Once Week 2's priority guides are out, the remaining 6 pillar guides fill out
 the topical cluster. Each targets a keyword cluster, 2000-3500 words, with
 embedded tool CTAs. Target publishing: 2/week once Week 2 lands.
 
-| #  | Pillar topic                                      | Primary keyword                      | Secondary keywords                                       | Volume (est.) | Status                        |
-| -- | ------------------------------------------------- | ------------------------------------ | -------------------------------------------------------- | ------------- | ----------------------------- |
-| 1  | How to write a demand letter for unpaid invoices  | "demand letter for unpaid invoice"   | "overdue invoice letter", "payment demand letter"        | 1.9k/mo       | **✓ done**                    |
-| 2  | Freelance contract template guide                 | "freelance contract template"        | "freelance agreement", "independent contractor contract" | 8.1k/mo       | Week 2                        |
-| 3  | Client won't pay — escalation playbook            | "client won't pay freelancer"        | "small claims court freelancer"                          | 880/mo        | Week 2                        |
-| 4  | Late payment laws by country                      | "late payment laws"                  | "EU late payment directive", "UK LPCDA"                  | 1.1k/mo       | Week 2 (anchors programmatic) |
-| 5  | Freelance invoicing best practices                | "how to invoice as a freelancer"     | "freelance invoice template"                             | 4.4k/mo       | Week 3+                       |
-| 6  | How to calculate late payment interest            | "late payment interest calculator"   | "statutory interest rate"                                | 720/mo        | Week 3+                       |
-| 7  | Freelance proposal that wins clients              | "freelance proposal template"        | "freelance proposal example"                             | 2.1k/mo       | Week 4+                       |
-| 8  | Freelance project management basics               | "freelance project management"       | "client scope management"                                | 1.6k/mo       | Week 4+                       |
-| 9  | Freelancer tax guide (country-specific spin-offs) | "freelance taxes"                    | "self-employed tax deductions"                           | 12k/mo (hard) | Week 5+                       |
-| 10 | Freelance pricing — hourly vs. fixed vs. value    | "how much to charge as a freelancer" | "freelance hourly rate"                                  | 3.6k/mo       | Week 5+                       |
+| #  | Pillar topic                                      | Primary keyword                      | Secondary keywords                                       | Volume (est.) | Status     |
+| -- | ------------------------------------------------- | ------------------------------------ | -------------------------------------------------------- | ------------- | ---------- |
+| 1  | How to write a demand letter for unpaid invoices  | "demand letter for unpaid invoice"   | "overdue invoice letter", "payment demand letter"        | 1.9k/mo       | **✓ done** |
+| 2  | Freelance contract template guide                 | "freelance contract template"        | "freelance agreement", "independent contractor contract" | 8.1k/mo       | **✓ done** |
+| 3  | Client won't pay — escalation playbook            | "client won't pay freelancer"        | "small claims court freelancer"                          | 880/mo        | **✓ done** |
+| 4  | Late payment laws by country                      | "late payment laws"                  | "EU late payment directive", "UK LPCDA"                  | 1.1k/mo       | **✓ done** |
+| 5  | Freelance invoicing best practices                | "how to invoice as a freelancer"     | "freelance invoice template"                             | 4.4k/mo       | **✓ done** |
+| 6  | How to calculate late payment interest            | "late payment interest calculator"   | "statutory interest rate"                                | 720/mo        | **✓ done** |
+| 7  | Freelance proposal that wins clients              | "freelance proposal template"        | "freelance proposal example"                             | 2.1k/mo       | **✓ done** |
+| 8  | Freelance project management basics               | "freelance project management"       | "client scope management"                                | 1.6k/mo       | **✓ done** |
+| 9  | Freelancer tax guide (country-specific spin-offs) | "freelance taxes"                    | "self-employed tax deductions"                           | 12k/mo (hard) | **✓ done** |
+| 10 | Freelance pricing — hourly vs. fixed vs. value    | "how much to charge as a freelancer" | "freelance hourly rate"                                  | 3.6k/mo       | **✓ done** |
 
 ### Reference: Full off-platform playbook
 
-**Directory listings** — see `marketing_plan/launch-marketing-plan.md` →
-Tomorrow (2026-04-10) — SEO Off-Platform Track B for the execution list. Beyond
-that initial batch: Freelance Union resources, Freelancers Hub, Nomad List
-tools, Contra's directory.
+**Directory listings** ✓ Initial batch submitted (2026-04-13). See
+`docs/directory-listings-guide.md` for full list. Next wave: Freelance Union
+resources, Freelancers Hub, Nomad List tools, Contra's directory.
 
 **Digital PR — big swings (Month 2+)**
 
@@ -369,15 +315,12 @@ Set expectations before you start — SEO is slow.
 - `src/lib/supabase/middleware.ts` — /blog in public route allowlist (307
   bugfix)
 - `content/blog/demand-letter-for-unpaid-invoices.md` — pillar guide #1
-
-**To create next (Week 2+):**
-
-- `content/blog/freelance-contract-template.md` — pillar guide #2 (8.1k/mo)
+- `content/blog/freelance-contract-template.md` — pillar guide #2
 - `content/blog/client-wont-pay-escalation-playbook.md` — pillar guide #3
 - `content/blog/late-payment-laws-by-country.md` — pillar guide #4
-- `src/app/guides/late-payment/[country]/page.tsx` — programmatic template
-- `content/late-payment-jurisdictions.json` — 10-15 country data rows
-- `src/app/compare/[slug]/page.tsx` — comparison page template + MDX data
+- `src/app/compare/[slug]/page.tsx` — comparison page template + data
+
+**All on-platform SEO code is shipped.** No pending code work.
 
 **To reuse:**
 
@@ -422,13 +365,14 @@ Set expectations before you start — SEO is slow.
 - **Content authoring:** I draft pillar guides in MD, you edit for voice and
   accuracy ✓
 - **Blog stack:** MD + file-based, content lives in `content/blog/` ✓
-- **First 4 pillar guides:** demand letter (✓ drafted), freelance contract
-  template, client-won't-pay playbook, late payment laws by country ✓
-- **Comparison page order:** Bonsai → HoneyBook → FreshBooks ✓
+- **First 4 pillar guides:** demand letter ✓, freelance contract template ✓,
+  client-won't-pay playbook ✓, late payment laws by country ✓ — all published
+- **Comparison pages:** Bonsai ✓, HoneyBook ✓, FreshBooks ✓, Bonsai alternatives
+  ✓ — all published
 - **Author bio:** "Damian Diaz, founder of PayShield" with link to /about ✓
-- **Primary bottleneck (now):** Off-platform authority (zero backlinks) +
-  content volume (1 pillar guide). Indexation is fully unblocked on Google +
-  Bing.
+- **Primary bottleneck (now):** Digital PR (HARO, guest posts, podcasts) for
+  high-DR backlinks. All on-platform SEO code is shipped. Growth is now 100%
+  distribution + authority building.
 
 ## Open items to decide later
 

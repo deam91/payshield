@@ -126,7 +126,7 @@ export function SpecialtyStackEditor({
                 free plan caps at 3 tags
               </span>
               <Link
-                href="/upgrade"
+                href="/upgrade?from=specialty_limit"
                 className="glow-primary mt-2 inline-flex items-center gap-1.5 rounded-sm border border-primary/40 bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
               >
                 $ upgrade_to_pro

@@ -7,6 +7,7 @@ import { queryKeys } from "@/lib/query";
 import { fetchInvoicesWithClients, fetchUserTier, fetchUsageCounts } from "@/lib/supabase/queries";
 import { useRealtimeInvalidation } from "@/hooks/use-realtime-invalidation";
 import { TerminalCard, WindowChrome } from "@/components/shared/terminal";
+import { UpgradeBanner } from "@/components/layout/upgrade-banner";
 import { InvoiceStatusBadge } from "@/components/invoices/invoice-status-badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
@@ -63,25 +64,11 @@ export function InvoicesPageClient() {
 
       {/* Upgrade notice */}
       {showUpgradeBanner && (
-        <TerminalCard className="border-amber-500/40">
-          <WindowChrome
-            title="~/payshield/invoices/limit"
-            tag="free_tier"
-            tagTone="destructive"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <p className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-              // you&apos;ve used {counts.invoices} of 1 free invoice this month
-            </p>
-            <Link
-              href="/upgrade"
-              className="glow-primary inline-flex items-center gap-1.5 rounded-sm border border-primary/40 bg-primary/10 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-semibold uppercase tracking-widest text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
-            >
-              $ upgrade_to_pro
-              <span aria-hidden>→</span>
-            </Link>
-          </div>
-        </TerminalCard>
+        <UpgradeBanner
+          feature="invoice_limit"
+          headline="Send unlimited invoices on Pro"
+          message={`You've used ${counts.invoices} of 1 free invoice this month — and the 5-stage chase only runs on Pro invoices.`}
+        />
       )}
 
       {/* Body */}

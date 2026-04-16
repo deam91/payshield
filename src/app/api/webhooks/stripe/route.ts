@@ -3,7 +3,44 @@ import { getStripe } from "@/lib/stripe";
 import { createReminderSchedule } from "@/lib/reminders";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env";
+import { sendEmail } from "@/lib/resend";
+import {
+  paymentFailedEmail,
+  cardExpiringEmail,
+} from "@/lib/emails/billing-recovery";
+import { captureServer } from "@/lib/posthog-server";
 import type Stripe from "stripe";
+
+// Resolve the user owning a given Stripe customer, plus the email + portal
+// link we need for billing-recovery messages. Webhooks are async so we keep
+// this a single round-trip helper.
+async function lookupCustomer(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  customerId: string
+): Promise<{ userId: string; email: string | null } | null> {
+  const { data } = await supabase
+    .from("subscription_details")
+    .select("user_id")
+    .eq("stripe_customer_id", customerId)
+    .single();
+  if (!data?.user_id) return null;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("email")
+    .eq("id", data.user_id)
+    .single();
+  return { userId: data.user_id, email: profile?.email ?? null };
+}
+
+async function createBillingPortalUrl(customerId: string): Promise<string> {
+  const stripe = getStripe();
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const session = await stripe.billingPortal.sessions.create({
+    customer: customerId,
+    return_url: `${appUrl}/settings`,
+  });
+  return session.url;
+}
 
 // Use service role client for webhook handlers (no user session)
 function getSupabaseAdmin() {
@@ -146,6 +183,102 @@ export async function POST(request: Request) {
         .from("subscription_details")
         .update({ subscription_tier: "free" })
         .eq("stripe_customer_id", customerId);
+
+      const ctx = await lookupCustomer(supabase, customerId);
+      if (ctx?.userId) {
+        await captureServer("subscription_cancelled", ctx.userId, {
+          stripe_subscription_id: subscription.id,
+          stripe_customer_id: customerId,
+          cancellation_reason: subscription.cancellation_details?.reason ?? null,
+          cancellation_feedback:
+            subscription.cancellation_details?.feedback ?? null,
+          cancellation_comment:
+            subscription.cancellation_details?.comment ?? null,
+          canceled_at: subscription.canceled_at
+            ? new Date(subscription.canceled_at * 1000).toISOString()
+            : null,
+        });
+      }
+      break;
+    }
+
+    case "invoice.payment_failed": {
+      const invoice = event.data.object as Stripe.Invoice;
+      const customerId =
+        typeof invoice.customer === "string"
+          ? invoice.customer
+          : invoice.customer?.id;
+      if (!customerId) break;
+
+      const ctx = await lookupCustomer(supabase, customerId);
+      if (!ctx?.email) break;
+
+      const portalUrl = await createBillingPortalUrl(customerId);
+      const amount = invoice.amount_due
+        ? new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: (invoice.currency ?? "usd").toUpperCase(),
+          }).format(invoice.amount_due / 100)
+        : undefined;
+      const nextAttemptAt = invoice.next_payment_attempt
+        ? new Date(invoice.next_payment_attempt * 1000).toLocaleDateString(
+            "en-US",
+            { month: "short", day: "numeric" }
+          )
+        : null;
+
+      const email = paymentFailedEmail({
+        portalUrl,
+        amount,
+        attemptCount: invoice.attempt_count ?? 1,
+        nextAttemptAt,
+      });
+      sendEmail({
+        to: ctx.email,
+        subject: email.subject,
+        html: email.html,
+      }).catch(() => {});
+
+      await captureServer("payment_failed", ctx.userId, {
+        stripe_invoice_id: invoice.id,
+        attempt_count: invoice.attempt_count,
+        amount_due: invoice.amount_due,
+        currency: invoice.currency,
+      });
+      break;
+    }
+
+    case "customer.source.expiring": {
+      const source = event.data.object as Stripe.Card;
+      const customerId =
+        typeof source.customer === "string"
+          ? source.customer
+          : source.customer?.id;
+      if (!customerId) break;
+
+      const ctx = await lookupCustomer(supabase, customerId);
+      if (!ctx?.email) break;
+
+      const portalUrl = await createBillingPortalUrl(customerId);
+      const email = cardExpiringEmail({
+        portalUrl,
+        last4: source.last4,
+        brand: source.brand,
+        expMonth: source.exp_month,
+        expYear: source.exp_year,
+      });
+      sendEmail({
+        to: ctx.email,
+        subject: email.subject,
+        html: email.html,
+      }).catch(() => {});
+
+      await captureServer("card_expiring_alert_sent", ctx.userId, {
+        last4: source.last4,
+        brand: source.brand,
+        exp_month: source.exp_month,
+        exp_year: source.exp_year,
+      });
       break;
     }
 

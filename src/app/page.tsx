@@ -155,8 +155,8 @@ const FAQS = [
     a: "Pro users get AI plain-language contract summaries and AI-generated demand letters for late-paying clients. We run open, cost-efficient models - all AI calls go through our backend, never from the browser.",
   },
   {
-    q: "When does the closed beta start?",
-    a: "Rolling invites are going out now. Join the waitlist to get early access - we're letting people in in small batches to keep the experience high-quality.",
+    q: "Is PayShield ready to use today?",
+    a: "Yes — PayShield is live. Sign up for free and you can send your first invoice in under two minutes. The 5-stage chase, statutory interest math, and demand-letter generation are all live on the free tier (with usage caps) and unlimited on Pro.",
   },
 ];
 
@@ -447,44 +447,57 @@ export default async function LandingPage() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
             </span>
-            free · no signup · open source-y
+            free tools · no signup required
           </div>
 
           {/* Headline */}
           <h1
-            className="fade-up mx-auto mt-8 max-w-5xl text-center text-[clamp(2.5rem,7.5vw,6.25rem)] font-semibold leading-[0.98] tracking-[-0.03em]"
+            className="fade-up mx-auto mt-8 max-w-5xl text-center text-[clamp(2.5rem,7vw,5.5rem)] font-semibold leading-[1] tracking-[-0.03em]"
             style={{ animationDelay: "120ms" }}
           >
             <span className="block">
-              Ship <span className="text-primary">proposals</span>.
-            </span>
-            <span className="block">
-              Sign <span className="text-primary">contracts</span>.
-            </span>
-            <span className="block">
-              Get <span className="text-primary">paid</span>
-              <span className="text-muted-foreground"> -</span> 0% fees.
+              The freelance OS for the freelancer{" "}
+              <span className="text-primary">who actually gets stiffed</span>
+              <span className="text-muted-foreground">.</span>
             </span>
           </h1>
 
           {/* Sub */}
           <p
-            className="fade-up mx-auto mt-8 max-w-2xl text-center text-lg text-muted-foreground sm:text-xl"
+            className="fade-up mx-auto mt-6 max-w-2xl text-center text-lg text-muted-foreground sm:text-xl"
             style={{ animationDelay: "240ms" }}
           >
-            The operating system for independent professionals. Invoicing,
-            contracts, proposals, projects, and client portals - one
-            workspace. Zero platform fees.
+            Calculate what your client legally owes. Generate a demand letter
+            in 60 seconds. Then automate the chase on every invoice.
           </p>
 
           {/* CTA */}
           <div
-            className="fade-up mx-auto mt-10 flex max-w-xl flex-col items-center gap-4"
+            className="fade-up mx-auto mt-10 flex max-w-xl flex-col items-center gap-3"
             style={{ animationDelay: "360ms" }}
           >
-            <SeePricingCta source="hero" label="See pricing" href="#pricing" />
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/tools/late-fee-calculator"
+                className="group inline-flex items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 font-[family-name:var(--font-tech-mono)] text-[12px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary"
+              >
+                Try the free calculator
+                <span aria-hidden className="inline-block transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
+              </Link>
+              <Link
+                href="/login?intent=signup"
+                className="group inline-flex items-center justify-center gap-2 rounded-md border border-border/60 bg-background/60 px-6 py-3 font-[family-name:var(--font-tech-mono)] text-[12px] font-medium uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
+              >
+                Start free
+                <span aria-hidden className="inline-block transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
+              </Link>
+            </div>
             <div className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-              Free tier, no card required
+              Free tier · no card · cancel anytime
             </div>
           </div>
 
@@ -535,7 +548,7 @@ export default async function LandingPage() {
               { v: "$0.00", l: "platform fees. seriously." },
               { v: "5 → 1", l: "tools, replaced" },
               { v: "0", l: "lines of config" },
-              { v: "14d", l: "faster to get paid*" },
+              { v: "8% + €40", l: "EU statutory rate, on every overdue invoice" },
             ].map((stat) => (
               <StaggerItem key={stat.l}>
                 <div className="font-[family-name:var(--font-tech-mono)] text-2xl font-medium text-foreground sm:text-3xl">

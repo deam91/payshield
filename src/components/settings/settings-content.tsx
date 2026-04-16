@@ -605,25 +605,16 @@ export function SettingsContent({ userId }: SettingsContentProps) {
                 <button
                   type="button"
                   className={ghostBtnClass}
-                  onClick={async () => {
-                    try {
-                      const res = await fetch("/api/stripe/portal", { method: "POST" });
-                      if (!res.ok) throw new Error("Failed to open billing portal");
-                      const data = await res.json();
-                      if (data.url) window.location.href = data.url;
-                    } catch (err) {
-                      toast.error(err instanceof Error ? err.message : "Failed to open billing portal");
-                    }
-                  }}
+                  onClick={() => router.push("/account/manage-subscription")}
                 >
-                  $ manage_billing
+                  $ manage_subscription
                   <span aria-hidden>→</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   className={primaryBtnClass}
-                  onClick={() => router.push("/upgrade")}
+                  onClick={() => router.push("/upgrade?from=account")}
                 >
                   $ upgrade_to_pro
                   <span aria-hidden className="transition-transform group-hover:translate-x-0.5">

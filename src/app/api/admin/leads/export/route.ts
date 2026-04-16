@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdminEmail } from "@/lib/admin";
 
-interface WaitlistRow {
+interface LeadRow {
   email: string;
   source: string | null;
   created_at: string;
@@ -28,7 +28,7 @@ export async function GET() {
 
   const admin = createAdminClient();
   const { data, error } = await admin
-    .from("waitlist")
+    .from("leads")
     .select("email, source, created_at")
     .order("created_at", { ascending: false });
 
@@ -36,7 +36,7 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  const rows = (data ?? []) as WaitlistRow[];
+  const rows = (data ?? []) as LeadRow[];
 
   const header = "email,source,created_at";
   const body = rows
@@ -46,7 +46,7 @@ export async function GET() {
     .join("\n");
   const csv = `${header}\n${body}\n`;
 
-  const filename = `waitlist-${new Date().toISOString().slice(0, 10)}.csv`;
+  const filename = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
 
   return new NextResponse(csv, {
     status: 200,

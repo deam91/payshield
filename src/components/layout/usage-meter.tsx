@@ -122,12 +122,12 @@ export function UsageMeter() {
               />
             ))}
             <Link
-              href="/upgrade"
+              href="/upgrade?from=usage_meter"
               onClick={() => trackEvent("upgrade_prompt_click", "conversion", "usage_meter")}
-              className="group mt-1 flex w-full items-center justify-center gap-1.5 rounded-sm border border-primary/40 bg-primary/10 px-2 py-1.5 font-[family-name:var(--font-tech-mono)] text-[9px] font-semibold uppercase tracking-widest text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
+              className="group mt-1 flex w-full items-center justify-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
             >
-              <BoltIcon className="size-3" />
-              $ upgrade_to_pro
+              <BoltIcon className="size-3.5" />
+              Upgrade to Pro
               <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
                 →
               </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolEmailCapture } from "@/app/tools/_components/tool-email-capture";
 import { trackEvent } from "@/components/analytics/track";
 import {
   JURISDICTIONS,
@@ -449,107 +450,20 @@ function ResultView({ result, currency, onStartOver }: ResultViewProps) {
       </div>
 
       <div className="fade-up" style={{ animationDelay: "360ms" }}>
-        <WaitlistCta />
-      </div>
-    </div>
-  );
-}
-
-function WaitlistCta() {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState(false);
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!email.trim() || loading) return;
-
-    setLoading(true);
-    try {
-      const res = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source: "late_fee_calculator" }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        toast.error(data.error ?? "Something went wrong. Try again.");
-        return;
-      }
-      trackEvent("waitlist_signup", "tools", "late_fee_calculator");
-      if (data.already_subscribed) {
-        toast.success("You're already on the list - we'll be in touch.");
-      } else {
-        toast.success("You're on the list. Check your inbox.");
-      }
-      setDone(true);
-      setEmail("");
-    } catch {
-      toast.error("Network error. Try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="relative overflow-hidden rounded-xl border border-border/60 bg-background/60 p-7 sm:p-10">
-      <div className="pointer-events-none absolute inset-0 opacity-60 mesh" aria-hidden />
-      <div className="relative">
-        <div className="mb-4 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-          <span className="inline-block h-px w-8 bg-primary/60" />
-          // 03 · the catch
-        </div>
-        <h2 className="text-2xl font-semibold leading-[1.1] tracking-tight sm:text-3xl">
-          Knowing the math is <span className="text-primary">step one</span>.
-          <br />
-          PayShield <span className="text-primary">applies it for you</span>.
-        </h2>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          We watch every invoice you send. The day a payment goes late, we add
-          the statutory fee, send the reminder, and start the escalation. You
-          never have to do the math (or the awkward email) again.
-        </p>
-
-        {done ? (
-          <div className="mt-6 inline-flex items-center gap-2 rounded-md border border-tertiary/30 bg-tertiary/10 px-4 py-3 font-[family-name:var(--font-tech-mono)] text-[12px] text-tertiary">
-            <span className="text-tertiary/70">$</span> waitlist.add -&nbsp;
-            <span className="text-foreground">ok</span>
-            <span className="ml-2 text-muted-foreground">
-              // we&apos;ll email when your seat opens
-            </span>
-          </div>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="mt-6 flex max-w-md flex-col gap-2 sm:flex-row"
-          >
-            <div className="flex flex-1 items-stretch overflow-hidden rounded-md border border-border bg-background/60 backdrop-blur-sm transition-colors focus-within:border-primary/60">
-              <span className="flex items-center pl-3.5 font-[family-name:var(--font-tech-mono)] text-sm text-primary/80 select-none">
-                $
+        <ToolEmailCapture
+          source="late_fee_calculator"
+          eyebrow="// 03 · the catch"
+          headline={
+            <>
+              You&rsquo;ve done the math once.{" "}
+              <span className="text-primary">
+                We do it on every invoice you send.
               </span>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                disabled={loading}
-                aria-label="Email address"
-                className="flex-1 bg-transparent px-2.5 py-3 font-[family-name:var(--font-tech-mono)] text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none disabled:opacity-50"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading || !email.trim()}
-              className="group inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary disabled:opacity-40"
-            >
-              {loading ? "…" : "join beta"}
-              <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
-                →
-              </span>
-            </button>
-          </form>
-        )}
+            </>
+          }
+          body="The day a payment goes late, PayShield adds the statutory interest, sends the reminder, and starts the 5-stage chase. Want the free playbook on collecting late fees first? Drop your email."
+          buttonLabel="Email me the playbook"
+        />
       </div>
     </div>
   );

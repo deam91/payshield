@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/components/analytics/track";
 import { createClient } from "@/lib/supabase/client";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
@@ -19,11 +20,13 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [invalidCreds, setInvalidCreds] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setInvalidCreds(false);
     setLoading(true);
 
     const supabase = createClient();
@@ -33,11 +36,16 @@ export default function LoginPage() {
     });
 
     if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes("invalid") || msg.includes("credentials")) {
+        setInvalidCreds(true);
+      }
       setError(error.message);
       setLoading(false);
       return;
     }
 
+    trackEvent("sign_in", "engagement");
     router.push("/dashboard");
   }
 
@@ -190,8 +198,40 @@ export default function LoginPage() {
               {error && (
                 <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[12px] text-destructive">
                   <span className="text-destructive/70">!</span> {error}
+                  {invalidCreds && (
+                    <div className="mt-1.5">
+                      <Link
+                        href="/forgot-password"
+                        className="text-primary underline underline-offset-2 hover:no-underline"
+                      >
+                        → reset your password
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )}
+
+              {/* OAuth first - higher converting path */}
+              <div className="space-y-2">
+                <OAuthButton onClick={() => handleOAuth("google")} primary>
+                  continue with google
+                </OAuthButton>
+                <OAuthButton onClick={() => handleOAuth("github")}>
+                  continue with github
+                </OAuthButton>
+              </div>
+
+              {/* Divider */}
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-dashed border-border/60" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-surface-low/80 px-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                    // or with email
+                  </span>
+                </div>
+              </div>
 
               <Field index="01" label="email" required>
                 <TermInput
@@ -204,23 +244,33 @@ export default function LoginPage() {
                 />
               </Field>
 
-              <Field index="02" label="password" required>
-                <TermInput
-                  type="password"
-                  value={password}
-                  onChange={setPassword}
-                  placeholder="••••••••"
-                  required
-                  autoComplete="current-password"
-                />
-              </Field>
+              <div>
+                <Field index="02" label="password" required>
+                  <TermInput
+                    type="password"
+                    value={password}
+                    onChange={setPassword}
+                    placeholder="••••••••"
+                    required
+                    autoComplete="current-password"
+                  />
+                </Field>
+                <div className="mt-1.5 text-right">
+                  <Link
+                    href="/forgot-password"
+                    className="font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    // forgot_password?
+                  </Link>
+                </div>
+              </div>
 
               <button
                 type="submit"
                 disabled={loading}
                 className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:opacity-50"
               >
-                {loading ? "authenticating…" : "sign in"}
+                {loading ? "signing in…" : "sign in"}
                 <span
                   aria-hidden
                   className="transition-transform group-hover:translate-x-0.5"
@@ -228,27 +278,6 @@ export default function LoginPage() {
                   →
                 </span>
               </button>
-
-              {/* Divider */}
-              <div className="relative py-1">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-dashed border-border/60" />
-                </div>
-                <div className="relative flex justify-center">
-                  <span className="bg-surface-low/80 px-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-                    // or via oauth
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <OAuthButton onClick={() => handleOAuth("google")}>
-                  google
-                </OAuthButton>
-                <OAuthButton onClick={() => handleOAuth("github")}>
-                  github
-                </OAuthButton>
-              </div>
             </div>
           </form>
 
@@ -266,13 +295,6 @@ export default function LoginPage() {
             </Link>
           </p>
 
-          <p
-            className="fade-up mt-4 text-center font-[family-name:var(--font-tech-mono)] text-[10px] leading-relaxed text-muted-foreground/70"
-            style={{ animationDelay: "520ms" }}
-          >
-            payshield is a productivity tool, not a law firm or financial
-            advisor. all generated content is informational only.
-          </p>
         </div>
       </main>
 
@@ -348,15 +370,21 @@ function TermInput({
 function OAuthButton({
   onClick,
   children,
+  primary,
 }: {
   onClick: () => void;
   children: React.ReactNode;
+  primary?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group inline-flex items-center justify-center gap-2 rounded-md border border-border/60 bg-background/60 px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
+      className={
+        primary
+          ? "group inline-flex w-full items-center justify-center gap-2 rounded-md border border-primary/60 bg-primary/10 px-3 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground transition-all hover:border-primary hover:bg-primary/15"
+          : "group inline-flex w-full items-center justify-center gap-2 rounded-md border border-border/60 bg-background/60 px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
+      }
     >
       <span className="text-primary/60">$</span>
       {children}

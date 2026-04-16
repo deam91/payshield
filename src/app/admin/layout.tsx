@@ -30,8 +30,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             </span>
           </div>
           <nav className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-            <a href="/admin/waitlist" className="hover:text-foreground">
-              Waitlist
+            <a href="/admin/leads" className="hover:text-foreground">
+              Leads
             </a>
             <a href="/admin/feedback" className="hover:text-foreground">
               Feedback

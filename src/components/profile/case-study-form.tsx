@@ -78,7 +78,7 @@ export function CaseStudyForm({
             free plan caps at 1 case study
           </p>
           <Link
-            href="/upgrade"
+            href="/upgrade?from=case_study_limit"
             className="glow-primary mt-1 inline-flex items-center gap-1.5 rounded-sm border border-primary/40 bg-primary/10 px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-semibold uppercase tracking-widest text-primary transition-all hover:border-primary/60 hover:bg-primary/15"
           >
             $ upgrade_to_pro

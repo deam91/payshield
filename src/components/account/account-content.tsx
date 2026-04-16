@@ -132,11 +132,20 @@ export function AccountContent({ userId, userEmail }: AccountContentProps) {
               [plan] {isPro ? "pro" : "free"}
             </span>
             {!isPro && (
-              <Link href="/upgrade" className={cn(primaryBtnClass, "ml-auto")}>
+              <Link href="/upgrade?from=account" className={cn(primaryBtnClass, "ml-auto")}>
                 $ upgrade_to_pro
                 <span aria-hidden className="transition-transform group-hover:translate-x-0.5">
                   →
                 </span>
+              </Link>
+            )}
+            {isPro && (
+              <Link
+                href="/account/manage-subscription"
+                className={cn(ghostBtnClass, "ml-auto")}
+              >
+                $ manage_subscription
+                <span aria-hidden>→</span>
               </Link>
             )}
           </div>

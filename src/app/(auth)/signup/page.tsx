@@ -17,10 +17,10 @@ const techMono = JetBrains_Mono({
 
 export default function SignupPage() {
   const router = useRouter();
-  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [emailExists, setEmailExists] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleOAuth(provider: "google" | "github") {
@@ -39,6 +39,7 @@ export default function SignupPage() {
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setEmailExists(false);
     setLoading(true);
 
     const supabase = createClient();
@@ -46,11 +47,15 @@ export default function SignupPage() {
       email,
       password,
       options: {
-        data: { full_name: fullName },
+        emailRedirectTo: `${window.location.origin}/api/auth/callback`,
       },
     });
 
     if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes("already") || msg.includes("registered") || msg.includes("exists")) {
+        setEmailExists(true);
+      }
       setError(error.message);
       setLoading(false);
       return;
@@ -197,21 +202,42 @@ export default function SignupPage() {
               {error && (
                 <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[12px] text-destructive">
                   <span className="text-destructive/70">!</span> {error}
+                  {emailExists && (
+                    <div className="mt-1.5">
+                      <Link
+                        href="/login"
+                        className="text-primary underline underline-offset-2 hover:no-underline"
+                      >
+                        → log in instead
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )}
 
-              <Field index="01" label="full_name" required>
-                <TermInput
-                  type="text"
-                  value={fullName}
-                  onChange={setFullName}
-                  placeholder="Jane Doe"
-                  required
-                  autoComplete="name"
-                />
-              </Field>
+              {/* OAuth first - higher converting path */}
+              <div className="space-y-2">
+                <OAuthButton onClick={() => handleOAuth("google")} primary>
+                  continue with google
+                </OAuthButton>
+                <OAuthButton onClick={() => handleOAuth("github")}>
+                  continue with github
+                </OAuthButton>
+              </div>
 
-              <Field index="02" label="email" required>
+              {/* Divider */}
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-dashed border-border/60" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-surface-low/80 px-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
+                    // or with email
+                  </span>
+                </div>
+              </div>
+
+              <Field index="01" label="email" required>
                 <TermInput
                   type="email"
                   value={email}
@@ -222,12 +248,7 @@ export default function SignupPage() {
                 />
               </Field>
 
-              <Field
-                index="03"
-                label="password"
-                required
-                hint="min 6 chars"
-              >
+              <Field index="02" label="password" required>
                 <TermInput
                   type="password"
                   value={password}
@@ -235,43 +256,27 @@ export default function SignupPage() {
                   placeholder="••••••••"
                   required
                   autoComplete="new-password"
-                  minLength={6}
+                  minLength={8}
                 />
               </Field>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:opacity-50"
-              >
-                {loading ? "provisioning…" : "create account"}
-                <span
-                  aria-hidden
-                  className="transition-transform group-hover:translate-x-0.5"
+              <div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_32px_-6px] hover:shadow-primary disabled:opacity-50"
                 >
-                  →
-                </span>
-              </button>
-
-              {/* Divider */}
-              <div className="relative py-1">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-dashed border-border/60" />
-                </div>
-                <div className="relative flex justify-center">
-                  <span className="bg-surface-low/80 px-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
-                    // or via oauth
+                  {loading ? "creating workspace…" : "start free — no card required"}
+                  <span
+                    aria-hidden
+                    className="transition-transform group-hover:translate-x-0.5"
+                  >
+                    →
                   </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <OAuthButton onClick={() => handleOAuth("google")}>
-                  google
-                </OAuthButton>
-                <OAuthButton onClick={() => handleOAuth("github")}>
-                  github
-                </OAuthButton>
+                </button>
+                <p className="mt-3 text-center font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground">
+                  // next: 60-second workspace setup. no email verification.
+                </p>
               </div>
 
               <div className="flex items-center justify-center gap-2 border-t border-dashed border-border/60 pt-4 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -298,13 +303,19 @@ export default function SignupPage() {
             </Link>
           </p>
 
-          <p
-            className="fade-up mt-4 text-center font-[family-name:var(--font-tech-mono)] text-[10px] leading-relaxed text-muted-foreground/70"
+          <figure
+            className="fade-up mt-8 hidden rounded-lg border border-border/40 bg-surface-low/40 p-4 sm:block"
             style={{ animationDelay: "520ms" }}
           >
-            payshield is a productivity tool, not a law firm or financial
-            advisor. all generated content is informational only.
-          </p>
+            <blockquote className="text-[13px] leading-relaxed text-muted-foreground">
+              &ldquo;My biggest client paid 47 days late and acted like it was
+              normal. I ran the numbers — they owed me €310 in statutory
+              interest alone. I had no idea.&rdquo;
+            </blockquote>
+            <figcaption className="mt-2 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/70">
+              // ana — brand strategist, lisbon
+            </figcaption>
+          </figure>
         </div>
       </main>
 
@@ -353,15 +364,21 @@ function Field({
 function OAuthButton({
   onClick,
   children,
+  primary,
 }: {
   onClick: () => void;
   children: React.ReactNode;
+  primary?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group inline-flex items-center justify-center gap-2 rounded-md border border-border/60 bg-background/60 px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
+      className={
+        primary
+          ? "group inline-flex w-full items-center justify-center gap-2 rounded-md border border-primary/60 bg-primary/10 px-3 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground transition-all hover:border-primary hover:bg-primary/15"
+          : "group inline-flex w-full items-center justify-center gap-2 rounded-md border border-border/60 bg-background/60 px-3 py-2.5 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-foreground transition-all hover:border-primary/50 hover:bg-background"
+      }
     >
       <span className="text-primary/60">$</span>
       {children}

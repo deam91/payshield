@@ -104,7 +104,7 @@ export function ProjectsPageClient({ userId }: ProjectsPageClientProps) {
             </span>
           </Link>
         ) : (
-          <Link href="/upgrade" className={ghostBtnClass}>
+          <Link href="/upgrade?from=project_limit" className={ghostBtnClass}>
             $ upgrade_for_more
           </Link>
         )}

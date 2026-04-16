@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/resend";
-import { NURTURE_SEQUENCE } from "@/lib/emails/waitlist-nurture";
+import { NURTURE_SEQUENCE } from "@/lib/emails/lead-nurture";
 import { env } from "@/lib/env";
 
 /**
- * Cron job: runs daily to send the next waitlist nurture email.
- * Checks `nurture_email_sent` on the waitlist table
+ * Cron job: runs daily to send the next lead nurture email.
+ * Checks `nurture_email_sent` on the leads table
  * (integer index of last sent email, null = none sent yet).
  *
  * Protected by CRON_SECRET header.
@@ -26,14 +26,14 @@ export async function GET(request: Request) {
   let sent = 0;
 
   for (const email of NURTURE_SEQUENCE) {
-    // Find waitlist entries signed up exactly `dayOffset` days ago
-    // that haven't received this email yet.
+    // Find lead entries captured exactly `dayOffset` days ago that haven't
+    // received this email yet.
     const targetDate = new Date();
     targetDate.setDate(targetDate.getDate() - email.dayOffset);
     const dateStr = targetDate.toISOString().slice(0, 10);
 
     const { data: entries } = await supabase
-      .from("waitlist")
+      .from("leads")
       .select("id, email, nurture_email_sent")
       .gte("created_at", `${dateStr}T00:00:00Z`)
       .lt("created_at", `${dateStr}T23:59:59Z`)
@@ -52,14 +52,14 @@ export async function GET(request: Request) {
         });
 
         await supabase
-          .from("waitlist")
+          .from("leads")
           .update({ nurture_email_sent: email.index })
           .eq("id", entry.id);
 
         sent++;
       } catch {
         console.error(
-          `Failed to send nurture email ${email.index} to waitlist entry ${entry.id}`,
+          `Failed to send nurture email ${email.index} to lead ${entry.id}`,
         );
       }
     }
