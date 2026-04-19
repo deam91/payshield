@@ -14,6 +14,7 @@ const privateRoutes = [
   "/portal/",
   "/proposals/view/",
   "/oauth/",
+  "/cdn-cgi/",            // Cloudflare internal routes (email obfuscation, etc.)
 ];
 
 // Explicit allowlist for AI / LLM crawlers.
