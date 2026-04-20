@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/blog/how-to-write-freelance-demand-letter",
+      "destination": "/blog/demand-letter-for-unpaid-invoices",
+      "permanent": true
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron/apply-late-fees",
