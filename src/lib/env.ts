@@ -23,6 +23,7 @@ const serverSchema = z.object({
   NEXT_PUBLIC_DROPBOX_SIGN_CLIENT_ID: z.string().optional(),
   STRIPE_PRICE_PRO_MONTHLY: z.string().optional(),
   STRIPE_PRICE_PRO_YEARLY: z.string().optional(),
+  RESEND_WEBHOOK_SECRET: z.string().optional(),
   CRON_SECRET: z.string().min(1),
 
   // Comma-separated list of emails granted access to /admin/* pages.
