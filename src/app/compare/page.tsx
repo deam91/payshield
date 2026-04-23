@@ -94,7 +94,7 @@ export default function ComparePage() {
               href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Sign in <span aria-hidden>→</span>
+              Start free <span aria-hidden>→</span>
             </Link>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { ToolEmailCapture } from "@/app/tools/_components/tool-email-capture";
+import { TrackedLink } from "@/components/analytics/tracked-link";
 import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/lib/blog/loader";
 import { JsonLd } from "@/lib/seo/JsonLd";
 import {
@@ -8,7 +10,6 @@ import {
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
-import { TrackedLink } from "@/components/analytics/tracked-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -140,7 +141,7 @@ export default async function BlogPostPage({ params }: Props) {
               href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Sign in <span aria-hidden>→</span>
+              Start free <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -343,39 +344,15 @@ export default async function BlogPostPage({ params }: Props) {
             </ReactMarkdown>
           </div>
 
-          {/* ─── End-of-article CTA ─────────────────────────────── */}
-          <aside className="mt-16 rounded-xl border border-border/60 bg-surface-low/40 p-8">
-            <div className="mb-3 flex items-center gap-3 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-primary">
-              <span className="inline-block h-px w-6 bg-primary/60" />
-              Stop chasing payments manually
-            </div>
-            <h3 className="text-2xl font-semibold tracking-tight">
-              PayShield sends the reminders so you don&apos;t have to.
-            </h3>
-            <p className="mt-3 text-muted-foreground">
-              Friendly nudge → first reminder → second reminder → demand letter
-              → final notice. Automatic, on the right day, every time.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <TrackedLink
-                href="/#pricing"
-                eventName="blog_cta_click"
-                eventCategory="content"
-                eventLabel="see_pricing"
-                className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
-              >
-                See pricing <span aria-hidden>→</span>
-              </TrackedLink>
-              <TrackedLink
-                href="/tools"
-                eventName="blog_cta_click"
-                eventCategory="content"
-                eventLabel="free_tools"
-                className="inline-flex items-center gap-2 rounded-md border border-border/60 bg-background px-5 py-3 font-[family-name:var(--font-tech-mono)] text-[11px] font-medium uppercase tracking-widest text-muted-foreground transition-all hover:text-foreground"
-              >
-                Try the free tools
-              </TrackedLink>
-            </div>
+          {/* ─── End-of-article email capture ─────────────────────── */}
+          <aside className="mt-16">
+            <ToolEmailCapture
+              source="footer"
+              eyebrow="// don't miss the next guide"
+              headline={<>Get the <span className="text-primary">late-payment playbook</span> — free</>}
+              body="A short email series on the EU/UK statutes most freelancers don't know exist, and the demand-letter sequence that gets clients to pay before things get legal."
+              buttonLabel="Send me the playbook"
+            />
           </aside>
         </article>
       </section>

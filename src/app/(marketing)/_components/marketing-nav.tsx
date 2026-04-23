@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 const NAV_LINKS: { href: string; label: string; external?: boolean }[] = [
   { href: "#pricing", label: "Pricing" },
@@ -70,7 +70,7 @@ export function MarketingNav() {
 
         <div className="hidden items-center gap-2 md:flex">
           <Link href="/login">
-            <Button size="sm">Sign in</Button>
+            <Button size="sm">Start free</Button>
           </Link>
         </div>
 
@@ -112,7 +112,7 @@ export function MarketingNav() {
             <div className="flex flex-col gap-2 pt-2">
               <Link href="/login" onClick={() => setMobileOpen(false)}>
                 <Button size="sm" className="w-full">
-                  Sign in
+                  Start free
                 </Button>
               </Link>
             </div>

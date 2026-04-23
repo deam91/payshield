@@ -60,11 +60,8 @@ const personSchema = {
       height: 512,
     },
   },
-  sameAs: [
-    // TODO: verify these URLs resolve before production ship.
-    "https://www.linkedin.com/in/damian-diaz",
-    "https://x.com/payshield",
-  ],
+  // sameAs requires URLs that return 200. Re-add once profiles are verified.
+  sameAs: [],
   knowsAbout: [
     "Freelance invoicing",
     "Freelance contracts",
@@ -136,7 +133,7 @@ export default function AboutPage() {
               href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
             >
-              Sign in <span aria-hidden>→</span>
+              Start free <span aria-hidden>→</span>
             </Link>
           </div>
         </div>

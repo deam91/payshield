@@ -1,3 +1,4 @@
+import { ToolEmailCapture } from "@/app/tools/_components/tool-email-capture";
 import { FREE_FEATURES, PRO_FEATURES } from "@/lib/pricing";
 import { JsonLd } from "@/lib/seo/JsonLd";
 import { createClient } from "@/lib/supabase/server";
@@ -32,13 +33,9 @@ const organizationSchema = {
   description:
     "All-in-one freelance management platform — invoicing, contracts, proposals, project tracking, and client portals in a single workspace. Zero platform fees.",
   foundingDate: "2025",
-  // Every URL in sameAs must exist and return 200. Remove any entry whose
-  // target is not yet live - a 404 here hurts more than the field helps.
-  // TODO: verify each URL resolves before production launch.
-  sameAs: [
-    "https://x.com/payshield",
-    "https://www.linkedin.com/company/payshield",
-  ],
+  // sameAs requires URLs that return 200. A 404 here hurts more than it
+  // helps. Re-add entries once real profiles are created and verified.
+  sameAs: [],
   knowsAbout: [
     "Freelance invoicing",
     "Freelance contracts",
@@ -395,9 +392,6 @@ export default async function LandingPage() {
               priority
             />
             <span className="font-semibold tracking-tight">PayShield</span>
-            <span className="hidden rounded-sm border border-border/60 bg-background/80 px-1.5 py-0.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground sm:inline">
-              v0.1.0-beta
-            </span>
           </Link>
           <nav className="hidden items-center gap-7 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground md:flex">
             <a href="#features" className="transition-colors hover:text-foreground">
@@ -427,7 +421,7 @@ export default async function LandingPage() {
               href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
             >
-              Sign in <span aria-hidden>→</span>
+              Start free <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -891,6 +885,19 @@ export default async function LandingPage() {
               </StaggerItem>
             ))}
           </StaggerGroup>
+        </div>
+      </section>
+
+      {/* ─── Email capture ───────────────────────────────────────── */}
+      <section className="relative border-t border-border/60">
+        <div className="mx-auto max-w-3xl px-6 py-20 sm:py-24">
+          <ToolEmailCapture
+            source="cta-band"
+            eyebrow="// not ready to sign up yet?"
+            headline={<>Get the <span className="text-primary">late-payment playbook</span> — free</>}
+            body="A short email series on the EU/UK statutes most freelancers don't know exist, and the demand-letter sequence that gets clients to pay before things get legal. No spam, no fluff."
+            buttonLabel="Send me the playbook"
+          />
         </div>
       </section>
 

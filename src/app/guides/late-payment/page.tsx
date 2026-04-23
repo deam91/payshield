@@ -1,9 +1,9 @@
-import { JsonLd } from "@/lib/seo/JsonLd";
+import { TrackedLink } from "@/components/analytics/tracked-link";
 import { getAllJurisdictions } from "@/lib/guides/late-payment";
+import { JsonLd } from "@/lib/seo/JsonLd";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
-import { TrackedLink } from "@/components/analytics/tracked-link";
 import Link from "next/link";
 
 const techMono = JetBrains_Mono({
@@ -117,7 +117,7 @@ export default function GuidesLatePaymentIndexPage() {
               href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Sign in <span aria-hidden>→</span>
+              Start free <span aria-hidden>→</span>
             </Link>
           </div>
         </div>

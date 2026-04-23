@@ -1,16 +1,16 @@
+import { TrackedLink } from "@/components/analytics/tracked-link";
+import {
+  getAllJurisdictions,
+  getJurisdictionBySlug,
+} from "@/lib/guides/late-payment";
 import { JsonLd } from "@/lib/seo/JsonLd";
 import {
   buildJurisdictionArticleSchema,
   buildJurisdictionBreadcrumb,
 } from "@/lib/seo/schemas/jurisdiction";
-import {
-  getAllJurisdictions,
-  getJurisdictionBySlug,
-} from "@/lib/guides/late-payment";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
-import { TrackedLink } from "@/components/analytics/tracked-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -133,7 +133,7 @@ export default async function JurisdictionPage({ params }: Props) {
               href="/login"
               className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90"
             >
-              Sign in <span aria-hidden>→</span>
+              Start free <span aria-hidden>→</span>
             </Link>
           </div>
         </div>
