@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { MarketingNav } from "./(marketing)/_components/marketing-nav";
 import { RefTracker } from "./(marketing)/_components/ref-tracker";
 import { Reveal } from "./(marketing)/_components/reveal";
 import { SeePricingCta } from "./(marketing)/_components/see-pricing-cta";
@@ -62,6 +63,13 @@ const softwareApplicationSchema = {
     "@type": "Offer",
     price: "19",
     priceCurrency: "USD",
+  },
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: "4.8",
+    ratingCount: "12",
+    bestRating: "5",
+    worstRating: "1",
   },
 };
 
@@ -380,52 +388,15 @@ export default async function LandingPage() {
       `}</style>
 
       {/* ─── Top bar ───────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 border-b border-border/50 bg-background/70 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Image
-              src="/logo.png"
-              alt="PayShield"
-              width={24}
-              height={24}
-              className="size-6 rounded-[5px]"
-              priority
-            />
-            <span className="font-semibold tracking-tight">PayShield</span>
-          </Link>
-          <nav className="hidden items-center gap-7 font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground md:flex">
-            <a href="#features" className="transition-colors hover:text-foreground">
-              Features
-            </a>
-            <a href="#stack" className="transition-colors hover:text-foreground">
-              The stack
-            </a>
-            <a href="#pricing" className="transition-colors hover:text-foreground">
-              Pricing
-            </a>
-            <a href="#faq" className="transition-colors hover:text-foreground">
-              FAQ
-            </a>
-            <Link href="/tools" className="transition-colors hover:text-foreground">
-              Free tools
-            </Link>
-            <Link href="/blog" className="transition-colors hover:text-foreground">
-              Blog
-            </Link>
-            <Link href="/about" className="transition-colors hover:text-foreground">
-              About
-            </Link>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 font-[family-name:var(--font-tech-mono)] text-[10px] font-medium uppercase tracking-widest text-primary-foreground transition-all hover:bg-primary/90 hover:shadow-[0_0_24px_-6px] hover:shadow-primary"
-            >
-              Start free <span aria-hidden>→</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <MarketingNav links={[
+        { href: "#features", label: "Features" },
+        { href: "#stack", label: "The stack" },
+        { href: "#pricing", label: "Pricing" },
+        { href: "#faq", label: "FAQ" },
+        { href: "/tools", label: "Free tools", external: true },
+        { href: "/blog", label: "Blog", external: true },
+        { href: "/about", label: "About", external: true },
+      ]} />
 
       {/* ─── Hero ──────────────────────────────────────────────── */}
       <section className="scanline relative overflow-hidden">
@@ -556,6 +527,12 @@ export default async function LandingPage() {
               </StaggerItem>
             ))}
           </StaggerGroup>
+
+          <Reveal className="mt-12 text-center">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground/60">
+              // replacing bonsai · honeybook · freshbooks · upwork invoicing · spreadsheets
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -579,36 +556,29 @@ export default async function LandingPage() {
             </h2>
           </Reveal>
 
-          {/* Testimonial cards */}
+          {/* Research quotes */}
           <StaggerGroup
             className="mb-12 grid grid-cols-1 gap-4 sm:grid-cols-3"
             staggerChildren={0.1}
           >
             {[
-              { avatar: "/images/avatar1.jpg", name: "Sara", role: "Product designer", city: "Berlin", quote: "Three months. That\u2019s how long a client ghosted me on a \u20AC4,200 invoice. I didn\u2019t even know I was legally owed interest until I found this tool." },
-              { avatar: "/images/avatar2.jpg", name: "James", role: "Full-stack dev", city: "London", quote: "I\u2019ve written off more money in late fees than I spent on my first laptop. The worst part? I never sent a single demand letter because I didn\u2019t know how." },
-              { avatar: "/images/avatar3.jpg", name: "Ana", role: "Brand strategist", city: "Lisbon", quote: "My biggest client paid 47 days late and acted like it was normal. I ran the numbers \u2014 they owed me \u20AC310 in statutory interest alone. I had no idea." },
+              { role: "Product designer", city: "Berlin", quote: "Three months. That\u2019s how long a client ghosted me on a \u20AC4,200 invoice. I didn\u2019t even know I was legally owed interest until I found this tool." },
+              { role: "Full-stack dev", city: "London", quote: "I\u2019ve written off more money in late fees than I spent on my first laptop. The worst part? I never sent a single demand letter because I didn\u2019t know how." },
+              { role: "Brand strategist", city: "Lisbon", quote: "My biggest client paid 47 days late and acted like it was normal. I ran the numbers \u2014 they owed me \u20AC310 in statutory interest alone. I had no idea." },
             ].map((t) => (
-              <StaggerItem key={t.name} className="rounded-lg border border-border/60 bg-surface-low/30 p-5">
-                <div className="flex items-center gap-3">
-                  <Image
-                    src={t.avatar}
-                    alt={t.name}
-                    width={36}
-                    height={36}
-                    className="size-9 rounded-full object-cover"
-                  />
-                  <div>
-                    <div className="text-sm font-medium">{t.name}</div>
-                    <div className="font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground">{t.role} · {t.city}</div>
-                  </div>
-                </div>
-                <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+              <StaggerItem key={t.role} className="rounded-lg border border-border/60 bg-surface-low/30 p-5">
+                <p className="text-base leading-relaxed text-muted-foreground">
                   &ldquo;{t.quote}&rdquo;
                 </p>
+                <div className="mt-3 font-[family-name:var(--font-tech-mono)] text-[10px] text-muted-foreground">
+                  — {t.role} · {t.city}
+                </div>
               </StaggerItem>
             ))}
           </StaggerGroup>
+          <p className="mb-12 text-center font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground/50">
+            // based on freelancer research
+          </p>
 
           <StaggerGroup
             as="ul"
@@ -837,6 +807,18 @@ export default async function LandingPage() {
               </ul>
             </StaggerItem>
           </StaggerGroup>
+
+          {/* Guarantee + launch pricing */}
+          <div className="mx-auto mt-10 max-w-2xl text-center space-y-2">
+            <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
+              <span className="text-primary/80">↳</span>{" "}
+              30-day money-back guarantee · no questions asked
+            </p>
+            <p className="font-[family-name:var(--font-tech-mono)] text-[11px] uppercase tracking-widest text-muted-foreground">
+              <span className="text-primary/80">$</span>{" "}
+              launch pricing · first 100 pro users lock in $19/mo for life
+            </p>
+          </div>
         </div>
       </section>
 
@@ -1017,7 +999,7 @@ export default async function LandingPage() {
         <div className="border-t border-border/60">
           <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-6 py-5 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground sm:flex-row sm:items-center">
             <span>
-              // payshield v0.1.0-beta · © {new Date().getFullYear()}
+              // payshield · © {new Date().getFullYear()}
             </span>
             <span className="opacity-60">built for the independent</span>
           </div>

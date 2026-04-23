@@ -1,6 +1,7 @@
 import { Reveal } from "@/app/(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "@/app/(marketing)/_components/stagger";
 import { JsonLd } from "@/lib/seo/JsonLd";
+import { toIsoDate } from "@/lib/seo/schemas/article";
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import Image from "next/image";
@@ -80,8 +81,8 @@ const aboutPageSchema = {
   description:
     "PayShield is built by independent freelancers for independent freelancers. Invoicing, contracts, proposals, projects, and client portals in one workspace.",
   inLanguage: "en",
-  datePublished: LAST_REVIEWED_ISO,
-  dateModified: LAST_REVIEWED_ISO,
+  datePublished: toIsoDate(LAST_REVIEWED_ISO),
+  dateModified: toIsoDate(LAST_REVIEWED_ISO),
   mainEntity: personSchema,
   publisher: {
     "@type": "Organization",

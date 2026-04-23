@@ -1,6 +1,8 @@
 // Article + BreadcrumbList JSON-LD for comparison and alternatives pages at
 // /compare/[slug]. Same pattern as the blog and jurisdiction schemas.
 
+import { toIsoDate } from "./article";
+
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 interface CompareSchemaInput {
@@ -24,8 +26,8 @@ export function buildCompareArticleSchema(input: CompareSchemaInput) {
     headline: input.title,
     description: input.description,
     image,
-    datePublished: input.publishedAt,
-    dateModified: input.updatedAt ?? input.publishedAt,
+    datePublished: toIsoDate(input.publishedAt),
+    dateModified: toIsoDate(input.updatedAt ?? input.publishedAt),
     author: {
       "@type": "Person",
       name: input.author,

@@ -1,3 +1,4 @@
+import { toIsoDate } from "@/lib/seo/schemas/article";
 import { Reveal } from "@/app/(marketing)/_components/reveal";
 import { StaggerGroup, StaggerItem } from "@/app/(marketing)/_components/stagger";
 import { JsonLd } from "@/lib/seo/JsonLd";
@@ -130,8 +131,8 @@ const techArticleSchema = {
   url: `${SITE_URL}/tools/demand-letter`,
   inLanguage: "en",
   proficiencyLevel: "Beginner",
-  datePublished: LAST_REVIEWED_ISO,
-  dateModified: LAST_REVIEWED_ISO,
+  datePublished: toIsoDate(LAST_REVIEWED_ISO),
+  dateModified: toIsoDate(LAST_REVIEWED_ISO),
   author: {
     "@type": "Organization",
     name: "PayShield",

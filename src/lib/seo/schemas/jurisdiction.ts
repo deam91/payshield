@@ -2,6 +2,8 @@
 // pages at /guides/late-payment/[country]. Keeps schema shape versioned in one
 // place so all ~15 pages stay consistent.
 
+import { toIsoDate } from "./article";
+
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
 interface JurisdictionSchemaInput {
@@ -22,8 +24,8 @@ export function buildJurisdictionArticleSchema(input: JurisdictionSchemaInput) {
     headline: input.headline,
     description: input.description,
     image,
-    datePublished: "2026-04-09",
-    dateModified: "2026-04-09",
+    datePublished: toIsoDate("2026-04-09"),
+    dateModified: toIsoDate("2026-04-09"),
     author: {
       "@type": "Person",
       name: "Damian Diaz",

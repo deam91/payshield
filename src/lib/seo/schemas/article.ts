@@ -5,6 +5,11 @@
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
 
+/** Ensure a date string is full ISO 8601 with timezone (Google Rich Results requirement). */
+export function toIsoDate(d: string): string {
+  return d.includes("T") ? d : `${d}T00:00:00+00:00`;
+}
+
 interface ArticleSchemaInput {
   slug: string;
   title: string;
@@ -32,8 +37,8 @@ export function buildArticleSchema(input: ArticleSchemaInput) {
     headline: input.title,
     description: input.description,
     image,
-    datePublished: input.publishedAt,
-    dateModified: input.updatedAt ?? input.publishedAt,
+    datePublished: toIsoDate(input.publishedAt),
+    dateModified: toIsoDate(input.updatedAt ?? input.publishedAt),
     author: {
       "@type": "Person",
       name: input.author,
