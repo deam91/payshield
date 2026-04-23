@@ -78,7 +78,7 @@ const techMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: {
     absolute:
-      "Freelance Software for Proposals, Contracts & Invoicing | PayShield",
+      "Freelance Proposals, Contracts & Invoicing Software | PayShield",
   },
   description:
     "All-in-one freelance management platform: proposals, contracts, project tracking, invoicing, and client portals. Free tools included. Zero platform fees.",
