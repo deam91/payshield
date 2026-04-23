@@ -9,9 +9,9 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { RefTracker } from "./(marketing)/_components/ref-tracker";
 import { Reveal } from "./(marketing)/_components/reveal";
+import { SeePricingCta } from "./(marketing)/_components/see-pricing-cta";
 import { StaggerGroup, StaggerItem } from "./(marketing)/_components/stagger";
 import { TechPricingCta } from "./(marketing)/_components/tech-pricing-cta";
-import { SeePricingCta } from "./(marketing)/_components/see-pricing-cta";
 import { WorkflowDiagram } from "./(marketing)/_components/workflow-diagram";
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://payshield.app";
@@ -388,12 +388,11 @@ export default async function LandingPage() {
           <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/logo.png"
-              alt=""
+              alt="PayShield"
               width={24}
               height={24}
               className="size-6 rounded-[5px]"
               priority
-              aria-hidden
             />
             <span className="font-semibold tracking-tight">PayShield</span>
             <span className="hidden rounded-sm border border-border/60 bg-background/80 px-1.5 py-0.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground sm:inline">
@@ -506,6 +505,9 @@ export default async function LandingPage() {
             className="fade-up mx-auto mt-16 max-w-7xl"
             style={{ animationDelay: "480ms" }}
           >
+            <h2 id="features" className="mb-6 font-[family-name:var(--font-tech-mono)] text-[10px] uppercase tracking-widest text-muted-foreground text-center scroll-mt-10">
+              // the stack · everything you need
+            </h2>
             <StaggerGroup
               className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-3"
               staggerChildren={0.08}
@@ -936,11 +938,10 @@ export default async function LandingPage() {
             <div className="flex items-center gap-2.5">
               <Image
                 src="/logo.png"
-                alt=""
+                alt="PayShield"
                 width={24}
                 height={24}
                 className="size-6 rounded-[5px]"
-                aria-hidden
               />
               <span className="font-semibold">PayShield</span>
             </div>

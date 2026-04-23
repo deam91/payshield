@@ -38,11 +38,10 @@ export function MarketingNav() {
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
           <Image
             src="/logo.png"
-            alt=""
+            alt="PayShield"
             width={24}
             height={24}
             className="inline-block size-6 rounded-md"
-            aria-hidden
           />
           PayShield
         </Link>

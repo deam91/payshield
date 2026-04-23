@@ -251,11 +251,10 @@ export default function LateFeeCalculatorPage() {
           <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/logo.png"
-              alt=""
+              alt="PayShield"
               width={24}
               height={24}
               className="size-6 rounded-[5px]"
-              aria-hidden
             />
             <span className="font-semibold tracking-tight">PayShield</span>
             <span className="hidden rounded-sm border border-border/60 bg-background/80 px-1.5 py-0.5 font-[family-name:var(--font-tech-mono)] text-[9px] uppercase tracking-widest text-muted-foreground sm:inline">

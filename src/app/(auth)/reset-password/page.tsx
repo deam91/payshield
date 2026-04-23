@@ -80,11 +80,10 @@ export default function ResetPasswordPage() {
           <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/logo.png"
-              alt=""
+              alt="PayShield"
               width={24}
               height={24}
               className="size-6 rounded-[5px]"
-              aria-hidden
             />
             <span className="font-semibold tracking-tight">PayShield</span>
           </Link>
