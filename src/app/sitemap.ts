@@ -1,6 +1,7 @@
 import { getAllPosts } from "@/lib/blog/loader";
 import { getAllComparePages } from "@/lib/compare/loader";
 import { getAllJurisdictions } from "@/lib/guides/late-payment";
+import { getAllLegalDocs } from "@/lib/legal/loader";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { MetadataRoute } from "next";
 
@@ -68,7 +69,23 @@ function staticEntries(now: Date): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    {
+      url: `${siteUrl}/legal`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
   ];
+}
+
+// Legal documents from `content/legal/*.md`.
+function legalEntries(): MetadataRoute.Sitemap {
+  return getAllLegalDocs().map((doc) => ({
+    url: `${siteUrl}/legal/${doc.slug}`,
+    lastModified: new Date(doc.lastUpdated),
+    changeFrequency: "yearly" as const,
+    priority: 0.4,
+  }));
 }
 
 // Programmatic jurisdiction pages. One entry per row in
@@ -153,6 +170,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...blogEntries(),
     ...compareEntries(),
     ...jurisdictionEntries(now),
+    ...legalEntries(),
     ...profiles,
   ];
 }

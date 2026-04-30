@@ -1,3 +1,4 @@
+import { CookieConsent } from "@/app/_components/cookie-consent";
 import { PostHogIdentify } from "@/components/analytics/posthog-identify";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -96,7 +97,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd id="ld-website" data={websiteSchema} />
         <PostHogProvider
           apiKey={process.env.NEXT_PUBLIC_POSTHOG_KEY!}
-          clientOptions={{ api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST! }}
+          clientOptions={{
+            api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST!,
+            // Opt-out by default — capturing only starts after the user
+            // accepts in the cookie banner. See `CookieConsent` for the
+            // opt-in flip. Required for LSSI-CE Art. 22.2 / GDPR consent.
+            opt_out_capturing_by_default: true,
+            persistence: "localStorage+cookie",
+          }}
         >
           <Suspense fallback={null}>
             <PostHogPageView />
@@ -105,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false}>
             <QueryProvider>{children}</QueryProvider>
             <Toaster />
+            <CookieConsent />
           </ThemeProvider>
         </PostHogProvider>
       </body>

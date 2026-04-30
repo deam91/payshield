@@ -63,6 +63,8 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/compare/") ||        // comparison & alternatives pages
     pathname === "/guides/late-payment" ||     // public jurisdiction index
     pathname.startsWith("/guides/late-payment/") || // programmatic jurisdiction pages
+    pathname === "/legal" ||                   // legal index
+    pathname.startsWith("/legal/") ||          // legal notice, terms, privacy, cookies
     pathname.startsWith("/api/tools/") ||      // tool APIs (no auth, server-side validated)
     pathname.startsWith("/api/portal/") ||     // portal API (token-auth'd internally)
     pathname.startsWith("/api/proposals/view/") || // proposal view API (token-auth'd internally)

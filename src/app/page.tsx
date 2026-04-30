@@ -1,3 +1,4 @@
+import { ReopenCookieBannerLink } from "@/app/_components/cookie-consent";
 import { ToolEmailCapture } from "@/app/tools/_components/tool-email-capture";
 import { FREE_FEATURES, PRO_FEATURES } from "@/lib/pricing";
 import { JsonLd } from "@/lib/seo/JsonLd";
@@ -920,7 +921,7 @@ export default async function LandingPage() {
       {/* ─── Footer ────────────────────────────────────────────── */}
       <footer className="relative border-t border-border/60 bg-background/80">
         <StaggerGroup
-          className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 py-12 md:grid-cols-3"
+          className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 py-12 md:grid-cols-4"
           staggerChildren={0.1}
         >
           <StaggerItem>
@@ -971,6 +972,28 @@ export default async function LandingPage() {
               <Link href="/login" className="hover:text-foreground">
                 sign in
               </Link>
+            </div>
+          </StaggerItem>
+          <StaggerItem className="font-[family-name:var(--font-tech-mono)] text-[11px] leading-relaxed text-muted-foreground">
+            <div className="mb-3 text-[10px] uppercase tracking-widest text-foreground">
+              // legal
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Link href="/legal/legal-notice" className="hover:text-foreground">
+                legal notice
+              </Link>
+              <Link href="/legal/terms" className="hover:text-foreground">
+                terms of service
+              </Link>
+              <Link href="/legal/privacy" className="hover:text-foreground">
+                privacy policy
+              </Link>
+              <Link href="/legal/cookies" className="hover:text-foreground">
+                cookie policy
+              </Link>
+              <ReopenCookieBannerLink className="text-left hover:text-foreground">
+                cookie preferences
+              </ReopenCookieBannerLink>
             </div>
           </StaggerItem>
           <StaggerItem className="font-[family-name:var(--font-tech-mono)] text-[11px] leading-relaxed text-muted-foreground">
