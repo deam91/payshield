@@ -10,6 +10,22 @@ const FORWARD_TO =
 const FORWARD_FROM =
   env.RESEND_FROM_EMAIL ?? "PayShield <noreply@payshield.app>";
 
+const PAYSHIELD_DOMAIN = "@payshield.app";
+
+function extractPayshieldRecipient(to: unknown): string | null {
+  const candidates = Array.isArray(to)
+    ? to
+    : typeof to === "string"
+      ? [to]
+      : [];
+  const match = candidates.find(
+    (addr): addr is string =>
+      typeof addr === "string" &&
+      addr.toLowerCase().endsWith(PAYSHIELD_DOMAIN),
+  );
+  return match ?? null;
+}
+
 export async function POST(request: Request) {
   const body = await request.text();
 
@@ -49,10 +65,13 @@ export async function POST(request: Request) {
 
   if (event.type === "email.received") {
     try {
+      const recipient = extractPayshieldRecipient(event.data.to);
+      const fromAddress = recipient ?? FORWARD_FROM;
+
       const { error } = await resend.emails.receiving.forward({
         emailId: event.data.email_id,
         to: FORWARD_TO,
-        from: FORWARD_FROM,
+        from: fromAddress,
       });
 
       if (error) {
