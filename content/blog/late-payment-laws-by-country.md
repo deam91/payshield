@@ -9,7 +9,10 @@ tags: ["late-payments", "freelance-finance", "legal"]
 ---
 
 Most freelancers treat late payment as a fact of life — an annoying cost of
-doing business, something to be managed with reminders and patience. What most
+doing business, something to be managed with reminders and patience. The
+[average days-to-pay benchmarks for 2026](/blog/days-to-pay-benchmarks-2026)
+say otherwise: 39 days globally for freelancers, 35-50 days for design and
+consulting, with 33% of invoices paid more than 60 days late. What most
 of them don't realize is that in almost every developed economy, the law is on
 their side, and the law is _specific_. If your client is a business and they pay
 you late, you don't just have a contractual claim. You have a statutory right to

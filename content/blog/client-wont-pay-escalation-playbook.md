@@ -179,6 +179,8 @@ A clean exit has three parts:
 
 The clean exit is the hardest part of the whole playbook because it feels like losing. It isn't. It's recognizing that your time is your inventory, and protecting the inventory is the only sustainable strategy a freelance business has.
 
+For the data on how long clients actually take to pay — and where 60+ day waits cross from "industry normal" into "this client is the problem" — see the [2026 days-to-pay benchmarks](/blog/days-to-pay-benchmarks-2026).
+
 ## The escalation timeline at a glance
 
 | Day past due | Step | Action |
