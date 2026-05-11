@@ -39,6 +39,19 @@ export interface BlogPostFrontmatter {
     description: string;
     steps: Array<{ name: string; text: string }>;
   };
+  // Optional: emit a FAQPage JSON-LD block. The post's markdown should mirror
+  // these Q&A pairs as visible content — schema without on-page content is a
+  // Google guideline violation.
+  faqs?: Array<{ question: string; answer: string }>;
+  // Optional: emit a Dataset JSON-LD block. Use for posts whose primary value
+  // is a curated/original quantitative table (benchmark posts, rate surveys).
+  dataset?: {
+    name: string;
+    description: string;
+    keywords?: string[];
+    measurementTechnique?: string;
+    variableMeasured?: string;
+  };
 }
 
 export interface BlogPost extends BlogPostFrontmatter {

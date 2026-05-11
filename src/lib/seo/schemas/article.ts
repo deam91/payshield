@@ -108,6 +108,72 @@ export function buildHowToSchema(input: HowToSchemaInput) {
   };
 }
 
+export interface FaqSchemaInput {
+  slug: string;
+  faqs: Array<{ question: string; answer: string }>;
+}
+
+export function buildFaqSchema(input: FaqSchemaInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${SITE_URL}/blog/${input.slug}#faq`,
+    mainEntity: input.faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: f.answer,
+      },
+    })),
+  };
+}
+
+export interface DatasetSchemaInput {
+  slug: string;
+  name: string;
+  description: string;
+  publishedAt: string;
+  updatedAt?: string;
+  author: string;
+  keywords?: string[];
+  measurementTechnique?: string;
+  variableMeasured?: string;
+}
+
+export function buildDatasetSchema(input: DatasetSchemaInput) {
+  const url = `${SITE_URL}/blog/${input.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "@id": `${url}#dataset`,
+    name: input.name,
+    description: input.description,
+    url,
+    isAccessibleForFree: true,
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    datePublished: toIsoDate(input.publishedAt),
+    dateModified: toIsoDate(input.updatedAt ?? input.publishedAt),
+    creator: {
+      "@type": "Person",
+      name: input.author,
+      url: `${SITE_URL}/about`,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "PayShield",
+      url: SITE_URL,
+    },
+    ...(input.keywords?.length ? { keywords: input.keywords } : {}),
+    ...(input.measurementTechnique
+      ? { measurementTechnique: input.measurementTechnique }
+      : {}),
+    ...(input.variableMeasured
+      ? { variableMeasured: input.variableMeasured }
+      : {}),
+  };
+}
+
 export function buildBlogIndexSchema() {
   return {
     "@context": "https://schema.org",

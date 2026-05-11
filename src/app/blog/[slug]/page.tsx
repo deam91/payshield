@@ -5,6 +5,8 @@ import { JsonLd } from "@/lib/seo/JsonLd";
 import {
   buildArticleSchema,
   buildBlogBreadcrumb,
+  buildDatasetSchema,
+  buildFaqSchema,
   buildHowToSchema,
 } from "@/lib/seo/schemas/article";
 import type { Metadata } from "next";
@@ -109,6 +111,24 @@ export default async function BlogPostPage({ params }: Props) {
         <JsonLd
           id={`ld-howto-${slug}`}
           data={buildHowToSchema({ slug, ...post.howTo })}
+        />
+      )}
+      {post.faqs && post.faqs.length > 0 && (
+        <JsonLd
+          id={`ld-faq-${slug}`}
+          data={buildFaqSchema({ slug, faqs: post.faqs })}
+        />
+      )}
+      {post.dataset && (
+        <JsonLd
+          id={`ld-dataset-${slug}`}
+          data={buildDatasetSchema({
+            slug,
+            publishedAt: post.publishedAt,
+            updatedAt: post.updatedAt,
+            author: post.author,
+            ...post.dataset,
+          })}
         />
       )}
 
