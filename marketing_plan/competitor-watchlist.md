@@ -46,7 +46,7 @@ as "AI invoice automation that predicts late payments and auto-reminds clients."
   from late-payment tooling aren't running local MCP servers.
 
 **What to copy:** Nothing yet. The prediction angle is already covered by the
-"Client Risk Score" heuristic play we speced in `competitor-paystorm.md` §A.
+"Client Risk Score" heuristic play we speced in `competitor-paystorm.md` //A.
 
 **What to monitor:**
 
@@ -213,7 +213,7 @@ SME-focused; Gaviti is US enterprise.
 - Their content marketing, however, owns a lot of the "late payment" SEO real
   estate in English. This is a content-strategy consideration, not a product
   threat. PayShield's EU-statute content cluster (planned in
-  `competitor-paystorm.md` §C) needs to out-specialize them on
+  `competitor-paystorm.md` //C) needs to out-specialize them on
   jurisdiction-specific long-tail queries where their generic content can't
   rank.
 
@@ -251,7 +251,7 @@ HoneyBook is creative-vertical focused. Moxie is newer, smaller, similar scope.
 - Does HoneyBook expand internationally with EU-specific features? (Same.)
 - Pricing changes on the entry tier.
 
-**Action:** Already covered in `launch-marketing-plan.md` §4. Revisit Bonsai's
+**Action:** Already covered in `launch-marketing-plan.md` //4. Revisit Bonsai's
 product page once every 4 weeks during the 8-week launch. No weekly monitoring
 needed.
 

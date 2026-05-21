@@ -243,7 +243,7 @@ legal niche** on SEO:
 - "EU Late Payments Directive 2011/7 explained for freelancers"
 - "Spain: what a monitorio actually costs and how to file it"
 - "UK: using Money Claim Online as a freelancer (the 5-step guide)"
-- "Germany: §288 BGB Verzugszinsen - the statutory rate, explained"
+- "Germany: //288 BGB Verzugszinsen - the statutory rate, explained"
 - "Ireland: Late Payment in Commercial Transactions Regulations 2012"
 
 Each of these is a high-intent, low-competition keyword cluster. Paystorm cannot
@@ -285,7 +285,7 @@ wedge.
 
 4. **Start the EU-statutory-math content cluster now.** This is the SEO moat
    Paystorm cannot touch. Five posts = five ranking pages = the foundation of
-   the content calendar already specced in launch-marketing-plan.md §6.
+   the content calendar already specced in launch-marketing-plan.md //6.
 
 5. **Do not try to beat them on QB/Xero integration in year 1.** Our ICP doesn't
    use those tools. Save the integration budget for Stripe/Revolut/Wise - the
@@ -331,5 +331,5 @@ Not a deep-dive, but flagging for future analysis:
   Switzerland shipping a freelancer OS. Regional, watch.
 - **Upflow / Chaser** - established AR tools worth benchmarking separately (not
   researched here).
-- **Bonsai / HoneyBook / Moxie** - covered in launch-marketing-plan.md §4,
+- **Bonsai / HoneyBook / Moxie** - covered in launch-marketing-plan.md //4,
   already accounted for.

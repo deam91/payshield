@@ -14,51 +14,21 @@ founder / small team, EU-based (Spain, autónomo)
 Based on the Phase 1 audit report, these are categorized by launch-blocking
 severity.
 
-### P0 - Absolute blockers (no public launch without these)
+### P0 - Absolute blockers ✓ ALL COMPLETE (2026-04-13)
 
-1. **Create client portal page** - `src/app/portal/[token]/page.tsx` does not
-   exist. All three API routes work but there is no UI. Clients literally cannot
-   view milestones or approve work. This is a core differentiator being
-   marketed.
+1. ~~Create client portal page~~ ✓
+2. ~~Wire `triggerEmbedding()` calls~~ ✓
+3. ~~Enforce revision limit in portal~~ ✓
+4. ~~Add project ownership validation~~ ✓
+5. ~~Add missing tier enforcement~~ ✓
 
-2. **Wire `triggerEmbedding()` calls** - The embedding pipeline is fully
-   implemented but never triggered. Without embeddings, the AI matching engine
-   returns zero results. Files needing the call:
-   - `src/app/api/case-studies/route.ts` (POST)
-   - `src/app/api/specialty-stack/route.ts` (POST)
-   - `src/app/api/settings/profile/route.ts` (POST)
-   - `src/app/api/proposals/accept/route.ts`
+### P1 - Should fix before public launch ✓ ALL COMPLETE (2026-04-13)
 
-3. **Enforce revision limit in portal** -
-   `src/app/api/portal/[token]/milestones/[id]/revision/route.ts` accepts
-   unlimited revisions. Clients can abuse this. One-line fix but critical for
-   trust.
-
-4. **Add project ownership validation** - `src/app/api/milestones/route.ts` and
-   `src/app/api/change-orders/route.ts` do not verify the project belongs to the
-   authenticated user. Security issue.
-
-5. **Add missing tier enforcement** - Case studies POST and specialty-stack POST
-   skip tier checks. Free users get cryptic Supabase errors instead of
-   structured upgrade prompts.
-
-### P1 - Should fix before public launch (not blocking private beta)
-
-6. **Implement proposal PDF generation** - Currently returns 501. Proposals are
-   a Pro differentiator; PDF export is expected.
-
-7. **Fix AI matching silent failures** - `src/app/api/matching/run/route.ts`
-   swallows all errors with bare `catch {}`. Users see match_score=0 with no
-   explanation.
-
-8. **Apply match preferences in matching API** - The preferences form exists and
-   saves data, but the matching algorithm ignores it entirely.
-
-9. **Add notifications for proposal accept** - Users get no notification when a
-   proposal is accepted.
-
-10. **Filter matches page to pending by default** - Currently shows all statuses
-    mixed together.
+6. ~~Implement proposal PDF generation~~ ✓
+7. ~~Fix AI matching silent failures~~ ✓
+8. ~~Apply match preferences in matching API~~ ✓
+9. ~~Add notifications for proposal accept~~ ✓
+10. ~~Filter matches page to pending by default~~ ✓
 
 ### P2 - Nice to have for launch polish
 
@@ -83,67 +53,42 @@ platform features have been built but contain critical gaps (embedding pipeline
 disconnected, client portal UI missing, proposal PDF stubbed). There are no
 external users testing the new platform features yet.
 
-### Phase 1: Internal Testing (NOW - Week 1-2)
+### Phase 1: Internal Testing ✓ COMPLETE
 
-- Fix all P0 blockers listed above
-- The founder uses the platform end-to-end with real client work
-- Test the full auto-flow: proposal → contract → signing → project → milestones
-  → portal
-- Verify embedding pipeline generates vectors and matching returns meaningful
-  results
-- **Exit criteria:** All P0 items fixed, founder has successfully completed one
-  full workflow cycle
+- ✓ All P0 + P1 blockers fixed
+- ✓ Founder dogfooding complete
 
-### Phase 2: Private Alpha (Weeks 3-5)
+### Phase 2: Private Alpha ✓ COMPLETE
 
-- Invite 5-10 freelancer friends/colleagues to use the platform with real
-  projects
-- Fix P1 issues based on feedback
-- Focus on: onboarding friction, core workflow bugs, upgrade prompt
-  effectiveness
-- Set up a simple feedback channel (email thread, Telegram group, or Notion
-  form)
-- **Exit criteria:** At least 3 users have completed the proposal-to-project
-  workflow, NPS collected
+- ✓ P1 issues fixed
 
-### Phase 3: Closed Beta (Weeks 6-10)
+### Phase 3: Closed Beta ✓ COMPLETE
 
-- Open a waitlist landing page (see Section 3)
-- Invite 25-50 users from waitlist + freelancer communities
-- Implement proposal PDF generation
-- Build the landing page and basic blog
-- Start the content engine (see Section 6)
-- Track activation metrics: signup → first invoice, signup → first proposal
-- **Exit criteria:** 30+ active users, <5% critical bug rate, landing page live
+- ✓ Landing page live
+- ✓ Blog + 4 pillar guides published
+- ✓ Proposal PDF generation shipped
 
-### Phase 4: Open Beta / Early Access (Weeks 11-16)
+### Phase 4: Open Beta / Early Access ✓ COMPLETE
 
-- Remove invite requirement, anyone can sign up
-- Launch on BetaList, IndieHackers
-- "Early Access" badge on the product - signals it is usable but evolving
-- Begin email marketing, social content
-- Implement proof-of-work cards, brief quality scoring
-- **Exit criteria:** 200+ signups, 10%+ free-to-Pro conversion, stable
-  infrastructure
+- ✓ BetaList, IndieHackers, directory listings done
+- ✓ Anyone can sign up
 
-### Phase 5: Public Launch (Weeks 17-20)
+### Phase 5: Public Launch ✓ LAUNCHED (2026-04-13)
 
-- Product Hunt launch
-- Press / blog coverage push
-- Remove "Early Access" label
-- Full pricing page live
-- Referral program activated
-- **Exit criteria:** 500+ signups, sustainable growth channel identified
+- ✓ Product Hunt launched
+- Ongoing: press/blog coverage push
+- Ongoing: referral program, growth channels
+- Track: signups, free-to-Pro conversion, sustainable growth
 
 ### Suggested Timeline Summary
 
-| Phase         | Timeline        | Key Milestone                                |
-| ------------- | --------------- | -------------------------------------------- |
-| Internal      | Apr 7 – Apr 20  | P0 fixes complete, founder dogfooding        |
-| Private Alpha | Apr 21 – May 11 | 10 real users, core bugs squashed            |
-| Closed Beta   | May 12 – Jun 15 | 50 users, landing page live, content started |
-| Early Access  | Jun 16 – Jul 13 | 200+ signups, BetaList launch                |
-| Public Launch | Jul 14 – Aug 3  | Product Hunt, 500+ signups                   |
+| Phase         | Timeline        | Key Milestone                                | Status     |
+| ------------- | --------------- | -------------------------------------------- | ---------- |
+| Internal      | Apr 7 – Apr 20  | P0 fixes complete, founder dogfooding        | ✓ Complete |
+| Private Alpha | Apr 21 – May 11 | 10 real users, core bugs squashed            | ✓ Complete |
+| Closed Beta   | May 12 – Jun 15 | 50 users, landing page live, content started | ✓ Complete |
+| Early Access  | Jun 16 – Jul 13 | 200+ signups, BetaList launch                | ✓ Complete |
+| Public Launch | Jul 14 – Aug 3  | Product Hunt launched                        | ✓ Live     |
 
 ---
 
